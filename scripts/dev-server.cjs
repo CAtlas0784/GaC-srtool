@@ -9,6 +9,8 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const skillTexts = require('../api/skill-texts.js');
+
 const root = path.resolve(__dirname, '..');
 const port = Number(process.env.PORT) || 5173;
 const ENKA_ORIGIN = 'https://enka.network';
@@ -84,6 +86,10 @@ const server = http.createServer((req, res) => {
   const enkaMatch = requestUrl.pathname.match(ENKA_PATH);
   if (enkaMatch) {
     proxyEnka(enkaMatch[1], res);
+    return;
+  }
+  if (requestUrl.pathname === '/api/skill-texts') {
+    skillTexts(req, res);
     return;
   }
   if (requestUrl.pathname.startsWith('/api/')) {

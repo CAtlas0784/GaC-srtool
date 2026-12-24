@@ -6626,6 +6626,36 @@ input:checked + .slider:before { background-color: var(--paper); }
 
 .skill-desc { grid-column: 2 / -1; max-width: 72ch; color: var(--ink-2); font-size: 0.9rem; line-height: 1.6; overflow-wrap: anywhere; }
 .skill-desc strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.skill-desc h4 { margin: 1rem 0 0.25rem; color: var(--ink); font-size: 0.95rem; font-weight: 700; }
+.skill-desc h4:first-child { margin-top: 0; }
+
+/* The game's own text colors, in skill and Eidolon texts. */
+.game-color, .game-color strong { color: var(--game-color); }
+.skill-desc u, .build-step-effect u { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+.skill-stats { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin-top: 0.5rem; font-size: 0.82rem; }
+.skill-terms { margin-top: 0.4rem; font-size: 0.85rem; }
+.skill-terms summary { width: fit-content; padding: 0.25rem 0; color: var(--ink); cursor: pointer; }
+.skill-terms dl { margin: 0.25rem 0 0; }
+.skill-terms dt { color: var(--ink); font-weight: 600; }
+.skill-terms dd { margin: 0 0 0.6rem; }
+
+.skill-unlock { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; color: var(--ink-2); font-size: 0.82rem; }
+.skill-unlock[hidden] { display: none; }
+.skill-unlock button {
+  min-height: 30px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.skill-unlock button:hover { border-color: var(--ink); }
+.skill-unlock button.is-on { background: rgba(255, 226, 138, 0.14); border-color: rgba(255, 226, 138, 0.45); color: var(--hl-imaginary); cursor: default; }
 
 .skill-level { position: relative; }
 .skill-level-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
@@ -7005,7 +7035,8 @@ button.guide-pick:focus-visible { outline: 2px solid var(--ink); outline-offset:
 @media (max-width: 640px) {
   .skill-entry { grid-template-columns: 48px minmax(0, 1fr); }
   .skill-entry > .skill-level { grid-column: 1 / -1; }
-  .skill-entry > .skill-desc { grid-column: 1 / -1; }
+  .skill-entry > .skill-desc,
+  .skill-entry > .skill-unlock { grid-column: 1 / -1; }
   .skill-entry:has(> .switch) { grid-template-columns: 48px minmax(0, 1fr) auto; }
   .skill-entry-plain:has(> .switch) { grid-template-columns: minmax(0, 1fr) auto; }
   .skill-cells button { flex: 1 1 0; width: auto; height: 40px; }

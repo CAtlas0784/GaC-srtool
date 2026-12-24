@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-test('skill texts are read from a nanoka record without any markup', async () => {
+test('skill texts are read from a nanoka record with only safe markup', async () => {
   const { skillTextsFromNanoka, nanokaTextLang } = await import('../js/skill-source.js');
   const texts = skillTextsFromNanoka({
     skills: {
@@ -15,15 +15,50 @@ test('skill texts are read from a nanoka record without any markup', async () =>
     }
   });
   assert.deepEqual(texts.Skill, {
-    name: 'Galaxy', desc: 'Deals #1[i]% DMG.\nThen more', params: [[0.25], [0.5]],
+    id: '', name: 'Galaxy', params: [[0.25], [0.5]],
+    desc: 'Deals #1[i]% DMG.\nThen more',
+    tag: '', energy: 0, toughness: 0, points: 0, terms: [],
     icon: 'https://static.nanoka.cc/assets/hsr/skillicons/SkillIcon_1601_BP.webp'
   });
   assert.equal(texts.A2.name, 'Trace');
   assert.equal(texts.A2.icon, '');
   assert.equal(texts.Basic, undefined);
-  assert.equal(texts.eidolons[0].desc, 'Up #1[i]%');
-  assert.deepEqual(skillTextsFromNanoka(null), { summary: [], points: {}, innate: [], eidolons: [] });
+  assert.equal(texts.eidolons[0].desc, 'Up <u>#1[i]%</u>');
+  assert.deepEqual(skillTextsFromNanoka(null), { summary: [], points: {}, innate: [], eidolons: [], levelUps: [] });
   assert.deepEqual(skillTextsFromNanoka({ descs: ['<icon SpriteName=x> <color=#fff>Gain</color>', null] }).summary, ['Gain']);
   assert.equal(nanokaTextLang('zh-TW'), 'zh');
   assert.equal(nanokaTextLang('th'), 'en');
+});
+
+test('game colors survive and nothing else gets into the HTML', async () => {
+  const { richText } = await import('../js/skill-source.js');
+  assert.equal(richText('a <color=#f29e38ff><unbreak>#1[i]%</unbreak></color> b'),
+    'a <span class="game-color" style="--game-color:#f29e38ff">#1[i]%</span> b');
+  assert.equal(richText('<color=#8492fa><u>x</u>'), '<span class="game-color" style="--game-color:#8492fa"><u>x</u></span>');
+  assert.equal(richText('<color=red;x:url(1)>a</color><img src=x onerror=alert(1)><u onclick=x>b</u></color>'), 'ab');
+  assert.equal(richText('<<script>script>c'), 'script&gt;c'.replace('&gt;', ''));
+});
+
+test('Eidolons add their levels to the right skills', async () => {
+  const { eidolonLevels, skillTextsFromFirefly } = await import('../js/skill-source.js');
+  const { pickLanguage } = require('../api/skill-texts.js');
+  const text = (en, th = '') => ({ en, th, cn: en });
+  const { detail, translated } = pickLanguage({
+    Skills: {
+      801128: { ID: 801128, Name: text('Finality', 'จบ'), Desc: text('x'), AttackType: 'Finality', SkillCategory: 'Finality',
+        BPNeed: -1, SPBase: 5, Level: { 1: { Param: [1] } }, Extra: { 1: { Name: text('T'), Desc: text('d'), Param: [] } } },
+      801130: { ID: 801130, Name: text('Innate'), Desc: text('y'), AttackType: 'Unknown', SkillCategory: 'SeriesFinality' }
+    },
+    SkillTrees: { Point24: { 1: { PointID: 8011428, LevelUpSkillID: [801128], Icon: 'a/skillicon_1.webp' } } },
+    Ranks: { 801103: { Rank: 3, SkillAddLevelList: { 801128: 1 } }, 801105: { Rank: 5, SkillAddLevelList: { 801128: 1 } }, 801106: { Rank: 6, SkillAddLevelList: {} } }
+  }, 'th');
+  assert.equal(translated, false);
+  const texts = skillTextsFromFirefly(detail);
+  const [skill] = texts.points[428];
+  assert.deepEqual([skill.name, skill.desc, skill.energy, skill.points, skill.terms.length], ['จบ', 'x', 5, 0, 1]);
+  assert.deepEqual(texts.innate.map(({ name }) => name), ['Innate']);
+  assert.equal(eidolonLevels(texts, skill.id, 2).bonus, 0);
+  assert.equal(eidolonLevels(texts, skill.id, 3).bonus, 1);
+  assert.equal(eidolonLevels(texts, skill.id, 6).bonus, 2);
+  assert.deepEqual(eidolonLevels(texts, 'nope', 6), { sources: [], bonus: 0 });
 });

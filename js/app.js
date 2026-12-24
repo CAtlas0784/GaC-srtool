@@ -8,10 +8,11 @@ import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './gu
 import { farmSubstats } from './relic-roller.js?v=1';
 import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v=1';
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
-import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=3';
-import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=1';
+import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNanoka } from './skill-source.js?v=4';
+import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
+import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.75';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.76';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
@@ -4335,6 +4336,30 @@ async function loadCharacterSkillsData(lang = null) {
   }
 }
 
+// Skill texts with the game's colors, the word explanations and the levels each
+// Eidolon adds. Empty where the site runs without api/skill-texts.js.
+const fireflySkillCache = new Map();
+async function loadFireflySkillTexts(avatarId, language, enhanced = false) {
+  const key = `${avatarId}/${STAR_RAIL_RES_LANGS[language] || 'en'}`;
+  if (!fireflySkillCache.has(key)) {
+    const [id, lang] = key.split('/');
+    const request = fetch(`/api/skill-texts?id=${id}&lang=${lang}`, { signal: AbortSignal.timeout(10000) })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      });
+    fireflySkillCache.set(key, request);
+    request.catch(() => fireflySkillCache.delete(key));
+  }
+  try {
+    const { detail, translated } = await fireflySkillCache.get(key);
+    return { ...skillTextsFromFirefly(detail, enhanced), otherLanguage: !translated };
+  } catch (err) {
+    console.warn('Failed to fetch Firefly skill texts:', err);
+    return {};
+  }
+}
+
 // Skill texts of one character from nanoka, for characters StarRailRes does not
 // have yet. It covers beta versions; see js/skill-source.js.
 const nanokaSkillCache = new Map();
@@ -4382,12 +4407,12 @@ function formatSkillDesc(descTemplate, paramsArray, level) {
     .replace(/\{[MF]#([^{}]*)\}/g, '$1');
   const lvlIndex = Math.max(0, Math.min(level - 1, (paramsArray?.length || 1) - 1));
   const lvlParams = paramsArray?.[lvlIndex] || [];
-  lvlParams.forEach((param, idx) => {
-    const pNum = idx + 1;
-    const isPercent = formatted.includes(`#${pNum}[i]%`) || formatted.includes(`#${pNum}[f1]%`) || formatted.includes(`#${pNum}[f2]%`);
-    const valStr = isPercent ? `${Math.round(param * 1000) / 10}%` : `${param}`;
-    const regex = new RegExp(`(#${pNum}\\[[a-z0-9]+\\]%?)`, 'g');
-    formatted = formatted.replace(regex, `<strong class="param-val">${valStr}</strong>`);
+  formatted = formatted.replace(/#(\d+)\[[a-z0-9]+\](%?)/g, (match, number, percent) => {
+    const param = lvlParams[number - 1];
+    if (param === undefined) return match;
+    // The sources hold 32-bit floats, so 0.2 can arrive as 0.20000000018626451.
+    const value = percent ? `${Math.round(param * 1000) / 10}%` : `${Math.round(param * 1e4) / 1e4}`;
+    return `<strong class="param-val">${value}</strong>`;
   });
   return formatted.replace(/\n/g, '<br>');
 }
@@ -5539,11 +5564,63 @@ function renderSkillDesc(key) {
   const box = el[`skillDesc${key}`] || el[`traceDesc${key}`];
   if (!box) return;
   const text = modalSkillTexts[key];
-  const level = SKILL_LEVEL_ROWS[key] ? parseInt(el[`rangeSkill${key}`]?.value, 10) || 1 : 1;
-  const html = text ? formatSkillDesc(text.desc, text.params, level) : '';
+  const base = SKILL_LEVEL_ROWS[key] ? parseInt(el[`rangeSkill${key}`]?.value, 10) || 1 : 1;
+  const level = SKILL_LEVEL_ROWS[key] ? renderSkillUnlock(box, text, base) : base;
+  const html = text?.desc ? skillBodyHtml(text, level) : '';
   box.classList.toggle('is-missing', !html);
-  if (html) box.innerHTML = html;
+  if (html) setSkillHtml(box, html);
   else box.textContent = t('skillTextMissing');
+}
+
+// Replaces a description and keeps its word list open while levels change.
+function setSkillHtml(box, html) {
+  const open = !!box.querySelector('details')?.open;
+  box.innerHTML = html;
+  if (open) box.querySelectorAll('details').forEach((details) => { details.open = true; });
+}
+
+// Description, then what one use costs and gives, then the underlined words explained.
+function skillBodyHtml(text, level) {
+  const stats = [
+    text.tag && escapeHtml(text.tag),
+    text.energy > 0 && `${t('skillStatEnergy')} <strong>+${text.energy}</strong>`,
+    text.toughness > 0 && `${t('skillStatToughness')} <strong>${text.toughness}</strong>`,
+    !!text.points && `${t('skillStatPoints')} <strong>${text.points > 0 ? '+' : '−'}${Math.abs(text.points)}</strong>`
+  ].filter(Boolean).map((stat) => `<span>${stat}</span>`).join('');
+  const terms = (text.terms || []).map((term) =>
+    `<dt>${escapeHtml(term.name)}</dt><dd>${formatSkillDesc(term.desc, term.params, 1)}</dd>`).join('');
+  return `${formatSkillDesc(text.desc, text.params, level)}${stats ? `<div class="skill-stats">${stats}</div>` : ''}${
+    terms ? `<details class="skill-terms"><summary>${t('skillTerms')}</summary><dl>${terms}</dl></details>` : ''}`;
+}
+
+// The line above a description: the level in battle and a button for each Eidolon
+// that raises it. Returns the level in battle. The save keeps the level without
+// the Eidolons, because the game adds theirs itself.
+function renderSkillUnlock(box, text, base) {
+  const { sources, bonus } = eidolonLevels(modalSkillTexts, text?.id, state.selectedAvatarDetail?.rank ?? 0);
+  let line = box.previousElementSibling;
+  if (!line?.classList.contains('skill-unlock')) {
+    line = document.createElement('div');
+    line.className = 'skill-unlock';
+    box.before(line);
+  }
+  line.hidden = !sources.length;
+  const label = document.createElement('span');
+  label.textContent = bonus
+    ? t('skillLevelBoosted', { total: base + bonus, base, bonus })
+    : t('skillLevelLocked', { level: base });
+  line.replaceChildren(label, ...sources.map(({ rank, levels, active }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = `E${rank} +${levels}`;
+    button.classList.toggle('is-on', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.title = t(active ? 'skillEidolonOn' : 'skillEidolonUnlock', { rank, levels });
+    button.disabled = active;
+    button.addEventListener('click', () => chooseModalEidolon(rank));
+    return button;
+  }));
+  return base + bonus;
 }
 
 // Sets one skill level everywhere it shows: the range (keyboard and save), the
@@ -5618,8 +5695,8 @@ function fillSkillRow(row, label, texts, describe, loading) {
   const box = row.querySelector('.skill-desc');
   box.classList.toggle('is-missing', !first);
   if (first) {
-    box.innerHTML = texts.map((text, index) =>
-      `${index ? `<br><br><strong>${escapeHtml(text.name)}</strong><br>` : ''}${describe(text)}`).join('');
+    setSkillHtml(box, texts.map((text, index) =>
+      `${index ? `<h4>${escapeHtml(text.name)}</h4>` : ''}${describe(text)}`).join(''));
   } else box.textContent = t(loading ? 'skillTextLoading' : 'skillTextMissing');
 }
 
@@ -5628,11 +5705,53 @@ function renderExtraSkillText(row, loading = false) {
   const label = t(EXTRA_SKILL_LABELS[suffix]);
   const level = Number(row.querySelector('input').value);
   row.querySelector('input').setAttribute('aria-label', label);
-  fillSkillRow(row, label, uniqueTexts(modalSkillTexts.points?.[suffix] || []),
-    (text) => formatSkillDesc(text.desc, text.params, level), loading);
+  const texts = uniqueTexts(modalSkillTexts.points?.[suffix] || []);
+  const boosted = renderSkillUnlock(row.querySelector('.skill-desc'), texts[0], level);
+  fillSkillRow(row, label, texts, (text) => skillBodyHtml(text, boosted), loading);
 }
 
-// The Innate Trace is always on and has no level in the save, so it is only shown.
+// An Innate Trace has no level in the save: an Eidolon decides it, and for the
+// Path of Elation that is Aha's. Returns the line with the button that sets that
+// Eidolon and the active level, or null if the game's table lacks the skill.
+function innateUnlockLine(skillId) {
+  const open = state.selectedAvatarDetail;
+  const rankOf = (id) => (Number(open?.avatar_id) === id
+    ? open.rank ?? 6 : state.fullFreesrData?.avatars?.[id]?.data?.rank);
+  const found = innateLevel(skillId, rankOf);
+  if (!found) return null;
+  const { level, max, top } = found;
+  const line = document.createElement('div');
+  line.className = 'skill-unlock';
+  const label = document.createElement('span');
+  line.append(label);
+  if (max === 1) {
+    label.textContent = t('innateSingleLevel');
+    return { line, level };
+  }
+  const active = level === max;
+  const { name } = getAvatarInfo(top.avatar);
+  const missing = rankOf(top.avatar) === undefined;
+  label.textContent = t('innateLevel', { level: Math.max(1, level), max });
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = `${name} E${top.eidolon}`;
+  button.classList.toggle('is-on', active);
+  button.setAttribute('aria-pressed', String(active));
+  button.disabled = active || missing;
+  button.addEventListener('click', () => {
+    if (Number(open.avatar_id) === top.avatar) chooseModalEidolon(top.eidolon);
+    else {
+      setAvatarRank(top.avatar, top.eidolon);
+      renderInnateTraces();
+    }
+  });
+  const hint = document.createElement('span');
+  hint.textContent = t(missing ? 'innateMissing' : active ? 'innateActive' : 'innateNeeds',
+    { name, level, max, eidolon: top.eidolon });
+  line.append(button, hint);
+  return { line, level };
+}
+
 function renderInnateTraces() {
   const list = document.getElementById('trace-list-innate');
   list.replaceChildren(...uniqueTexts(modalSkillTexts.innate || []).map((text) => {
@@ -5641,9 +5760,14 @@ function renderInnateTraces() {
     row.innerHTML = `<span class="skill-art"><img src="data:," alt="" hidden></span>
       <div class="skill-head"><span class="skill-title"></span><span class="skill-kind"></span></div>
       <div class="skill-desc"></div>`;
-    const levels = Math.max(1, text.params.length);
-    fillSkillRow(row, t('modalInnateTrace'), [text], ({ desc, params }) => Array.from({ length: levels }, (_, index) =>
-      `${levels > 1 ? `${index ? '<br><br>' : ''}<strong>${t('skillLevelShort', { level: index + 1 })}</strong><br>` : ''}${formatSkillDesc(desc, params, index + 1)}`).join(''));
+    const unlock = innateUnlockLine(text.id);
+    if (unlock) row.querySelector('.skill-desc').before(unlock.line);
+    // Without a known condition every level is listed.
+    const levels = unlock ? [Math.max(1, unlock.level)] : text.params.map((_, index) => index + 1);
+    // The terms explain when it works, once below the last level.
+    fillSkillRow(row, t('modalInnateTrace'), [text], () => levels.map((level, index) =>
+      `${levels.length > 1 ? `<h4>${t('skillLevelShort', { level })}</h4>` : ''}${
+        skillBodyHtml(index + 1 < levels.length ? { ...text, terms: [] } : text, level)}`).join(''));
     return row;
   }));
 }
@@ -5669,7 +5793,7 @@ function setupSkillLevels() {
 function skillTextsFromStarRailRes(skills, trees, aid) {
   const own = Object.values(skills || {}).filter(s => String(s.id).startsWith(aid));
   const withIcon = (entry) => entry && {
-    name: entry.name, desc: entry.desc, params: entry.params,
+    id: String(entry.id), name: entry.name, desc: entry.desc, params: entry.params,
     icon: entry.icon ? `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${entry.icon}` : ''
   };
   const out = {};
@@ -5724,11 +5848,15 @@ async function renderModalSkillsTab(avatarId) {
   if (note) note.hidden = true;
   show(true);
 
-  const { skills, trees } = await loadCharacterSkillsData(currentLang);
   const enhanced = !!state.selectedAvatarDetail?.enhanced && String(state.selectedAvatarDetail.avatar_id) === aid;
+  let texts = await loadFireflySkillTexts(aid, currentLang, enhanced);
+  let otherLanguage = !!texts.otherLanguage;
   // StarRailRes texts describe the original form, so the enhanced one reads nanoka.
-  let texts = enhanced ? {} : skillTextsFromStarRailRes(skills, trees, aid);
-  let otherLanguage = false;
+  if (!texts.Basic && !enhanced) {
+    const { skills, trees } = await loadCharacterSkillsData(currentLang);
+    texts = skillTextsFromStarRailRes(skills, trees, aid);
+    otherLanguage = false;
+  }
   if (!texts.Basic) {
     texts = await loadNanokaSkillTexts(aid, currentLang, enhanced);
     otherLanguage = !!texts.Basic && currentLang !== 'en' && nanokaTextLang(currentLang) === 'en';
@@ -5867,6 +5995,8 @@ async function closeAvatarDetailModal() {
 
 const eidolonTextCache = new Map();
 async function loadEidolonTexts(avatarId, language, enhanced = false) {
+  const { eidolons } = await loadFireflySkillTexts(avatarId, language, enhanced);
+  if (eidolons?.length) return eidolons;
   if (enhanced) return (await loadNanokaSkillTexts(avatarId, language, true)).eidolons || [];
   const resLang = STAR_RAIL_RES_LANGS[language] || 'en';
   if (!eidolonTextCache.has(resLang)) {
@@ -5942,6 +6072,19 @@ async function renderEidolonEffect(rank) {
   }
 }
 
+function chooseModalEidolon(rank) {
+  if (state.selectedAvatarDetail) {
+    state.selectedAvatarDetail.rank = rank;
+    renderShowcaseCard(state.selectedAvatarDetail.avatar_id);
+  }
+  renderModalEidolonPips(rank);
+  // The Eidolon decides how far the skills go.
+  if (!modalSkillTexts.Basic) return;
+  Object.keys(SKILL_LEVEL_ROWS).forEach(renderSkillDesc);
+  extraSkillRows().forEach((row) => renderExtraSkillText(row));
+  renderInnateTraces();
+}
+
 function renderModalEidolonPips(currentRank) {
   renderEidolonEffect(currentRank);
   el.modalCharEidolonBtns.innerHTML = '';
@@ -5952,13 +6095,7 @@ function renderModalEidolonPips(currentRank) {
     btn.setAttribute('aria-pressed', String(r === currentRank));
     btn.textContent = `E${r}`;
     btn.title = `Eidolon ${r}`;
-    btn.addEventListener('click', () => {
-      if (state.selectedAvatarDetail) {
-        state.selectedAvatarDetail.rank = r;
-        renderShowcaseCard(state.selectedAvatarDetail.avatar_id);
-      }
-      renderModalEidolonPips(r);
-    });
+    btn.addEventListener('click', () => chooseModalEidolon(r));
     el.modalCharEidolonBtns.appendChild(btn);
   }
 }

@@ -13,11 +13,11 @@ export const extraSkills = (avatarId, path = '') => skillPointSuffixes(avatarId,
 
 /**
  * The parts one point's text is shown in: [{ name, desc, params }]. A point can
- * hold several skills, and some of them repeat under another ID.
+ * hold several skills. Some repeat under another ID, and some have no text.
  */
 export function uniqueTexts(texts) {
   const seen = new Set();
-  return texts.filter(Boolean).filter((text) => {
+  return texts.filter((text) => text?.desc).filter((text) => {
     const key = JSON.stringify([text.name, text.desc, text.params]);
     return !seen.has(key) && seen.add(key);
   });
