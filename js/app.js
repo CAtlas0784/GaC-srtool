@@ -8,13 +8,15 @@ import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './gu
 import { farmSubstats } from './relic-roller.js?v=1';
 import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v=1';
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
-import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
+import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=3';
+import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.74';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.75';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
+import { playCardWipe } from './card-wipe.js?v=13';
 import { watchForUpdate } from './update-check.js?v=1';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
 import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=12';
@@ -3385,9 +3387,14 @@ function renderAvatarsGrid() {
     `;
 
     // The main button opens the full character editor.
-    card.querySelector('.entry-main').addEventListener('click', () => {
-      openAvatarDetailModal(item);
-    });
+    const open = card.querySelector('.entry-main');
+    open.addEventListener('click', () => openAvatarDetailModal(item));
+    // A head start for the art the portrait turns into.
+    const fetchArt = () => { if (motionOn()) new Image().src = getAvatarSplashSrc(item.avatar_id); };
+    open.addEventListener('pointerdown', fetchArt);
+    let resting = 0;
+    open.addEventListener('pointerenter', () => { resting = setTimeout(fetchArt, 90); });
+    open.addEventListener('pointerleave', () => clearTimeout(resting));
     card.querySelector('.entry-fav').addEventListener('click', () => {
       toggleFavorite(item.avatar_id);
     });
@@ -3779,6 +3786,10 @@ function switchModalSubtab(targetId) {
     if (c.id === targetId) {
       c.style.display = 'block';
       c.classList.add('active');
+      // Only when the tabs are used: opening the editor has its own entrance.
+      if (motionOn() && el.modalAvatarDetail.classList.contains('active')) {
+        c.animate([{ opacity: 0, translate: '0 14px' }, {}], { duration: 170, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+      }
     } else {
       c.style.display = 'none';
       c.classList.remove('active');
@@ -5550,6 +5561,93 @@ function setSkillLevel(key, value) {
   if (modalSkillTexts[key]) renderSkillDesc(key);
 }
 
+// The rows for skills that only some Paths have, built for the open character.
+// `levels` is what the save holds, by the end of the point ID.
+function renderExtraSkillRows(avatarId, levels) {
+  const list = document.getElementById('skill-list-extra');
+  list.replaceChildren(...extraSkills(avatarId, avatarPath(avatarId)).map(({ suffix, max }) => {
+    const row = document.createElement('li');
+    row.className = 'skill-entry';
+    row.dataset.suffix = suffix;
+    row.innerHTML = `
+      <span class="skill-art"><img src="data:," alt="" hidden></span>
+      <div class="skill-head"><span class="skill-title"></span><span class="skill-kind"></span></div>
+      <div class="skill-level">
+        <input type="range" min="1" max="${max}" class="skill-level-input">
+        <div class="skill-cells" aria-hidden="true"></div>
+      </div>
+      <div class="skill-desc"></div>`;
+    const range = row.querySelector('input');
+    range.addEventListener('input', () => setExtraSkillLevel(row, range.value));
+    for (let level = 1; level <= max; level++) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.tabIndex = -1; // the range input is the keyboard and screen reader control
+      cell.textContent = level;
+      cell.addEventListener('click', () => setExtraSkillLevel(row, level));
+      row.querySelector('.skill-cells').appendChild(cell);
+    }
+    setExtraSkillLevel(row, levels[suffix] ?? max);
+    return row;
+  }));
+}
+
+const extraSkillRows = () => [...document.querySelectorAll('#skill-list-extra > li')];
+
+function setExtraSkillLevel(row, value) {
+  const range = row.querySelector('input');
+  const level = Math.min(Number(range.max), Math.max(1, parseInt(value, 10) || Number(range.max)));
+  range.value = level;
+  row.querySelectorAll('.skill-cells > button').forEach((cell, index) => {
+    cell.classList.toggle('is-filled', index + 1 < level);
+    cell.classList.toggle('is-current', index + 1 === level);
+  });
+  renderExtraSkillText(row);
+}
+
+// The first text names the row; the others follow under their own names.
+function fillSkillRow(row, label, texts, describe, loading) {
+  const [first] = texts;
+  const icon = row.querySelector('img');
+  row.querySelector('.skill-title').textContent = first?.name || label;
+  row.querySelector('.skill-kind').textContent = label;
+  row.querySelector('.skill-head').classList.toggle('is-unnamed', !first?.name);
+  icon.hidden = !first?.icon;
+  icon.onerror = () => { icon.hidden = true; };
+  if (first?.icon && icon.src !== first.icon) icon.src = first.icon;
+  const box = row.querySelector('.skill-desc');
+  box.classList.toggle('is-missing', !first);
+  if (first) {
+    box.innerHTML = texts.map((text, index) =>
+      `${index ? `<br><br><strong>${escapeHtml(text.name)}</strong><br>` : ''}${describe(text)}`).join('');
+  } else box.textContent = t(loading ? 'skillTextLoading' : 'skillTextMissing');
+}
+
+function renderExtraSkillText(row, loading = false) {
+  const { suffix } = row.dataset;
+  const label = t(EXTRA_SKILL_LABELS[suffix]);
+  const level = Number(row.querySelector('input').value);
+  row.querySelector('input').setAttribute('aria-label', label);
+  fillSkillRow(row, label, uniqueTexts(modalSkillTexts.points?.[suffix] || []),
+    (text) => formatSkillDesc(text.desc, text.params, level), loading);
+}
+
+// The Innate Trace is always on and has no level in the save, so it is only shown.
+function renderInnateTraces() {
+  const list = document.getElementById('trace-list-innate');
+  list.replaceChildren(...uniqueTexts(modalSkillTexts.innate || []).map((text) => {
+    const row = document.createElement('li');
+    row.className = 'skill-entry';
+    row.innerHTML = `<span class="skill-art"><img src="data:," alt="" hidden></span>
+      <div class="skill-head"><span class="skill-title"></span><span class="skill-kind"></span></div>
+      <div class="skill-desc"></div>`;
+    const levels = Math.max(1, text.params.length);
+    fillSkillRow(row, t('modalInnateTrace'), [text], ({ desc, params }) => Array.from({ length: levels }, (_, index) =>
+      `${levels > 1 ? `${index ? '<br><br>' : ''}<strong>${t('skillLevelShort', { level: index + 1 })}</strong><br>` : ''}${formatSkillDesc(desc, params, index + 1)}`).join(''));
+    return row;
+  }));
+}
+
 function setupSkillLevels() {
   for (const [key, { max }] of Object.entries(SKILL_LEVEL_ROWS)) {
     const cells = document.getElementById(`skill-cells-${key.toLowerCase()}`);
@@ -5583,6 +5681,16 @@ function skillTextsFromStarRailRes(skills, trees, aid) {
     out[key] = withIcon(trees?.[`${aid}${suffix}`] ||
       Object.values(trees || {}).find(node => String(node.id).startsWith(aid) && node.anchor === anchor));
   }
+  const linked = new Set();
+  out.points = {};
+  for (const node of Object.values(trees || {})) {
+    if (String(node.id).slice(0, -3) !== aid) continue;
+    const ids = (node.level_up_skills || []).map(({ id }) => String(id));
+    ids.forEach(id => linked.add(id));
+    const texts = ids.map(id => withIcon(skills?.[id])).filter(Boolean);
+    if (texts.length) out.points[String(node.id).slice(-3)] = texts;
+  }
+  out.innate = own.filter(s => s.type === 'Talent' && !linked.has(String(s.id))).map(withIcon);
   return out;
 }
 
@@ -5610,6 +5718,8 @@ async function renderModalSkillsTab(avatarId) {
       renderSkillDesc(key);
       if (loading) (el[`skillDesc${key}`] || el[`traceDesc${key}`]).textContent = t('skillTextLoading');
     }
+    extraSkillRows().forEach(row => renderExtraSkillText(row, loading));
+    renderInnateTraces();
   };
   if (note) note.hidden = true;
   show(true);
@@ -5678,6 +5788,7 @@ function openAvatarDetailModal(avatarItem) {
   for (const [key, { max, anchor, point }] of Object.entries(SKILL_LEVEL_ROWS)) {
     setSkillLevel(key, anchorSkills[anchor] ?? skills[`${aid}${point}`] ?? max);
   }
+  renderExtraSkillRows(aid, Object.fromEntries(Object.entries(skills).map(([point, level]) => [point.slice(-3), level])));
 
   // Traces & Technique
   if (el.checkTraceTechnique) {
@@ -5720,7 +5831,38 @@ function openAvatarDetailModal(avatarItem) {
   renderModalSkillsTab(aid);
   renderShowcaseCard(aid);
 
+  const wasOpen = el.modalAvatarDetail.classList.contains('active');
   el.modalAvatarDetail.classList.add('active');
+  if (!wasOpen) wipeAvatarDetail(aid);
+}
+
+const motionOn = () => document.documentElement.dataset.motion === 'on';
+
+// Gets the entrance of the Finality without being on that Path.
+const HEARTHLORN = 1602;
+// Hers goes on past the clock.
+const AFTERFLARE = 1601;
+
+// Between a card in the character list and the editor, when animations are on.
+function wipeAvatarDetail(avatarId, closing = false) {
+  if (!motionOn()) return Promise.resolve();
+  const page = el.modalAvatarDetail;
+  page.classList.add('is-wiping');
+  return playCardWipe({
+    card: el.avatarsGrid.querySelector(`[data-avatar-id="${avatarId}"] .avatar-img`),
+    page, closing, art: el.overviewPortraitImg, icon: el.modalCharImg, artSrc: getAvatarSplashSrc(avatarId),
+    isFinality: AVATAR_METADATA[avatarId]?.path === 'Finality' || Number(avatarId) === HEARTHLORN,
+    isAfterflare: Number(avatarId) === AFTERFLARE
+  }).finally(() => page.classList.remove('is-wiping'));
+}
+
+let closingAvatarDetail = false;
+async function closeAvatarDetailModal() {
+  if (closingAvatarDetail || !el.modalAvatarDetail.classList.contains('active')) return;
+  closingAvatarDetail = true;
+  await wipeAvatarDetail(state.selectedAvatarDetail?.avatar_id, true).catch(() => {});
+  el.modalAvatarDetail.classList.remove('active');
+  closingAvatarDetail = false;
 }
 
 const eidolonTextCache = new Map();
@@ -5918,6 +6060,7 @@ async function setAvatarRank(avatarId, rank) {
 // Max Skills & Traces for character
 function maxSkillsForAvatar() {
   for (const [key, { max }] of Object.entries(SKILL_LEVEL_ROWS)) setSkillLevel(key, max);
+  for (const row of extraSkillRows()) setExtraSkillLevel(row, row.querySelector('input').max);
   // A preset leaves a conditional technique as it is: that one is the player's call.
   const presetId = state.selectedAvatarDetail?.avatar_id;
   if (el.checkTraceTechnique && !el.checkTraceTechnique.disabled && !isConditionalTechnique(presetId)) el.checkTraceTechnique.checked = true;
@@ -6065,8 +6208,9 @@ async function saveAvatarDetails(closeModal = true) {
     "18": statVal
   };
 
-  // The form has no fields for path-specific points (Elation skill, memosprite
-  // skills, ...): keep their levels, or add them at maximum if the save lacks them.
+  for (const row of extraSkillRows()) av.data.skills[`${prefix}${row.dataset.suffix}`] = Number(row.querySelector('input').value);
+  // The form has no fields for the other path-specific points: keep their
+  // levels, or add them at maximum if the save lacks them.
   maxAvatarSkills(av.data, aid, avatarPath(aid), { keepExisting: true });
 
   // Lightcone update
@@ -6099,9 +6243,7 @@ async function saveAvatarDetails(closeModal = true) {
 
   renderAvatarsGrid();
   loadEquipment();
-  if (closeModal) {
-    el.modalAvatarDetail.classList.remove('active');
-  }
+  if (closeModal) closeAvatarDetailModal();
 
   if (canPushFreesr()) {
     try {
@@ -11500,8 +11642,8 @@ function setupEvents() {
   });
 
   // Character Detail Modal Controls
-  el.btnCloseAvatarModal.addEventListener('click', () => el.modalAvatarDetail.classList.remove('active'));
-  document.getElementById('btn-modal-cancel-avatar')?.addEventListener('click', () => el.modalAvatarDetail.classList.remove('active'));
+  el.btnCloseAvatarModal.addEventListener('click', closeAvatarDetailModal);
+  document.getElementById('btn-modal-cancel-avatar')?.addEventListener('click', closeAvatarDetailModal);
   el.btnModalSaveAvatar.addEventListener('click', () => saveAvatarDetails(true));
   el.btnModalMaxSkills.addEventListener('click', maxSkillsForAvatar);
     document.getElementById('btn-modal-nova-flare')?.addEventListener('click', toggleNovaFlare);
@@ -12405,7 +12547,10 @@ function setupEvents() {
   // ESC Key to close any active modal
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('.modal-overlay.active').forEach(m => {
+        if (m === el.modalAvatarDetail) closeAvatarDetailModal();
+        else m.classList.remove('active');
+      });
     }
   });
 }

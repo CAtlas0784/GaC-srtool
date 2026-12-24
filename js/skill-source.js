@@ -19,9 +19,18 @@ function iconUrl(name) {
   return base ? `${ICONS}/${base}.webp` : '';
 }
 
+const textOf = (skill, icon) => ({
+  name: plainText(skill.name),
+  desc: plainText(skill.desc),
+  params: Object.values(skill.level || {}).map((level) => level.param_list || []),
+  icon: iconUrl(icon)
+});
+
 /**
  * Returns { Basic, Skill, Ultra, Talent, Technique, A2, A4, A6 }, each
- * { name, desc, params, icon } or missing, and `eidolons`, the same for E1 to E6. `params` has one list per level.
+ * { name, desc, params, icon } or missing, and `eidolons`, the same for E1 to E6.
+ * `points` has the texts of every point with skills by the last three digits of
+ * its ID, and `innate` those of the Innate Trace, which has no point. `params` has one list per level.
  */
 export function skillTextsFromNanoka(record) {
   const points = {};
@@ -38,13 +47,20 @@ export function skillTextsFromNanoka(record) {
     // The first skill of a point is the plain one; the others are enhanced forms.
     const skill = record?.skills?.[point?.level_up_skill_id?.[0]];
     if (!skill) continue;
-    out[key] = {
-      name: plainText(skill.name),
-      desc: plainText(skill.desc),
-      params: Object.values(skill.level || {}).map((level) => level.param_list || []),
-      icon: iconUrl(point.icon)
-    };
+    out[key] = textOf(skill, point.icon);
   }
+  const linked = new Set();
+  out.points = {};
+  for (const [suffix, point] of Object.entries(points)) {
+    const ids = point.level_up_skill_id || [];
+    ids.forEach((id) => linked.add(String(id)));
+    const skills = ids.map((id) => record.skills?.[id] || record.memosprite?.skills?.[id]).filter(Boolean);
+    if (skills.length) out.points[suffix] = skills.map((skill) => textOf(skill, point.icon));
+  }
+  // Skills of the other kinds without a point (an attack on the map, "Cancel") have a type.
+  out.innate = Object.entries(record?.skills || {})
+    .filter(([id, skill]) => skill.type === null && !linked.has(id))
+    .map(([, skill]) => textOf(skill, skill.icon));
   for (const [key, suffix] of Object.entries({ A2: '101', A4: '102', A6: '103' })) {
     const point = points[suffix];
     if (!point?.point_name) continue;
