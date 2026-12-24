@@ -220,7 +220,8 @@ function normalizeCustomWaves(waves) {
         return {
           monster_id: id,
           level: num(entry?.level, 80) || 80,
-          amount: num(entry?.amount, 1) || 1
+          amount: num(entry?.amount, 1) || 1,
+          ...(num(entry?.max_hp) > 0 ? { max_hp: num(entry.max_hp) } : {})
         };
       })
       .filter(Boolean))
@@ -230,7 +231,7 @@ function normalizeCustomWaves(waves) {
 /**
  * Builds the exact battle_config FireflyGo validates:
  *   blessings: [{ id, level }]
- *   monsters:  [[{ monster_id, level, amount }]]
+ *   monsters:  [[{ monster_id, level, amount, max_hp? }]]
  */
 /**
  * The buff picked from the stage's choices. 0 means none; a pick left over from

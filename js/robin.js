@@ -7,7 +7,7 @@
 // Content-Type header, so no custom headers may be sent.
 // Reference: https://git.neonteam.dev/amizing/robinsr (sdkserver/src/services/sr_tools.rs)
 
-import { buildSyncPayload, relicSetIdFromRelicId } from './firefly.js?v=4';
+import { buildSyncPayload, relicSetIdFromRelicId } from './firefly.js?v=5';
 import { SKILL_POINT_ANCHORS, skillPointMaxLevel } from './skills.js?v=3';
 
 export const ROBIN_SRTOOLS_PATH = '/srtools';
@@ -93,9 +93,10 @@ function robinAvatar(avatar, original) {
   };
   // FreeSR's Ex-Rank list. A server that does not read it ignores the key.
   if (avatar.data?.ex_rank_id_list?.length) out.data.ex_rank_id_list = avatar.data.ex_rank_id_list.map((id) => u32(id));
-  // sp_value / sp_max / enhanced_id are Option<u32>: only send real values.
-  if (hasNumber(original?.sp_value)) out.sp_value = u32(original.sp_value);
-  if (hasNumber(original?.sp_max)) out.sp_max = u32(original.sp_max);
+  // ppSR refuses the whole save when one character has no energy values, so a
+  // missing one gets the app's usual half-full bar.
+  out.sp_value = hasNumber(original?.sp_value) ? u32(original.sp_value) : 70;
+  out.sp_max = hasNumber(original?.sp_max) ? u32(original.sp_max) : 140;
   if (u32(avatar.enhanced_id) > 0) out.enhanced_id = u32(avatar.enhanced_id);
   return out;
 }
@@ -120,15 +121,12 @@ function robinBlessing(blessing) {
 }
 
 // RobinSR's Monster has no `amount`; a stack of N is sent as N entries.
-function robinWaves(waves, originalWaves) {
-  return (Array.isArray(waves) ? waves : []).map((wave, waveIndex) => {
+function robinWaves(waves) {
+  return (Array.isArray(waves) ? waves : []).map((wave) => {
     const out = [];
     wave.forEach((monster) => {
       const entry = { level: u32(monster.level, 1), monster_id: u32(monster.monster_id) };
-      const original = Array.isArray(originalWaves?.[waveIndex])
-        ? originalWaves[waveIndex].find((raw) => raw && u32(raw.monster_id ?? raw.id) === entry.monster_id)
-        : null;
-      if (original && u32(original.max_hp) > 0) entry.max_hp = u32(original.max_hp);
+      if (u32(monster.max_hp) > 0) entry.max_hp = u32(monster.max_hp);
       const amount = Math.min(Math.max(1, u32(monster.amount, 1)), 20);
       for (let i = 0; i < amount; i += 1) out.push({ ...entry });
     });
@@ -201,7 +199,7 @@ export function buildRobinPayload(freesr) {
     cycle_count: u32(config.cycle_count),
     stage_id: u32(config.stage_id) || ROBIN_DEFAULT_STAGE_ID,
     path_resonance_id: u32(config.path_resonance_id),
-    monsters: robinWaves(config.monsters, sourceConfig.monsters)
+    monsters: robinWaves(config.monsters)
   };
   // A battle with no monsters cannot start either.
   if (battleConfig.monsters.length === 0) battleConfig.monsters = ROBIN_DEFAULT_WAVES.map((wave) => wave.map((m) => ({ ...m })));

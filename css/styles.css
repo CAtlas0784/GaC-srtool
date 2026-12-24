@@ -3273,7 +3273,7 @@ input:checked + .slider:before {
 .ff-endgame-preview { display: grid; gap: .65rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-card); }
 .ff-endgame-preview .monster-settings-monster.compact .monster-settings-monster-portrait { flex-basis: 48px; width: 48px; height: 48px; }
 .ff-endgame-custom-waves { display: grid; gap: .85rem; }
-.ff-endgame-custom-row { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, .6fr)) 44px; gap: .6rem; align-items: end; }
+.ff-endgame-custom-row { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, .4fr)) minmax(0, .8fr) 44px; gap: .6rem; align-items: end; }
 .ff-endgame-remove { min-height: 44px; }
 .ff-endgame-custom-actions { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
 .ff-endgame-custom-actions .ff-field { min-width: 160px; }
@@ -3282,6 +3282,7 @@ input:checked + .slider:before {
 .ff-endgame-actions > .btn { min-height: 46px; }
 @media (max-width: 640px) {
   .ff-endgame-custom-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ff-endgame-custom-row > .monster-choice, .ff-endgame-custom-row > :nth-child(4) { grid-column: 1 / -1; }
   .ff-endgame-remove { grid-column: 1 / -1; }
   .ff-endgame-actions > .btn { flex: 1 1 100%; }
 }
@@ -3301,21 +3302,6 @@ input:checked + .slider:before {
 .monster-custom-field { display: flex; min-width: 0; flex: 1 1 0; flex-direction: column; gap: .35rem; color: var(--text-muted); font-size: .76rem; font-weight: 700; }
 .monster-custom-field input { width: 100%; min-height: 42px; padding: .55rem .65rem; border: 1px solid rgba(110, 123, 148, .32); border-radius: 8px; background: rgba(7, 10, 17, .76); color: var(--text-main); }
 .monster-custom-field input:focus { outline: 2px solid rgba(56, 189, 248, .55); outline-offset: 1px; }
-.monster-custom-monster-preview { min-height: 62px; }
-.monster-custom-monster-field { min-width: 250px; }
-.monster-custom-picker { position: relative; width: 100%; }
-.monster-custom-picker-results { position: absolute; z-index: 30; top: calc(100% + .35rem); left: 0; right: 0; display: grid; max-height: 340px; overflow-y: auto; padding: .35rem; border: 1px solid rgba(92, 115, 148, .55); border-radius: 12px; background: #111827; box-shadow: 0 18px 42px rgba(0, 0, 0, .5); }
-.monster-custom-picker-results[hidden] { display: none; }
-.monster-custom-picker-option { display: flex; width: 100%; min-width: 0; padding: .25rem; border: 0; border-radius: 8px; background: transparent; color: var(--text-main); text-align: left; cursor: pointer; }
-.monster-custom-picker-option:hover, .monster-custom-picker-option:focus-visible { outline: none; background: rgba(56, 189, 248, .14); }
-.monster-custom-picker-option .monster-settings-monster { width: 100%; padding: .25rem .35rem; border: 0; background: transparent; }
-.monster-custom-picker-option .monster-settings-monster-portrait { flex-basis: 52px; width: 52px; height: 52px; }
-.monster-custom-picker-option .monster-settings-monster-copy strong { font-size: .84rem; }
-.monster-custom-picker-option .monster-settings-monster-copy code { font-size: .7rem; }
-.monster-custom-monster-preview .monster-settings-monster { width: fit-content; max-width: 100%; padding: .2rem .35rem; }
-.monster-custom-monster-preview .monster-settings-monster-portrait { flex-basis: 80px; width: 80px; height: 80px; }
-.monster-custom-monster-preview .monster-settings-monster-copy strong { font-size: .76rem; }
-.monster-custom-monster-preview .monster-settings-monster-copy code { font-size: .66rem; }
 .monster-custom-remove { min-width: 42px; min-height: 42px; }
 .monster-custom-add-enemy { justify-self: start; }
 .monster-custom-save-actions { justify-content: flex-end; }
@@ -3332,7 +3318,7 @@ input:checked + .slider:before {
   .monster-custom-save-actions .btn { width: 100%; }
   .monster-custom-row { align-items: stretch; flex-wrap: wrap; }
   .monster-custom-field { flex-basis: calc(50% - .65rem); }
-  .monster-custom-monster-field { flex-basis: 100%; }
+  .monster-choice { flex-basis: 100%; }
   .monster-custom-remove { margin-left: auto; }
 }
 
@@ -5960,18 +5946,6 @@ input:checked + .slider:before { background-color: var(--paper); }
 
 #tab-monster-settings .monster-custom-field input:focus { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 
-#tab-monster-settings .monster-custom-picker-results {
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-md);
-  background: var(--paper-raised);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-}
-
-#tab-monster-settings .monster-custom-picker-option:hover,
-#tab-monster-settings .monster-custom-picker-option:focus-visible { background: var(--paper); }
-
-#tab-monster-settings .monster-custom-picker-option .monster-settings-monster { border: 0; background: transparent; }
-
 #tab-monster-settings .monster-custom-remove,
 #tab-monster-settings .ff-endgame-remove {
   display: inline-grid;
@@ -7051,3 +7025,41 @@ button.guide-pick:focus-visible { outline: 2px solid var(--ink); outline-offset:
 .app-version { margin: auto 0.75rem 0 auto; align-self: center; flex: 0 0 auto; padding: 0.25rem 0.5rem; background: none; border: 0; color: var(--ink-2); font-family: inherit; font-size: 0.75rem; white-space: nowrap; cursor: pointer; }
 .app-version:hover { color: var(--ink); }
 @media (min-width: 1024px) { .nav-tabs .app-version { margin: auto 1.25rem 0; align-self: flex-start; padding-inline: 0; } }
+
+/* Stays until answered, unlike the other toasts. */
+.update-notice { flex-wrap: wrap; justify-content: flex-end; }
+.update-notice .toast-message { flex: 1 1 100%; }
+.update-notice[hidden] { display: none; }
+.update-notice-actions { display: flex; gap: 0.5rem; }
+
+/* Custom Enemy: a monster is chosen by picture, not typed as an ID. */
+.monster-choice { display: flex; flex: 2 1 0; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; min-width: 0; }
+.monster-choice > .monster-custom-field { flex: 1 1 220px; }
+.monster-choice-button { display: flex; flex: 1 1 260px; align-items: center; justify-content: space-between; gap: 0.75rem; min-width: 0; min-height: 64px; padding: 0.35rem 0.85rem 0.35rem 0.35rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-sunk); color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; }
+.monster-choice-button:hover:not(:disabled) { border-color: var(--ink); }
+#tab-monster-settings .monster-choice-button .monster-settings-monster { padding: 0; border: 0; background: none; }
+.monster-choice-button .monster-settings-monster-portrait { flex-basis: 52px; width: 52px; height: 52px; }
+.monster-choice-empty { padding-left: 0.6rem; }
+.monster-choice-change { flex: none; color: var(--ink-2); font-size: 0.8rem; text-decoration: underline; }
+.monster-custom-advanced summary { width: fit-content; color: var(--ink-2); font-size: 0.875rem; cursor: pointer; }
+.monster-custom-advanced .monster-custom-field { max-width: 420px; margin: 0.75rem 0 0.4rem; }
+.monster-custom-field select { min-height: 42px; width: 100%; }
+
+.monster-picker { width: min(960px, calc(100vw - 2rem)); height: min(760px, calc(100dvh - 2rem)); margin: auto; padding: 1.25rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); background: var(--paper-raised); color: var(--ink); }
+.monster-picker[open] { display: flex; flex-direction: column; gap: 0.75rem; }
+.monster-picker::backdrop { background: rgba(0, 0, 0, 0.65); }
+.monster-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.monster-picker-head h3 { margin: 0; font-family: var(--font-label); }
+.monster-picker-modes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.monster-picker-mode { padding: 0.4rem 0.8rem; border: 1px solid var(--rule-strong); border-radius: 999px; background: none; color: var(--ink); font-family: inherit; font-size: 0.85rem; cursor: pointer; }
+.monster-picker-mode[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.monster-picker-count { margin: 0; color: var(--ink-2); font-size: 0.8rem; }
+.monster-picker-grid { display: grid; flex: 1; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 0.6rem; align-content: start; min-height: 0; padding: 2px; overflow-y: auto; }
+.monster-picker-tile { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.6rem 0.4rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper-sunk); color: var(--ink); font-family: inherit; font-size: 0.8rem; line-height: 1.3; text-align: center; cursor: pointer; }
+.monster-picker-tile:hover, .monster-picker-tile[aria-current="true"] { border-color: var(--ink); }
+.monster-picker-tile:focus-visible, .monster-picker-mode:focus-visible, .monster-choice-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.monster-picker-art { display: block; width: 72px; height: 72px; }
+.monster-picker-art img { width: 100%; height: 100%; object-fit: contain; }
+.monster-picker-name { overflow-wrap: anywhere; }
+.monster-picker-empty { grid-column: 1 / -1; margin: 1.5rem 0 0; color: var(--ink-2); text-align: center; }
+.monster-picker-grid > .btn { grid-column: 1 / -1; justify-self: center; }

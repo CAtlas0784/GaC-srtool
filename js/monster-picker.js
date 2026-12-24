@@ -1,0 +1,159 @@
+// Choosing a monster by picture and name. The game has several IDs for one
+// monster (one per room it appears in), so they are listed once per name.
+
+// The server's pictures are full figures of 100 KB and more. The web's own icons
+// of the same monsters are a quarter of that, so a page of tiles loads at once.
+const ICON_BASE = 'https://cdn.punklorde.org/asbres/spriteoutput/mostericon/monster_';
+export const tileIcons = url => {
+  const id = /monsterfigure\/Monster_(\d+)\.webp$/.exec(url)?.[1];
+  return id ? [`${ICON_BASE}${id}.webp`, url] : [url].filter(Boolean);
+};
+
+/** Where each monster ID is fought: id -> [{ mode, group }], newest first. */
+export function monsterUsage(catalog) {
+  const usage = new Map();
+  for (const [mode, groups] of Object.entries(catalog?.modes || {})) {
+    for (const group of groups || []) {
+      const ids = (group.stages || []).flatMap(stage => (stage.battles || []).flatMap(battle => (battle.waves || []).flat()));
+      for (const id of new Set(ids.map(Number))) {
+        if (!usage.has(id)) usage.set(id, []);
+        usage.get(id).push({ mode, group });
+      }
+    }
+  }
+  return usage;
+}
+
+/** One entry per monster name: { names, icon, ids, modes, search }. */
+export function groupMonsters(catalog) {
+  const usage = monsterUsage(catalog);
+  const groups = new Map();
+  for (const id of catalog?.monster_ids || []) {
+    const monster = catalog.monsters?.[String(id)] || {};
+    const names = monster.names || {};
+    const key = names.en || names.zh || `#${id}`;
+    if (!groups.has(key)) groups.set(key, { names: {}, icon: '', ids: [], modes: new Set() });
+    const entry = groups.get(key);
+    entry.ids.push(Number(id));
+    entry.names = { ...names, ...entry.names };
+    entry.icon ||= monster.icon_url || '';
+    for (const { mode } of usage.get(Number(id)) || []) entry.modes.add(mode);
+  }
+  for (const entry of groups.values()) {
+    // The lowest ID is the plain monster; the longer ones are room versions.
+    entry.ids.sort((a, b) => a - b);
+    entry.search = [...Object.values(entry.names), ...entry.ids].join(' ').toLowerCase();
+  }
+  return [...groups.values()];
+}
+
+export function filterMonsters(groups, query = '', mode = '') {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return groups.filter(entry => (!mode || entry.modes.has(mode)) && words.every(word => entry.search.includes(word)));
+}
+
+const node = (tag, className, text) => {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text != null) element.textContent = text;
+  if (tag === 'button') element.type = 'button';
+  return element;
+};
+
+/**
+ * Opens the picker and resolves with the chosen ID, or null when closed.
+ * `modes` is [[key, label], ...]; `nameOf(entry)` gives the name to show.
+ */
+export function pickMonster({ catalog, currentId = 0, modes, nameOf, t }) {
+  const groups = groupMonsters(catalog).map(entry => ({ ...entry, name: nameOf(entry) }));
+  // Monsters people meet in the endgame first; the unnamed ones, only useful to
+  // someone who knows the ID, last.
+  const plain = name => name.replace(/["“”]/g, '');
+  groups.sort((a, b) => !a.names.en - !b.names.en || !a.modes.size - !b.modes.size || plain(a.name).localeCompare(plain(b.name)));
+
+  return new Promise(resolve => {
+    const dialog = node('dialog', 'monster-picker');
+    dialog.setAttribute('aria-label', t('monsterPickerTitle'));
+    const head = node('header', 'monster-picker-head');
+    head.append(node('h3', '', t('monsterPickerTitle')));
+    const close = node('button', 'btn btn-sm btn-secondary', t('modalBtnClose'));
+    close.addEventListener('click', () => choose(null));
+    head.append(close);
+
+    const search = node('input', 'form-input');
+    search.type = 'search';
+    search.placeholder = t('monsterPickerSearch');
+    search.setAttribute('aria-label', t('monsterPickerSearch'));
+    const chips = node('div', 'monster-picker-modes');
+    const count = node('p', 'monster-picker-count');
+    count.setAttribute('role', 'status');
+    const grid = node('div', 'monster-picker-grid');
+
+    let mode = '';
+    const choose = id => {
+      dialog.close();
+      dialog.remove();
+      resolve(id);
+    };
+
+    const render = () => {
+      const found = filterMonsters(groups, search.value, mode);
+      count.textContent = t('monsterPickerCount', { count: found.length });
+      grid.replaceChildren(...found.map(entry => {
+        const tile = node('button', 'monster-picker-tile');
+        if (entry.ids.includes(Number(currentId))) tile.setAttribute('aria-current', 'true');
+        const art = node('span', 'monster-picker-art');
+        const icons = tileIcons(entry.icon);
+        if (icons.length) {
+          const image = node('img');
+          image.alt = '';
+          image.loading = 'lazy';
+          image.referrerPolicy = 'no-referrer';
+          image.addEventListener('error', () => {
+            if (icons.length) image.src = icons.shift();
+            else image.remove();
+          });
+          image.src = icons.shift();
+          art.append(image);
+        }
+        tile.append(art, node('span', 'monster-picker-name', entry.name));
+        // A search for one exact version picks that version.
+        const exact = entry.ids.find(id => String(id) === search.value.trim());
+        tile.addEventListener('click', () => choose(exact || entry.ids[0]));
+        return tile;
+      }));
+      const typed = search.value.trim();
+      if (!found.length) {
+        grid.append(node('p', 'monster-picker-empty', t('monsterPickerEmpty')));
+        if (/^\d{1,10}$/.test(typed) && Number(typed) > 0) {
+          const use = node('button', 'btn btn-secondary', t('monsterPickerUseId', { id: typed }));
+          use.addEventListener('click', () => choose(Number(typed)));
+          grid.append(use);
+        }
+      }
+    };
+
+    const available = modes.filter(([key]) => groups.some(entry => entry.modes.has(key)));
+    for (const [key, label] of [['', t('monsterPickerAll')], ...available]) {
+      const chip = node('button', 'monster-picker-mode', label);
+      chip.setAttribute('aria-pressed', String(key === mode));
+      chip.addEventListener('click', () => {
+        mode = key;
+        for (const other of chips.children) other.setAttribute('aria-pressed', String(other === chip));
+        render();
+        grid.scrollTop = 0;
+      });
+      chips.append(chip);
+    }
+
+    search.addEventListener('input', render);
+    dialog.addEventListener('click', event => { if (event.target === dialog) choose(null); });
+    // Escape closes the dialog by itself.
+    dialog.addEventListener('close', () => choose(null), { once: true });
+    dialog.append(head, search, chips, count, grid);
+    document.body.append(dialog);
+    render();
+    dialog.showModal();
+    search.focus();
+  });
+}

@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.34';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.39';
-import { initializeItemCatalog } from './item-catalog.js?v=23';
-import { initializeUnstuck } from './unstuck.js?v=15';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.35';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.40';
+import { initializeItemCatalog } from './item-catalog.js?v=24';
+import { initializeUnstuck } from './unstuck.js?v=16';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats } from './relic-roller.js?v=1';
@@ -10,13 +10,15 @@ import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.72';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.73';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
-import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
+import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
+import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
+import { watchForUpdate } from './update-check.js?v=1';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=11';
-import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=2';
+import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=12';
+import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -36,7 +38,7 @@ import {
   listStagePresets,
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
-} from './endgame.js?v=4';
+} from './endgame.js?v=5';
 import { isConditionalTechnique, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=4';
 import {
   ENDGAME_CATALOG_PATH,
@@ -661,6 +663,11 @@ async function robinRequest(body, { timeoutMs = 8000 } = {}) {
     if (err instanceof TypeError) {
       // fetch only says "Failed to fetch": name the address so a wrong host or
       // port is obvious, and keep the https -> http hint where it applies.
+      // A server that crashes on the save answers without CORS headers, which
+      // looks the same as no answer. One that still takes an empty request is up.
+      if (body?.data && await robinRequest({}, { timeoutMs: 2500 }).then(() => true, () => false)) {
+        throw new Error(t('robinSaveRejected'));
+      }
       const mixed = typeof window !== 'undefined' && window.location?.protocol === 'https:' && /^http:\/\/(localhost|127\.0\.0\.1)/i.test(url);
       throw new Error(`${err.message} (${url})${mixed ? ` (${t('fireflyMixedContentHint')})` : ''}`);
     }
@@ -1575,16 +1582,25 @@ function renderAppVersion() {
   button.hidden = false;
 }
 
+async function readLiveVersion() {
+  const response = await fetch('./version.json', { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
 async function initAppVersion() {
   try {
-    const response = await fetch('./version.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    appVersion = await response.json();
+    appVersion = await readLiveVersion();
   } catch (error) {
     console.warn('Could not read version.json:', error);
     return;
   }
   renderAppVersion();
+  // "Later" only hides the notice: the next check shows it again.
+  const notice = document.getElementById('update-notice');
+  document.getElementById('btn-update-reload').addEventListener('click', () => location.reload());
+  document.getElementById('btn-update-later').addEventListener('click', () => { notice.hidden = true; });
+  watchForUpdate(appVersion, readLiveVersion, () => { notice.hidden = false; });
   document.getElementById('app-version')?.addEventListener('click', async () => {
     // Everything someone needs to paste into a bug report.
     const report = [
@@ -8148,14 +8164,14 @@ async function ensureWebChallengeCatalog() {
   return webChallengeCatalog;
 }
 
-function monsterName(monsterId) {
-  const metadata = state.monsterSettings.catalog?.monsters?.[String(monsterId)];
+function monsterName(monsterId, catalog = state.monsterSettings.catalog) {
+  const metadata = catalog?.monsters?.[String(monsterId)];
   return monsterLocalizedText(metadata?.names)
     || `Monster ${monsterId}`;
 }
 
-function makeMonsterIdentity(monsterId, variant = '') {
-  const metadata = state.monsterSettings.catalog?.monsters?.[String(monsterId)];
+function makeMonsterIdentity(monsterId, variant = '', catalog = state.monsterSettings.catalog) {
+  const metadata = catalog?.monsters?.[String(monsterId)];
   const item = monsterElement('span', `monster-settings-monster${variant ? ` ${variant}` : ''}`);
   const portrait = monsterElement('span', 'monster-settings-monster-portrait', '');
   const iconUrl = metadata?.icon_url;
@@ -8169,10 +8185,59 @@ function makeMonsterIdentity(monsterId, variant = '') {
     portrait.append(image);
   }
   const copy = monsterElement('span', 'monster-settings-monster-copy');
-  copy.append(monsterElement('strong', '', monsterName(monsterId)));
+  copy.append(monsterElement('strong', '', monsterName(monsterId, catalog)));
   copy.append(monsterElement('code', '', String(monsterId)));
   item.append(portrait, copy);
   return item;
+}
+
+const monsterModeLabels = () => [
+  ['moc', t('monsterModeMoc')], ['pf', t('monsterModePf')], ['as', t('monsterModeAs')], ['aa', t('monsterModeAa')]
+];
+
+const openMonsterPicker = (catalog, currentId) => pickMonster({
+  catalog, currentId, t, modes: monsterModeLabels(),
+  nameOf: entry => monsterLocalizedText(entry.names) || `Monster ${entry.ids[0]}`
+});
+
+// The monster of one Custom Enemy row: its picture opens the picker, and the
+// other IDs of the same monster are one select away. `fieldData` marks the
+// select so each editor's own input listener stores the choice.
+function makeMonsterChoice(monsterId, catalog, pickData, fieldData, disabled = false) {
+  const wrapper = monsterElement('div', 'monster-choice');
+  const button = monsterElement('button', 'monster-choice-button');
+  button.type = 'button';
+  button.disabled = disabled;
+  Object.assign(button.dataset, pickData);
+  const id = Number(monsterId);
+  if (id > 0) button.append(makeMonsterIdentity(id, 'compact', catalog));
+  else button.append(monsterElement('span', 'monster-choice-empty', t('monsterPickerTitle')));
+  button.append(monsterElement('span', 'monster-choice-change', t(id > 0 ? 'monsterPickerChange' : 'monsterPickerOpen')));
+  wrapper.append(button);
+
+  const nameKey = catalog?.monsters?.[String(id)]?.names?.en;
+  const versions = nameKey ? (catalog.monster_ids || []).filter(other => catalog.monsters[String(other)]?.names?.en === nameKey) : [];
+  if (versions.length > 1) {
+    const usage = monsterUsage(catalog);
+    const labels = Object.fromEntries(monsterModeLabels());
+    const field = monsterElement('label', 'monster-custom-field');
+    field.append(monsterElement('span', '', t('monsterPickerVersion')));
+    const select = monsterElement('select', 'form-select');
+    select.disabled = disabled;
+    Object.assign(select.dataset, fieldData);
+    for (const version of [...versions].sort((a, b) => a - b)) {
+      const seen = usage.get(Number(version))?.[0];
+      const place = seen ? [labels[seen.mode], monsterLocalizedText(seen.group.names)].filter(Boolean).join(' · ') : '';
+      const option = monsterElement('option', '', place ? `${version} · ${place}` : String(version));
+      option.value = String(version);
+      select.append(option);
+    }
+    select.value = String(id);
+    select.addEventListener('input', () => button.firstChild.replaceWith(makeMonsterIdentity(select.value, 'compact', catalog)));
+    field.append(select);
+    wrapper.append(field);
+  }
+  return wrapper;
 }
 
 function appendMonsterIdentity(container, monsterId, variant = '') {
@@ -8450,117 +8515,22 @@ function renderMonsterCustomWaves() {
   list.replaceChildren();
   if (editor.waves.length === 0) list.append(monsterElement('div', 'monster-settings-empty', t('monsterCustomEmpty')));
 
+  const disabled = !editor.canEdit || !editor.ready;
   const makeInput = (waveIndex, monsterIndex, field, labelKey, value, options = {}) => {
-    const wrapper = monsterElement(field === 'monster_id' ? 'div' : 'label', 'monster-custom-field');
+    const wrapper = monsterElement('label', 'monster-custom-field');
     wrapper.append(monsterElement('span', '', t(labelKey)));
-    const input = document.createElement('input');
-    input.type = field === 'monster_id' ? 'text' : 'number';
-    if (field === 'monster_id') {
-      input.inputMode = 'numeric';
-      input.autocomplete = 'off';
-      input.placeholder = t('monsterCustomSearch');
-      input.setAttribute('role', 'combobox');
-      input.setAttribute('aria-autocomplete', 'list');
-      input.setAttribute('aria-expanded', 'false');
-    }
+    const input = monsterElement('input', 'form-input');
+    input.type = 'number';
     input.min = options.min || '1';
     input.max = '4294967295';
     input.step = '1';
     input.value = value;
-    input.disabled = !editor.canEdit || !editor.ready;
+    input.disabled = disabled;
     input.dataset.customField = field;
     input.dataset.waveIndex = String(waveIndex);
     input.dataset.monsterIndex = String(monsterIndex);
-    input.setAttribute('aria-label', t(labelKey));
-    if (options.list && field !== 'monster_id') input.setAttribute('list', options.list);
     if (options.placeholder) input.placeholder = t(options.placeholder);
-    if (field === 'monster_id') {
-      const monster = state.monsterSettings.waves[waveIndex]?.[monsterIndex];
-      const picker = monsterElement('div', 'monster-custom-picker');
-      const preview = monsterElement('div', 'monster-custom-monster-preview');
-      const results = monsterElement('div', 'monster-custom-picker-results');
-      results.id = `monster-custom-results-${waveIndex}-${monsterIndex}`;
-      results.setAttribute('role', 'listbox');
-      results.hidden = true;
-      input.setAttribute('aria-controls', results.id);
-      const updatePreview = () => {
-        preview.replaceChildren();
-        const id = Number(monster?.monster_id);
-        if (Number.isInteger(id) && id > 0) appendMonsterIdentity(preview, id, 'compact');
-      };
-      const matchingIDs = () => {
-        const query = input.value.trim().toLocaleLowerCase();
-        if (!query) return [];
-        return (state.monsterSettings.catalog?.monster_ids || []).filter(id => {
-          const names = Object.values(state.monsterSettings.catalog?.monsters?.[String(id)]?.names || {}).join(' ').toLocaleLowerCase();
-          return String(id).includes(query) || names.includes(query);
-        }).slice(0, 30);
-      };
-      const closeResults = () => {
-        results.hidden = true;
-        input.setAttribute('aria-expanded', 'false');
-      };
-      const chooseMonster = id => {
-        input.value = String(id);
-        if (monster) monster.monster_id = String(id);
-        closeResults();
-        updatePreview();
-        const unchanged = monsterWavesFingerprint() === state.monsterSettings.savedFingerprint;
-        setMonsterEditorStatus(unchanged ? 'monsterCustomSaved' : 'monsterCustomUnsaved', unchanged ? 'saved' : 'unsaved');
-        updateMonsterEditorControls();
-      };
-      const renderResults = () => {
-        results.replaceChildren();
-        const matches = matchingIDs();
-        for (const id of matches) {
-          const option = monsterElement('button', 'monster-custom-picker-option');
-          option.type = 'button';
-          option.setAttribute('role', 'option');
-          option.setAttribute('aria-selected', String(String(id) === monster?.monster_id));
-          option.append(makeMonsterIdentity(id, 'picker-option'));
-          option.addEventListener('mousedown', event => event.preventDefault());
-          option.addEventListener('click', () => chooseMonster(id));
-          results.append(option);
-        }
-        results.hidden = matches.length === 0;
-        input.setAttribute('aria-expanded', String(matches.length > 0));
-      };
-      input.addEventListener('input', event => {
-        event.stopPropagation();
-        const raw = input.value.trim();
-        if ((raw === '' || /^\d+$/.test(raw)) && monster) {
-          monster.monster_id = raw;
-          updatePreview();
-          const unchanged = monsterWavesFingerprint() === state.monsterSettings.savedFingerprint;
-          setMonsterEditorStatus(unchanged ? 'monsterCustomSaved' : 'monsterCustomUnsaved', unchanged ? 'saved' : 'unsaved');
-          updateMonsterEditorControls();
-        }
-        renderResults();
-      });
-      input.addEventListener('keydown', event => {
-        if (event.key === 'Escape') closeResults();
-        if (event.key === 'Enter') {
-          const first = matchingIDs()[0];
-          if (first) {
-            event.preventDefault();
-            chooseMonster(first);
-          }
-        }
-      });
-      input.addEventListener('blur', () => {
-        window.setTimeout(() => {
-          if (!results.contains(document.activeElement)) closeResults();
-          if (!/^\d+$/.test(input.value.trim())) input.value = monster?.monster_id || '';
-        }, 0);
-      });
-      wrapper.classList.add('monster-custom-monster-field');
-      picker.append(input, results);
-      wrapper.append(picker);
-      updatePreview();
-      wrapper.append(preview);
-    } else {
-      wrapper.append(input);
-    }
+    wrapper.append(input);
     return wrapper;
   };
 
@@ -8581,8 +8551,10 @@ function renderMonsterCustomWaves() {
     wave.forEach((monster, monsterIndex) => {
       const row = monsterElement('div', 'monster-custom-row');
       row.append(
-        makeInput(waveIndex, monsterIndex, 'monster_id', 'monsterCustomId', monster.monster_id),
-        makeInput(waveIndex, monsterIndex, 'level', 'monsterCustomLevel', monster.level, { list: 'monster-level-options' }),
+        makeMonsterChoice(monster.monster_id, editor.catalog,
+          { customAction: 'pick-monster', waveIndex, monsterIndex },
+          { customField: 'monster_id', waveIndex, monsterIndex }, disabled),
+        makeInput(waveIndex, monsterIndex, 'level', 'monsterCustomLevel', monster.level),
         makeInput(waveIndex, monsterIndex, 'max_hp', 'monsterCustomMaxHP', monster.max_hp, { min: '0', placeholder: 'monsterCustomNaturalHP' })
       );
       const remove = monsterElement('button', 'btn btn-sm btn-secondary monster-custom-remove', '');
@@ -8639,27 +8611,19 @@ function renderMonsterCustomEditor() {
   const list = monsterElement('div', 'monster-custom-wave-list');
   list.id = 'monster-custom-wave-list';
   card.append(list);
-  const levels = document.createElement('datalist');
-  levels.id = 'monster-level-options';
-  for (const value of editor.catalog?.levels || []) {
-    const option = document.createElement('option'); option.value = String(value); levels.append(option);
-  }
-  card.append(levels);
-
   // Stage selection: the custom battle reports this StageID. Free-form input
   // with suggestions from the catalog; empty keeps the saved stage.
-  const stageRow = monsterElement('div', 'monster-custom-stage-row');
-  stageRow.style.cssText = 'display:flex;gap:10px;align-items:center;margin:10px 0;';
-  const stageLabel = monsterElement('label', 'monster-custom-field-label', t('monsterCustomStage'));
-  stageLabel.setAttribute('for', 'monster-custom-stage');
-  const stageInput = document.createElement('input');
+  const stageRow = monsterElement('details', 'monster-custom-advanced');
+  stageRow.append(monsterElement('summary', '', t('monsterCustomAdvanced')));
+  const stageField = monsterElement('label', 'monster-custom-field');
+  stageField.append(monsterElement('span', '', t('monsterCustomStage')));
+  const stageInput = monsterElement('input', 'form-input');
+  stageInput.setAttribute('list', 'monster-stage-options');
   stageInput.type = 'number';
   stageInput.min = '1';
   stageInput.id = 'monster-custom-stage';
-  stageInput.classList.add('monster-custom-stage-input');
   stageInput.value = editor.customStage || '';
   stageInput.placeholder = t('monsterCustomStageKeep');
-  stageInput.setAttribute('aria-label', t('monsterCustomStage'));
   stageInput.addEventListener('input', () => { editor.customStage = stageInput.value.trim(); });
   const stageOptions = document.createElement('datalist');
   stageOptions.id = 'monster-stage-options';
@@ -8669,7 +8633,8 @@ function renderMonsterCustomEditor() {
     opt.label = option.label;
     stageOptions.append(opt);
   }
-  stageRow.append(stageLabel, stageInput, stageOptions);
+  stageField.append(stageInput);
+  stageRow.append(stageField, monsterElement('p', 'card-subtitle', t('monsterCustomStageHint')), stageOptions);
   card.append(stageRow);
 
   const toolbar = monsterElement('div', 'monster-custom-toolbar');
@@ -9262,13 +9227,30 @@ function setupMonsterSettingsEvents() {
       monsterWavesFingerprint() === state.monsterSettings.savedFingerprint ? 'saved' : 'unsaved');
     updateMonsterEditorControls();
   });
-  root?.addEventListener('click', event => {
+  // A new enemy starts at the level of the last one.
+  const newCustomEnemy = async () => {
+    const editor = state.monsterSettings;
+    const id = await openMonsterPicker(editor.catalog, 0);
+    const level = editor.waves.flat().at(-1)?.level || '95';
+    return id && { monster_id: String(id), level, max_hp: '' };
+  };
+  root?.addEventListener('click', async event => {
     const button = event.target.closest('[data-custom-action]');
     if (!button || button.disabled) return;
     const editor = state.monsterSettings;
     const waveIndex = Number(button.dataset.waveIndex);
     if (button.dataset.customAction === 'remove-wave') editor.waves.splice(waveIndex, 1);
-    if (button.dataset.customAction === 'add-monster' && editor.waves[waveIndex]) editor.waves[waveIndex].push({ monster_id: '', level: '', max_hp: '' });
+    if (button.dataset.customAction === 'add-monster' && editor.waves[waveIndex]) {
+      const enemy = await newCustomEnemy();
+      if (!enemy) return;
+      editor.waves[waveIndex].push(enemy);
+    }
+    if (button.dataset.customAction === 'pick-monster') {
+      const monster = editor.waves[waveIndex]?.[Number(button.dataset.monsterIndex)];
+      const id = monster && await openMonsterPicker(editor.catalog, monster.monster_id);
+      if (!id) return;
+      monster.monster_id = String(id);
+    }
     if (button.dataset.customAction === 'remove-monster' && editor.waves[waveIndex]) editor.waves[waveIndex].splice(Number(button.dataset.monsterIndex), 1);
     renderMonsterCustomEditor();
     setMonsterEditorStatus(monsterWavesFingerprint() === editor.savedFingerprint ? 'monsterCustomSaved' : 'monsterCustomUnsaved',
@@ -9279,7 +9261,9 @@ function setupMonsterSettingsEvents() {
     if (!button || button.disabled) return;
     const editor = state.monsterSettings;
     if (button.id === 'monster-custom-add-wave') {
-      editor.waves.push([]);
+      const enemy = await newCustomEnemy();
+      if (!enemy) return;
+      editor.waves.push([enemy]);
       renderMonsterCustomEditor();
       setMonsterEditorStatus('monsterCustomUnsaved', 'unsaved');
       return;
@@ -9505,7 +9489,8 @@ function syncFireflyEndgameSelectionFromSave() {
         .map((entry) => ({
           monster_id: String(entry?.monster_id ?? entry ?? ''),
           level: String(entry?.level ?? 80),
-          amount: String(entry?.amount ?? 1)
+          amount: String(entry?.amount ?? 1),
+          max_hp: Number(entry?.max_hp) > 0 ? String(entry.max_hp) : ''
         })))
       .filter((wave) => wave.length > 0);
     editor.selections.custom = {
@@ -9774,10 +9759,6 @@ function makeFireflyCustomInput(field, waveIndex, monsterIndex, value, label, ty
   if (type === 'number') {
     input.min = '1';
     input.step = '1';
-  } else {
-    input.inputMode = 'numeric';
-    input.autocomplete = 'off';
-    input.setAttribute('list', 'ff-endgame-monster-options');
   }
   input.value = value == null ? '' : String(value);
   input.dataset.ffCustomField = field;
@@ -9813,6 +9794,7 @@ function renderFireflyCustomEditor(root) {
 
   root.append(monsterElement('p', 'card-subtitle', t(endgameTextKey('CustomDescription'))));
 
+  const pickerCatalog = challengeCatalogFromEndgame(catalog);
   const list = monsterElement('div', 'ff-endgame-custom-waves');
   selection.customWaves.forEach((wave, waveIndex) => {
     const card = monsterElement('article', 'monster-settings-battle');
@@ -9827,9 +9809,14 @@ function renderFireflyCustomEditor(root) {
 
     wave.forEach((monster, monsterIndex) => {
       const row = monsterElement('div', 'ff-endgame-custom-row');
-      row.append(makeFireflyCustomInput('monster_id', waveIndex, monsterIndex, monster.monster_id, t('ffEndgameMonsterId')));
+      row.append(makeMonsterChoice(monster.monster_id, pickerCatalog,
+        { ffCustomAction: 'pick-monster', waveIndex, monsterIndex },
+        { ffCustomField: 'monster_id', waveIndex, monsterIndex }));
       row.append(makeFireflyCustomInput('level', waveIndex, monsterIndex, monster.level, t('ffEndgameMonsterLevel'), 'number'));
       row.append(makeFireflyCustomInput('amount', waveIndex, monsterIndex, monster.amount, t('ffEndgameMonsterAmount'), 'number'));
+      const maxHp = makeFireflyCustomInput('max_hp', waveIndex, monsterIndex, monster.max_hp, t('monsterCustomMaxHP'), 'number');
+      Object.assign(maxHp.querySelector('input'), { min: '0', placeholder: t('monsterCustomNaturalHP') });
+      row.append(maxHp);
       const remove = monsterElement('button', 'btn btn-secondary btn-sm ff-endgame-remove', '');
       remove.innerHTML = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
       remove.type = 'button';
@@ -9907,28 +9894,25 @@ function renderFireflyCustomEditor(root) {
   summary.id = 'ff-endgame-custom-summary';
   root.append(summary);
   refreshFireflyCustomSummary();
-
-  const datalist = document.createElement('datalist');
-  datalist.id = 'ff-endgame-monster-options';
-  for (const [id, info] of Object.entries(catalog.monsters || {})) {
-    const option = document.createElement('option');
-    option.value = id;
-    option.label = fireflyLocalizedText(info.name) || `Monster ${id}`;
-    datalist.append(option);
-  }
-  root.append(datalist);
 }
 
-function handleFireflyCustomAction(button) {
+async function handleFireflyCustomAction(button) {
   const selection = fireflyEndgameSelection('custom');
   const waveIndex = Number(button.dataset.waveIndex);
   const monsterIndex = Number(button.dataset.monsterIndex);
   const action = button.dataset.ffCustomAction;
-  if (action === 'add-wave') selection.customWaves.push([{ monster_id: '', level: '80', amount: '1' }]);
-  if (action === 'remove-wave') selection.customWaves.splice(waveIndex, 1);
-  if (action === 'add-monster' && selection.customWaves[waveIndex]) {
-    selection.customWaves[waveIndex].push({ monster_id: '', level: '80', amount: '1' });
+  const wave = selection.customWaves[waveIndex];
+  const current = action === 'pick-monster' ? wave?.[monsterIndex] : null;
+  let picked = null;
+  if (['add-wave', 'add-monster', 'pick-monster'].includes(action)) {
+    picked = await openMonsterPicker(challengeCatalogFromEndgame(state.fireflyEndgame.catalog), current?.monster_id);
+    if (!picked) return;
   }
+  const enemy = { monster_id: String(picked), level: selection.customWaves.flat().at(-1)?.level || '80', amount: '1' };
+  if (action === 'add-wave') selection.customWaves.push([enemy]);
+  if (current) current.monster_id = String(picked);
+  if (action === 'remove-wave') selection.customWaves.splice(waveIndex, 1);
+  if (action === 'add-monster' && wave) wave.push(enemy);
   if (action === 'remove-monster' && selection.customWaves[waveIndex]) {
     selection.customWaves[waveIndex].splice(monsterIndex, 1);
   }
@@ -12026,7 +12010,10 @@ function setupEvents() {
       try {
         const result = outgoingFreesr(JSON.parse(text));
         added = result.added;
-        if (added) text = JSON.stringify(result.freesr, null, 2);
+        // The file is copied straight into the server's folder, so it needs the
+        // same complete fields as a sync.
+        const file = state.serverMode === 'robin' ? { ...result.freesr, ...buildRobinPayload(result.freesr) } : result.freesr;
+        if (file !== result.freesr || added) text = JSON.stringify(file, null, 2);
       } catch {
         // Unfinished edits are downloaded as typed.
       }
@@ -12925,7 +12912,7 @@ function battleReportSheet(report) {
       </div>
       <strong>${escapeHtml(el.badgeAnalystStatus?.textContent || '')}</strong>
     </header>`;
-  document.querySelectorAll('#tab-damage-analyst > :is(.analyst-metrics, .analyst-share-panel, .analyst-chars, #analyst-enemies-card)').forEach(section => {
+  document.querySelectorAll('#tab-damage-analyst > :is(.analyst-metrics, .analyst-share-panel, .analyst-chars)').forEach(section => {
     if (section.style.display !== 'none') sheet.append(section.cloneNode(true));
   });
   sheet.querySelector('#analyst-battle-meta')?.remove();

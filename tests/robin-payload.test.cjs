@@ -163,8 +163,9 @@ test('every number is a non-negative integer', async () => {
   assert.equal(avatar.sp_value, 70);
   assert.equal(avatar.sp_max, 140);
   assert.equal('enhanced_id' in avatar, false);
-  // Optional sp fields stay absent when the save never had them.
-  assert.equal('sp_value' in payload.avatars['1502'], false);
+  // ppSR has no default for these: one character without them fails the save.
+  assert.equal(payload.avatars['1502'].sp_value, 70);
+  assert.equal(payload.avatars['1502'].sp_max, 140);
   assert.deepEqual(payload.relics[0].sub_affixes, [{ sub_affix_id: 5, count: 2, step: 1 }]);
 });
 
@@ -210,4 +211,12 @@ test('classifyRobinReply tells RobinSR replies from other servers', async () => 
   assert.equal(classifyRobinReply(null), 'unknown');
   assert.equal(classifyRobinReply({}), 'unknown');
   assert.equal(classifyRobinReply('OK'), 'unknown');
+});
+
+test('two of the same monster keep their own HP', async () => {
+  const { buildRobinPayload } = await load();
+  const waves = buildRobinPayload({ battle_config: { battle_type: 'DEFAULT', monsters: [
+    [{ monster_id: 1004010, level: 95, amount: 1, max_hp: 500 }, { monster_id: 1004010, level: 95, amount: 2, max_hp: 900 }, { monster_id: 1002030, level: 95, max_hp: 0 }]
+  ] } }).battle_config.monsters;
+  assert.deepEqual(waves[0].map((monster) => monster.max_hp), [500, 900, 900, undefined]);
 });

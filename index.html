@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.71">
+  <link rel="stylesheet" href="css/styles.css?v=2.72">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1960,9 +1960,17 @@
   </dialog>
 
   <!-- Toast Notification Container -->
-  <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
+  <div class="toast-container" id="toast-container" role="status" aria-live="polite">
+    <div class="toast info update-notice" id="update-notice" hidden>
+      <span class="toast-message" data-i18n="updateNotice">A new version of this site is out. Refresh to use it.</span>
+      <span class="update-notice-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-update-reload" data-i18n="btnUpdateReload">Refresh</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-update-later" data-i18n="btnUpdateLater">Later</button>
+      </span>
+    </div>
+  </div>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.02"></script>
+  <script type="module" src="js/app.js?v=4.03"></script>
 </body>
 </html>

@@ -242,7 +242,9 @@ function normalizeMonsterWaves(value) {
           return {
             monster_id: monsterId,
             level: Math.max(1, num(raw.level, 1) || 1),
-            amount: Math.max(1, num(raw.amount, 1) || 1)
+            amount: Math.max(1, num(raw.amount, 1) || 1),
+            // Left out unless set: the server then uses the monster's own HP.
+            ...(num(raw.max_hp) > 0 ? { max_hp: num(raw.max_hp) } : {})
           };
         })
         .filter(Boolean);
