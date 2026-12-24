@@ -15,3 +15,21 @@ test('the character editor has every energy control app.js reads', () => {
     assert.ok(app.includes(`getElementById('${id}')`), `app.js does not read ${id}`);
   }
 });
+
+test('a character without energy values starts half full on every push-only server', async () => {
+  const { pathToFileURL } = require('node:url');
+  const load = name => import(pathToFileURL(path.join(__dirname, '../js', name)).href);
+  const { buildSyncPayload } = await load('firefly.js');
+  const { buildRobinPayload } = await load('robin.js');
+  const avatar = (id, energy) => ({ avatar_id: id, level: 80, promotion: 6, data: { rank: 0, skills: {} }, ...energy });
+  const save = {
+    avatars: { 1001: avatar(1001, {}), 1002: avatar(1002, { sp_max: 200 }), 1003: avatar(1003, { sp_max: 140, sp_value: 0 }) },
+    lightcones: [], relics: []
+  };
+
+  for (const { avatars } of [buildSyncPayload(save), buildRobinPayload(save)]) {
+    assert.deepEqual([avatars[1001].sp_value, avatars[1001].sp_max], [70, 140]);
+    assert.deepEqual([avatars[1002].sp_value, avatars[1002].sp_max], [100, 200]);
+    assert.equal(avatars[1003].sp_value, 0, 'an energy the user set stays');
+  }
+});

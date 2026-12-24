@@ -12,16 +12,16 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.76';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.77';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
-import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
+import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=6';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=13';
 import { watchForUpdate } from './update-check.js?v=1';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=12';
-import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
+import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=13';
+import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=4';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -3297,22 +3297,25 @@ async function loadAvatars() {
   renderAvatarsGrid();
 }
 
+// The characters that can be edited: favorites first, then the newest.
+function rosterAvatars() {
+  // FireflyGo only ever loads the characters present in freesr-data.json, so
+  // the roster must not advertise characters the server cannot spawn.
+  const owned = modeCapabilities().ownedAvatarsOnly ? state.fullFreesrData?.avatars || {} : null;
+  const favorites = readFavorites();
+  return state.avatarsList
+    .filter(item => !owned || owned[item.avatar_id])
+    .sort((a, b) => (favorites.has(b.avatar_id) - favorites.has(a.avatar_id)) || (b.avatar_id - a.avatar_id));
+}
+
 function renderAvatarsGrid() {
   const searchTerm = el.avatarSearch.value.trim().toLowerCase();
   const rarityFilter = el.avatarFilterRarity.value;
   const elementFilter = el.avatarFilterElement.value;
   const pathFilter = el.avatarFilterPath ? el.avatarFilterPath.value : 'all';
 
-  // FireflyGo only ever loads the characters present in freesr-data.json, so
-  // the roster must not advertise characters the server cannot spawn.
-  const ownedOnly = modeCapabilities().ownedAvatarsOnly;
-  const ownedIds = ownedOnly
-    ? new Set(Object.keys(state.fullFreesrData?.avatars || {}).map(id => parseInt(id, 10)))
-    : null;
-
   const favorites = readFavorites();
-  const filtered = state.avatarsList.filter(item => {
-    if (ownedIds && !ownedIds.has(item.avatar_id)) return false;
+  const filtered = rosterAvatars().filter(item => {
     const meta = getAvatarInfo(item.avatar_id);
     const matchesSearch = avatarMatches(item.avatar_id, searchTerm);
     const matchesRarity = rarityFilter === 'all' || String(meta.rarity) === rarityFilter;
@@ -3323,9 +3326,6 @@ function renderAvatarsGrid() {
     const matchesFavorite = !favoritesOnly || favorites.has(item.avatar_id);
     return matchesSearch && matchesRarity && matchesElement && matchesPath && matchesFavorite;
   });
-
-  // Favorites lead the list; within each group the newest characters come first.
-  filtered.sort((a, b) => (favorites.has(b.avatar_id) - favorites.has(a.avatar_id)) || (b.avatar_id - a.avatar_id));
 
   const builds = snapshotBuilds();
   const pending = pendingAvatarIds(builds);
@@ -4422,27 +4422,62 @@ function formatSkillDesc(descTemplate, paramsArray, level) {
   return formatted.replace(/\n/g, '<br>');
 }
 
-// Render Character Switcher Bar at the top of modal
+// The strip of faces above the editor: another character is one tap away.
 function renderModalSwitcher(currentAvatarId) {
-  if (!el.modalCharSwitcher) return;
-  el.modalCharSwitcher.innerHTML = '';
+  const strip = el.modalCharSwitcher;
+  const roster = rosterAvatars();
+  // Rebuilt only when its content changes, so it keeps its scroll and focus.
+  const key = `${getCurrentLanguage()}:${roster.map(av => av.avatar_id)}`;
+  if (strip.dataset.key !== key) {
+    strip.dataset.key = key;
+    strip.innerHTML = roster.map(({ avatar_id: id }) => {
+      const { name } = getAvatarInfo(id);
+      return `<button type="button" class="modal-char-switcher-item" data-avatar-id="${id}" title="${name}" aria-label="${name}"><img src="${getAvatarIconSrc(id)}" onerror="handleAvatarImgError(this, ${id})" alt="" loading="lazy"></button>`;
+    }).join('');
+  }
+  for (const item of strip.children) {
+    const active = Number(item.dataset.avatarId) === currentAvatarId;
+    item.classList.toggle('active', active);
+    item.setAttribute('aria-pressed', active);
+    // One tab stop for the whole strip; the arrow keys move inside it.
+    item.tabIndex = active ? 0 : -1;
+  }
+}
 
-  const sorted = [...state.avatarsList].sort((a, b) => b.avatar_id - a.avatar_id);
-  sorted.forEach(av => {
-    const meta = getAvatarInfo(av.avatar_id);
-    const item = document.createElement('div');
-    item.className = `modal-char-switcher-item ${av.avatar_id === currentAvatarId ? 'active' : ''}`;
-    item.title = `${meta.name} (ID: ${av.avatar_id})`;
-    item.innerHTML = `
-      <img src="${getAvatarIconSrc(av.avatar_id)}"
-           onerror="handleAvatarImgError(this, ${av.avatar_id})"
-           alt="${meta.name}">
-    `;
-    item.addEventListener('click', () => {
-      openAvatarDetailModal(av);
-    });
-    el.modalCharSwitcher.appendChild(item);
-  });
+function centerModalSwitcher() {
+  const strip = el.modalCharSwitcher;
+  const active = strip.querySelector('.active');
+  if (active) strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+}
+
+// Everything a save reads from the editor, to tell whether it was edited.
+function avatarFormState() {
+  const { avatar_id, rank, enhanced } = state.selectedAvatarDetail;
+  const fields = [
+    el.modalCharLevel, el.modalCharPromotion, el.rangeCharEnergy, el.modalLcId, el.modalLcLevel,
+    ...Object.keys(SKILL_LEVEL_ROWS).map(key => el[`rangeSkill${key}`]),
+    ...extraSkillRows().map(row => row.querySelector('input')),
+    el.checkTraceTechnique, el.checkTraceA2, el.checkTraceA4, el.checkTraceA6, el.checkTraceStats
+  ];
+  return JSON.stringify([avatar_id, rank ?? 6, enhanced, selectedLcRank,
+    fields.map(field => field?.type === 'checkbox' ? field.checked : field?.value)]);
+}
+let savedAvatarForm = '';
+
+// Opens another character from the strip on the same tab, at the same scroll.
+// Edits are saved first: one tap on a face must not throw them away.
+function switchAvatarDetail(avatarId) {
+  const next = state.avatarsList.find(av => av.avatar_id === avatarId);
+  if (!next || avatarId === state.selectedAvatarDetail?.avatar_id) return;
+  // The save reads the form before it first waits, so the next character can open now.
+  if (avatarFormState() !== savedAvatarForm) saveAvatarDetails(false);
+
+  const page = el.modalAvatarDetail.querySelector('.modal-content');
+  const scroll = page.scrollTop;
+  const tab = document.querySelector('.modal-subtab-btn.active')?.dataset.modaltab;
+  openAvatarDetailModal(next);
+  if (tab) switchModalSubtab(tab);
+  page.scrollTop = scroll;
 }
 
 // Combat stats from the equipped relics. The overview and the build card share
@@ -5508,7 +5543,7 @@ async function quickSetAllAvatarsE0S1() {
         av.promotion = 6;
         av.data = av.data || {};
         av.data.rank = 0;
-        if (!av.sp_value) av.sp_value = 70;
+        av.sp_value ??= Math.floor((av.sp_max || 140) * 0.5);
       }
       // Points added to the game later are filled in without touching levels already set.
       maxAvatarSkills(state.fullFreesrData.avatars[aid].data, aid, avatarPath(aid), { keepExisting: true });
@@ -5902,7 +5937,6 @@ function openAvatarDetailModal(avatarItem) {
     <span class="avatar-badge-rarity rarity-${meta.rarity}" style="position: static;">★ ${meta.rarity}</span>
   `;
 
-  // Render character switcher strip (Neonteam style)
   renderModalSwitcher(aid);
 
   // Default to Overview sub-tab
@@ -5970,7 +6004,11 @@ function openAvatarDetailModal(avatarItem) {
 
   const wasOpen = el.modalAvatarDetail.classList.contains('active');
   el.modalAvatarDetail.classList.add('active');
-  if (!wasOpen) wipeAvatarDetail(aid);
+  savedAvatarForm = avatarFormState();
+  if (!wasOpen) {
+    centerModalSwitcher();
+    wipeAvatarDetail(aid);
+  }
 }
 
 const motionOn = () => document.documentElement.dataset.motion === 'on';
@@ -6394,6 +6432,7 @@ async function saveAvatarDetails(closeModal = true) {
     state.fullFreesrData.lightcones[existingLcIndex].equip_avatar = null;
   }
 
+  savedAvatarForm = avatarFormState();
   renderAvatarsGrid();
   loadEquipment();
   if (closeModal) closeAvatarDetailModal();
@@ -7083,7 +7122,7 @@ async function quickUnlockAllAvatars() {
         av.promotion = 6;
         av.data = av.data || {};
         av.data.rank = 6;
-        if (!av.sp_value) av.sp_value = 70;
+        av.sp_value ??= Math.floor((av.sp_max || 140) * 0.5);
       }
       maxAvatarSkills(state.fullFreesrData.avatars[aid].data, aid, avatarPath(aid), { keepExisting: true });
     });
@@ -11790,6 +11829,16 @@ function setupEvents() {
   el.btnCloseAvatarModal.addEventListener('click', closeAvatarDetailModal);
   document.getElementById('btn-modal-cancel-avatar')?.addEventListener('click', closeAvatarDetailModal);
   el.btnModalSaveAvatar.addEventListener('click', () => saveAvatarDetails(true));
+  el.modalCharSwitcher.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-avatar-id]');
+    if (item) switchAvatarDetail(Number(item.dataset.avatarId));
+  });
+  el.modalCharSwitcher.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: 'previousElementSibling', ArrowRight: 'nextElementSibling' }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    document.activeElement[step]?.focus();
+  });
   el.btnModalMaxSkills.addEventListener('click', maxSkillsForAvatar);
   el.rangeCharEnergy.addEventListener('input', () => setCharEnergy(el.rangeCharEnergy.value));
   el.btnModalEnergy50.addEventListener('click', () => setCharEnergyRatio(0.5));
