@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.86">
+  <link rel="stylesheet" href="css/styles.css?v=2.87">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1440,6 +1440,17 @@
               </div>
               <div class="skill-desc" id="skill-desc-ultra"></div>
             </li>
+            <li class="skill-entry skill-entry-plain energy-entry">
+              <div class="skill-head">
+                <span class="skill-title" data-i18n="modalEnergyTitle">Ultimate Energy</span>
+              </div>
+              <output class="energy-value" id="val-char-energy" for="range-char-energy">70 / 140 (50%)</output>
+              <div class="energy-controls">
+                <input type="range" min="0" max="140" value="70" id="range-char-energy" class="energy-range" data-i18n-aria-label="modalEnergyTitle" aria-label="Ultimate Energy">
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-energy-50" data-i18n="modalEnergy50">Set 50%</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-energy-100" data-i18n="modalEnergy100">Full 100%</button>
+              </div>
+            </li>
             <li class="skill-entry">
               <span class="skill-art"><img id="skill-icon-talent" src="data:," alt="" hidden></span>
               <div class="skill-head">
@@ -1985,6 +1996,6 @@
   </div>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.21"></script>
+  <script type="module" src="js/app.js?v=4.22"></script>
 </body>
 </html>

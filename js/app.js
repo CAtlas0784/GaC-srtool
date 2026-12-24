@@ -395,6 +395,11 @@ const el = {
   skillRealNameTalent: document.getElementById('skill-real-name-talent'),
   skillDescTalent: document.getElementById('skill-desc-talent'),
 
+  rangeCharEnergy: document.getElementById('range-char-energy'),
+  valCharEnergy: document.getElementById('val-char-energy'),
+  btnModalEnergy50: document.getElementById('btn-modal-energy-50'),
+  btnModalEnergy100: document.getElementById('btn-modal-energy-100'),
+
   checkTraceTechnique: document.getElementById('check-trace-technique'),
   skillIconTechnique: document.getElementById('skill-icon-technique'),
   skillRealNameTechnique: document.getElementById('skill-real-name-technique'),
@@ -5918,6 +5923,10 @@ function openAvatarDetailModal(avatarItem) {
   }
   renderExtraSkillRows(aid, Object.fromEntries(Object.entries(skills).map(([point, level]) => [point.slice(-3), level])));
 
+  // Ultimate Energy: what the save holds, or half full for a new character
+  const maxEnergy = Number(av?.sp_max) || 140;
+  setCharEnergy(av?.sp_value ?? Math.floor(maxEnergy * 0.5), maxEnergy);
+
   // Traces & Technique
   if (el.checkTraceTechnique) {
     // On means the save lists the buffs; a character not saved yet starts on.
@@ -6209,6 +6218,18 @@ function maxSkillsForAvatar() {
   showToast(t('toastAllSkillsMaxed'), 'info');
 }
 
+// Ultimate Energy the character starts a battle with (sp_value of sp_max).
+function setCharEnergy(value, max = Number(el.rangeCharEnergy.max)) {
+  el.rangeCharEnergy.max = max;
+  el.rangeCharEnergy.value = value;
+  const current = Number(el.rangeCharEnergy.value);
+  el.valCharEnergy.textContent = `${current} / ${max} (${Math.round((current / max) * 100)}%)`;
+}
+
+function setCharEnergyRatio(ratio) {
+  setCharEnergy(Math.floor(Number(el.rangeCharEnergy.max) * ratio));
+}
+
 // Max All Build For Current Avatar (Lv.80, Prom 6, E6, Max Skills, Max Traces, 100% Energy, LC Lv.80 S5)
 async function maxAllBuildForCurrentAvatar() {
   if (!state.selectedAvatarDetail) return;
@@ -6226,11 +6247,7 @@ async function maxAllBuildForCurrentAvatar() {
   maxSkillsForAvatar();
 
   // Energy (Default 50% standard starting energy)
-  if (el.rangeCharEnergy && el.valCharEnergy) {
-    const half = Math.floor(parseInt(el.rangeCharEnergy.max, 10) * 0.5);
-    el.rangeCharEnergy.value = half;
-    el.valCharEnergy.textContent = `${half}/${el.rangeCharEnergy.max}`;
-  }
+  setCharEnergyRatio(0.5);
 
   // Lightcone
   if (el.modalLcLevel) el.modalLcLevel.value = 80;
@@ -6259,9 +6276,8 @@ async function saveAvatarDetails(closeModal = true) {
     target.rank = rank;
   }
 
-  const maxSp = parseInt(el.rangeCharEnergy?.max, 10) || 140;
-  const defaultSp = Math.floor(maxSp * 0.5);
-  const currentSp = el.rangeCharEnergy ? parseInt(el.rangeCharEnergy.value, 10) : defaultSp;
+  const maxSp = Number(el.rangeCharEnergy.max);
+  const currentSp = Number(el.rangeCharEnergy.value);
 
   if (!state.fullFreesrData) {
     state.fullFreesrData = { avatars: {}, lightcones: [], relics: [] };
@@ -6415,11 +6431,7 @@ async function applyE6S5Build() {
   maxSkillsForAvatar();
 
   // Energy: 50% standard
-  if (el.rangeCharEnergy && el.valCharEnergy) {
-    const half = Math.floor(parseInt(el.rangeCharEnergy.max, 10) * 0.5);
-    el.rangeCharEnergy.value = half;
-    el.valCharEnergy.textContent = `${half}/${el.rangeCharEnergy.max}`;
-  }
+  setCharEnergyRatio(0.5);
 
   // Light Cone: Equip true Signature LC Lv 80, S5
   const sigLcId = SIGNATURE_LIGHTCONES[aid] || 21001;
@@ -6452,11 +6464,7 @@ async function applyE0S1Build() {
   maxSkillsForAvatar();
 
   // Energy: 50% standard
-  if (el.rangeCharEnergy && el.valCharEnergy) {
-    const half = Math.floor(parseInt(el.rangeCharEnergy.max, 10) * 0.5);
-    el.rangeCharEnergy.value = half;
-    el.valCharEnergy.textContent = `${half}/${el.rangeCharEnergy.max}`;
-  }
+  setCharEnergyRatio(0.5);
 
   // Light Cone: Equip true Signature LC Lv 80, S1
   const sigLcId = SIGNATURE_LIGHTCONES[aid] || 21001;
@@ -11783,6 +11791,9 @@ function setupEvents() {
   document.getElementById('btn-modal-cancel-avatar')?.addEventListener('click', closeAvatarDetailModal);
   el.btnModalSaveAvatar.addEventListener('click', () => saveAvatarDetails(true));
   el.btnModalMaxSkills.addEventListener('click', maxSkillsForAvatar);
+  el.rangeCharEnergy.addEventListener('input', () => setCharEnergy(el.rangeCharEnergy.value));
+  el.btnModalEnergy50.addEventListener('click', () => setCharEnergyRatio(0.5));
+  el.btnModalEnergy100.addEventListener('click', () => setCharEnergyRatio(1));
     document.getElementById('btn-modal-nova-flare')?.addEventListener('click', toggleNovaFlare);
 
   // E6S5 and E0S1 Preset Buttons
