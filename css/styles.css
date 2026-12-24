@@ -7063,3 +7063,39 @@ button.guide-pick:focus-visible { outline: 2px solid var(--ink); outline-offset:
 .monster-picker-name { overflow-wrap: anywhere; }
 .monster-picker-empty { grid-column: 1 / -1; margin: 1.5rem 0 0; color: var(--ink-2); text-align: center; }
 .monster-picker-grid > .btn { grid-column: 1 / -1; justify-self: center; }
+
+/* Animations, switched on in Settings. Only opacity and movement are animated,
+   which the browser can do without laying the page out again, and nothing takes
+   longer than a quarter of a second from the click. */
+html[data-motion="on"] {
+  --motion-in: 170ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --motion-press: 110ms ease-out;
+}
+@keyframes motion-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes motion-pop { from { opacity: 0; scale: 0.95; } }
+@keyframes motion-fade { from { opacity: 0; } }
+
+/* Pages: the blocks follow each other in. */
+html[data-motion="on"] .tab-content { animation: none; }
+html[data-motion="on"] .tab-content.active > * { animation: motion-rise var(--motion-in); }
+html[data-motion="on"] .tab-content.active > :nth-child(2) { animation-delay: 25ms; }
+html[data-motion="on"] .tab-content.active > :nth-child(3) { animation-delay: 50ms; }
+html[data-motion="on"] .tab-content.active > :nth-child(n + 4) { animation-delay: 75ms; }
+
+/* Windows and what is inside them. */
+html[data-motion="on"] .modal-overlay.active { animation: motion-fade 120ms ease-out; }
+html[data-motion="on"] .modal-overlay.active > .modal-content,
+html[data-motion="on"] dialog[open] { animation: motion-pop var(--motion-in); }
+html[data-motion="on"] #modal-avatar-detail.active > .modal-content { animation: motion-rise var(--motion-in); }
+html[data-motion="on"] dialog[open]::backdrop { animation: motion-fade 120ms ease-out; }
+html[data-motion="on"] .modal-subtab-content,
+html[data-motion="on"] details[open] > :not(summary) { animation: motion-rise var(--motion-in); }
+
+/* Things to press: lift under the pointer, sink when pressed. */
+html[data-motion="on"] :is(.btn, .tab-btn, .element-chip, .planner-entry, .monster-picker-tile, .monster-picker-mode, .monster-choice-button, .monster-settings-stage-card, .monster-settings-group-card) {
+  transition: translate var(--motion-press), scale var(--motion-press), background-color 120ms, border-color 120ms, color 120ms;
+}
+@media (hover: hover) {
+  html[data-motion="on"] :is(.planner-entry, .monster-picker-tile, .monster-settings-stage-card, .monster-settings-group-card):hover { translate: 0 -3px; }
+}
+html[data-motion="on"] :is(.btn, .tab-btn, .element-chip, .planner-entry, .monster-picker-tile, .monster-picker-mode, .monster-choice-button, .monster-settings-stage-card, .monster-settings-group-card):active:not(:disabled) { scale: 0.97; }

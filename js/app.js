@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.35';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.40';
-import { initializeItemCatalog } from './item-catalog.js?v=24';
-import { initializeUnstuck } from './unstuck.js?v=16';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.36';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.41';
+import { initializeItemCatalog } from './item-catalog.js?v=25';
+import { initializeUnstuck } from './unstuck.js?v=17';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats } from './relic-roller.js?v=1';
@@ -10,7 +10,7 @@ import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.73';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.74';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
@@ -1580,6 +1580,18 @@ function renderAppVersion() {
   const build = appVersion.commit || `app ${new URL(import.meta.url).searchParams.get('v')}`;
   button.textContent = t('appVersion', { version: appVersion.version, build });
   button.hidden = false;
+}
+
+// Extra motion is opt-in: styles.css only plays it under html[data-motion="on"].
+function initMotionSetting() {
+  const apply = on => { document.documentElement.dataset.motion = on ? 'on' : 'off'; };
+  const toggle = document.getElementById('setting-motion');
+  toggle.checked = localStorage.getItem('gac_srtool_motion') === 'on';
+  apply(toggle.checked);
+  toggle.addEventListener('change', () => {
+    localStorage.setItem('gac_srtool_motion', toggle.checked ? 'on' : 'off');
+    apply(toggle.checked);
+  });
 }
 
 async function readLiveVersion() {
@@ -13203,6 +13215,7 @@ async function init() {
   setupDamageAnalystEvents();
   setupGMConsoleEvents();
   applyTranslations();
+  initMotionSetting();
   initAppVersion();
   renderLineup(state.statusData?.lineups || DEFAULT_LINEUP);
   renderAvatarsGrid();

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.72">
+  <link rel="stylesheet" href="css/styles.css?v=2.73">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1141,6 +1141,18 @@
                   <span class="slider"></span>
                 </label>
               </div>
+
+              <!-- Motion: off by default, it can stutter on slow machines -->
+              <div class="settings-row">
+                <div>
+                  <div class="settings-row-title" data-i18n="lblMotion">Animations</div>
+                  <div class="settings-row-desc" data-i18n="descMotion">Move pages, windows and cards when you use them. Leave this off if the site stutters.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="setting-motion" data-i18n-aria-label="lblMotion">
+                  <span class="slider"></span>
+                </label>
+              </div>
             </div>
           </div>
           <!-- Card 3: Showcase Card Display Settings -->
@@ -1971,6 +1983,6 @@
   </div>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.03"></script>
+  <script type="module" src="js/app.js?v=4.04"></script>
 </body>
 </html>
