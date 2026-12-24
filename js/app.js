@@ -6014,7 +6014,7 @@ async function saveAvatarDetails(closeModal = true) {
     "2": skillVal,
     "3": ultraVal,
     "4": talentVal,
-    "5": techVal,
+    "5": 1,
     "6": a2Val,
     "7": a4Val,
     "8": a6Val,
