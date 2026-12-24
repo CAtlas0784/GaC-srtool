@@ -1,5 +1,5 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.33';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.34';
 import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.39';
 import { initializeItemCatalog } from './item-catalog.js?v=23';
 import { initializeUnstuck } from './unstuck.js?v=15';
@@ -2927,7 +2927,7 @@ function renderPickerGrid() {
   const sortedAvatars = [...state.avatarsList].sort((a, b) => b.avatar_id - a.avatar_id);
   sortedAvatars.forEach(item => {
     const meta = getAvatarInfo(item.avatar_id);
-    if (search && !meta.name.toLowerCase().includes(search) && !String(item.avatar_id).includes(search)) {
+    if (search && !avatarMatches(item.avatar_id, search)) {
       return;
     }
 
@@ -3108,7 +3108,7 @@ function renderAvatarAssignGrid() {
 
   sortedAvatars.forEach(item => {
     const meta = getAvatarInfo(item.avatar_id);
-    if (search && !meta.name.toLowerCase().includes(search) && !String(item.avatar_id).includes(search)) {
+    if (search && !avatarMatches(item.avatar_id, search)) {
       return;
     }
     visible += 1;
@@ -3277,7 +3277,7 @@ function renderAvatarsGrid() {
   const filtered = state.avatarsList.filter(item => {
     if (ownedIds && !ownedIds.has(item.avatar_id)) return false;
     const meta = getAvatarInfo(item.avatar_id);
-    const matchesSearch = meta.name.toLowerCase().includes(searchTerm) || String(item.avatar_id).includes(searchTerm);
+    const matchesSearch = avatarMatches(item.avatar_id, searchTerm);
     const matchesRarity = rarityFilter === 'all' || String(meta.rarity) === rarityFilter;
     const elemCanonical = normalizeElement(meta.rawElement || meta.element);
     const matchesElement = elementFilter === 'all' || elemCanonical === normalizeElement(elementFilter);

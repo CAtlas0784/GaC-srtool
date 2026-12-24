@@ -49,6 +49,15 @@ const TRAILBLAZER_DEFAULT_NAMES = {
   pt: 'O Desbravador'
 };
 
+/**
+ * True when a lowercase search text is part of the character's ID or of its
+ * name in any language, so "dahlia" also finds her while the page is in Thai.
+ */
+export function avatarMatches(avatarId, search) {
+  const names = Object.values((AVATAR_METADATA[avatarId] || CW_ROLE_METADATA[avatarId])?.names || {});
+  return [String(avatarId), getAvatarInfo(avatarId).name, ...names].some((name) => name.toLowerCase().includes(search));
+}
+
 export function getAvatarInfo(avatarId, langOverride = null) {
   const lang = langOverride || getCurrentLanguage();
   const meta = AVATAR_METADATA[avatarId] || CW_ROLE_METADATA[avatarId];
