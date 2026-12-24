@@ -10,7 +10,7 @@ import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.69';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.70';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
@@ -36,7 +36,7 @@ import {
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
 } from './endgame.js?v=4';
-import { repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=2';
+import { isAttackTechnique, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=3';
 import {
   ENDGAME_CATALOG_PATH,
   ENDGAME_PLACEMENTS_URL,
@@ -5655,8 +5655,12 @@ function openAvatarDetailModal(avatarItem) {
     // On means the save lists the buffs; a character not saved yet starts on.
     const usable = techniqueBuffIds(aid).length > 0;
     el.checkTraceTechnique.disabled = !usable;
-    el.checkTraceTechnique.title = usable ? '' : t('titleNoBattleTechnique');
-    el.checkTraceTechnique.checked = usable && (!av || av.techniques?.length > 0);
+    el.checkTraceTechnique.checked = usable && (av ? av.techniques?.length > 0 : !isAttackTechnique(aid));
+    const note = document.getElementById('technique-note');
+    const noteKey = !usable ? 'noteNoBattleTechnique' : isAttackTechnique(aid) ? 'noteAttackTechnique' : '';
+    note.hidden = !noteKey;
+    note.dataset.i18n = noteKey || 'noteNoBattleTechnique';
+    note.textContent = noteKey ? t(noteKey) : '';
   }
   if (el.checkTraceA2) {
     el.checkTraceA2.checked = (anchorSkills['6'] ?? skills[`${aid}101`] ?? 1) > 0;
@@ -5885,7 +5889,9 @@ async function setAvatarRank(avatarId, rank) {
 // Max Skills & Traces for character
 function maxSkillsForAvatar() {
   for (const [key, { max }] of Object.entries(SKILL_LEVEL_ROWS)) setSkillLevel(key, max);
-  if (el.checkTraceTechnique) el.checkTraceTechnique.checked = true;
+  // A preset leaves an attack technique as it is: that one is the player's call.
+  const presetId = state.selectedAvatarDetail?.avatar_id;
+  if (el.checkTraceTechnique && !el.checkTraceTechnique.disabled && !isAttackTechnique(presetId)) el.checkTraceTechnique.checked = true;
   if (el.checkTraceA2) el.checkTraceA2.checked = true;
   if (el.checkTraceA4) el.checkTraceA4.checked = true;
   if (el.checkTraceA6) el.checkTraceA6.checked = true;
@@ -6980,7 +6986,8 @@ async function maxAllAvatars({ englishOnly = false } = {}) {
 
 // Turns every saved character's technique on, so battles start with it.
 async function enableAllTechniques() {
-  const avatars = Object.entries(state.fullFreesrData?.avatars || {});
+  const avatars = Object.entries(state.fullFreesrData?.avatars || {})
+    .filter(([aid]) => techniqueBuffIds(aid).length && !isAttackTechnique(aid));
   if (!avatars.length || !confirm(t('confirmAllTechniques', { count: avatars.length }))) return;
   for (const [aid, av] of avatars) av.techniques = techniquesFor(av, aid, true);
   if (canPushFreesr()) {

@@ -1,10 +1,14 @@
 // A server only applies a technique in battle when the save lists its maze
 // buffs under `techniques`.
-import { TECHNIQUE_BUFFS } from './technique-table.js?v=1';
+import { ATTACK_TECHNIQUE_BUFFS, TECHNIQUE_BUFFS } from './technique-table.js?v=2';
+
+/** In the game this buff only comes from starting the battle with the technique. */
+export const isAttackTechnique = (avatarId) => Number(avatarId) in ATTACK_TECHNIQUE_BUFFS;
 
 /** The buffs a character's technique gives a battle; none for an unknown one. */
 export function techniqueBuffIds(avatarId) {
-  return [...(TECHNIQUE_BUFFS[Number(avatarId)] || [])];
+  const id = Number(avatarId);
+  return [...(ATTACK_TECHNIQUE_BUFFS[id] || TECHNIQUE_BUFFS[id] || [])];
 }
 
 /** The list to save. The game table wins; an unknown character keeps its own. */
@@ -27,7 +31,7 @@ export function repairTechniques(freesr) {
   let repaired = 0;
   for (const [key, avatar] of Object.entries(freesr?.avatars || {})) {
     const id = Number(key);
-    const table = TECHNIQUE_BUFFS[id];
+    const table = TECHNIQUE_BUFFS[id] && techniqueBuffIds(id);
     const saved = (avatar.techniques || []).join();
     const wrong = table && saved === guessed(id) && saved !== table.join();
     avatars[key] = wrong ? { ...avatar, techniques: [...table] } : avatar;
