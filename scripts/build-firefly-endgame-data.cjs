@@ -10,7 +10,7 @@
 // Usage: node scripts/build-firefly-endgame-data.cjs [cacheDir]
 const fs = require('node:fs');
 const path = require('node:path');
-const { addNanokaSeasons } = require('./lib/nanoka-endgame.cjs');
+const { addNanokaSeasons, describe, fillPeakBuffOptions } = require('./lib/nanoka-endgame.cjs');
 
 const root = path.resolve(__dirname, '..');
 const cacheDir = process.argv[2] || path.join(require('node:os').tmpdir(), 'ff-endgame-cache');
@@ -50,6 +50,16 @@ function buffList(list) {
       return { id, name: pickName(buff?.Name) };
     })
     .filter(Boolean);
+}
+
+// The buffs the player picks one of on the final Anomaly Arbitration stage.
+function buffOptions(list) {
+  return buffList(list).map((buff) => {
+    const source = list.find((entry) => Number(entry.ID) === buff.id);
+    const desc = pickName(source.Desc);
+    for (const lang of Object.keys(desc)) desc[lang] = describe(desc[lang], source.Param);
+    return { ...buff, desc };
+  });
 }
 
 function wavesOf(stage) {
@@ -143,9 +153,12 @@ function buildPeak(data) {
         const entry = peakStage(level, { kind: 'pre' });
         if (entry) stages.push(entry);
       }
-      const boss = peakStage(group.BossLevel, { kind: 'boss' });
+      // The source lists the choices with the hard fight; both boss fights offer them.
+      const choices = buffOptions(group.BossConfig?.BuffList || []);
+      const extra = choices.length ? { buffOptions: choices } : {};
+      const boss = peakStage(group.BossLevel, { kind: 'boss', ...extra });
       if (boss) stages.push(boss);
-      const hard = peakStage(group.BossConfig, { kind: 'hard' });
+      const hard = peakStage(group.BossConfig, { kind: 'hard', ...extra });
       if (hard) stages.push(hard);
       if (!stages.length) return null;
       return {

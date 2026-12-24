@@ -13,6 +13,7 @@ if (vercelBranch && fs.existsSync(versionFile)) {
   try {
     const data = JSON.parse(fs.readFileSync(versionFile, 'utf8'));
     data.branch = vercelBranch;
+    data.version = require('../package.json').version;
     data.updatedAt = new Date().toISOString();
     // Shown in the menu so a bug report names the exact build.
     const commit = process.env.VERCEL_GIT_COMMIT_SHA;

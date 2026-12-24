@@ -94,7 +94,7 @@ jobs:
         env:
           DEPLOY_BRANCH: ${{ github.ref_name }}
         run: |
-          node -e 'const fs = require("node:fs"); const data = { branch: process.env.DEPLOY_BRANCH, version: "1.0.0", commit: process.env.GITHUB_SHA.slice(0, 7), updatedAt: new Date().toISOString() }; fs.writeFileSync("version.json", JSON.stringify(data, null, 2) + "\n");'
+          node -e 'const fs = require("node:fs"); const data = { branch: process.env.DEPLOY_BRANCH, version: require("./package.json").version, commit: process.env.GITHUB_SHA.slice(0, 7), updatedAt: new Date().toISOString() }; fs.writeFileSync("version.json", JSON.stringify(data, null, 2) + "\n");'
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

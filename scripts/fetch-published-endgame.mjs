@@ -8,6 +8,7 @@
 // Usage: node scripts/fetch-published-endgame.mjs
 //   SRTOOL_PUBLISHED_URL overrides the site the catalog is read from.
 import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,5 +33,13 @@ for (const mode of ['moc', 'pf', 'as', 'peak']) {
 }
 if (!Object.keys(catalog.monsters || {}).length) throw new Error('Published catalog has no monsters');
 
-await writeFile(target, text, 'utf8');
+// The published copy can be older than this code, so fill in what it lacks.
+const { fillPeakBuffOptions } = createRequire(import.meta.url)('./lib/nanoka-endgame.cjs');
+await fillPeakBuffOptions(catalog.modes, async (url) => {
+  const reply = await fetch(url, { headers: { 'User-Agent': 'srtool-data-sync/1.0' } });
+  if (!reply.ok) throw new Error(`${url}: HTTP ${reply.status}`);
+  return reply.json();
+}).catch((error) => console.warn(`Buff choices not filled: ${error.message}`));
+
+await writeFile(target, JSON.stringify(catalog), 'utf8');
 console.log(`Endgame catalog copied from ${site} (version ${catalog.version}).`);

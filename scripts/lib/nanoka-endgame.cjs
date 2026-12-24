@@ -19,6 +19,41 @@ const wavesOf = (stage) => (stage.monster_list || [])
   .map((wave) => Object.values(wave).map(Number).filter((id) => id > 0))
   .filter((wave) => wave.length);
 
+/** A buff description with its #1[i]% placeholders filled in and the colour tags removed. */
+const describe = (desc, params = []) => text(String(desc ?? '')
+  .replace(/#(\d+)\[(?:i|f(\d))\](%?)/g, (_, index, digits, percent) =>
+    String(Number((Number(params[index - 1]) * (percent ? 100 : 1)).toFixed(Number(digits) || 0))) + percent)
+  .replace(/<\/?(?:color|unbreak|u)[^>]*>/g, ''));
+
+/** The buffs the player picks one of on the final stage of Anomaly Arbitration. */
+const nanokaBuffOptions = (detail) => (detail?.boss_config?.buff_list || []).map((buff) => ({
+  id: Number(buff.id), name: { en: text(buff.name) }, desc: { en: describe(buff.desc, buff.param) }
+}));
+
+/**
+ * Gives every Anomaly Arbitration boss stage its buff choices when the source
+ * of the catalog did not carry them. A season nanoka cannot serve stays as is.
+ */
+async function fillPeakBuffOptions(modes, getJson) {
+  const finalStages = (group) => group.stages.filter((stage) => stage.kind !== 'pre');
+  const wanted = modes.peak.groups.filter((group) => finalStages(group).some((stage) => !stage.buffOptions));
+  if (!wanted.length) return [];
+  const { latest } = (await getJson(`${NANOKA}/manifest.json`)).hsr;
+  const filled = [];
+  for (const group of wanted) {
+    let options;
+    try {
+      options = nanokaBuffOptions(await getJson(`${NANOKA}/hsr/${latest}/en/peak/${group.id}.json`));
+    } catch (error) {
+      console.warn(`No buff choices for Anomaly Arbitration ${group.id}: ${error.message}`);
+      continue;
+    }
+    for (const stage of finalStages(group)) stage.buffOptions = stage.buffOptions || options;
+    if (options.length) filled.push(group.id);
+  }
+  return filled;
+}
+
 /** Seasons to add: { mode, id, entry } for every named one the catalog lacks. */
 function missingSeasons(modes, lists) {
   return Object.keys(TABLES).flatMap((mode) => Object.entries(lists[mode] || {})
@@ -52,7 +87,8 @@ function seasonFromNanoka(mode, id, entry, detail, beta, lookup) {
       const battle = stageOf(level?.event_id_list);
       if (!battle) return null;
       const buffs = (level.tag_list || []).map((buff) => ({ id: Number(buff.id), name: { en: text(buff.name) } }));
-      return { id: Number(stageId), ...battle, turnLimit, buffs, kind };
+      const choices = kind === 'pre' ? {} : { buffOptions: nanokaBuffOptions(detail) };
+      return { id: Number(stageId), ...battle, turnLimit, buffs, ...choices, kind };
     };
     const stages = [
       ...(detail.pre_level || []).map((level) => stage(level, 'pre', level.id, PEAK_TURN_LIMIT)),
@@ -131,4 +167,4 @@ async function addNanokaSeasons(modes, knownMonster, getJson) {
   return { added, monster, schedule };
 }
 
-module.exports = { addNanokaSeasons, missingSeasons, monsterLookup, seasonFromNanoka };
+module.exports = { addNanokaSeasons, describe, fillPeakBuffOptions, missingSeasons, monsterLookup, seasonFromNanoka };

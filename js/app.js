@@ -10,7 +10,7 @@ import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.65';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.66';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=5';
@@ -25,6 +25,7 @@ import {
   buildFireflyChallenge,
   defaultEndgameSelection,
   findSelectionByStageId,
+  selectedBuffId,
   groupList,
   monsterInfo,
   resolveEndgameSelection,
@@ -32,7 +33,7 @@ import {
   listStagePresets,
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
-} from './endgame.js?v=3';
+} from './endgame.js?v=4';
 import {
   ENDGAME_CATALOG_PATH,
   ENDGAME_PLACEMENTS_URL,
@@ -9482,7 +9483,14 @@ function syncFireflyEndgameSelectionFromSave() {
     ? Number(state.fireflyExtraData?.challenge?.challenge_peak_group_id) || 0
     : 0;
   const selection = findSelectionByStageId(catalog, mode, config.stage_id, peakGroupId);
-  if (selection) editor.selections[mode] = selection;
+  if (!selection) return;
+  // Keep the saved file's buff pick; no matching blessing means none was picked.
+  const options = resolveEndgameSelection(catalog, selection)?.stage?.buffOptions;
+  if (options?.length) {
+    const saved = (config.blessings || []).map((buff) => Number(buff?.id));
+    selection.buffId = options.find((buff) => saved.includes(buff.id))?.id || 0;
+  }
+  editor.selections[mode] = selection;
 }
 
 async function loadFireflyEndgame() {
@@ -9649,6 +9657,24 @@ function renderFireflyRoomEditor(root, mode) {
   root.append(picker);
 
   const toggles = monsterElement('div', 'ff-endgame-toggles');
+  if (selection.mode === 'peak' && resolved.stage?.buffOptions?.length) {
+    const field = monsterElement('div', 'ff-field ff-endgame-stage-field');
+    field.append(monsterElement('span', 'form-label', t('ffEndgameBuffChoice')));
+    const row = monsterElement('div', 'ff-endgame-sides');
+    const picked = selectedBuffId(resolved.stage, selection);
+    for (const buff of [...resolved.stage.buffOptions, { id: 0 }]) {
+      const button = monsterElement('button', `ff-endgame-side${buff.id === picked ? ' active' : ''}`);
+      button.type = 'button';
+      button.dataset.ffEndgameBuff = String(buff.id);
+      button.setAttribute('aria-pressed', String(buff.id === picked));
+      button.append(monsterElement('span', 'ff-endgame-side-label', buff.id ? fireflyLocalizedText(buff.name) : t('ffEndgameBuffNone')));
+      if (buff.id) button.append(monsterElement('span', 'ff-endgame-side-sub', fireflyLocalizedText(buff.desc)));
+      row.append(button);
+    }
+    field.append(row);
+    picker.append(field);
+  }
+
   toggles.append(makeFireflyToggle('cycle', t('ffEndgameUseCycle'), selection.useCycle !== false));
   toggles.append(makeFireflyToggle('buff', t('ffEndgameUseBuff'), selection.useBuff !== false));
   root.append(toggles);
@@ -9936,6 +9962,13 @@ function setupFireflyEndgameEvents() {
     const stageButton = event.target.closest('[data-ff-endgame-stage]');
     if (stageButton) {
       fireflyEndgameSelection('peak').stageIndex = Number(stageButton.dataset.ffEndgameStage) || 0;
+      renderFireflyEndgame();
+      return;
+    }
+
+    const buffButton = event.target.closest('[data-ff-endgame-buff]');
+    if (buffButton) {
+      fireflyEndgameSelection().buffId = Number(buffButton.dataset.ffEndgameBuff);
       renderFireflyEndgame();
       return;
     }

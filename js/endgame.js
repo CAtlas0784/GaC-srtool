@@ -232,6 +232,17 @@ function normalizeCustomWaves(waves) {
  *   blessings: [{ id, level }]
  *   monsters:  [[{ monster_id, level, amount }]]
  */
+/**
+ * The buff picked from the stage's choices. 0 means none; a pick left over from
+ * another season, or no pick yet, gives the first choice.
+ */
+export function selectedBuffId(stage, selection) {
+  const options = stage?.buffOptions || [];
+  if (!options.length || selection?.buffId === 0) return 0;
+  const picked = options.find((buff) => buff.id === Number(selection?.buffId));
+  return (picked || options[0]).id;
+}
+
 export function buildFireflyBattleConfig(catalog, selection) {
   const resolved = resolveEndgameSelection(catalog, selection);
   if (!resolved) return null;
@@ -267,6 +278,8 @@ export function buildFireflyBattleConfig(catalog, selection) {
       if (id > 0) blessings.push({ id, level: 1 });
     }
   }
+  const buffId = selectedBuffId(stage, selection);
+  if (buffId && !blessings.some((buff) => buff.id === buffId)) blessings.push({ id: buffId, level: 1 });
   if (stage.invasionBuffId) {
     blessings.push({ id: Number(stage.invasionBuffId), level: 1 });
   }
@@ -329,7 +342,7 @@ export function summarizeEndgameSelection(catalog, selection) {
     stageLevel: num(stage.level),
     waveCount: waves.length,
     monsterCount: waves.reduce((sum, wave) => sum + (wave?.length || 0), 0),
-    blessings: (Array.isArray(buffs) ? buffs.length : 0) + (stage.invasionBuffId ? 1 : 0),
+    blessings: (Array.isArray(buffs) ? buffs.length : 0) + (stage.invasionBuffId ? 1 : 0) + (selectedBuffId(stage, selection) ? 1 : 0),
     cycleCount: selection.useCycle ? (num(stage.turnLimit) || num(resolved.level?.turnLimit)) : 0,
     groupId: num(resolved.group?.id),
     groupName: resolved.group?.name || null,
