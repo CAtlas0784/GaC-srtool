@@ -29,11 +29,12 @@ test('FireflyGo hides every GaCy-only feature and exposes extra_data', async () 
   const { modeCapabilities, modeSupports } = await load();
   const caps = modeCapabilities('firefly');
   for (const feature of [
-    'saveManager', 'exranks', 'inventory', 'monsterSettings', 'damageAnalyst',
+    'saveManager', 'inventory', 'monsterSettings', 'damageAnalyst',
     'sceneCard', 'gmConsole', 'battleSummary', 'toolSession'
   ]) {
     assert.equal(caps[feature], false, `${feature} must be hidden on FireflyGo`);
   }
+  assert.equal(caps.exranks, true);
   assert.equal(caps.extraData, true);
   assert.equal(caps.fireflyEndgame, true);
   assert.equal(caps.ownedAvatarsOnly, true);

@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.31';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.37';
-import { initializeItemCatalog } from './item-catalog.js?v=21';
-import { initializeUnstuck } from './unstuck.js?v=13';
+import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.32';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.38';
+import { initializeItemCatalog } from './item-catalog.js?v=22';
+import { initializeUnstuck } from './unstuck.js?v=14';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats } from './relic-roller.js?v=1';
@@ -10,14 +10,15 @@ import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.67';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.68';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
-import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=5';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=10';
+import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
+import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=11';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=2';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
-import { withMultipathAvatars } from './multipath.js?v=1';
+import { unbuiltAvatar, withMultipathAvatars } from './multipath.js?v=2';
+import { localExRanks, setExRank } from './exrank.js?v=1';
 import {
   ENDGAME_MODES,
   FIREFLY_ENDGAME_CATALOG_URL,
@@ -10387,6 +10388,9 @@ function initTimeSettings() {
 // Render Ex-Rank entries: one planner entry per character, a switch each.
 function renderExRanks(exList) {
   if (!el.exrankList) return;
+  const local = state.serverMode !== 'gac';
+  if (local) exList = localExRanks(AVATAR_METADATA, state.fullFreesrData);
+  document.getElementById('exrank-local-hint').hidden = !local;
   const summary = document.getElementById('exrank-summary');
   el.exrankList.innerHTML = '';
   if (!exList || exList.length === 0) {
@@ -10441,7 +10445,48 @@ function renderExRanks(exList) {
   });
 }
 
+// Push-only servers have no Ex-Rank API: write the save, then sync it.
+// Resolves false when the push failed; the change stays in the save.
+async function saveLocalExRanks(avatarIds, unlocked) {
+  state.fullFreesrData ??= { avatars: {}, lightcones: [], relics: [] };
+  const avatars = state.fullFreesrData.avatars ??= {};
+  for (const id of avatarIds) {
+    if (!avatars[id]) {
+      if (!unlocked) continue;
+      avatars[id] = unbuiltAvatar(id, avatarPath(id));
+    }
+    setExRank(avatars[id], id, unlocked);
+  }
+  await saveFreesrCache(state.fullFreesrData);
+  const sent = await tryPushOrCacheFreesr();
+  renderExRanks();
+  return sent;
+}
+
+async function toggleAllExRanks(unlocked) {
+  const status = t(unlocked ? 'enabled' : 'disabled');
+  if (state.serverMode !== 'gac') {
+    const ids = localExRanks(AVATAR_METADATA, state.fullFreesrData).map(ex => ex.avatar_id);
+    const sent = await saveLocalExRanks(ids, unlocked);
+    showToast(t(sent ? 'exrankAllSuccess' : 'exRankSavedNotSent', { status }), sent ? 'success' : 'warning');
+    return;
+  }
+  try {
+    await apiCall('/api/exrank/toggle', 'POST', { all: true, unlocked });
+    showToast(t('exrankAllSuccess', { status }), 'success');
+    refreshStatus();
+  } catch (err) {
+    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+  }
+}
+
 async function toggleSingleExRank(avatarId, unlock) {
+  if (state.serverMode !== 'gac') {
+    const sent = await saveLocalExRanks([avatarId], unlock);
+    const status = t(unlock ? 'enabled' : 'disabled');
+    showToast(t(sent ? 'exrankToggleSuccess' : 'exRankSavedNotSent', { name: getAvatarInfo(avatarId).name, status }), sent ? 'success' : 'warning');
+    return true;
+  }
   try {
     await apiCall('/api/exrank/toggle', 'POST', { avatar_id: avatarId, unlocked: unlock });
     showToast(t('exrankToggleSuccess', {
@@ -11879,25 +11924,8 @@ function setupEvents() {
   el.btnReloadAvatars.addEventListener('click', loadAvatars);
 
   // Ex-Rank All Controls
-  el.btnExrankEnableAll.addEventListener('click', async () => {
-    try {
-      await apiCall('/api/exrank/toggle', 'POST', { all: true, unlocked: true });
-      showToast(t('exrankAllSuccess', { status: t('enabled') }), 'success');
-      refreshStatus();
-    } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
-    }
-  });
-
-  el.btnExrankDisableAll.addEventListener('click', async () => {
-    try {
-      await apiCall('/api/exrank/toggle', 'POST', { all: true, unlocked: false });
-      showToast(t('exrankAllSuccess', { status: t('disabled') }), 'success');
-      refreshStatus();
-    } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
-    }
-  });
+  el.btnExrankEnableAll.addEventListener('click', () => toggleAllExRanks(true));
+  el.btnExrankDisableAll.addEventListener('click', () => toggleAllExRanks(false));
 
   // JSON Tab Controls
   el.btnSelectFreesr?.addEventListener('click', () => loadJsonData('freesr'));

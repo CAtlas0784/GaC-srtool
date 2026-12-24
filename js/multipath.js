@@ -10,6 +10,18 @@ export const multipathIds = (avatarIds) => avatarIds
   .map(Number)
   .filter((id) => (id > 8000 && id < 8100) || MARCH_7TH_IDS.includes(id));
 
+// Level 80, no Eidolons or gear; points at maximum so it is playable as is.
+export const unbuiltAvatar = (id, path = '') => ({
+  owner_uid: 0,
+  avatar_id: id,
+  level: 80,
+  promotion: 6,
+  techniques: [],
+  sp_max: 140,
+  sp_value: 70,
+  data: maxAvatarSkills({ rank: 0 }, id, path)
+});
+
 /**
  * Returns the save with the missing forms added and how many were added. The
  * input is not changed, and a form already in it is left exactly as it is.
@@ -21,18 +33,7 @@ export function withMultipathAvatars(freesr, avatarIds, pathOf = () => '') {
 
   for (const id of multipathIds(avatarIds)) {
     if (avatars[id]) continue;
-    // Level 80, no Eidolons, gear or chosen skills of its own; points at
-    // maximum so the form is playable if the server switches to it.
-    avatars[id] = {
-      owner_uid: 0,
-      avatar_id: id,
-      level: 80,
-      promotion: 6,
-      techniques: [],
-      sp_max: 140,
-      sp_value: 70,
-      data: maxAvatarSkills({ rank: 0 }, id, pathOf(id))
-    };
+    avatars[id] = unbuiltAvatar(id, pathOf(id));
     added += 1;
   }
 

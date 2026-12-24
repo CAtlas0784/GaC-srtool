@@ -7064,6 +7064,8 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
   th: {
     appVersion: "เวอร์ชัน {version} · {build}",
     toastFileDownloadedMultipath: 'ดาวน์โหลด {file} แล้ว เติมร่าง Trailblazer / March 7th ที่ขาด {count} ร่าง',
+    exRankLocalHint: 'บันทึกลงเซฟแล้วส่งตอน sync จะมีผลเมื่อเซิร์ฟเวอร์ของคุณรองรับ Ex-Rank เท่านั้น',
+    exRankSavedNotSent: 'บันทึกในเว็บแล้ว แต่ยังส่งถึงเซิร์ฟเวอร์ไม่ได้',
     titleAppVersion: "กดเพื่อคัดลอกข้อมูลเวอร์ชันสำหรับแจ้งบั๊ก",
     toastVersionCopied: "คัดลอกข้อมูลเวอร์ชันแล้ว",
     novaFlareAbout: "Novaflare เปลี่ยนอะไรบ้าง",
@@ -7521,6 +7523,8 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
   en: {
     appVersion: "Version {version} · {build}",
     toastFileDownloadedMultipath: 'Downloaded {file} with {count} missing Trailblazer / March 7th forms added',
+    exRankLocalHint: 'Saved to the save file and sent on sync. It only works if your server supports Ex-Rank.',
+    exRankSavedNotSent: 'Saved in the web, but the server did not receive it yet',
     titleAppVersion: "Copy the version details for a bug report",
     toastVersionCopied: "Version details copied",
     novaFlareAbout: "What Novaflare changes",

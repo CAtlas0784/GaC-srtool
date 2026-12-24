@@ -91,6 +91,8 @@ function robinAvatar(avatar, original) {
       .filter(hasNumber)
       .map((id) => u32(id))
   };
+  // FreeSR's Ex-Rank list. A server that does not read it ignores the key.
+  if (avatar.data?.ex_rank_id_list?.length) out.data.ex_rank_id_list = avatar.data.ex_rank_id_list.map((id) => u32(id));
   // sp_value / sp_max / enhanced_id are Option<u32>: only send real values.
   if (hasNumber(original?.sp_value)) out.sp_value = u32(original.sp_value);
   if (hasNumber(original?.sp_max)) out.sp_max = u32(original.sp_max);

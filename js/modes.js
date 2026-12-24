@@ -39,7 +39,7 @@ export const MODE_CAPABILITIES = {
   },
   firefly: {
     saveManager: false,
-    exranks: false,
+    exranks: true,
     inventory: false,
     monsterSettings: false,
     fireflyEndgame: true,
@@ -55,7 +55,7 @@ export const MODE_CAPABILITIES = {
   },
   robin: {
     saveManager: false,
-    exranks: false,
+    exranks: true,
     inventory: false,
     monsterSettings: false,
     fireflyEndgame: true,
@@ -74,7 +74,7 @@ export const MODE_CAPABILITIES = {
   // endgame room picker and Custom Enemy like the other push-only servers.
   march7th: {
     saveManager: false,
-    exranks: false,
+    exranks: true,
     inventory: false,
     monsterSettings: false,
     fireflyEndgame: true,

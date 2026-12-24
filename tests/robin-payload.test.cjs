@@ -69,14 +69,15 @@ test('robinSrtoolsUrl appends /srtools once', async () => {
   assert.equal(robinSrtoolsUrl(''), 'http://localhost:21000/srtools');
 });
 
-test('payload only carries the keys RobinSR deserializes', async () => {
+test('payload has RobinSR shape, plus Ex-Rank for servers that read it', async () => {
   const { buildRobinPayload } = await load();
   const payload = buildRobinPayload(sampleFreesr());
   assert.deepEqual(Object.keys(payload).sort(), ['avatars', 'battle_config', 'lightcones', 'relics']);
   // ppSR stores relic_set_id and treats 0 as "no set", so it must be sent.
   assert.equal(payload.relics[0].relic_set_id, 101);
   assert.equal('owner_uid' in payload.avatars['1506'], false);
-  assert.equal('ex_rank_id_list' in payload.avatars['1506'].data, false);
+  // Stock RobinSR ignores this key; it is sent for servers that read it.
+  assert.deepEqual(payload.avatars['1506'].data.ex_rank_id_list, [5501]);
 });
 
 test('relic set id is derived from the relic id when the save has none', async () => {
