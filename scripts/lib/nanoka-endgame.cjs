@@ -27,6 +27,15 @@ function missingSeasons(modes, lists) {
 }
 
 /**
+ * When each season opens on the test servers: { moc|pf|as: { id: [begin, end] } }.
+ * The live dates are the separate live_begin / live_end.
+ */
+function scheduleFromLists(lists) {
+  return Object.fromEntries(['moc', 'pf', 'as'].map((mode) => [mode, Object.fromEntries(Object.entries(lists[mode] || {})
+    .filter(([, entry]) => entry?.begin && entry?.end).map(([id, entry]) => [id, [entry.begin, entry.end]]))]));
+}
+
+/**
  * One nanoka season in the catalog's shape. `lookup.boss(wave)` names a stage
  * after the main enemy of its last wave; `lookup.buff(name)` finds a known buff.
  */
@@ -86,7 +95,8 @@ function monsterLookup(table) {
 
 /**
  * Fills `modes` in place. `knownMonster(id)` is the main source's monster.
- * Returns the added seasons and a lookup for monsters only nanoka has.
+ * Returns the added seasons, a lookup for monsters only nanoka has, and the
+ * schedule of all seasons.
  */
 async function addNanokaSeasons(modes, knownMonster, getJson) {
   const game = (await getJson(`${NANOKA}/manifest.json`)).hsr;
@@ -94,7 +104,8 @@ async function addNanokaSeasons(modes, knownMonster, getJson) {
   const lists = {};
   for (const [mode, [list]] of Object.entries(TABLES)) lists[mode] = await getJson(`${base}/${list}.json`);
   const wanted = missingSeasons(modes, lists);
-  if (!wanted.length) return { added: [], monster: () => null };
+  const schedule = scheduleFromLists(lists);
+  if (!wanted.length) return { added: [], monster: () => null, schedule };
 
   const monster = monsterLookup(await getJson(`${base}/monster.json`));
   const buffs = new Map(Object.values(modes).flatMap((mode) => mode.groups)
@@ -117,7 +128,7 @@ async function addNanokaSeasons(modes, knownMonster, getJson) {
     modes[mode].groups = [...modes[mode].groups.filter((group) => group.id !== id), season].sort((a, b) => a.id - b.id);
     added.push(`${mode} ${id} ${season.name.en}`);
   }
-  return { added, monster };
+  return { added, monster, schedule };
 }
 
 module.exports = { addNanokaSeasons, missingSeasons, monsterLookup, seasonFromNanoka };

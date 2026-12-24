@@ -1,6 +1,6 @@
 {
-  "version": "b011bd9b451b",
-  "updatedAt": "2026-12-24T10:35:37.745Z",
+  "version": "9034ef9256ac",
+  "updatedAt": "2026-12-24T12:24:41.021Z",
   "game": {
     "live": "4.8",
     "latest": "4.8.51"
@@ -11,14 +11,14 @@
     "relicSets": 68
   },
   "files": {
-    "avatars.json": "bff41602268c",
+    "avatars.json": "1defe44910b0",
     "lightcones.json": "9f12905fd877",
     "relic-sets.json": "43feda98dd99",
     "builds.json": "ae8e35bd2258",
     "enums.json": "d9981b0b7e4f"
   },
   "assets": {
-    "firefly-endgame.json": "cf1f8640a0d1",
+    "firefly-endgame.json": "04e7255497e3",
     "item-catalog.json": "448bc845c316"
   }
 }

@@ -277,6 +277,50 @@
           0.08
         ]
       }
+    },
+    "enhanced": {
+      "traces": {
+        "201": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "202": [
+          "ImaginaryAddedRatio",
+          0.032
+        ],
+        "203": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "206": [
+          "ImaginaryAddedRatio",
+          0.048
+        ],
+        "207": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "ImaginaryAddedRatio",
+          0.064
+        ],
+        "210": [
+          "StatusProbabilityBase",
+          0.08
+        ]
+      }
     }
   },
   "1005": {
@@ -347,7 +391,8 @@
           0.08
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1006": {
     "names": {
@@ -417,7 +462,8 @@
           0.08
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1008": {
     "names": {
@@ -907,7 +953,8 @@
           0.08
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1103": {
     "names": {
@@ -1817,7 +1864,8 @@
           0.08
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1204": {
     "names": {
@@ -1957,7 +2005,8 @@
           0.08
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1206": {
     "names": {
@@ -2447,7 +2496,8 @@
           0.107
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1213": {
     "names": {
@@ -2727,7 +2777,8 @@
           0.08
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1218": {
     "names": {
@@ -3007,7 +3058,8 @@
           0.107
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1223": {
     "names": {
@@ -3637,7 +3689,8 @@
           0.08
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1307": {
     "names": {
@@ -3707,7 +3760,8 @@
           0.08
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1308": {
     "names": {
@@ -3917,7 +3971,8 @@
           0.107
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1312": {
     "names": {
@@ -4197,7 +4252,8 @@
           0.107
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1317": {
     "names": {
@@ -4267,7 +4323,8 @@
           0.08
         ]
       }
-    }
+    },
+    "enhanced": {}
   },
   "1321": {
     "names": {

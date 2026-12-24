@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.65">
+  <link rel="stylesheet" href="css/styles.css?v=2.69">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -575,6 +575,7 @@
         <input type="file" id="input-analyst-file" accept=".json" style="display: none;">
         <button type="button" class="btn btn-secondary" id="btn-analyst-import" data-i18n="analystImportBtn">Import Battle JSON</button>
         <button type="button" class="btn btn-secondary" id="btn-analyst-export" data-i18n="analystExportBtn">Export JSON</button>
+        <button type="button" class="btn btn-secondary" id="btn-analyst-export-image" data-i18n="analystExportImageBtn">Export Image</button>
         <button type="button" class="btn btn-secondary analyst-clear" id="btn-analyst-clear" data-i18n="analystClearBtn">Clear Report</button>
       </div>
 
@@ -1232,9 +1233,11 @@
           <section class="build-step">
             <div class="build-step-head">
               <h3 data-i18n="lblEidolonLevel">Eidolon Level</h3>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-nova-flare" aria-pressed="false" data-i18n="btnNovaFlare" data-i18n-title="titleNovaFlare" hidden>Novaflare</button>
               <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-quick-e0" data-i18n="btnResetE0">Reset E0</button>
               <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-quick-e6" data-i18n="btnMaxE6">Max E6</button>
             </div>
+            <div class="build-step-effect nova-flare-info" id="modal-nova-flare-info" hidden></div>
             <div class="eidolon-buttons" id="modal-char-eidolon-btns"></div>
             <div class="build-step-effect" id="modal-eidolon-effect" aria-live="polite"></div>
             <details class="build-step-all">
@@ -1938,6 +1941,6 @@
   <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=3.88"></script>
+  <script type="module" src="js/app.js?v=3.91"></script>
 </body>
 </html>

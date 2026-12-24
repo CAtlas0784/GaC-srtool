@@ -78,7 +78,8 @@ export function skillPointSuffixes(avatarId, path = '') {
 // Characters with an enhanced form store their points under a longer prefix
 // (1217 -> "11217001"); keep whatever prefix the save already uses.
 function pointPrefix(skills, avatarId) {
-  const existing = Object.keys(skills).find((key) => key.length > 3 && key.endsWith('001'));
+  // A save that holds both forms keeps the longer, enhanced prefix.
+  const [existing] = Object.keys(skills).filter((key) => key.length > 3 && key.endsWith('001')).sort((a, b) => b.length - a.length);
   return existing ? existing.slice(0, -3) : String(avatarId);
 }
 
@@ -110,4 +111,38 @@ export function maxAvatarSkills(data, avatarId, path = '', { keepExisting = fals
   target.skills = skills;
   target.skills_by_anchor_type = anchors;
   return target;
+}
+
+// Enhanced forms (Nova Flare). The save marks one with a top-level
+// `enhanced_id` and writes its points as 1<avatar id><suffix>.
+
+// GaCy GO turns these on by itself when a save does not say either way
+// (EnhanceAvatarID in the server's proto_convert.go).
+export const GAC_DEFAULT_ENHANCED = new Set([1004, 1005, 1006, 1102, 1205, 1212, 1217, 1306, 1307, 1310]);
+
+/** Which form a saved character is in. An explicit `enhanced_id` always wins. */
+export function isEnhancedForm(avatar, avatarId, defaultOn = false) {
+  if (typeof avatar?.enhanced_id === 'number') return avatar.enhanced_id > 0;
+  return defaultOn || Object.keys(avatar?.data?.skills || {}).includes(`1${avatarId}001`);
+}
+
+/** The id prefix of a form's skill points. */
+export const skillPrefix = (avatarId, enhanced) => (enhanced ? `1${avatarId}` : String(avatarId));
+
+/**
+ * Switches a saved character between forms: skill levels move to the other
+ * prefix, so no set of points is left behind for a server to pick up.
+ * `enhanced_id: 0` is kept on purpose, as "off" is not the same as unsaid.
+ */
+export function setEnhancedForm(avatar, avatarId, enhanced) {
+  const from = skillPrefix(avatarId, !enhanced);
+  const to = skillPrefix(avatarId, enhanced);
+  const skills = avatar.data?.skills || {};
+  for (const key of Object.keys(skills)) {
+    if (key.length !== from.length + 3 || !key.startsWith(from)) continue;
+    skills[to + key.slice(from.length)] ??= skills[key];
+    delete skills[key];
+  }
+  avatar.enhanced_id = enhanced ? 1 : 0;
+  return avatar;
 }

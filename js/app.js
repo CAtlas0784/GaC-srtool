@@ -1,21 +1,22 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.29';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.35';
-import { initializeItemCatalog } from './item-catalog.js?v=19';
-import { initializeUnstuck } from './unstuck.js?v=11';
+import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.30';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.36';
+import { initializeItemCatalog } from './item-catalog.js?v=20';
+import { initializeUnstuck } from './unstuck.js?v=12';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats } from './relic-roller.js?v=1';
+import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v=1';
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
-import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=1';
+import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.60';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.64';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=5';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=9';
+import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=10';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=2';
-import { maxAvatarSkills, registerSkillPoints } from './skills.js?v=2';
+import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import {
   ENDGAME_MODES,
   FIREFLY_ENDGAME_CATALOG_URL,
@@ -4248,9 +4249,9 @@ async function loadCharacterSkillsData(lang = null) {
 // Skill texts of one character from nanoka, for characters StarRailRes does not
 // have yet. It covers beta versions; see js/skill-source.js.
 const nanokaSkillCache = new Map();
-async function loadNanokaSkillTexts(avatarId, language) {
+async function loadNanokaSkillTexts(avatarId, language, enhanced = false) {
   const lang = nanokaTextLang(language);
-  const key = `${lang}/${avatarId}`;
+  const key = `${lang}/${avatarId}${enhanced ? '/enhanced' : ''}`;
   const read = async (path) => {
     const response = await fetch(`https://static.nanoka.cc/${path}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -4269,7 +4270,7 @@ async function loadNanokaSkillTexts(avatarId, language) {
         if (!latest || latest === ours) throw err;
         return readRecord(latest);
       }
-    })().then(skillTextsFromNanoka);
+    })().then((record) => skillTextsFromNanoka(enhanced ? record?.enhanced?.['1'] : record));
     nanokaSkillCache.set(key, request);
     request.catch(() => nanokaSkillCache.delete(key));
   }
@@ -4348,7 +4349,9 @@ function computeCombatStats(avatarId, lc, relics, level) {
     effects.push((cone.passive?.en || '').replace(/\{(\d+)\}/g, (match, index) => values[index] ?? match));
   }
   const s = panelStats({
-    character: meta?.stats || { hp: 0, atk: 0, def: 0, spd: 100, energy: 0 },
+    character: meta?.enhanced?.traces && isNovaFlareOn(avatarId, av)
+      ? { ...meta.stats, traces: meta.enhanced.traces }
+      : meta?.stats || { hp: 0, atk: 0, def: 0, spd: 100, energy: 0 },
     element: normalizeElement(meta?.element), level, promotion: av?.promotion ?? 6, skills: av?.data?.skills,
     cone: cone?.stats, coneLevel: lc.level, conePromotion: lc.promotion ?? 6, relics, effects
   });
@@ -5512,6 +5515,7 @@ async function renderModalSkillsTab(avatarId) {
   const note = document.getElementById('skill-text-note');
   // Clear the previous character first, so its texts never sit under this name.
   modalSkillTexts = {};
+  renderNovaFlareInfo();
   const keys = [...Object.keys(SKILL_LEVEL_ROWS), ...Object.keys(TRACE_LABEL_KEYS)];
   const show = (loading) => {
     for (const key of keys) {
@@ -5533,10 +5537,12 @@ async function renderModalSkillsTab(avatarId) {
   show(true);
 
   const { skills, trees } = await loadCharacterSkillsData(currentLang);
-  let texts = skillTextsFromStarRailRes(skills, trees, aid);
+  const enhanced = !!state.selectedAvatarDetail?.enhanced && String(state.selectedAvatarDetail.avatar_id) === aid;
+  // StarRailRes texts describe the original form, so the enhanced one reads nanoka.
+  let texts = enhanced ? {} : skillTextsFromStarRailRes(skills, trees, aid);
   let otherLanguage = false;
   if (!texts.Basic) {
-    texts = await loadNanokaSkillTexts(aid, currentLang);
+    texts = await loadNanokaSkillTexts(aid, currentLang, enhanced);
     otherLanguage = !!texts.Basic && currentLang !== 'en' && nanokaTextLang(currentLang) === 'en';
   }
 
@@ -5544,6 +5550,7 @@ async function renderModalSkillsTab(avatarId) {
   // was still fetching; drop the stale result.
   if ((getCurrentLanguage() || 'th') !== currentLang) return;
   if (state.selectedAvatarDetail && String(state.selectedAvatarDetail.avatar_id) !== aid) return;
+  if (!!state.selectedAvatarDetail?.enhanced !== enhanced) return;
 
   modalSkillTexts = texts;
   show(false);
@@ -5558,6 +5565,9 @@ function openAvatarDetailModal(avatarItem) {
   state.selectedAvatarDetail = avatarItem;
   const aid = avatarItem.avatar_id;
   const meta = getAvatarInfo(aid);
+  avatarItem.enhanced = !!AVATAR_METADATA[aid]?.enhanced && isNovaFlareOn(aid);
+  avatarItem.enhancedTouched = false;
+  renderNovaFlareToggle();
 
   el.modalCharTitle.textContent = `${t('modalTitleCharEdit')}: ${meta.name} (ID: ${aid})`;
   el.modalCharImg.src = getAvatarIconSrc(aid);
@@ -5628,7 +5638,8 @@ function openAvatarDetailModal(avatarItem) {
 }
 
 const eidolonTextCache = new Map();
-async function loadEidolonTexts(avatarId, language) {
+async function loadEidolonTexts(avatarId, language, enhanced = false) {
+  if (enhanced) return (await loadNanokaSkillTexts(avatarId, language, true)).eidolons || [];
   const resLang = STAR_RAIL_RES_LANGS[language] || 'en';
   if (!eidolonTextCache.has(resLang)) {
     const request = fetch(`https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/index_min/${resLang}/character_ranks.json`)
@@ -5661,15 +5672,17 @@ async function renderEidolonEffect(rank) {
   const avatarId = state.selectedAvatarDetail?.avatar_id;
   if (!box || !all || !avatarId) return;
   const language = getCurrentLanguage() || 'th';
-  const requestKey = `${avatarId}:${rank}:${language}`;
+  const enhanced = !!state.selectedAvatarDetail.enhanced;
+  const source = `${avatarId}:${language}:${enhanced}`;
+  const requestKey = `${source}:${rank}`;
   box.dataset.request = requestKey;
-  if (box.dataset.avatar !== `${avatarId}:${language}`) {
+  if (box.dataset.avatar !== source) {
     box.textContent = t('skillTextLoading');
     all.innerHTML = '';
   }
-  const texts = await loadEidolonTexts(avatarId, language);
+  const texts = await loadEidolonTexts(avatarId, language, enhanced);
   if (box.dataset.request !== requestKey) return; // another choice came first
-  box.dataset.avatar = `${avatarId}:${language}`;
+  box.dataset.avatar = source;
 
   const fill = (host, level) => {
     const text = texts[level - 1];
@@ -5720,6 +5733,66 @@ function renderModalEidolonPips(currentRank) {
     });
     el.modalCharEidolonBtns.appendChild(btn);
   }
+}
+
+// Nova Flare is the enhanced form some older characters have. A save that does
+// not say either way counts as on only where the server turns it on itself.
+function isNovaFlareOn(avatarId, avatar = state.fullFreesrData?.avatars?.[avatarId]) {
+  const serverDefault = state.serverMode === 'gac' && GAC_DEFAULT_ENHANCED.has(Number(avatarId));
+  return isEnhancedForm(avatar, avatarId, serverDefault);
+}
+
+// The open editor's pick, applied on Save like the Eidolon level.
+function renderNovaFlareToggle() {
+  const button = document.getElementById('btn-modal-nova-flare');
+  const detail = state.selectedAvatarDetail;
+  if (!button || !detail) return;
+  button.hidden = !AVATAR_METADATA[detail.avatar_id]?.enhanced;
+  const on = !!detail.enhanced;
+  button.setAttribute('aria-pressed', String(on));
+  button.classList.toggle('btn-primary', on);
+  button.classList.toggle('btn-secondary', !on);
+}
+
+// What this character's Novaflare form changes, shown whether it is on or not so
+// the choice can be made before pressing the button.
+async function renderNovaFlareInfo() {
+  const box = document.getElementById('modal-nova-flare-info');
+  const avatarId = state.selectedAvatarDetail?.avatar_id;
+  if (!box || !avatarId) return;
+  const language = getCurrentLanguage() || 'th';
+  const request = `${avatarId}:${language}`;
+  box.dataset.request = request;
+  box.hidden = true;
+  if (!AVATAR_METADATA[avatarId]?.enhanced) return;
+  const { summary = [] } = await loadNanokaSkillTexts(avatarId, language, true);
+  if (box.dataset.request !== request || !summary.length) return;
+
+  const title = document.createElement('strong');
+  title.textContent = t('novaFlareAbout');
+  const list = document.createElement('ul');
+  for (const line of summary) {
+    const item = document.createElement('li');
+    item.textContent = line;
+    list.appendChild(item);
+  }
+  box.replaceChildren(title, list);
+  if (language !== 'en' && nanokaTextLang(language) === 'en') {
+    const note = document.createElement('small');
+    note.textContent = t('skillTextOtherLanguage');
+    box.appendChild(note);
+  }
+  box.hidden = false;
+}
+
+function toggleNovaFlare() {
+  const detail = state.selectedAvatarDetail;
+  if (!detail) return;
+  detail.enhanced = !detail.enhanced;
+  detail.enhancedTouched = true;
+  renderNovaFlareToggle();
+  renderModalSkillsTab(detail.avatar_id);
+  renderEidolonEffect(detail.rank ?? 6);
 }
 
 // Set avatar rank (Used by both card pips and modal)
@@ -5865,17 +5938,22 @@ async function saveAvatarDetails(closeModal = true) {
   const statVal = el.checkTraceStats?.checked ? 1 : 0;
 
   av.data.skills = av.data.skills || {};
-  av.data.skills[`${aid}001`] = basicVal;
-  av.data.skills[`${aid}002`] = skillVal;
-  av.data.skills[`${aid}003`] = ultraVal;
-  av.data.skills[`${aid}004`] = talentVal;
-  av.data.skills[`${aid}007`] = techVal;
-  av.data.skills[`${aid}101`] = a2Val;
-  av.data.skills[`${aid}102`] = a4Val;
-  av.data.skills[`${aid}103`] = a6Val;
+  const { enhanced, enhancedTouched } = state.selectedAvatarDetail;
+  // Only write the form once there is something to say, so a save that never
+  // mentioned it keeps each server's own default.
+  if (enhanced || enhancedTouched || typeof av.enhanced_id === 'number') setEnhancedForm(av, aid, !!enhanced);
+  const prefix = skillPrefix(aid, !!enhanced);
+  av.data.skills[`${prefix}001`] = basicVal;
+  av.data.skills[`${prefix}002`] = skillVal;
+  av.data.skills[`${prefix}003`] = ultraVal;
+  av.data.skills[`${prefix}004`] = talentVal;
+  av.data.skills[`${prefix}007`] = techVal;
+  av.data.skills[`${prefix}101`] = a2Val;
+  av.data.skills[`${prefix}102`] = a4Val;
+  av.data.skills[`${prefix}103`] = a6Val;
   for (let i = 1; i <= 10; i++) {
     const pad = i < 10 ? `0${i}` : `${i}`;
-    av.data.skills[`${aid}2${pad}`] = statVal;
+    av.data.skills[`${prefix}2${pad}`] = statVal;
   }
 
   av.data.skills_by_anchor_type = {
@@ -6330,6 +6408,96 @@ async function prepareExportSplashCover(clone) {
   }
 }
 
+// Paints a detached element to a canvas at a fixed width, so a picture never
+// depends on the window: capturing the live element made html2canvas clip the
+// canvas when it was narrower than its content on screen.
+async function paintElement(clone, { width, backgroundColor = null, allowTaint = false, prepare }) {
+  const holder = document.createElement('div');
+  holder.setAttribute('aria-hidden', 'true');
+  holder.style.cssText = `position:fixed;top:0;left:0;width:${width}px;z-index:-1;pointer-events:none;background:transparent;`;
+  clone.style.width = `${width}px`;
+  clone.style.maxWidth = 'none';
+  clone.style.margin = '0';
+  holder.appendChild(clone);
+  document.body.appendChild(holder);
+  try {
+    await prepare?.(clone);
+
+    // Give the cloned artwork a moment to load before painting the canvas.
+    const images = Array.from(clone.querySelectorAll('img'));
+    await Promise.race([
+      Promise.all(images.map(img => img.complete ? Promise.resolve() :
+        new Promise(resolve => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        }))),
+      new Promise(resolve => setTimeout(resolve, 3000))
+    ]);
+
+    // Let web fonts settle too; fallback metrics can reflow the clone taller.
+    try {
+      await document.fonts?.ready;
+    } catch (err) { /* font loading API unavailable */ }
+
+    // Yield a moment so the cloned layout settles. setTimeout is used instead of
+    // requestAnimationFrame so exporting still works when the tab is backgrounded.
+    await new Promise(resolve => setTimeout(resolve, 120));
+
+    const measureExportClone = (el) => {
+      const rect = el.getBoundingClientRect();
+      let height = rect.height;
+      for (const child of el.children) {
+        height = Math.max(height, child.getBoundingClientRect().bottom - rect.top);
+      }
+      return {
+        width: Math.ceil(Math.max(rect.width, el.scrollWidth)),
+        height: Math.ceil(Math.max(height, el.scrollHeight))
+      };
+    };
+
+    // html2canvas paints a *cloned* document inside its own iframe. That iframe
+    // can lay the card out taller than the on-screen clone (different media
+    // query state / font metrics), which used to cut the bottom off the PNG
+    // while the canvas still reported the on-screen size. So measure inside the
+    // clone on every pass and re-render when the painted size differs.
+    let exportSize = measureExportClone(clone);
+    let canvas = null;
+    for (let pass = 0; pass < 3; pass++) {
+      let paintedSize = null;
+      canvas = await html2canvas(clone, {
+        useCORS: true,
+        allowTaint,
+        scale: 2,
+        backgroundColor,
+        width: exportSize.width,
+        height: exportSize.height,
+        windowWidth: Math.max(window.innerWidth, width + 200),
+        windowHeight: Math.max(window.innerHeight, exportSize.height + 200),
+        scrollX: 0,
+        scrollY: 0,
+        // Copying the rest of the page is most of the work and none of the picture.
+        ignoreElements: (node) => node.parentElement === document.body && node !== holder,
+        onclone: (doc, el) => {
+          // Pin the root/body font sizes so the cloned iframe keeps the exact
+          // metrics of the live page instead of reflowing from its own defaults.
+          try {
+            doc.documentElement.style.fontSize = getComputedStyle(document.documentElement).fontSize;
+            doc.body.style.fontSize = getComputedStyle(document.body).fontSize;
+          } catch (err) { /* ignore */ }
+          paintedSize = measureExportClone(el);
+        }
+      });
+      if (!paintedSize) break;
+      if (Math.abs(paintedSize.width - exportSize.width) <= 1 &&
+          Math.abs(paintedSize.height - exportSize.height) <= 1) break;
+      exportSize = paintedSize;
+    }
+    return canvas;
+  } finally {
+    holder.remove();
+  }
+}
+
 // Export Showcase Card as high-res PNG image using html2canvas
 async function exportShowcaseImage(avatarId) {
   const meta = getAvatarInfo(avatarId);
@@ -6339,95 +6507,13 @@ async function exportShowcaseImage(avatarId) {
   showToast(t('toastCardExporting'), 'info');
 
   if (typeof html2canvas !== 'undefined') {
-    let holder = null;
     try {
-      // Render a detached copy at a fixed width so the exported PNG always uses
-      // the full three-column layout. Capturing the live element made html2canvas
-      // clip the canvas when the on-screen card was narrower than its content.
-      const exportWidth = 1200;
-      holder = document.createElement('div');
-      holder.setAttribute('aria-hidden', 'true');
-      holder.style.cssText = `position:fixed;top:0;left:0;width:${exportWidth}px;z-index:-1;pointer-events:none;background:transparent;`;
       const clone = showcaseEl.cloneNode(true);
       clone.classList.add('showcase-export-mode');
-      clone.style.width = `${exportWidth}px`;
-      clone.style.maxWidth = 'none';
-      clone.style.margin = '0';
-      holder.appendChild(clone);
-      document.body.appendChild(holder);
-
-      // html2canvas ignores object-fit, so bake the splash "cover" crop in first.
-      await prepareExportSplashCover(clone);
-
-      // Give the cloned artwork a moment to load before painting the canvas.
-      const images = Array.from(clone.querySelectorAll('img'));
-      await Promise.race([
-        Promise.all(images.map(img => img.complete ? Promise.resolve() :
-          new Promise(resolve => {
-            img.addEventListener('load', resolve, { once: true });
-            img.addEventListener('error', resolve, { once: true });
-          }))),
-        new Promise(resolve => setTimeout(resolve, 3000))
-      ]);
-
-      // Let web fonts settle too; fallback metrics can reflow the clone taller.
-      try {
-        await document.fonts?.ready;
-      } catch (err) { /* font loading API unavailable */ }
-
-      // Yield a moment so the cloned layout settles. setTimeout is used instead of
-      // requestAnimationFrame so exporting still works when the tab is backgrounded.
-      await new Promise(resolve => setTimeout(resolve, 120));
-
-      const measureExportClone = (el) => {
-        const rect = el.getBoundingClientRect();
-        let height = rect.height;
-        for (const child of el.children) {
-          height = Math.max(height, child.getBoundingClientRect().bottom - rect.top);
-        }
-        return {
-          width: Math.ceil(Math.max(rect.width, el.scrollWidth)),
-          height: Math.ceil(Math.max(height, el.scrollHeight))
-        };
-      };
-
-      // html2canvas paints a *cloned* document inside its own iframe. That iframe
-      // can lay the card out taller than the on-screen clone (different media
-      // query state / font metrics), which used to cut the bottom off the PNG
-      // while the canvas still reported the on-screen size. So measure inside the
-      // clone on every pass and re-render when the painted size differs.
-      let exportSize = measureExportClone(clone);
-      let canvas = null;
-      for (let pass = 0; pass < 3; pass++) {
-        let paintedSize = null;
-        canvas = await html2canvas(clone, {
-          useCORS: true,
-          allowTaint: true,
-          scale: 2,
-          // Transparent canvas: the card has rounded corners, so a solid
-          // background would show up as dark wedges in the four corners.
-          backgroundColor: null,
-          width: exportSize.width,
-          height: exportSize.height,
-          windowWidth: Math.max(window.innerWidth, exportWidth + 200),
-          windowHeight: Math.max(window.innerHeight, exportSize.height + 200),
-          scrollX: 0,
-          scrollY: 0,
-          onclone: (doc, el) => {
-            // Pin the root/body font sizes so the cloned iframe keeps the exact
-            // metrics of the live page instead of reflowing from its own defaults.
-            try {
-              doc.documentElement.style.fontSize = getComputedStyle(document.documentElement).fontSize;
-              doc.body.style.fontSize = getComputedStyle(document.body).fontSize;
-            } catch (err) { /* ignore */ }
-            paintedSize = measureExportClone(el);
-          }
-        });
-        if (!paintedSize) break;
-        if (Math.abs(paintedSize.width - exportSize.width) <= 1 &&
-            Math.abs(paintedSize.height - exportSize.height) <= 1) break;
-        exportSize = paintedSize;
-      }
+      // Transparent canvas: the card has rounded corners, so a solid background
+      // would show up as dark wedges in the four corners. html2canvas ignores
+      // object-fit, so the splash "cover" crop is baked in first.
+      const canvas = await paintElement(clone, { width: 1200, allowTaint: true, prepare: prepareExportSplashCover });
 
       const dataUrl = canvas.toDataURL('image/png');
       const a = document.createElement('a');
@@ -6445,8 +6531,6 @@ async function exportShowcaseImage(avatarId) {
       return;
     } catch (err) {
       console.warn('html2canvas failed, falling back to print view:', err);
-    } finally {
-      holder?.remove();
     }
   }
 
@@ -7980,7 +8064,7 @@ async function ensureWebChallengeCatalog() {
       return challengeCatalogFromEndgame(null);
     }
   }
-  webChallengeCatalog = { ...challengeCatalogFromEndgame(source), version: source.version || '-' };
+  webChallengeCatalog = { ...challengeCatalogFromEndgame(source), version: source.version || '-', schedule: source.schedule || {} };
   return webChallengeCatalog;
 }
 
@@ -8076,6 +8160,81 @@ function renderAARoundSelection(groups) {
   return section;
 }
 
+// ---- Opening a season in game -------------------------------------------
+// The game picks its MoC, PF and AS seasons by the server's date, so choosing
+// one here means setting that date. It then runs on like a normal clock.
+let gameClock = null; // { offset, locked } once the server has answered
+
+async function gameClockCommand(argument) {
+  const result = await apiCall('/api/command', 'POST', { command: `/faketime ${argument}` });
+  if (result?.success === false || !Number.isFinite(result?.unix_seconds)) throw new Error(result?.output || 'faketime');
+  gameClock = { offset: result.unix_seconds * 1000 - Date.now(), locked: Boolean(result.window_end_ms) };
+}
+
+async function loadGameClock() {
+  gameClock = null;
+  // Servers without the command simply do not get the buttons.
+  await gameClockCommand('status').catch(() => {});
+}
+
+function seasonSummary(schedule, time) {
+  const open = openSeasons(schedule, time);
+  const names = state.monsterSettings.catalog?.modes || {};
+  const labels = { moc: 'monsterModeMoc', pf: 'monsterModePf', as: 'monsterModeAs' };
+  const list = monsterElement('dl', 'season-clock-list');
+  for (const mode of SCHEDULED_MODES) {
+    const seasons = open[mode].map(id => `${monsterLocalizedText(names[mode]?.find(group => Number(group.id) === id)?.names) || ''} #${id}`.trim());
+    list.append(monsterElement('dt', '', t(labels[mode])), monsterElement('dd', seasons.length ? '' : 'is-closed', seasons.join(', ') || t('seasonClockNone')));
+  }
+  return list;
+}
+
+function renderSeasonClock(mode, group) {
+  const section = monsterElement('section', 'season-clock');
+  if (!gameClock) {
+    section.append(monsterElement('p', 'season-clock-note', t(state.isConnected ? 'seasonClockUnsupported' : 'seasonClockConnect')));
+    return section;
+  }
+  const schedule = webChallengeCatalog?.schedule;
+  const now = Date.now() + gameClock.offset;
+  const target = timeForSeason(schedule, mode, group.id);
+  const day = (time) => new Date(time).toLocaleDateString(getCurrentLanguage(), { dateStyle: 'medium', timeZone: 'Asia/Shanghai' });
+  const column = (title, time) => {
+    const box = monsterElement('div', '');
+    box.append(monsterElement('h4', '', title), seasonSummary(schedule, time));
+    return box;
+  };
+  const columns = monsterElement('div', 'season-clock-columns');
+  columns.append(column(t('seasonClockNow', { date: day(now) }), now));
+  if (target !== null) columns.append(column(t('seasonClockAfter', { date: day(target) }), target));
+
+  const button = (key, className, argument) => {
+    const node = monsterElement('button', `btn ${className}`, t(key));
+    node.type = 'button';
+    node.dataset.gameClock = argument;
+    return node;
+  };
+  const actions = monsterElement('div', 'season-clock-actions');
+  if (target !== null) actions.append(button('seasonClockOpen', 'btn-primary', new Date(target).toISOString().replace(/\.\d+Z$/, 'Z')));
+  actions.append(button('seasonClockReal', 'btn-secondary', 'off'));
+  section.append(columns);
+  if (gameClock.locked) section.append(monsterElement('p', 'season-clock-note is-warning', t('seasonClockLocked')));
+  if (target === null) section.append(monsterElement('p', 'season-clock-note', t('seasonClockNoDates')));
+  section.append(actions);
+  return section;
+}
+
+async function setGameClock(argument, button) {
+  button.disabled = true;
+  try {
+    await gameClockCommand(argument);
+    showToast(t('seasonClockDone'), 'success');
+  } catch (error) {
+    showToast(t('toastErrorMessage', { message: error.message }), 'error');
+  }
+  renderMonsterSettings();
+}
+
 function renderMonsterChallengeMode(mode) {
   const root = document.getElementById('monster-settings-view');
   const catalog = state.monsterSettings.catalog;
@@ -8115,7 +8274,7 @@ function renderMonsterChallengeMode(mode) {
       groupGrid.append(button);
     }
     groupPicker.append(groupGrid);
-    root.append(groupPicker);
+    root.append(renderSeasonClock(mode, selectedGroup), groupPicker);
   }
 
   const stagePicker = monsterElement('section', 'monster-settings-picker-section');
@@ -8513,7 +8672,9 @@ async function loadMonsterSettings() {
   }
 
   let catalogError = null;
+  gameClock = null;
   if (state.isConnected && state.serverMode === 'gac') {
+    await loadGameClock();
     try {
       editor.catalog = mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog'));
     } catch (error) { catalogError = error; }
@@ -8993,6 +9154,11 @@ function setupMonsterSettingsEvents() {
     }
   });
   root?.addEventListener('click', event => {
+    const clock = event.target.closest('[data-game-clock]');
+    if (clock) {
+      setGameClock(clock.dataset.gameClock, clock);
+      return;
+    }
     const groupCard = event.target.closest('[data-monster-group]');
     if (groupCard) {
       state.monsterSettings.groupId = groupCard.dataset.monsterGroup;
@@ -11147,6 +11313,7 @@ function setupEvents() {
   document.getElementById('btn-modal-cancel-avatar')?.addEventListener('click', () => el.modalAvatarDetail.classList.remove('active'));
   el.btnModalSaveAvatar.addEventListener('click', () => saveAvatarDetails(true));
   el.btnModalMaxSkills.addEventListener('click', maxSkillsForAvatar);
+    document.getElementById('btn-modal-nova-flare')?.addEventListener('click', toggleNovaFlare);
 
   // E6S5 and E0S1 Preset Buttons
   el.btnModalE6S5?.addEventListener('click', applyE6S5Build);
@@ -12479,7 +12646,7 @@ function renderDamageAnalyst() {
 
             <dl class="analyst-totals">
               <div>
-                <dt>${t('analystTotalDamage')}</dt>
+                <dt>${t('analystCharacterDamage')}</dt>
                 <dd>${hasAvatarDamage ? formatNumber(a.total_damage) : '—'}</dd>
                 ${Number(a.memosprite_damage) > 0 ? `<span class="analyst-note">${t('analystMemospriteIncluded', { value: formatNumber(a.memosprite_damage) })}</span>` : ''}
               </div>
@@ -12551,6 +12718,62 @@ function exportBattleReportJson() {
   a.download = `battle-report-${analystState.currentReport.battle_id || Date.now()}.json`;
   a.click();
   showToast(t('analystExportSuccess', { file: a.download }), 'success');
+}
+
+// The report as one picture: a heading with the result, then the same sections
+// as the page. Buttons and the live toggle stay out of it.
+function battleReportSheet(report) {
+  const sheet = document.createElement('div');
+  sheet.className = 'analyst-sheet';
+  const stamp = Number(report.timestamp) || Date.now();
+  const time = new Date(stamp < 1e12 ? stamp * 1000 : stamp)
+    .toLocaleString(getCurrentLanguage(), { dateStyle: 'medium', timeStyle: 'short' });
+  sheet.innerHTML = `
+    <header class="analyst-sheet-head">
+      <div>
+        <h1>${t('analystReportTitle')}</h1>
+        <p>${escapeHtml(el.analystBattleMeta?.textContent || '')} · ${escapeHtml(time)}</p>
+      </div>
+      <strong>${escapeHtml(el.badgeAnalystStatus?.textContent || '')}</strong>
+    </header>`;
+  document.querySelectorAll('#tab-damage-analyst > :is(.analyst-metrics, .analyst-share-panel, .analyst-chars, #analyst-enemies-card)').forEach(section => {
+    if (section.style.display !== 'none') sheet.append(section.cloneNode(true));
+  });
+  sheet.querySelector('#analyst-battle-meta')?.remove();
+  const count = sheet.querySelectorAll('.analyst-char').length;
+  sheet.style.setProperty('--sheet-columns', count === 1 ? 1 : count === 2 || count === 4 ? 2 : 3);
+  sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+  return sheet;
+}
+
+async function exportBattleReportImage() {
+  const report = analystState.currentReport;
+  if (!report) {
+    showToast(t('analystExportEmpty'), 'error');
+    return;
+  }
+  const button = document.getElementById('btn-analyst-export-image');
+  button.disabled = true;
+  showToast(t('analystImageExporting'), 'info');
+  try {
+    if (typeof html2canvas === 'undefined') throw new Error('html2canvas');
+    const canvas = await paintElement(battleReportSheet(report), {
+      width: 1200, backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()
+    });
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('toBlob');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `battle-report-${report.battle_id || Date.now()}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    showToast(t('analystExportSuccess', { file: a.download }), 'success');
+  } catch (err) {
+    console.warn('Battle report image failed:', err);
+    showToast(t('analystImageFailed'), 'error');
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function clearBattleReport() {
@@ -12702,6 +12925,8 @@ function setupDamageAnalystEvents() {
   if (el.btnAnalystExport) {
     el.btnAnalystExport.addEventListener('click', exportBattleReportJson);
   }
+
+  document.getElementById('btn-analyst-export-image')?.addEventListener('click', exportBattleReportImage);
 
   if (el.btnAnalystImport && el.inputAnalystFile) {
     el.btnAnalystImport.addEventListener('click', () => {

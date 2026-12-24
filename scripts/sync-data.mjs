@@ -261,7 +261,9 @@ async function main() {
   const sourceIds = Object.keys(characters);
   const avatarDetails = await mapLimit(sourceIds, 6, async (id) => {
     const isBeta = !live.character[id];
-    if (!needsDetail(existing.avatars[id], isBeta, existing.builds[id]?.ingame && existing.avatars[id]?.stats)) return null;
+    // An enhanced form (Nova Flare) added to an old character needs its record once.
+    const newForm = characters[id].enhance?.length && !existing.avatars[id]?.enhanced;
+    if (!newForm && !needsDetail(existing.avatars[id], isBeta, existing.builds[id]?.ingame && existing.avatars[id]?.stats)) return null;
     report.details += 1;
     return getDetail(`${base}/en/character/${id}.json`, `character ${id}`);
   });
@@ -294,6 +296,14 @@ async function main() {
       const points = extraSkillPoints(detail.skill_trees);
       if (Object.keys(points).length) entry.points = points; else delete entry.points;
       entry.stats = characterStats(detail) || entry.stats;
+    }
+    // `enhanced` marks a character with a second form; `traces` is only kept
+    // when that form's stat traces differ from the original ones.
+    const form = detail?.enhanced?.['1'];
+    if (!source.enhance?.length) delete entry.enhanced;
+    else if (form) {
+      const traces = characterStats({ ...detail, skill_trees: form.skill_trees })?.traces;
+      entry.enhanced = traces && JSON.stringify(traces) !== JSON.stringify(entry.stats?.traces) ? { traces } : {};
     }
     if (isBeta) entry.beta = true; else delete entry.beta;
     if (!previous) report.added.push(`character ${id} ${entry.names.en || ''}`);

@@ -268,15 +268,19 @@ async function main() {
   // The date only moves when the content does, so a run without new seasons
   // leaves the file byte-identical and produces no commit.
   let version = new Date().toISOString().slice(0, 10);
+  let { schedule } = extra;
   try {
     const previous = JSON.parse(fs.readFileSync(target, 'utf8'));
+    schedule = schedule || previous.schedule;
     if (JSON.stringify(previous.modes) === JSON.stringify(modes)
+      && JSON.stringify(previous.schedule) === JSON.stringify(schedule)
       && JSON.stringify(previous.monsters) === JSON.stringify(monsterIndex)) version = previous.version;
   } catch (_) {}
 
   const output = {
     version,
     source: ORIGIN,
+    schedule,
     modes,
     monsters: monsterIndex
   };

@@ -7062,6 +7062,9 @@ for (const [language, description] of Object.entries(ITEM_CATALOG_INTERACTION_DE
 // language falls back to en through t(), so no Thai leaks into other locales.
 const MODAL_AND_TOOL_TRANSLATIONS = {
   th: {
+    novaFlareAbout: "Novaflare เปลี่ยนอะไรบ้าง",
+    btnNovaFlare: "Novaflare",
+    titleNovaFlare: "ร่างอัปเกรดของตัวละคร กดเพื่อเปิดหรือปิด มีผลเมื่อบันทึก",
     // Build guide: in-game recommendation
     buildGuideIngameTitle: 'คำแนะนำจากในเกม',
     buildGuideIngameNote: 'ชุดและค่าสถานะที่ตัวเกมแนะนำสำหรับตัวละครนี้ อัปเดตอัตโนมัติทุกเวอร์ชัน',
@@ -7313,6 +7316,14 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
     eidolonNone: 'E0 ยังไม่ปลด Eidolon เลือก E1–E6 เพื่อดูผลของแต่ละขั้น',
     eidolonTextMissing: 'ยังไม่มีคำอธิบายของ Eidolon ขั้นนี้',
     showcaseStyleLabel: 'รูปแบบการ์ด',
+    seasonClockNow: 'ในเกมตอนนี้ ({date})', seasonClockAfter: 'ถ้าเปิดซีซันนี้ ({date})', seasonClockNone: 'ไม่มีซีซันเปิด',
+    seasonClockOpen: 'เปิดซีซันนี้ในเกม', seasonClockReal: 'ใช้เวลาจริง',
+    seasonClockLocked: 'ตอนนี้เวลาในเกมถูกล็อกให้วนอยู่ช่วงเดิม กดปุ่มใดก็ได้เพื่อปลดล็อก',
+    seasonClockNoDates: 'ซีซันนี้ไม่มีวันเปิดในปฏิทินของเกม จึงเปิดด้วยการตั้งเวลาไม่ได้',
+    seasonClockDone: 'ตั้งเวลาในเกมแล้ว ปิดแล้วเปิดหน้าภารกิจในเกมใหม่ ถ้ายังเป็นซีซันเดิมให้ล็อกอินใหม่',
+    seasonClockConnect: 'เชื่อมต่อ GaCy GO เพื่อเปิดซีซันนี้ในเกม', seasonClockUnsupported: 'เซิร์ฟเวอร์นี้ยังตั้งเวลาในเกมจากเว็บไม่ได้',
+    analystCharacterDamage: 'ดาเมจรวม', analystExportImageBtn: 'ส่งออกรูป', analystReportTitle: 'รายงานดาเมจ',
+    analystImageExporting: 'กำลังสร้างรูปรายงาน...', analystImageFailed: 'สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง',
     buildGuideFlex: 'เซ็ตไหนก็ได้',
     relicPickerSet: 'เซ็ต', relicPickerMain: 'ค่าหลัก', relicPickerReroll: 'สุ่มใหม่แบบของจริง', relicPickerPerfect: 'โรลเต็มทุกครั้ง:',
     relicNeedsServerData: 'ต้องมีข้อมูลรีลิกส์และค่าหลักของเซิร์ฟเวอร์ที่ตรงกันก่อน',
@@ -7502,6 +7513,9 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
     monsterSettingsWebError: 'โหลดข้อมูลด่านของเว็บไม่ได้ ลองรีเฟรชหน้านี้'
   },
   en: {
+    novaFlareAbout: "What Novaflare changes",
+    btnNovaFlare: "Novaflare",
+    titleNovaFlare: "Enhanced form of this character. Press to turn it on or off; applied on Save",
     // Build guide: in-game recommendation
     buildGuideIngameTitle: 'In-game recommendation',
     buildGuideIngameNote: 'Sets and stats the game itself recommends for this character. Updated automatically every version.',
@@ -7753,6 +7767,14 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
     eidolonNone: 'E0 has no Eidolon unlocked. Pick E1 to E6 to see what each one gives.',
     eidolonTextMissing: 'No description for this Eidolon yet.',
     showcaseStyleLabel: 'Card style',
+    seasonClockNow: 'In game now ({date})', seasonClockAfter: 'With this season open ({date})', seasonClockNone: 'No season open',
+    seasonClockOpen: 'Open this season in game', seasonClockReal: 'Use real time',
+    seasonClockLocked: 'The game time is locked and keeps looping over the same dates. Either button unlocks it.',
+    seasonClockNoDates: 'The game calendar has no dates for this season, so it cannot be opened by setting the time.',
+    seasonClockDone: 'Game time set. Close and reopen the guide in game; log in again if the season is still the old one.',
+    seasonClockConnect: 'Connect to GaCy GO to open this season in game', seasonClockUnsupported: 'This server cannot set the game time from the web yet',
+    analystCharacterDamage: 'Total Damage', analystExportImageBtn: 'Export Image', analystReportTitle: 'Damage Report',
+    analystImageExporting: 'Creating the report image...', analystImageFailed: 'The image could not be created. Try again',
     buildGuideFlex: 'any set',
     relicPickerSet: 'Set', relicPickerMain: 'Main stat', relicPickerReroll: 'Reroll like in game', relicPickerPerfect: 'Perfect rolls:',
     relicNeedsServerData: 'Needs matching relic and main stat data from the server',

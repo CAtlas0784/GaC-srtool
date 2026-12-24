@@ -129,3 +129,33 @@ test('bad input does not throw', async () => {
   assert.doesNotThrow(() => maxAvatarSkills({ skills: [], skills_by_anchor_type: 'x' }, 1001, undefined));
   assert.equal(skillPointSuffixes(9999, 'Unknown').length, 18);
 });
+
+test('switching form moves levels and leaves no second set behind', async () => {
+  const { setEnhancedForm, isEnhancedForm } = await load();
+  const av = { data: { skills: { '1222001': 5, '1222002': 9 } } };
+  setEnhancedForm(av, 1222, true);
+  assert.deepEqual(av.data.skills, { '11222001': 5, '11222002': 9 });
+  assert.equal(av.enhanced_id, 1);
+  setEnhancedForm(av, 1222, false);
+  assert.deepEqual(av.data.skills, { '1222001': 5, '1222002': 9 });
+  // "Off" stays explicit even where a server would turn the form on by itself.
+  assert.equal(av.enhanced_id, 0);
+  assert.equal(isEnhancedForm(av, 1222, true), false);
+});
+
+test('a save holding both forms keeps the enhanced levels', async () => {
+  const { setEnhancedForm, maxAvatarSkills } = await load();
+  const av = { enhanced_id: 1, data: { skills: { '1217001': 1, '11217001': 4 } } };
+  maxAvatarSkills(av.data, 1217, 'Abundance', { keepExisting: true });
+  assert.equal(av.data.skills_by_anchor_type['1'], 4);
+  setEnhancedForm(av, 1217, true);
+  assert.equal(av.data.skills['11217001'], 4);
+  assert.equal(av.data.skills['1217001'], undefined);
+});
+
+test('an unsaid form follows the prefixed points, then the server default', async () => {
+  const { isEnhancedForm } = await load();
+  assert.equal(isEnhancedForm({ data: { skills: { '11004001': 6 } } }, 1004), true);
+  assert.equal(isEnhancedForm({ data: { skills: {} } }, 1004), false);
+  assert.equal(isEnhancedForm(undefined, 1004, true), true);
+});

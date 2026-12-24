@@ -30,6 +30,8 @@ export function skillTextsFromNanoka(record) {
     if (point?.point_id) points[String(point.point_id).slice(-3)] = point;
   }
   const out = {};
+  // What an enhanced form changes, one line each. The original form has none.
+  out.summary = (record?.descs || []).map(plainText).filter(Boolean);
   const skillPoints = { Basic: '001', Skill: '002', Ultra: '003', Talent: '004', Technique: '007' };
   for (const [key, suffix] of Object.entries(skillPoints)) {
     const point = points[suffix];
