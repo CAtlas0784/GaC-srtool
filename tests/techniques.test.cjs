@@ -6,14 +6,17 @@ const { pathToFileURL } = require('node:url');
 const load = () => import(pathToFileURL(path.join(__dirname, '../js/techniques.js')).href);
 
 test('technique buffs come from the game table', async () => {
-  const { isAttackTechnique, techniqueBuffIds, techniquesFor } = await load();
+  const { isConditionalTechnique, techniqueBuffIds, techniquesFor } = await load();
   assert.deepStrictEqual(techniqueBuffIds(1308), [130803]);
   assert.deepStrictEqual(techniqueBuffIds(1407), [140703]);
   assert.deepStrictEqual(techniqueBuffIds(1601), [160101]);
-  assert.deepStrictEqual(techniqueBuffIds(1602), []);
+  assert.deepStrictEqual(techniqueBuffIds(1602), [160201]);
+  assert.deepStrictEqual(techniqueBuffIds(1312), [131201]);
+  assert.deepStrictEqual(techniqueBuffIds(8008), [800701]);
+  assert.deepStrictEqual(techniqueBuffIds(1202), []);
   assert.deepStrictEqual(techniqueBuffIds(1408), [140801]);
-  assert.strictEqual(isAttackTechnique(1408), true);
-  assert.strictEqual(isAttackTechnique('1308'), false);
+  assert.strictEqual(isConditionalTechnique(1408), true);
+  assert.strictEqual(isConditionalTechnique('1308'), false);
   assert.deepStrictEqual(techniqueBuffIds(99999), []);
   assert.deepStrictEqual(techniquesFor({ techniques: [130801] }, 1308, true), [130803]);
   assert.deepStrictEqual(techniquesFor({ techniques: [7] }, 99999, true), [7]);
@@ -22,10 +25,11 @@ test('technique buffs come from the game table', async () => {
 
 test('guessed IDs are repaired and other lists are left alone', async () => {
   const { repairTechniques } = await load();
-  const save = { avatars: { 1308: { techniques: [130801] }, 1003: { techniques: [100301] }, 1310: { techniques: [131002, 131001] }, 1001: { techniques: [] }, 1408: { techniques: [140801] } } };
+  const save = { avatars: { 1308: { techniques: [130801] }, 1003: { techniques: [100301] }, 1202: { techniques: [120201] }, 1310: { techniques: [131002, 131001] }, 1001: { techniques: [] }, 1408: { techniques: [140801] } } };
   const { avatars } = repairTechniques(save);
   assert.deepStrictEqual(avatars[1308].techniques, [130803]);
-  assert.deepStrictEqual(avatars[1003].techniques, []);
+  assert.deepStrictEqual(avatars[1003].techniques, [100301]);
+  assert.deepStrictEqual(avatars[1202].techniques, []);
   assert.deepStrictEqual(avatars[1408].techniques, [140801]);
   assert.deepStrictEqual(avatars[1310].techniques, [131002, 131001]);
   assert.deepStrictEqual(save.avatars[1308].techniques, [130801]);

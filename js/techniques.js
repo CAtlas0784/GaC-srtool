@@ -1,14 +1,14 @@
 // A server only applies a technique in battle when the save lists its maze
 // buffs under `techniques`.
-import { ATTACK_TECHNIQUE_BUFFS, TECHNIQUE_BUFFS } from './technique-table.js?v=2';
+import { CONDITIONAL_TECHNIQUE_BUFFS, TECHNIQUE_BUFFS } from './technique-table.js?v=3';
 
-/** In the game this buff only comes from starting the battle with the technique. */
-export const isAttackTechnique = (avatarId) => Number(avatarId) in ATTACK_TECHNIQUE_BUFFS;
+/** In the game this buff only comes to a battle the technique itself led into. */
+export const isConditionalTechnique = (avatarId) => Number(avatarId) in CONDITIONAL_TECHNIQUE_BUFFS;
 
 /** The buffs a character's technique gives a battle; none for an unknown one. */
 export function techniqueBuffIds(avatarId) {
   const id = Number(avatarId);
-  return [...(ATTACK_TECHNIQUE_BUFFS[id] || TECHNIQUE_BUFFS[id] || [])];
+  return [...(CONDITIONAL_TECHNIQUE_BUFFS[id] || TECHNIQUE_BUFFS[id] || [])];
 }
 
 /** The list to save. The game table wins; an unknown character keeps its own. */
