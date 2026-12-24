@@ -11,6 +11,12 @@
 //                          includes beta versions, but only en/zh/ja/ko text
 //   srtools.punklorde.org  secondary: the other languages (incl. Thai). It is
 //                          updated by hand, so it may lag and is optional.
+//   hsr.gachabase.net      names and icons of paths and elements that the site
+//                          does not know yet. Optional.
+//
+// New content is published as it arrives, even when parts are missing: an
+// unknown path or element is added by itself, and an entry that cannot be read
+// is skipped with a warning instead of holding back the rest.
 //
 // The script writes nothing unless every check passes, so a broken source
 // leaves the site untouched.
@@ -20,10 +26,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  NANOKA_LANGS, PUNKLORDE_LANGS, buildTemplate, cleanText, fillTemplate, findShrinkage, localize,
+  NANOKA_LANGS, PUNKLORDE_LANGS, buildTemplate, cleanText, extraSkillPoints, fillTemplate, findShrinkage, localize,
   mapElement, mapPath, mapRarity, mergeTexts, normalizeIngameRecommendation, normalizeUsageProfile,
   pickBuild, sortById
 } from './lib/sync-core.mjs';
+import { GACHABASE_LANGS, parseEnumCatalog } from './lib/game-enums.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = resolve(root, 'assets/data');
@@ -33,7 +40,11 @@ const DRY_RUN = args.has('--dry-run');
 
 const NANOKA = 'https://static.nanoka.cc';
 const NANOKA_ASSETS = `${NANOKA}/assets/hsr`;
+const GACHABASE = 'https://hsr.gachabase.net/characters';
 const PUNKLORDE = 'https://srtools.punklorde.org/api/data';
+// The refreshed data is never committed, so the published site is where the
+// previous run's names and icons are kept for days when a source is down.
+const PUBLISHED = `${(process.env.SRTOOL_PUBLISHED_URL || 'https://catlas0784.github.io/GaC-srtool').replace(/\/+$/, '')}/assets`;
 const HEADERS = { 'User-Agent': 'srtool-data-sync/1.0', Accept: 'application/json' };
 
 async function request(url, { method = 'GET', attempts = 3 } = {}) {
@@ -64,6 +75,86 @@ async function getOptionalJson(url, label) {
     console.warn(`  ! ${label} unavailable (${error.message}); keeping existing text`);
     return null;
   }
+}
+
+// "::warning::" also shows up as an annotation on the GitHub Actions run.
+const warn = (message) => console.warn(`::warning::${message}`);
+
+async function getDetail(url, label) {
+  try {
+    return await getJson(url);
+  } catch (error) {
+    warn(`${label}: details unavailable (${error.message})`);
+    return null;
+  }
+}
+
+async function fetchIcon(urls) {
+  for (const url of urls) {
+    try {
+      const response = await request(url, { attempts: 2 });
+      const body = Buffer.from(await response.arrayBuffer());
+      if (response.ok && body.subarray(0, 4).toString('latin1') === '\x89PNG') return body;
+    } catch { /* try the next size */ }
+  }
+  return null;
+}
+
+/**
+ * Names and icons for paths and elements missing from sync-core.mjs.
+ * `unknown` maps "path Finality" to { kind, value, characterId }. Whatever
+ * cannot be found is tried again on the next run.
+ */
+async function resolveEnums(unknown, existing) {
+  const enums = { paths: {}, elements: {} };
+  const icons = {};
+  if (!unknown.size) return { enums, icons };
+  let published = {};
+  try {
+    const response = await request(`${PUBLISHED}/data/enums.json`, { attempts: 2 });
+    if (response.ok) published = await response.json();
+  } catch { /* optional source */ }
+  const items = [...unknown.values()].map((item) => {
+    const group = `${item.kind}s`;
+    const saved = existing[group]?.[item.value];
+    const entry = enums[group][item.value] = {
+      ...saved, names: { ...published[group]?.[item.value]?.names, ...saved?.names }
+    };
+    if (entry.icon && !existsSync(resolve(root, 'assets', entry.icon))) delete entry.icon;
+    return { ...item, entry };
+  });
+  const incomplete = () => items.filter(({ entry }) => !entry.icon || Object.keys(entry.names).length < Object.keys(GACHABASE_LANGS).length);
+  await mapLimit(incomplete().length ? Object.entries(GACHABASE_LANGS) : [], 3, async ([sourceLang, appLang]) => {
+    for (const branch of ['beta', 'release']) {
+      let catalog = null;
+      try {
+        const response = await request(`${GACHABASE}?lang=${sourceLang}&branch=${branch}`, { attempts: 2 });
+        catalog = response.ok ? parseEnumCatalog(await response.text()) : null;
+      } catch { /* optional source */ }
+      let found = false;
+      for (const { kind, characterId, entry } of catalog ? items : []) {
+        const row = catalog[kind][catalog.characters[characterId]?.[kind]];
+        if (!row) continue;
+        found = true;
+        if (row.name) entry.names[appLang] = row.name;
+        if (appLang === 'en') entry.iconUrls = row.icons;
+      }
+      if (found) break;
+    }
+  });
+  for (const { kind, value, entry } of items) {
+    if (!entry.icon) {
+      const body = await fetchIcon([...(entry.iconUrls || []), `${PUBLISHED}/data/icons/${kind}-${value}.png`]);
+      if (body) {
+        entry.icon = `data/icons/${kind}-${value}.png`;
+        icons[`icons/${kind}-${value}.png`] = body;
+      }
+    }
+    delete entry.iconUrls;
+    entry.names = mergeTexts(entry.names);
+    console.log(`New ${kind} "${value}": names in ${Object.keys(entry.names).join(', ') || 'no language yet'}; icon ${entry.icon ? 'ready' : 'not available yet'}`);
+  }
+  return { enums, icons };
 }
 
 const urlExists = async (url) => {
@@ -105,6 +196,7 @@ async function loadExisting() {
     lightcones: await readJson(resolve(dataDir, 'lightcones.json'), {}),
     relicSets: await readJson(resolve(dataDir, 'relic-sets.json'), {}),
     builds: await readJson(resolve(dataDir, 'builds.json'), {}),
+    enums: await readJson(resolve(dataDir, 'enums.json'), {}),
     manifest: await readJson(resolve(dataDir, 'manifest.json'), {})
   };
 }
@@ -148,24 +240,44 @@ async function main() {
     getOptionalJson(`${PUNKLORDE}/relic`, 'punklorde relic')
   ]);
 
-  const report = { added: [], beta: [], images: [], pending: [], details: 0 };
+  const report = { added: [], beta: [], images: [], pending: [], unknown: new Map(), details: 0 };
+  const noteUnknown = (characterId) => (kind, value) => {
+    const key = `${kind} ${value}`;
+    if (characterId || !report.unknown.has(key)) report.unknown.set(key, { kind, value, characterId });
+  };
+  // Values read before anything else, so that an unreadable entry is skipped
+  // alone. An entry that the site already has keeps its last good version.
+  const readable = (label, read) => {
+    try {
+      return read();
+    } catch (error) {
+      warn(`${label} skipped: ${error.message}`);
+      return null;
+    }
+  };
   const needsDetail = (previous, isBeta, hasDetail) => FULL || versionChanged || !previous || isBeta || !hasDetail;
 
   // ---- Characters -------------------------------------------------------
-  const avatarIds = Object.keys(characters);
-  const avatarDetails = await mapLimit(avatarIds, 6, async (id) => {
+  const sourceIds = Object.keys(characters);
+  const avatarDetails = await mapLimit(sourceIds, 6, async (id) => {
     const isBeta = !live.character[id];
     if (!needsDetail(existing.avatars[id], isBeta, existing.builds[id]?.ingame)) return null;
     report.details += 1;
-    return getJson(`${base}/en/character/${id}.json`);
+    return getDetail(`${base}/en/character/${id}.json`, `character ${id}`);
   });
 
   const avatars = {};
   const ingameById = {};
   const lightconesById = {};
-  for (const [index, id] of avatarIds.entries()) {
+  for (const [index, id] of sourceIds.entries()) {
     const source = characters[id];
     const previous = existing.avatars[id];
+    const kind = readable(`character ${id}`, () => ({
+      path: mapPath(source.baseType, noteUnknown(id)),
+      element: mapElement(source.damageType, noteUnknown(id)),
+      rarity: mapRarity(source.rank)
+    }));
+    if (!kind && !previous) continue;
     const detail = avatarDetails[index];
     const isBeta = !live.character[id];
     const entry = {
@@ -174,11 +286,14 @@ async function main() {
         withoutPlaceholders(nanokaNames(source)), withoutPlaceholders(punklordeNames(pAvatars?.[id])),
         previous?.names, nanokaNames(source)
       ),
-      path: mapPath(source.baseType),
-      element: mapElement(source.damageType),
-      rarity: mapRarity(source.rank),
+      ...kind,
       hasExRank: detail ? Object.keys(detail.ex_ranks || {}).length > 0 : !!previous?.hasExRank
     };
+    if (!entry.names.en) entry.names = mergeTexts({ en: `Character ${id}` }, entry.names);
+    if (detail) {
+      const points = extraSkillPoints(detail.skill_trees);
+      if (Object.keys(points).length) entry.points = points; else delete entry.points;
+    }
     if (isBeta) entry.beta = true; else delete entry.beta;
     if (!previous) report.added.push(`character ${id} ${entry.names.en || ''}`);
     if (isBeta) report.beta.push(`character ${id}`);
@@ -206,12 +321,13 @@ async function main() {
   }
 
   // ---- Light cones ------------------------------------------------------
+  const avatarIds = Object.keys(avatars);
   const lightconeIds = Object.keys(lightcones);
   const lightconeDetails = await mapLimit(lightconeIds, 6, async (id) => {
     const isBeta = !live.lightcone[id];
     if (!needsDetail(existing.lightcones[id], isBeta, existing.lightcones[id]?.passive?.synced)) return null;
     report.details += 1;
-    return getJson(`${base}/en/lightcone/${id}.json`);
+    return getDetail(`${base}/en/lightcone/${id}.json`, `light cone ${id}`);
   });
 
   const lightconeData = {};
@@ -220,12 +336,14 @@ async function main() {
     const previous = existing.lightcones[id];
     const detail = lightconeDetails[index];
     const isBeta = !live.lightcone[id];
+    const kind = readable(`light cone ${id}`, () => ({ rarity: mapRarity(source.rank), path: mapPath(source.baseType, noteUnknown()) }));
+    if (!kind && !previous) continue;
     const entry = {
       ...previous,
       names: mergeTexts(nanokaNames(source), punklordeNames(pLightcones?.[id]), previous?.names),
-      rarity: mapRarity(source.rank),
-      path: mapPath(source.baseType)
+      ...kind
     };
+    if (!entry.names.en) entry.names = mergeTexts({ en: `Light Cone ${id}` }, entry.names);
     if (isBeta) entry.beta = true; else delete entry.beta;
 
     const refinements = detail?.refinements;
@@ -263,6 +381,7 @@ async function main() {
       ...previous,
       names: mergeTexts(nanokaNames(source), punklordeNames(pRelics?.[id]), previous?.names)
     };
+    if (!entry.names.en) entry.names = mergeTexts({ en: `Relic Set ${id}` }, entry.names);
     if (isBeta) entry.beta = true; else delete entry.beta;
 
     const descI18n = {};
@@ -299,6 +418,9 @@ async function main() {
     if (isBeta) report.beta.push(`relic set ${id}`);
     relicData[id] = entry;
   }
+
+  // ---- New paths and elements -------------------------------------------
+  const { enums, icons } = await resolveEnums(report.unknown, existing.enums);
 
   // ---- Recommended builds ----------------------------------------------
   const byEnglishName = (data) => new Map(Object.entries(data)
@@ -352,7 +474,8 @@ async function main() {
     'avatars.json': stableJson(sortById(avatars)),
     'lightcones.json': stableJson(sortById(lightconeData)),
     'relic-sets.json': stableJson(sortById(relicData)),
-    'builds.json': stableJson(sortById(builds))
+    'builds.json': stableJson(sortById(builds)),
+    'enums.json': stableJson(enums)
   };
   const hashes = Object.fromEntries(Object.entries(files).map(([name, text]) => [name, sha(text)]));
   const assets = {};
@@ -370,7 +493,7 @@ async function main() {
     version,
     updatedAt: unchanged ? existing.manifest.updatedAt : new Date().toISOString(),
     game: { live: game.live, latest: game.latest },
-    counts: { avatars: avatarIds.length, lightcones: lightconeIds.length, relicSets: Object.keys(relicData).length },
+    counts: { avatars: avatarIds.length, lightcones: Object.keys(lightconeData).length, relicSets: Object.keys(relicData).length },
     files: hashes,
     assets
   };
@@ -390,6 +513,11 @@ async function main() {
   }
   await mkdir(dataDir, { recursive: true });
   let written = 0;
+  for (const [name, body] of Object.entries(icons)) {
+    await mkdir(dirname(resolve(dataDir, name)), { recursive: true });
+    await writeFile(resolve(dataDir, name), body);
+    written += 1;
+  }
   for (const [name, text] of Object.entries(files)) {
     const target = resolve(dataDir, name);
     if (existsSync(target) && await readFile(target, 'utf8') === text) continue;

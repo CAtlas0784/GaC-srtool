@@ -8,7 +8,7 @@
 // Reference: https://git.neonteam.dev/amizing/robinsr (sdkserver/src/services/sr_tools.rs)
 
 import { buildSyncPayload, relicSetIdFromRelicId } from './firefly.js?v=4';
-import { SKILL_POINT_ANCHORS, skillPointMaxLevel } from './skills.js?v=1';
+import { SKILL_POINT_ANCHORS, skillPointMaxLevel } from './skills.js?v=2';
 
 export const ROBIN_SRTOOLS_PATH = '/srtools';
 export const ROBIN_DEFAULT_BASE_URL = 'http://localhost:21000';

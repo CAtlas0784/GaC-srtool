@@ -67,6 +67,24 @@ test('Aha also gets its unique ability next to the Elation skill', async () => {
   assert.equal(aha.skills_by_anchor_type['23'], 1);
 });
 
+test('Finality characters get the Finality skill at level 10', async () => {
+  const { maxAvatarSkills, registerSkillPoints } = await load();
+  registerSkillPoints({ 1601: { points: { 428: [24, 10] } } });
+  const data = maxAvatarSkills({}, 1601, 'Finality');
+  assert.equal(data.skills['1601428'], 10);
+  assert.equal(data.skills_by_anchor_type['24'], 10);
+});
+
+test('a kind of point that only the synced data knows is filled in too', async () => {
+  const { maxAvatarSkills, registerSkillPoints, skillPointMaxLevel } = await load();
+  registerSkillPoints({ 9901: { points: { 777: [40, 8] } }, 9902: {} });
+  const data = maxAvatarSkills({}, 9901, 'BrandNewPath');
+  assert.equal(data.skills['9901777'], 8);
+  assert.equal(data.skills_by_anchor_type['40'], 8);
+  assert.equal(skillPointMaxLevel('9901777'), 8);
+  assert.equal('9902777' in maxAvatarSkills({}, 9902, '').skills, false);
+});
+
 test('keepExisting adds missing points but leaves chosen levels alone', async () => {
   const { maxAvatarSkills } = await load();
   const data = {

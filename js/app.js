@@ -1,17 +1,17 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, getAvatarInfo } from './avatars-data.js?v=2.26';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.32';
-import { initializeItemCatalog } from './item-catalog.js?v=16';
-import { initializeUnstuck } from './unstuck.js?v=8';
+import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.27';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.33';
+import { initializeItemCatalog } from './item-catalog.js?v=17';
+import { initializeUnstuck } from './unstuck.js?v=9';
 import { loadGameData, assetVersion } from './game-data.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.57';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.58';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=5';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=8';
+import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=9';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=2';
-import { maxAvatarSkills } from './skills.js?v=1';
+import { maxAvatarSkills, registerSkillPoints } from './skills.js?v=2';
 import {
   ENDGAME_MODES,
   FIREFLY_ENDGAME_CATALOG_URL,
@@ -1048,6 +1048,44 @@ const CANONICAL_PATHS = {
   abundance: 'Abundance', remembrance: 'Remembrance', elation: 'Elation'
 };
 
+// Names and icons of paths and elements that are newer than this code.
+const GAME_ENUMS = await loadGameData('enums.json');
+registerSyncedEnums(GAME_ENUMS);
+registerSkillPoints(AVATAR_METADATA);
+for (const [table, group] of [[CANONICAL_ELEMENTS, GAME_ENUMS.elements], [CANONICAL_PATHS, GAME_ENUMS.paths]]) {
+  for (const [value, entry] of Object.entries(group || {})) {
+    for (const name of [value, ...Object.values(entry.names || {})]) table[name.trim().toLowerCase()] ??= value;
+  }
+}
+const enumIconSrc = (group, value) => `assets/${GAME_ENUMS[group]?.[value]?.icon || `${group}/${value}.png`}`;
+
+// Filter choices. Paths and elements that only exist in the synced game data
+// (new in the current version) are added after the known ones.
+const withSynced = (known, key, ...tables) => [...new Set([
+  ...known, ...tables.flatMap(table => Object.values(table).map(meta => meta[key])).filter(Boolean)
+])];
+const GAME_PATHS = withSynced(
+  ['Destruction', 'Hunt', 'Erudition', 'Harmony', 'Nihility', 'Preservation', 'Abundance', 'Remembrance', 'Elation'],
+  'path', AVATAR_METADATA, LIGHTCONE_METADATA
+);
+const GAME_ELEMENTS = withSynced(
+  ['Fire', 'Ice', 'Lightning', 'Wind', 'Physical', 'Quantum', 'Imaginary'], 'element', AVATAR_METADATA
+);
+
+// Labels a filter's options in the current language and adds missing ones.
+function translateFilterOptions(select, values, translate) {
+  const selected = select.value;
+  values.forEach(value => {
+    let option = Array.from(select.options).find(entry => entry.value === value);
+    if (!option) {
+      option = new Option(value, value);
+      select.add(option);
+    }
+    option.textContent = translate(value);
+  });
+  select.value = selected;
+}
+
 // Dynamically index all translated element and path strings across languages
 for (const langKey in TRANSLATIONS) {
   const tr = TRANSLATIONS[langKey];
@@ -1093,10 +1131,10 @@ function getElementIconHtml(element, size = 20) {
   const canonical = normalizeElement(element);
   const elemClass = getElementClass(canonical);
   return `<span class="icon-badge element-icon-badge ${elemClass}" title="${element}">
-    <img src="assets/elements/${canonical}.png"
+    <img src="${enumIconSrc('elements', canonical)}"
          alt="${element}"
          style="width: ${size}px; height: ${size}px;"
-         onerror="if(this.src.indexOf('StarRailRes')===-1){this.src='https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/element/${canonical === 'Lightning' ? 'Thunder' : canonical}.png';}">
+         onerror="if(this.src.indexOf('StarRailRes')===-1){this.src='https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/element/${canonical === 'Lightning' ? 'Thunder' : canonical}.png';}else{this.parentElement.hidden=true;}">
   </span>`;
 }
 
@@ -1157,10 +1195,10 @@ function getPathIconHtml(path, size = 20) {
   if (!path) return '';
   const canonical = normalizePath(path);
   return `<span class="icon-badge path-icon-badge" title="${path}">
-    <img src="assets/paths/${canonical}.png"
+    <img src="${enumIconSrc('paths', canonical)}"
          alt="${path}"
          style="width: ${size}px; height: ${size}px;"
-         onerror="if(this.src.indexOf('StarRailRes')===-1){this.src='https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/${canonical}.png';}">
+         onerror="if(this.src.indexOf('StarRailRes')===-1){this.src='https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/path/${canonical}.png';}else{this.parentElement.hidden=true;}">
   </span>`;
 }
 
@@ -1177,8 +1215,7 @@ function updateEquipmentFilterExtraOptions() {
       return `<option value="${id}">${id} - ${t(key)}</option>`;
     }).join('')}`;
   } else {
-    const paths = ['Destruction', 'Hunt', 'Erudition', 'Harmony', 'Nihility', 'Preservation', 'Abundance', 'Remembrance', 'Elation'];
-    el.eqFilterExtra.innerHTML = `<option value="all">${t('filterAllTypes')}</option>${paths.map(path => `<option value="${path}">${translatePath(path)}</option>`).join('')}`;
+    el.eqFilterExtra.innerHTML = `<option value="all">${t('filterAllTypes')}</option>${GAME_PATHS.map(path => `<option value="${path}">${translatePath(path)}</option>`).join('')}`;
   }
   if (Array.from(el.eqFilterExtra.options).some(option => option.value === selected)) {
     el.eqFilterExtra.value = selected;
@@ -1188,54 +1225,51 @@ function updateEquipmentFilterExtraOptions() {
 // Update filter dropdown options to current language
 function updateFilterDropdownTranslations() {
   if (el.avatarFilterElement) {
-    const selected = el.avatarFilterElement.value;
-    const elements = ['Fire', 'Ice', 'Lightning', 'Wind', 'Physical', 'Quantum', 'Imaginary'];
     if (el.avatarFilterElement.options[0]) {
       el.avatarFilterElement.options[0].textContent = t('filterAllElements') || 'ทุกธาตุ';
     }
-    elements.forEach((elemKey, idx) => {
-      if (el.avatarFilterElement.options[idx + 1]) {
-        el.avatarFilterElement.options[idx + 1].textContent = translateElement(elemKey);
+    translateFilterOptions(el.avatarFilterElement, GAME_ELEMENTS, translateElement);
+    const chips = document.getElementById('avatar-element-chips');
+    GAME_ELEMENTS.forEach(element => {
+      let chip = chips?.querySelector(`[data-element="${element}"]`);
+      if (!chips || (chip && !chip.dataset.synced)) return;
+      if (!chip) {
+        chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'element-chip';
+        chip.dataset.element = element;
+        chip.dataset.synced = 'true';
+        chip.setAttribute('aria-pressed', 'false');
+        if (GAME_ENUMS.elements?.[element]?.icon) {
+          chip.innerHTML = `<img src="${enumIconSrc('elements', element)}" alt="" width="22" height="22">`;
+        }
+        chips.append(chip);
       }
+      const name = translateElement(element);
+      chip.title = name;
+      chip.setAttribute('aria-label', name);
+      if (!chip.querySelector('img')) chip.textContent = name;
     });
-    el.avatarFilterElement.value = selected;
   }
 
   if (el.avatarFilterPath) {
-    const selected = el.avatarFilterPath.value;
-    const paths = ['Destruction', 'Hunt', 'Erudition', 'Harmony', 'Nihility', 'Preservation', 'Abundance', 'Remembrance', 'Elation'];
     if (el.avatarFilterPath.options[0]) {
       el.avatarFilterPath.options[0].textContent = t('filterAllPaths') || 'ทุกประเภท';
     }
-    paths.forEach((pathKey, idx) => {
-      if (el.avatarFilterPath.options[idx + 1]) {
-        el.avatarFilterPath.options[idx + 1].textContent = translatePath(pathKey);
-      }
-    });
-    el.avatarFilterPath.value = selected;
+    translateFilterOptions(el.avatarFilterPath, GAME_PATHS, translatePath);
   }
 
   const addLcFilter = document.getElementById('add-lc-filter-path');
   if (addLcFilter) {
-    const selected = addLcFilter.value;
-    const paths = ['Destruction', 'Hunt', 'Erudition', 'Harmony', 'Nihility', 'Preservation', 'Abundance', 'Remembrance', 'Elation'];
     if (addLcFilter.options[0]) addLcFilter.options[0].textContent = t('filterAllPaths') || 'ทุกสาย';
-    paths.forEach((p, idx) => {
-      if (addLcFilter.options[idx + 1]) addLcFilter.options[idx + 1].textContent = translatePath(p);
-    });
-    addLcFilter.value = selected;
+    translateFilterOptions(addLcFilter, GAME_PATHS, translatePath);
   }
 
   const lcPickerFilter = document.getElementById('lc-picker-filter-path');
   if (lcPickerFilter) {
-    const selected = lcPickerFilter.value;
-    const paths = ['Destruction', 'Hunt', 'Erudition', 'Harmony', 'Nihility', 'Preservation', 'Abundance', 'Remembrance'];
     if (lcPickerFilter.options[0]) lcPickerFilter.options[0].textContent = t('filterAllPaths') || 'ทุกสาย';
     if (lcPickerFilter.options[1]) lcPickerFilter.options[1].textContent = t('filterSamePath') || 'สายเดียวกัน';
-    paths.forEach((p, idx) => {
-      if (lcPickerFilter.options[idx + 2]) lcPickerFilter.options[idx + 2].textContent = translatePath(p);
-    });
-    lcPickerFilter.value = selected;
+    translateFilterOptions(lcPickerFilter, GAME_PATHS, translatePath);
   }
 
   document.querySelectorAll('[data-superimposition-rank]').forEach((option) => {
@@ -1255,6 +1289,16 @@ function updateFilterDropdownTranslations() {
   const dict = TRANSLATIONS[getCurrentLanguage()] || TRANSLATIONS.en || TRANSLATIONS.th;
   if (el.persistentMcSelect && dict.tbOptions) {
     const curVal = el.persistentMcSelect.value;
+    TRAILBLAZER_FORMS.forEach(form => {
+      let option = Array.from(el.persistentMcSelect.options).find(entry => entry.value === form.key);
+      if (!option) {
+        option = new Option(form.key, form.key);
+        el.persistentMcSelect.add(option);
+      }
+      // "Trailblazer (Male) - Harmony" gives the wording for forms without a text of their own.
+      const prefix = String(dict.tbOptions[`${form.gender}Harmony`] || '').split(' - ')[0];
+      if (!dict.tbOptions[form.key]) option.textContent = `${prefix} - ${translatePath(form.path)}`;
+    });
     Array.from(el.persistentMcSelect.options).forEach(opt => {
       if (dict.tbOptions[opt.value]) {
         opt.textContent = dict.tbOptions[opt.value];
@@ -1431,27 +1475,10 @@ const DEFAULT_DATA_GAME = {
   }
 };
 
-const FIREFLY_MC_MAP = {
-  'MalePhysical': 8001,
-  'FemalePhysical': 8002,
-  'MalePreservation': 8003,
-  'FemalePreservation': 8004,
-  'MaleHarmony': 8005,
-  'FemaleHarmony': 8010,
-  'MaleRemembrance': 8011,
-  'FemaleRemembrance': 8012
-};
-const FIREFLY_MC_REVERSE_MAP = {
-  8001: 'MalePhysical',
-  8002: 'FemalePhysical',
-  8003: 'MalePreservation',
-  8004: 'FemalePreservation',
-  8005: 'MaleHarmony',
-  8006: 'FemaleHarmony',
-  8010: 'FemaleHarmony',
-  8011: 'MaleRemembrance',
-  8012: 'FemaleRemembrance'
-};
+// Built from the character data, so a new Trailblazer path appears by itself.
+const TRAILBLAZER_FORMS = trailblazerForms();
+const FIREFLY_MC_MAP = Object.fromEntries(TRAILBLAZER_FORMS.map(form => [form.key, form.id]));
+const FIREFLY_MC_REVERSE_MAP = Object.fromEntries(TRAILBLAZER_FORMS.map(form => [form.id, form.key]));
 const FIREFLY_MARCH_MAP = {
   'MarchPreservation': 1001,
   'MarchHunt': 1224
@@ -6408,7 +6435,7 @@ function renderShowcaseCard(avatarId) {
   const lcArtThumb = getLightconeIconSrc(lcId);
 
   // Use the same official property icons as the character overview tab.
-  const elemStatIconName = `Icon${canonElem === 'Lightning' ? 'Thunder' : canonElem}AddedRatio`;
+  const elemStatIconName = `Icon${canonElem === 'Lightning' ? 'Thunder' : (GAME_ENUMS.elements?.[canonElem] ? 'Physical' : canonElem)}AddedRatio`;
   const propIcon = (name, alt, size = 15) => getStatIconHtml(name, size, alt);
   const inlineStat = (iconName, alt, value, size = 13) =>
     `<span class="showcase-inline-stat">${propIcon(iconName, alt, size)} ${value}</span>`;
@@ -11951,14 +11978,14 @@ function setupEvents() {
     event.currentTarget.setAttribute('aria-pressed', String(favoritesOnly));
     renderAvatarsGrid();
   });
-  document.querySelectorAll('#avatar-element-chips .element-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      el.avatarFilterElement.value = chip.dataset.element;
-      document.querySelectorAll('#avatar-element-chips .element-chip').forEach(other => {
-        other.setAttribute('aria-pressed', String(other === chip));
-      });
-      el.avatarFilterElement.dispatchEvent(new Event('change'));
+  document.getElementById('avatar-element-chips')?.addEventListener('click', (event) => {
+    const chip = event.target.closest('.element-chip');
+    if (!chip) return;
+    el.avatarFilterElement.value = chip.dataset.element;
+    document.querySelectorAll('#avatar-element-chips .element-chip').forEach(other => {
+      other.setAttribute('aria-pressed', String(other === chip));
     });
+    el.avatarFilterElement.dispatchEvent(new Event('change'));
   });
   el.avatarFilterPath?.addEventListener('change', renderAvatarsGrid);
   el.btnReloadAvatars.addEventListener('click', loadAvatars);

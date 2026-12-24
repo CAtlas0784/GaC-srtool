@@ -50,6 +50,8 @@ jobs:
     # GitHub Pages.
     if: github.ref == 'refs/heads/main' && github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
+    outputs:
+      data: ${{ steps.refresh.outputs.data }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,14 +64,23 @@ jobs:
       # scripts write only on success). Order matters: sync-data reads the
       # usage statistics and hashes the endgame catalog.
       - name: Refresh game data
+        id: refresh
         run: |
           node scripts/sync-build-guides.mjs \
             || echo "::warning::Usage statistics not refreshed; keeping the committed version."
           node scripts/build-firefly-endgame-data.cjs "$RUNNER_TEMP/endgame-cache" \
             || echo "::warning::Endgame rooms not refreshed; keeping the committed version."
-          if node scripts/sync-data.mjs && node --test tests/*.test.cjs; then
+          if node scripts/sync-data.mjs; then
             echo "Game data refreshed."
+            # New content goes out even if a check complains: it can be fixed
+            # once it is visible, but nobody notices content that never arrives.
+            if node --test tests/*.test.cjs; then
+              echo "data=fresh" >> "$GITHUB_OUTPUT"
+            else
+              echo "data=unchecked" >> "$GITHUB_OUTPUT"
+            fi
           else
+            echo "data=stale" >> "$GITHUB_OUTPUT"
             echo "::warning::Game data refresh failed; publishing the committed data instead."
             git checkout -- .
             git clean -fdq assets/data
@@ -97,3 +108,22 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # The site is published either way. This job turns the run red, so that GitHub
+  # notifies, when the refresh failed (the site keeps the committed data) or
+  # when the new data went out without passing every test.
+  data-check:
+    needs: [build, deploy]
+    if: needs.build.outputs.data != 'fresh'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report the data problem
+        env:
+          DATA: ${{ needs.build.outputs.data }}
+        run: |
+          if [ "$DATA" = "unchecked" ]; then
+            echo "::error::New game data was published but some tests failed. See the 'Refresh game data' step of the build job."
+          else
+            echo "::error::The site was published with old game data. See the 'Refresh game data' step of the build job."
+          fi
+          exit 1

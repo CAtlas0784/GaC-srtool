@@ -16,7 +16,9 @@
 //   420     22      10   Elation skill                    (Elation)
 //   601     23      1    unique ability                   (Aeon * Aha)
 //
-// A new character type that adds more points needs a row here.
+// Newer kinds of points (such as 428, the Finality skill) need no row here:
+// scripts/sync-data.mjs stores each character's extra points in avatars.json
+// and registerSkillPoints() reads them.
 
 const BASE_SUFFIXES = ['001', '002', '003', '004', '007', '101', '102', '103'];
 const STAT_SUFFIXES = ['201', '202', '203', '204', '205', '206', '207', '208', '209', '210'];
@@ -39,22 +41,38 @@ const AVATAR_EXTRA_POINTS = {
   8008: ['501']
 };
 
+const SYNCED_MAX_LEVELS = {};
+const SYNCED_AVATAR_POINTS = {};
+
+/** Learns the extra points in avatars.json: { id: { points: { suffix: [anchor, max] } } }. */
+export function registerSkillPoints(avatars) {
+  for (const [id, meta] of Object.entries(avatars || {})) {
+    if (!meta?.points) continue;
+    SYNCED_AVATAR_POINTS[id] = Object.keys(meta.points);
+    for (const [suffix, [anchor, max]] of Object.entries(meta.points)) {
+      SKILL_POINT_ANCHORS[suffix] ??= anchor;
+      SYNCED_MAX_LEVELS[suffix] ??= max;
+    }
+  }
+}
+
 /** Highest base level a point can hold, from the last three digits of its id. */
 export function skillPointMaxLevel(pointId) {
   const suffix = String(pointId).slice(-3);
   if (suffix === '001' || suffix === '301' || suffix === '302') return 6;
   if (suffix === '002' || suffix === '003' || suffix === '004' || suffix === '420') return 10;
-  return 1;
+  return SYNCED_MAX_LEVELS[suffix] ?? 1;
 }
 
 /** Every point suffix this character has, base points first. */
 export function skillPointSuffixes(avatarId, path = '') {
-  return [
+  return [...new Set([
     ...BASE_SUFFIXES,
     ...STAT_SUFFIXES,
     ...(PATH_EXTRA_POINTS[path] || []),
-    ...(AVATAR_EXTRA_POINTS[Number(avatarId)] || [])
-  ];
+    ...(AVATAR_EXTRA_POINTS[Number(avatarId)] || []),
+    ...(SYNCED_AVATAR_POINTS[Number(avatarId)] || [])
+  ])];
 }
 
 // Characters with an enhanced form store their points under a longer prefix

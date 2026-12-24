@@ -360,7 +360,8 @@ export const TRANSLATIONS = {
       "Abundance": "เฟื่องฟู",
       "Remembrance": "ความทรงจำ",
       "Unknown": "ไม่ระบุ",
-      "Elation": "ปีติ"
+      "Elation": "ปีติ",
+      "Finality": "จุดจบ"
     },
     "settingsSaved": "บันทึกการตั้งค่าสำเร็จ!",
     "settingsReset": "คืนค่าเริ่มต้นเรียบร้อย",
@@ -856,7 +857,8 @@ export const TRANSLATIONS = {
       "Abundance": "Abundance",
       "Remembrance": "Remembrance",
       "Unknown": "Unknown",
-      "Elation": "Elation"
+      "Elation": "Elation",
+      "Finality": "Finality"
     },
     "settingsSaved": "Settings saved successfully!",
     "settingsReset": "Reset to default settings",
@@ -1189,7 +1191,8 @@ export const TRANSLATIONS = {
       "Abundance": "丰饶",
       "Remembrance": "记忆",
       "Unknown": "未知",
-      "Elation": "欢愉"
+      "Elation": "欢愉",
+      "Finality": "终末"
     },
     "settingsSaved": "设置已成功保存！",
     "settingsReset": "已恢复默认设置",
@@ -1539,7 +1542,8 @@ export const TRANSLATIONS = {
       "Abundance": "豐饒",
       "Remembrance": "記憶",
       "Unknown": "未知",
-      "Elation": "歡愉"
+      "Elation": "歡愉",
+      "Finality": "終末"
     },
     "settingsSaved": "設定已成功儲存！",
     "settingsReset": "已恢復預設設定",
@@ -1889,7 +1893,8 @@ export const TRANSLATIONS = {
       "Abundance": "豊穣",
       "Remembrance": "記憶",
       "Unknown": "不明",
-      "Elation": "愉悦"
+      "Elation": "愉悦",
+      "Finality": "終焉"
     },
     "settingsSaved": "設定を保存しました！",
     "settingsReset": "デフォルト設定に戻しました",
@@ -2239,7 +2244,8 @@ export const TRANSLATIONS = {
       "Abundance": "풍요",
       "Remembrance": "기억",
       "Unknown": "미확인",
-      "Elation": "환락"
+      "Elation": "환락",
+      "Finality": "종말"
     },
     "settingsSaved": "설정이 저장되었습니다!",
     "settingsReset": "기본 설정으로 복원되었습니다",
@@ -2589,7 +2595,8 @@ export const TRANSLATIONS = {
       "Abundance": "Trù Phú",
       "Remembrance": "Ký Ức",
       "Unknown": "Chưa rõ",
-      "Elation": "Vui Vẻ"
+      "Elation": "Vui Vẻ",
+      "Finality": "Tuyệt Diệt"
     },
     "settingsSaved": "Đã lưu cài đặt thành công!",
     "settingsReset": "Đã khôi phục cài đặt mặc định",
@@ -2939,7 +2946,8 @@ export const TRANSLATIONS = {
       "Abundance": "Abundance",
       "Remembrance": "Remembrance",
       "Unknown": "Tidak Diketahui",
-      "Elation": "Elation"
+      "Elation": "Elation",
+      "Finality": "Finality"
     },
     "settingsSaved": "Pengaturan berhasil disimpan!",
     "settingsReset": "Pengaturan dikembalikan ke default",
@@ -3289,7 +3297,8 @@ export const TRANSLATIONS = {
       "Abundance": "Abundancia",
       "Remembrance": "Reminiscencia",
       "Unknown": "Desconocido",
-      "Elation": "Exultación"
+      "Elation": "Exultación",
+      "Finality": "Conclusión"
     },
     "settingsSaved": "¡Ajustes guardados con éxito!",
     "settingsReset": "Ajustes restablecidos por defecto",
@@ -3639,7 +3648,8 @@ export const TRANSLATIONS = {
       "Abundance": "L'Abondance",
       "Remembrance": "Le Souvenir",
       "Unknown": "Inconnu",
-      "Elation": "L'Allégresse"
+      "Elation": "L'Allégresse",
+      "Finality": "La Finalité"
     },
     "settingsSaved": "Paramètres enregistrés avec succès !",
     "settingsReset": "Paramètres réinitialisés par défaut",
@@ -3989,7 +3999,8 @@ export const TRANSLATIONS = {
       "Abundance": "Der Überfluss",
       "Remembrance": "Das Gedenken",
       "Unknown": "Unbekannt",
-      "Elation": "Der Frohsinn"
+      "Elation": "Der Frohsinn",
+      "Finality": "Die Endgültigkeit"
     },
     "settingsSaved": "Einstellungen erfolgreich gespeichert!",
     "settingsReset": "Auf Standardeinstellungen zurückgesetzt",
@@ -4339,7 +4350,8 @@ export const TRANSLATIONS = {
       "Abundance": "Изобилие",
       "Remembrance": "Память",
       "Unknown": "Неизвестно",
-      "Elation": "Радость"
+      "Elation": "Радость",
+      "Finality": "Завершённость"
     },
     "settingsSaved": "Настройки успешно сохранены!",
     "settingsReset": "Настройки сброшены по умолчанию",
@@ -4689,7 +4701,8 @@ export const TRANSLATIONS = {
       "Abundance": "A Abundância",
       "Remembrance": "A Recordação",
       "Unknown": "Desconhecido",
-      "Elation": "A Alegria"
+      "Elation": "A Alegria",
+      "Finality": "A Finalidade"
     },
     "settingsSaved": "Configurações salvas com sucesso!",
     "settingsReset": "Configurações restauradas para o padrão",
@@ -6595,7 +6608,7 @@ const LAST_MILE_TRANSLATIONS = {
   },
   id: {
     inventoryItemId: 'ID Item', lblPlaneId: 'ID Planar', lblFloorId: 'ID Lantai',
-    paths: { Destruction: 'Pemusnahan', Hunt: 'Perburuan', Erudition: 'Erudisi', Harmony: 'Harmoni', Nihility: 'Nihilitas', Preservation: 'Pelestarian', Abundance: 'Kelimpahan', Remembrance: 'Kenangan', Unknown: 'Tidak Diketahui', Elation: 'Kegembiraan' },
+    paths: { Destruction: 'Pemusnahan', Hunt: 'Perburuan', Erudition: 'Erudisi', Harmony: 'Harmoni', Nihility: 'Nihilitas', Preservation: 'Pelestarian', Abundance: 'Kelimpahan', Remembrance: 'Kenangan', Unknown: 'Tidak Diketahui', Elation: 'Kegembiraan', Finality: 'Finality' },
     persistentTbM7Title: 'Perintis & March 7th', tabPersistentFirefly: 'Perintis & March 7th',
     modalTabStatus: 'Level & Eidolon', modalSkillUltra: 'Serangan Pamungkas', modalTracesTitle: 'Jejak & Teknik',
     lblLevelRange: 'Level (1–80)', statMaxHp: 'HP Maks.', statCritRate: 'Rasio CRIT', statBreakEffect: 'Efek Break',
@@ -7922,12 +7935,22 @@ export function t(key, vars = {}) {
   return text;
 }
 
+// Paths and elements that scripts/sync-data.mjs found in the game data before
+// anyone translated them here. Entries in TRANSLATIONS come first.
+let syncedEnums = {};
+export function registerSyncedEnums(enums) {
+  syncedEnums = enums || {};
+}
+function translateEnum(group, value) {
+  const names = syncedEnums[group]?.[value]?.names;
+  return TRANSLATIONS[currentLang]?.[group]?.[value] || names?.[currentLang]
+    || TRANSLATIONS.en[group]?.[value] || names?.en || value;
+}
+
 export function translateElement(elem) {
-  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
-  return dict.elements?.[elem] || TRANSLATIONS.en.elements?.[elem] || elem;
+  return translateEnum('elements', elem);
 }
 
 export function translatePath(path) {
-  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
-  return dict.paths?.[path] || TRANSLATIONS.en.paths?.[path] || path;
+  return translateEnum('paths', path);
 }

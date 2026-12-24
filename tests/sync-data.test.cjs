@@ -6,15 +6,25 @@ const path = require('node:path');
 const core = () => import('../scripts/lib/sync-core.mjs');
 const readData = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/data', name), 'utf8'));
 
-test('game enums map to app names and unknown values stop the sync', async () => {
-  const { mapPath, mapElement, mapRarity } = await core();
+test('game enums map to app names and a new value keeps its own name', async () => {
+  const { mapPath, mapElement, mapRarity, extraSkillPoints } = await core();
   assert.equal(mapPath('Knight'), 'Preservation');
   assert.equal(mapPath('Memory'), 'Remembrance');
   assert.equal(mapElement('Thunder'), 'Lightning');
   assert.equal(mapRarity('CombatPowerAvatarRarityType5'), 5);
   assert.equal(mapRarity('CombatPowerLightconeRarity3'), 3);
-  assert.throws(() => mapPath('BrandNewPath'), /Unknown path/);
-  assert.throws(() => mapElement('Void'), /Unknown element/);
+  // Stopping here once kept all of 4.8.51 off the site because of one new path.
+  const unknown = [];
+  assert.equal(mapPath('BrandNewPath', (...args) => unknown.push(args)), 'BrandNewPath');
+  assert.equal(mapElement('Void', (...args) => unknown.push(args)), 'Void');
+  assert.deepEqual(unknown, [['path', 'BrandNewPath'], ['element', 'Void']]);
+  assert.throws(() => mapPath('<img src=x>'), /Invalid path/);
+  assert.throws(() => mapPath(undefined), /Invalid path/);
+  assert.deepEqual(extraSkillPoints({
+    point01: { 1: { anchor: 'Point01', point_id: 1601001, max_level: 6 } },
+    point18: { 1: { anchor: 'Point18', point_id: 1601210, max_level: 1 } },
+    24: { 1: { anchor: '24', point_id: 1601428, max_level: 10 } }
+  }), { 428: [24, 10] });
 });
 
 test('text merging never replaces existing text with an empty string', async () => {

@@ -19,18 +19,41 @@ const ELEMENTS = {
   Quantum: 'Quantum', Imaginary: 'Imaginary'
 };
 
-// A new path or element needs a translation key and an icon, which only a
-// person can add. Stopping here keeps half-described entries off the site.
-function mapEnum(table, value, kind) {
-  const mapped = table[value];
-  if (!mapped) throw new Error(`Unknown ${kind} "${value}": add it to scripts/lib/sync-core.mjs, js/i18n.js and assets/ first`);
-  return mapped;
+// A path or element the table does not know yet keeps the game's own name, so
+// one new enum value cannot hold back every new character of a version.
+// `onUnknown` is told about it, and sync-data.mjs then looks up its names and
+// icon (enums.json). Only a plain word is accepted, because the
+// value ends up in HTML and in file names.
+function mapEnum(table, value, kind, onUnknown) {
+  if (Object.hasOwn(table, value ?? '')) return table[value];
+  if (!/^[A-Za-z][A-Za-z0-9]{1,30}$/.test(String(value ?? ''))) throw new Error(`Invalid ${kind} "${value}"`);
+  onUnknown?.(kind, value);
+  return value;
 }
-export const mapPath = (baseType) => mapEnum(PATHS, baseType, 'path');
-export const mapElement = (damageType) => mapEnum(ELEMENTS, damageType, 'element');
+export const mapPath = (baseType, onUnknown) => mapEnum(PATHS, baseType, 'path', onUnknown);
+export const mapElement = (damageType, onUnknown) => mapEnum(ELEMENTS, damageType, 'element', onUnknown);
+
+// Points every character has: basic attack to technique, major and stat traces.
+const COMMON_POINT = /^(?:00[1-4]|007|10[1-3]|20\d|210)$/;
+
+/**
+ * Skill points a character has beyond the common ones, from its skill tree:
+ * { suffix: [anchor, max level] }, e.g. { 428: [24, 10] } for a Finality skill.
+ */
+export function extraSkillPoints(skillTrees) {
+  const out = {};
+  for (const levels of Object.values(skillTrees || {})) {
+    const point = Object.values(levels || {})[0];
+    const suffix = String(point?.point_id ?? '').slice(-3);
+    const anchor = Number(/(\d+)$/.exec(String(point?.anchor ?? ''))?.[1]);
+    const max = Number(point?.max_level);
+    if (/^\d{3}$/.test(suffix) && !COMMON_POINT.test(suffix) && anchor > 0 && max > 0) out[suffix] = [anchor, max];
+  }
+  return out;
+}
 export function mapRarity(value) {
   const match = /(\d)$/.exec(String(value ?? ''));
-  if (!match) throw new Error(`Unknown rarity "${value}"`);
+  if (!match) throw new Error(`Invalid rarity "${value}"`);
   return Number(match[1]);
 }
 
@@ -39,7 +62,7 @@ export function cleanText(value) {
   return String(value ?? '')
     .replace(/\{RUBY_B#[^}]*\}/g, '')
     .replace(/\{RUBY_E#\}/g, '')
-    .replace(/<\/?(?:color|unbreak|i|b|u|size|nobr)[^>]*>/gi, '')
+    .replace(/<\/?[a-z][^<>]*>/gi, '')
     .replace(/\\n/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
