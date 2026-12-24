@@ -4,16 +4,19 @@
 // https://srtools.punklorde.org/api/data/<name> (moc, pf, as, peak, monster).
 // Those files are 2-14 MB each, so this script reduces them to the small subset
 // the UI needs (season -> floor -> side -> waves + monster names/icons) and
-// writes assets/firefly-endgame.json.
+// writes assets/firefly-endgame.json. Seasons it does not have yet come from
+// static.nanoka.cc (see lib/nanoka-endgame.cjs).
 //
 // Usage: node scripts/build-firefly-endgame-data.cjs [cacheDir]
 const fs = require('node:fs');
 const path = require('node:path');
+const { addNanokaSeasons } = require('./lib/nanoka-endgame.cjs');
 
 const root = path.resolve(__dirname, '..');
 const cacheDir = process.argv[2] || path.join(require('node:os').tmpdir(), 'ff-endgame-cache');
 const ORIGIN = 'https://srtools.punklorde.org/api/data';
 const LOCALES = ['en', 'th'];
+const CACHE_MS = 60 * 60 * 1000;
 
 function clean(value) {
   return String(value ?? '')
@@ -174,7 +177,8 @@ function collectMonsterIds(catalog) {
 async function loadTable(name) {
   fs.mkdirSync(cacheDir, { recursive: true });
   const file = path.join(cacheDir, `${name}.json`);
-  if (fs.existsSync(file)) {
+  // Downloads are only reused for a rerun right after; older ones may be stale.
+  if (fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < CACHE_MS) {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
   }
   // The source turns away bursts of requests (seen as HTTP 403 on one table
@@ -199,6 +203,12 @@ async function loadTable(name) {
   throw lastError;
 }
 
+async function getJson(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': 'srtool-data-sync/1.0', Accept: 'application/json' } });
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return res.json();
+}
+
 async function main() {
   // One table at a time: five large downloads at once is the burst the
   // source refuses.
@@ -215,6 +225,18 @@ async function main() {
     peak: { groups: buildPeak(peak) }
   };
 
+  // Optional: without it the catalog is still complete up to the main source.
+  let extra = { added: [], monster: () => null };
+  try {
+    extra = await addNanokaSeasons(modes, (id) => {
+      const entry = monsters[String(id)];
+      return entry ? { name: pickName(entry.Name) } : null;
+    }, getJson);
+    if (extra.added.length) console.log(`Added from nanoka: ${extra.added.join('; ')}`);
+  } catch (error) {
+    console.warn(`::warning::Newest endgame seasons not checked: ${error.message}`);
+  }
+
   const monsterIds = new Set();
   for (const mode of Object.values(modes)) {
     for (const id of collectMonsterIds(mode.groups)) monsterIds.add(id);
@@ -225,7 +247,12 @@ async function main() {
   for (const id of [...monsterIds].sort((a, b) => a - b)) {
     const entry = monsters[String(id)];
     if (!entry) {
-      missing.push(id);
+      const found = extra.monster(id);
+      if (found) {
+        const { tier, ...entryFromNanoka } = found;
+        monsterIndex[id] = entryFromNanoka;
+      }
+      else missing.push(id);
       continue;
     }
     monsterIndex[id] = {
@@ -249,7 +276,7 @@ async function main() {
 
   const output = {
     version,
-    source: 'https://srtools.punklorde.org/api/data',
+    source: ORIGIN,
     modes,
     monsters: monsterIndex
   };

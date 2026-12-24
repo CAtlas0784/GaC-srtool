@@ -26,7 +26,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  NANOKA_LANGS, PUNKLORDE_LANGS, buildTemplate, cleanText, extraSkillPoints, fillTemplate, findShrinkage, localize,
+  NANOKA_LANGS, PUNKLORDE_LANGS, buildTemplate, characterStats, cleanText, extraSkillPoints, fillTemplate, findShrinkage, lightconeStats, localize,
   mapElement, mapPath, mapRarity, mergeTexts, normalizeIngameRecommendation, normalizeUsageProfile,
   pickBuild, sortById
 } from './lib/sync-core.mjs';
@@ -261,7 +261,7 @@ async function main() {
   const sourceIds = Object.keys(characters);
   const avatarDetails = await mapLimit(sourceIds, 6, async (id) => {
     const isBeta = !live.character[id];
-    if (!needsDetail(existing.avatars[id], isBeta, existing.builds[id]?.ingame)) return null;
+    if (!needsDetail(existing.avatars[id], isBeta, existing.builds[id]?.ingame && existing.avatars[id]?.stats)) return null;
     report.details += 1;
     return getDetail(`${base}/en/character/${id}.json`, `character ${id}`);
   });
@@ -293,6 +293,7 @@ async function main() {
     if (detail) {
       const points = extraSkillPoints(detail.skill_trees);
       if (Object.keys(points).length) entry.points = points; else delete entry.points;
+      entry.stats = characterStats(detail) || entry.stats;
     }
     if (isBeta) entry.beta = true; else delete entry.beta;
     if (!previous) report.added.push(`character ${id} ${entry.names.en || ''}`);
@@ -325,7 +326,7 @@ async function main() {
   const lightconeIds = Object.keys(lightcones);
   const lightconeDetails = await mapLimit(lightconeIds, 6, async (id) => {
     const isBeta = !live.lightcone[id];
-    if (!needsDetail(existing.lightcones[id], isBeta, existing.lightcones[id]?.passive?.synced)) return null;
+    if (!needsDetail(existing.lightcones[id], isBeta, existing.lightcones[id]?.passive?.synced && existing.lightcones[id]?.stats)) return null;
     report.details += 1;
     return getDetail(`${base}/en/lightcone/${id}.json`, `light cone ${id}`);
   });
@@ -346,6 +347,7 @@ async function main() {
     if (!entry.names.en) entry.names = mergeTexts({ en: `Light Cone ${id}` }, entry.names);
     if (isBeta) entry.beta = true; else delete entry.beta;
 
+    entry.stats = lightconeStats(detail) || entry.stats;
     const refinements = detail?.refinements;
     const rows = Object.keys(refinements?.level || {}).sort((a, b) => a - b).map((rank) => refinements.level[rank].param_list || []);
     const synced = previous?.passive?.synced ? previous.passive : null;

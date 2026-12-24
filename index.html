@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.64">
+  <link rel="stylesheet" href="css/styles.css?v=2.65">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -21,13 +21,13 @@
         <div class="brand-title" style="display: flex; align-items: center; gap: 0.5rem;">
           <span>GaCy-Srtool</span>
         </div>
-        <div class="brand-subtitle" data-i18n="appSubtitle">Star Rail FreeSR & Server Controller</div>
+        <div class="brand-subtitle" data-i18n="appSubtitle">Star Rail FreeSR &amp; Server Controller</div>
       </div>
     </div>
 
     <div class="header-controls">
       <!-- Server Mode Selector -->
-      <div class="server-mode-badge" title="โหมดการเชื่อมต่อเซิร์ฟเวอร์" data-i18n-title="lblServerModeActive">
+      <div class="server-mode-badge" title="Active Server Mode" data-i18n-title="lblServerModeActive">
         <select id="server-mode-select" class="server-mode-select">
           <option value="gac" selected>GaCy GO</option>
           <option value="firefly" data-i18n="serverModeFirefly">FireflyGo</option>
@@ -37,41 +37,39 @@
       </div>
 
       <!-- Language Selector (13 Languages) -->
-      <select id="lang-select" class="form-select btn-sm" style="width: auto; padding: 0.4rem 0.75rem; background: var(--bg-secondary); cursor: pointer;" title="Language / ภาษา" data-i18n-title="languageSelectorTitle">
+      <select id="lang-select" class="form-select btn-sm" style="width: auto; padding: 0.4rem 0.75rem; background: var(--bg-secondary); cursor: pointer;" title="Choose language" data-i18n-title="languageSelectorTitle">
       </select>
 
       <!-- Connection Pill -->
-      <div class="connection-pill" id="btn-open-settings" title="คลิกเพื่อตั้งค่าการเชื่อมต่อ API" data-i18n-title="apiSettingsTooltip">
+      <div class="connection-pill" id="btn-open-settings" title="Click to configure the API connection" data-i18n-title="apiSettingsTooltip">
         <span class="status-dot" id="status-dot"></span>
-        <span id="connection-status-text" data-i18n="checking">กำลังตรวจสอบ...</span>
+        <span id="connection-status-text" data-i18n="checking">Checking...</span>
       </div>
 
       <!-- Push status: what the server last received -->
       <div class="sync-status" id="sync-status" data-state="idle" hidden>
         <span class="sync-status-dot" aria-hidden="true"></span>
         <span id="sync-status-text" role="status" aria-live="polite"></span>
-        <button type="button" class="sync-status-retry" id="btn-sync-retry" data-i18n="syncRetry" hidden>ลองอีกครั้ง</button>
+        <button type="button" class="sync-status-retry" id="btn-sync-retry" data-i18n="syncRetry" hidden>Retry</button>
       </div>
 
-      <button class="btn btn-secondary btn-sm" id="btn-quick-ping" title="รีเฟรชการเชื่อมต่อ" data-i18n="refresh" data-i18n-title="refresh">
-        รีเฟรช
-      </button>
+      <button class="btn btn-secondary btn-sm" id="btn-quick-ping" title="Refresh" data-i18n="refresh" data-i18n-title="refresh">Refresh</button>
     </div>
   </header>
 
   <!-- Navigation Bar -->
   <nav class="nav-tabs">
-    <button class="tab-btn active" data-tab="tab-avatars" data-i18n="tabAvatars">ตัวละคร</button>
-    <button class="tab-btn" data-tab="tab-dashboard" data-i18n="tabDashboard">แดชบอร์ด & จัดทีม</button>
-    <button class="tab-btn" data-tab="tab-equipment" data-i18n="tabEquipment">กรวยแสง & รีลิกส์</button>
-    <button class="tab-btn" data-tab="tab-inventory" id="tab-btn-inventory" data-i18n="tabInventory">ไอเทมในกระเป๋า</button>
+    <button class="tab-btn active" data-tab="tab-avatars" data-i18n="tabAvatars">Characters</button>
+    <button class="tab-btn" data-tab="tab-dashboard" data-i18n="tabDashboard">Dashboard &amp; Party</button>
+    <button class="tab-btn" data-tab="tab-equipment" data-i18n="tabEquipment">Lightcones &amp; Relics</button>
+    <button class="tab-btn" data-tab="tab-inventory" id="tab-btn-inventory" data-i18n="tabInventory">Inventory</button>
     <button class="tab-btn" data-tab="tab-monster-settings" id="tab-btn-monster-settings" data-i18n="tabMonsterSettings">Monster Setting</button>
     <button class="tab-btn" data-tab="tab-damage-analyst" id="tab-btn-damage-analyst" data-i18n="tabDamageAnalyst">Damage Analyst</button>
-    <button class="tab-btn" data-tab="tab-persistent" id="tab-btn-persistent" data-i18n="tabPersistent">จัดการเซฟ GaCy</button>
-    <button class="tab-btn" data-tab="tab-exrank" id="tab-btn-exrank" data-i18n="tabExrank">สกิลพิเศษ Ex-Rank</button>
-    <button class="tab-btn" data-tab="tab-json" data-i18n="tabJson">จัดการไฟล์ JSON</button>
-    <button class="tab-btn" data-tab="tab-firefly-extras" id="tab-btn-firefly-extras" data-i18n="tabFireflyExtras" style="display: none;">ตัวควบคุม FireflyGo</button>
-    <button class="tab-btn" data-tab="tab-settings" data-i18n="tabSettings">ตั้งค่า</button>
+    <button class="tab-btn" data-tab="tab-persistent" id="tab-btn-persistent" data-i18n="tabPersistent">GaCy Save Manager</button>
+    <button class="tab-btn" data-tab="tab-exrank" id="tab-btn-exrank" data-i18n="tabExrank">Ex-Rank Skills</button>
+    <button class="tab-btn" data-tab="tab-json" data-i18n="tabJson">JSON Management</button>
+    <button class="tab-btn" data-tab="tab-firefly-extras" id="tab-btn-firefly-extras" data-i18n="tabFireflyExtras" style="display: none;">FireflyGo controls</button>
+    <button class="tab-btn" data-tab="tab-settings" data-i18n="tabSettings">Settings</button>
   </nav>
 
   <!-- Main Container -->
@@ -80,23 +78,23 @@
     <!-- 1. Dashboard Tab & Party Lineup -->
     <section id="tab-dashboard" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="tabDashboard">แดชบอร์ด & จัดทีม</h1>
+        <h1 class="page-title" data-i18n="tabDashboard">Dashboard &amp; Party</h1>
         <span class="page-summary dash-counts">
-          <span><strong id="stat-avatars">0</strong> <span data-i18n="statAvatars">ตัวละครที่ครอบครอง</span></span>
-          <span><strong id="stat-lightcones">0</strong> <span data-i18n="statLightcones">กรวยแสง</span></span>
-          <span><strong id="stat-relics">0</strong> <span data-i18n="statRelics">รีลิกส์</span></span>
+          <span><strong id="stat-avatars">0</strong> <span data-i18n="statAvatars">Owned Characters</span></span>
+          <span><strong id="stat-lightcones">0</strong> <span data-i18n="statLightcones">Lightcones</span></span>
+          <span><strong id="stat-relics">0</strong> <span data-i18n="statRelics">Relics</span></span>
         </span>
       </div>
       <!-- Party Lineup Visualizer -->
       <div class="card dash-panel" id="card-lineup">
         <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
           <div style="display: flex; align-items: center; gap: 0.6rem;">
-            <span data-i18n="currentLineupTitle">ทีมปัจจุบัน</span>
-            <span class="badge-creative" id="badge-creative-mode" style="display: none;" data-i18n="badgeCreative">โหมดสร้างสรรค์</span>
+            <span data-i18n="currentLineupTitle">Current Lineup</span>
+            <span class="badge-creative" id="badge-creative-mode" style="display: none;" data-i18n="badgeCreative">Creative</span>
           </div>
           <div style="display: flex; align-items: center; gap: 0.6rem;">
             <label class="form-label" style="margin: 0; cursor: pointer; text-transform: none; display: flex; align-items: center; gap: 0.45rem;" for="toggle-creative-mode">
-              <span data-i18n="lblCreativeMode">โหมดสร้างสรรค์</span>
+              <span data-i18n="lblCreativeMode">Creative Mode</span>
             </label>
             <label class="switch">
               <input type="checkbox" id="toggle-creative-mode">
@@ -115,12 +113,12 @@
           <!-- 1. Server & Map Card -->
           <div class="card dash-panel" id="card-server-status">
             <div class="card-title">
-              <span data-i18n="serverStatusTitle">สถานะเซิร์ฟเวอร์ & พิกัดปัจจุบัน</span>
+              <span data-i18n="serverStatusTitle">Server Status &amp; Coordinates</span>
               <span class="btn-sm btn-secondary" id="badge-version" data-i18n="apiLive">API Live</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 0.75rem;">
               <div>
-                <span class="form-label" data-i18n="lblServerModeActive">โหมดเซิร์ฟเวอร์ที่ใช้งาน</span>
+                <span class="form-label" data-i18n="lblServerModeActive">Active Server Mode</span>
                 <strong id="lbl-active-mode" style="color: var(--accent-cyan);">GaCy GO</strong>
               </div>
               <div>
@@ -138,7 +136,7 @@
                 </div>
               </div>
               <div>
-                <span class="form-label" data-i18n="coords">พิกัดตัวละคร XYZ</span>
+                <span class="form-label" data-i18n="coords">Character Coordinates XYZ</span>
                 <span id="lbl-coordinates" style="color: var(--text-muted); font-size: 0.85rem;">-</span>
               </div>
             </div>
@@ -147,28 +145,24 @@
           <!-- 2. Mini Battle Summary & Team Stats -->
           <div class="card dash-panel" id="card-battle-summary">
             <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-              <span><span data-i18n="miniBattleTitle">สรุปการต่อสู้ล่าสุด & ดาเมจทีม</span>
+              <span><span data-i18n="miniBattleTitle">Recent Battle &amp; Team Damage</span>
               </span>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
-                <span class="badge-super-tag" id="badge-mini-battle-status" data-i18n="miniNoBattleTitle" style="background: rgba(156, 163, 175, 0.12); color: var(--text-muted); font-weight: 800; border: 1px solid rgba(156, 163, 175, 0.25);">
-                  ยังไม่มีข้อมูลการต่อสู้
-                </span>
+                <span class="badge-super-tag" id="badge-mini-battle-status" data-i18n="miniNoBattleTitle" style="background: rgba(156, 163, 175, 0.12); color: var(--text-muted); font-weight: 800; border: 1px solid rgba(156, 163, 175, 0.25);">No Recent Battle Recorded</span>
                 <button type="button" class="btn btn-sm btn-secondary" id="btn-mini-view-full-analyst" data-i18n="miniViewFullAnalyst">Damage Analyst →</button>
               </div>
             </div>
-            <p class="card-subtitle" style="margin-bottom: 0.75rem;" data-i18n="miniBattleSubtitle">
-              สถิติดาเมจ, DPS และสัดส่วนการทำดาเมจของตัวละครในทีมจากการต่อสู้จริงล่าสุด
-            </p>
+            <p class="card-subtitle" style="margin-bottom: 0.75rem;" data-i18n="miniBattleSubtitle">Live damage stats, DPS, and damage share from the latest combat</p>
 
             <!-- A. Key Battle Metric Boxes (4 Boxes) -->
             <div class="mini-battle-metrics-grid dash-metrics">
               <div class="mini-battle-box">
                 <div class="mini-battle-val" id="mini-total-dmg">-</div>
-                <div class="mini-battle-lbl" data-i18n="miniTotalDmg">ดาเมจรวม</div>
+                <div class="mini-battle-lbl" data-i18n="miniTotalDmg">Total DMG</div>
               </div>
               <div class="mini-battle-box">
                 <div class="mini-battle-val" id="mini-team-dps">-</div>
-                <div class="mini-battle-lbl" data-i18n="miniTeamDps">DPS รวม</div>
+                <div class="mini-battle-lbl" data-i18n="miniTeamDps">Team DPS</div>
               </div>
               <div class="mini-battle-box">
                 <div class="mini-battle-val" id="mini-break-dmg">-</div>
@@ -176,15 +170,13 @@
               </div>
               <div class="mini-battle-box">
                 <div class="mini-battle-val" id="mini-battle-turns">-</div>
-                <div class="mini-battle-lbl" data-i18n="miniBattleTurns">เทิร์น / เวลา</div>
+                <div class="mini-battle-lbl" data-i18n="miniBattleTurns">Turns / Time</div>
               </div>
             </div>
 
             <!-- B. Mini Avatar Damage Breakdown (4 Avatars) -->
             <div style="margin-bottom: 0.85rem;">
-              <div class="dash-subhead" data-i18n="miniBreakdownTitle">
-                สัดส่วนดาเมจสมาชิกในทีม (Damage Share)
-              </div>
+              <div class="dash-subhead" data-i18n="miniBreakdownTitle">Team Damage Share</div>
               <div id="mini-battle-avatars-list" style="display: flex; flex-direction: column; gap: 0.45rem;">
                 <!-- Rendered dynamically by JS -->
               </div>
@@ -192,25 +184,23 @@
 
             <!-- C. Equipment Readiness & Stats Overview -->
             <div>
-              <div class="dash-subhead" data-i18n="synergyEquipmentTitle">
-                ความพร้อมของอุปกรณ์และเลเวลเฉลี่ย
-              </div>
+              <div class="dash-subhead" data-i18n="synergyEquipmentTitle">Equipment Readiness &amp; Average Level</div>
               <div class="synergy-metrics-grid">
                 <div class="synergy-metric-box">
                   <div class="synergy-metric-val" id="synergy-avg-level">-</div>
-                  <div class="synergy-metric-lbl" data-i18n="synergyAvgLevel">เลเวลเฉลี่ย</div>
+                  <div class="synergy-metric-lbl" data-i18n="synergyAvgLevel">Avg Level</div>
                 </div>
                 <div class="synergy-metric-box">
                   <div class="synergy-metric-val" id="synergy-avg-eidolon">-</div>
-                  <div class="synergy-metric-lbl" data-i18n="synergyAvgEidolon">Eidolon เฉลี่ย</div>
+                  <div class="synergy-metric-lbl" data-i18n="synergyAvgEidolon">Avg Eidolon</div>
                 </div>
                 <div class="synergy-metric-box">
                   <div class="synergy-metric-val" id="synergy-lc-ready">-</div>
-                  <div class="synergy-metric-lbl" data-i18n="synergyLcEquipped">สวมกรวยแสง</div>
+                  <div class="synergy-metric-lbl" data-i18n="synergyLcEquipped">Lightcones Equipped</div>
                 </div>
                 <div class="synergy-metric-box">
                   <div class="synergy-metric-val" id="synergy-relic-ready">-</div>
-                  <div class="synergy-metric-lbl" data-i18n="synergyRelicFull">รีลิกส์ครบชุด</div>
+                  <div class="synergy-metric-lbl" data-i18n="synergyRelicFull">Full Relic Sets</div>
                 </div>
               </div>
             </div>
@@ -220,13 +210,13 @@
         <!-- Column 2: GM Command Dispatcher & Live Log Console -->
         <div class="card dash-panel" id="card-gm-console">
           <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-            <span data-i18n="consoleTitle">GM Command Console & Live Log</span>
+            <span data-i18n="consoleTitle">GM Command Console &amp; Live Log</span>
             <div style="display: flex; gap: 0.35rem;">
               <button type="button" class="btn btn-sm btn-secondary" id="btn-console-copy-log" title="Copy all logs" data-i18n="consoleCopy" data-i18n-title="consoleCopyTitle">Copy</button>
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-console-clear-log" title="Clear terminal log" data-i18n="consoleClear" data-i18n-title="consoleClearTitle">Clear</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-console-clear-log" title="Clear the log" data-i18n="consoleClear" data-i18n-title="consoleClearTitle">Clear</button>
             </div>
           </div>
-          <p class="card-subtitle" data-i18n="consoleSubtitle">Send GM and server commands, with live status and packet logs.</p>
+          <p class="card-subtitle" data-i18n="consoleSubtitle">Dispatch GM / Server commands in real-time with status and packet logs</p>
           <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm btn-secondary" id="btn-client-unstuck">Unstuck</button>
             <span id="client-unstuck-description" style="font-size:0.75rem; color:var(--text-muted);">Clear a stuck loading spinner without restarting the game. Keeps saved CW progress.</span>
@@ -253,7 +243,7 @@
           </form>
           <div class="console-command-preview-box" aria-live="polite" aria-atomic="true">
             <div class="console-preview-label" data-i18n="consolePreviewLabel">Command preview</div>
-            <code id="console-command-preview" data-i18n="consolePreviewHint">พิมพ์ / เพื่อเลือกคำสั่ง</code>
+            <code id="console-command-preview" data-i18n="consolePreviewHint">Type / to choose a command</code>
             <div id="console-command-description"></div>
             <div id="console-command-argument"></div>
           </div>
@@ -265,8 +255,8 @@
             <div id="console-suggestion-options" role="listbox" aria-label="Command suggestions" data-i18n-aria-label="consoleSuggestionsLabel"></div>
           </div>
           <div style="font-size: 0.725rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
-            <span data-i18n="consoleKeyboardHint">↑ ↓ เลื่อนรายการ · Tab เติมค่า · Shift+Tab ย้อนรายการ · Esc ปิด · Enter ส่งคำสั่ง</span>
-            <span id="lbl-console-conn-status" data-i18n="consoleConnOnline" style="color: var(--accent-green);">● Server Online</span>
+            <span data-i18n="consoleKeyboardHint">↑ ↓ navigate · Tab fill · Shift+Tab previous · Esc close · Enter send</span>
+            <span id="lbl-console-conn-status" data-i18n="consoleConnOnline" style="color: var(--accent-green);">● Server online</span>
           </div>
         </div>
       </div>
@@ -275,34 +265,34 @@
     <!-- 2. Avatars Tab (Build & Eidolon Editor) -->
     <section id="tab-avatars" class="tab-content active">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="tabAvatars">ตัวละคร</h1>
+        <h1 class="page-title" data-i18n="tabAvatars">Characters</h1>
         <span class="page-summary" id="avatars-summary" role="status"></span>
       </div>
       <div class="roster-toolbar">
         <div class="roster-filters">
-          <input type="text" id="avatar-search" class="form-input" data-i18n-placeholder="searchPlaceholder" placeholder="ค้นหาชื่อหรือ ID ตัวละคร...">
+          <input type="text" id="avatar-search" class="form-input" data-i18n-placeholder="searchPlaceholder" placeholder="Search character name or ID...">
           <div class="roster-facets">
             <button type="button" class="element-chip favorite-filter" id="avatar-filter-favorites" aria-pressed="false">
               <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.6l1.95 4 4.4.62-3.18 3.1.75 4.38L8 11.64l-3.92 2.06.75-4.38L1.65 6.22l4.4-.62z"/></svg>
-              <span data-i18n="favoritesFilter">รายการโปรด</span>
+              <span data-i18n="favoritesFilter">Favorites</span>
             </button>
             <select id="avatar-filter-rarity" class="form-select">
-              <option value="all" data-i18n="filterAllRarity">ทุกระดับดาว</option>
-              <option value="5" data-i18n="filter5Star">5 ดาว</option>
-              <option value="4" data-i18n="filter4Star">4 ดาว</option>
+              <option value="all" data-i18n="filterAllRarity">All Rarities</option>
+              <option value="5" data-i18n="filter5Star">5-Star</option>
+              <option value="4" data-i18n="filter4Star">4-Star</option>
             </select>
             <select id="avatar-filter-element" class="form-select" hidden>
-              <option value="all" data-i18n="filterAllElements">ทุกธาตุ</option>
-              <option value="Fire" data-i18n="elements.Fire">ไฟ</option>
-              <option value="Ice" data-i18n="elements.Ice">น้ำแข็ง</option>
-              <option value="Lightning" data-i18n="elements.Lightning">สายฟ้า</option>
-              <option value="Wind" data-i18n="elements.Wind">ลม</option>
-              <option value="Physical" data-i18n="elements.Physical">กายภาพ</option>
-              <option value="Quantum" data-i18n="elements.Quantum">ควอนตัม</option>
-              <option value="Imaginary" data-i18n="elements.Imaginary">จินตภาพ</option>
+              <option value="all" data-i18n="filterAllElements">All Elements</option>
+              <option value="Fire" data-i18n="elements.Fire">Fire</option>
+              <option value="Ice" data-i18n="elements.Ice">Ice</option>
+              <option value="Lightning" data-i18n="elements.Lightning">Lightning</option>
+              <option value="Wind" data-i18n="elements.Wind">Wind</option>
+              <option value="Physical" data-i18n="elements.Physical">Physical</option>
+              <option value="Quantum" data-i18n="elements.Quantum">Quantum</option>
+              <option value="Imaginary" data-i18n="elements.Imaginary">Imaginary</option>
             </select>
-            <div class="element-chips" id="avatar-element-chips" role="group" aria-label="กรองตามธาตุ" data-i18n-aria-label="filterElementLabel">
-              <button type="button" class="element-chip" data-element="all" aria-pressed="true" data-i18n="filterAllElements">ทุกธาตุ</button>
+            <div class="element-chips" id="avatar-element-chips" role="group" aria-label="Filter by element" data-i18n-aria-label="filterElementLabel">
+              <button type="button" class="element-chip" data-element="all" aria-pressed="true" data-i18n="filterAllElements">All Elements</button>
               <button type="button" class="element-chip" data-element="Fire" aria-pressed="false" title="Fire" data-i18n-title="elements.Fire" aria-label="Fire" data-i18n-aria-label="elements.Fire"><img src="assets/elements/Fire.png" alt="" width="22" height="22"></button>
               <button type="button" class="element-chip" data-element="Ice" aria-pressed="false" title="Ice" data-i18n-title="elements.Ice" aria-label="Ice" data-i18n-aria-label="elements.Ice"><img src="assets/elements/Ice.png" alt="" width="22" height="22"></button>
               <button type="button" class="element-chip" data-element="Lightning" aria-pressed="false" title="Lightning" data-i18n-title="elements.Lightning" aria-label="Lightning" data-i18n-aria-label="elements.Lightning"><img src="assets/elements/Lightning.png" alt="" width="22" height="22"></button>
@@ -312,77 +302,75 @@
               <button type="button" class="element-chip" data-element="Imaginary" aria-pressed="false" title="Imaginary" data-i18n-title="elements.Imaginary" aria-label="Imaginary" data-i18n-aria-label="elements.Imaginary"><img src="assets/elements/Imaginary.png" alt="" width="22" height="22"></button>
             </div>
             <select id="avatar-filter-path" class="form-select">
-              <option value="all" data-i18n="filterAllPaths">ทุกประเภท</option>
-              <option value="Destruction" data-i18n="paths.Destruction">ทำลายล้าง</option>
-              <option value="Hunt" data-i18n="paths.Hunt">ล่าสังหาร</option>
-              <option value="Erudition" data-i18n="paths.Erudition">ปัญญา</option>
-              <option value="Harmony" data-i18n="paths.Harmony">ประสาน</option>
-              <option value="Nihility" data-i18n="paths.Nihility">ลบล้าง</option>
-              <option value="Preservation" data-i18n="paths.Preservation">อนุรักษ์</option>
-              <option value="Abundance" data-i18n="paths.Abundance">เฟื่องฟู</option>
-              <option value="Remembrance" data-i18n="paths.Remembrance">ความทรงจำ</option>
-              <option value="Elation" data-i18n="paths.Elation">ปีติ</option>
+              <option value="all" data-i18n="filterAllPaths">All Paths</option>
+              <option value="Destruction" data-i18n="paths.Destruction">Destruction</option>
+              <option value="Hunt" data-i18n="paths.Hunt">Hunt</option>
+              <option value="Erudition" data-i18n="paths.Erudition">Erudition</option>
+              <option value="Harmony" data-i18n="paths.Harmony">Harmony</option>
+              <option value="Nihility" data-i18n="paths.Nihility">Nihility</option>
+              <option value="Preservation" data-i18n="paths.Preservation">Preservation</option>
+              <option value="Abundance" data-i18n="paths.Abundance">Abundance</option>
+              <option value="Remembrance" data-i18n="paths.Remembrance">Remembrance</option>
+              <option value="Elation" data-i18n="paths.Elation">Elation</option>
             </select>
           </div>
         </div>
         <div class="roster-actions">
-          <button class="btn btn-secondary" id="btn-reload-avatars" data-i18n="btnReload">รีโหลด</button>
+          <button class="btn btn-secondary" id="btn-reload-avatars" data-i18n="btnReload">Reload</button>
           <!-- Account-wide overwrites live behind one menu so they are never the loudest control. -->
           <details class="bulk-menu">
-            <summary class="btn btn-secondary" data-i18n="bulkActions">ปรับทุกตัว</summary>
+            <summary class="btn btn-secondary" data-i18n="bulkActions">Bulk</summary>
             <div class="bulk-menu-list">
-              <button class="btn btn-secondary" id="btn-all-avatars-e0s1" data-i18n="btnAllE0S1">ปรับ E0S1 ทุกตัว</button>
-              <button class="btn btn-secondary" id="btn-max-all-avatars" data-i18n="btnMaxAll">ปรับ Max E6 ทุกตัว</button>
+              <button class="btn btn-secondary" id="btn-all-avatars-e0s1" data-i18n="btnAllE0S1">All E0S1</button>
+              <button class="btn btn-secondary" id="btn-max-all-avatars" data-i18n="btnMaxAll">All E6S5</button>
             </div>
           </details>
         </div>
       </div>
 
       <div id="avatars-grid" class="roster-grid">
-        <div class="planner-empty" data-i18n="avatarsLoading">
-          กำลังดึงข้อมูลตัวละคร...
-        </div>
+        <div class="planner-empty" data-i18n="avatarsLoading">Loading characters...</div>
       </div>
     </section>
 
     <!-- 3. Equipment Tab (Lightcones & Relics) -->
     <section id="tab-equipment" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="tabEquipment">กรวยแสง & รีลิกส์</h1>
+        <h1 class="page-title" data-i18n="tabEquipment">Lightcones &amp; Relics</h1>
       </div>
 
       <!-- Light Cones / Relics switch, filters and add -->
       <div class="eq-toolbar">
-        <div class="eq-switch" role="group" aria-label="กรวยแสง & รีลิกส์" data-i18n-aria-label="tabEquipment">
+        <div class="eq-switch" role="group" aria-label="Lightcones &amp; Relics" data-i18n-aria-label="tabEquipment">
           <button type="button" class="btn btn-sm btn-primary eq-subtab-btn active" id="btn-eq-subtab-lc" data-subtab="lc">
-            <span data-i18n="eqLcTitle">กรวยแสง (Light Cones)</span>
+            <span data-i18n="eqLcTitle">Lightcones in Inventory</span>
             <span class="eq-switch-count" id="badge-total-lc">0</span>
           </button>
           <button type="button" class="btn btn-sm btn-secondary eq-subtab-btn" id="btn-eq-subtab-relic" data-subtab="relic">
-            <span data-i18n="eqRelicTitle">รีลิกส์ (Relics)</span>
+            <span data-i18n="eqRelicTitle">Relics in Inventory</span>
             <span class="eq-switch-count" id="badge-total-relics">0</span>
           </button>
         </div>
         <div class="eq-filters">
-          <input type="text" id="eq-search" class="form-input" data-i18n-placeholder="equipmentSearchPlaceholder" placeholder="ค้นหาชื่อหรือ ID อุปกรณ์...">
+          <input type="text" id="eq-search" class="form-input" data-i18n-placeholder="equipmentSearchPlaceholder" placeholder="Search Light Cones, Relics, or item IDs...">
           <select id="eq-filter-rarity" class="form-select">
-              <option value="all" data-i18n="filterAllRarity">ทุกดาว</option>
-              <option value="5" data-i18n="filter5Star">5 ดาว</option>
-              <option value="4" data-i18n="filter4Star">4 ดาว</option>
-              <option value="3" data-i18n="filter3Star">3 ดาว</option>
+              <option value="all" data-i18n="filterAllRarity">All Rarities</option>
+              <option value="5" data-i18n="filter5Star">5-Star</option>
+              <option value="4" data-i18n="filter4Star">4-Star</option>
+              <option value="3" data-i18n="filter3Star">3-Star</option>
             </select>
           <select id="eq-filter-equipped" class="form-select">
-              <option value="all" data-i18n="filterAllStatus">สถานะทั้งหมด</option>
-              <option value="equipped" data-i18n="filterEquipped">สวมใส่อยู่</option>
-              <option value="unequipped" data-i18n="filterInInventory">ในกระเป๋า</option>
+              <option value="all" data-i18n="filterAllStatus">All Statuses</option>
+              <option value="equipped" data-i18n="filterEquipped">Equipped</option>
+              <option value="unequipped" data-i18n="filterInInventory">In Inventory</option>
             </select>
           <select id="eq-filter-extra" class="form-select">
-              <option value="all" data-i18n="filterAllTypes">ทุกประเภท</option>
+              <option value="all" data-i18n="filterAllTypes">All Types</option>
             </select>
         </div>
         <div class="eq-actions">
-          <button type="button" class="btn btn-primary" id="btn-open-add-lc" data-i18n="btnAddLc">+ เพิ่ม LC</button>
-          <button type="button" class="btn btn-primary" id="btn-open-add-relic" data-i18n="btnAddRelic" style="display: none;">+ เพิ่มรีลิกส์</button>
+          <button type="button" class="btn btn-primary" id="btn-open-add-lc" data-i18n="btnAddLc">+ Add LC</button>
+          <button type="button" class="btn btn-primary" id="btn-open-add-relic" data-i18n="btnAddRelic" style="display: none;">+ Add Relic</button>
         </div>
       </div>
 
@@ -391,10 +379,10 @@
         <!-- Left: Inventory Tiles Grid -->
         <div class="eq-list">
           <div id="lightcones-grid" class="eq-tiles-grid">
-            <div style="color: var(--text-muted); text-align: center; padding: 2rem; grid-column: 1/-1;" data-i18n="eqLcLoading">กำลังโหลดข้อมูลกรวยแสง...</div>
+            <div style="color: var(--text-muted); text-align: center; padding: 2rem; grid-column: 1/-1;" data-i18n="eqLcLoading">Loading lightcone data...</div>
           </div>
           <div id="relics-grid" class="eq-tiles-grid" style="display: none;">
-            <div style="color: var(--text-muted); text-align: center; padding: 2rem; grid-column: 1/-1;" data-i18n="eqRelicLoading">กำลังโหลดข้อมูลรีลิกส์...</div>
+            <div style="color: var(--text-muted); text-align: center; padding: 2rem; grid-column: 1/-1;" data-i18n="eqRelicLoading">Loading relic data...</div>
           </div>
         </div>
 
@@ -403,75 +391,75 @@
           <!-- Populated by JS -->
         </div>
         <!-- Shown while nothing is selected, so the layout never jumps -->
-        <div class="eq-inspector-empty" data-i18n="eqInspectorEmpty">เลือกกรวยแสงหรือรีลิกส์เพื่อดูรายละเอียดและสวมใส่ให้ตัวละคร</div>
+        <div class="eq-inspector-empty" data-i18n="eqInspectorEmpty">Select a light cone or relic to see its details and equip it.</div>
       </div>
     </section>
 
     <!-- Material inventory editor: edits only Client-catalog item quantities. -->
     <section id="tab-inventory" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="tabInventory">ไอเทมในกระเป๋า</h1>
+        <h1 class="page-title" data-i18n="tabInventory">Inventory</h1>
       </div>
       <div class="inventory-toolbar">
         <div class="inventory-mode-switch" role="tablist" aria-label="Inventory views" data-i18n-aria-label="inventoryViewsLabel">
-          <button type="button" id="btn-inventory-catalog" class="inventory-mode-btn active" role="tab" aria-selected="true" aria-controls="item-catalog-panel" data-i18n="itemCatalogTitle">สมุดรวมไอเทม</button>
-          <button type="button" id="btn-inventory-manage" class="inventory-mode-btn" role="tab" aria-selected="false" aria-controls="inventory-manage-panel" data-i18n="inventoryTitle">จัดการจำนวนไอเทม</button>
+          <button type="button" id="btn-inventory-catalog" class="inventory-mode-btn active" role="tab" aria-selected="true" aria-controls="item-catalog-panel" data-i18n="itemCatalogTitle">Item Catalog</button>
+          <button type="button" id="btn-inventory-manage" class="inventory-mode-btn" role="tab" aria-selected="false" aria-controls="inventory-manage-panel" data-i18n="inventoryTitle">Item quantities</button>
         </div>
       </div>
 
       <div id="item-catalog-panel" class="inventory-mode-panel active" role="tabpanel">
-        <p class="card-subtitle inventory-intro" data-i18n="itemCatalogDescription">ค้นชื่อหรือ ID เพื่อดูรูปและรหัสจากตารางเกม</p>
+        <p class="card-subtitle inventory-intro" data-i18n="itemCatalogDescription">Search by name or ID, then click an image to read details and select a quantity. Selecting a quantity here does not add the item. GaCy-supported entries can be managed in the inventory tab; other entries are for browsing.</p>
         <div class="item-catalog-toolbar">
-          <input type="search" id="item-catalog-search" class="form-input" data-i18n-placeholder="itemCatalogSearchPlaceholder" placeholder="ค้นหาชื่อหรือ Item ID...">
+          <input type="search" id="item-catalog-search" class="form-input" data-i18n-placeholder="itemCatalogSearchPlaceholder" placeholder="Search by name or item ID...">
           <select id="item-catalog-filter" class="form-select" aria-label="Filter item catalog">
-            <option value="all" data-i18n="itemCatalogFilterAll">ทั้งหมด</option>
-            <option value="supported" data-i18n="itemCatalogFilterSupported">GaCy รองรับ</option>
-            <option value="item" data-i18n="itemCatalogFilterItems">ไอเทม</option>
-            <option value="lightcone" data-i18n="itemCatalogFilterLightCones">กรวยแสง</option>
-            <option value="relic" data-i18n="itemCatalogFilterRelics">รีลิกส์</option>
+            <option value="all" data-i18n="itemCatalogFilterAll">All entries</option>
+            <option value="supported" data-i18n="itemCatalogFilterSupported">GaCy supported</option>
+            <option value="item" data-i18n="itemCatalogFilterItems">Items</option>
+            <option value="lightcone" data-i18n="itemCatalogFilterLightCones">Light Cones</option>
+            <option value="relic" data-i18n="itemCatalogFilterRelics">Relics</option>
           </select>
           <span id="item-catalog-count" class="inventory-count">—</span>
         </div>
-        <div id="item-catalog-status" class="inventory-status" role="status" aria-live="polite" data-i18n="itemCatalogLoading">กำลังโหลดสมุดไอเทม...</div>
+        <div id="item-catalog-status" class="inventory-status" role="status" aria-live="polite" data-i18n="itemCatalogLoading">Loading item catalog...</div>
         <div id="item-catalog-grid" class="item-catalog-grid">
-          <div class="item-catalog-empty" data-i18n="itemCatalogLoading">กำลังโหลดสมุดไอเทม...</div>
+          <div class="item-catalog-empty" data-i18n="itemCatalogLoading">Loading item catalog...</div>
         </div>
         <div class="inventory-pagination item-catalog-pagination">
-          <button type="button" class="btn btn-sm btn-secondary" id="item-catalog-prev" disabled data-i18n="inventoryPrevious">ก่อนหน้า</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="item-catalog-prev" disabled data-i18n="inventoryPrevious">Previous</button>
           <span id="item-catalog-page-label" class="inventory-page-label"></span>
-          <button type="button" class="btn btn-sm btn-secondary" id="item-catalog-next" disabled data-i18n="inventoryNext">ถัดไป</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="item-catalog-next" disabled data-i18n="inventoryNext">Next</button>
         </div>
       </div>
 
       <div id="inventory-manage-panel" class="inventory-mode-panel" role="tabpanel" hidden>
-        <p class="card-subtitle inventory-intro" data-i18n="inventoryDescription">ค้นหาด้วย Item ID แล้วแก้จำนวนหลายรายการก่อนบันทึกครั้งเดียว</p>
+        <p class="card-subtitle inventory-intro" data-i18n="inventoryDescription">Search by item ID, edit several quantities, then save once. Items come from the Client catalog used by the server. Leave a field empty to use the server default.</p>
         <div class="item-catalog-toolbar">
-          <input type="search" id="inventory-search" class="form-input" data-i18n-placeholder="inventorySearchPlaceholder" placeholder="ค้นหา Item ID...">
+          <input type="search" id="inventory-search" class="form-input" data-i18n-placeholder="inventorySearchPlaceholder" placeholder="Search item ID...">
           <span id="inventory-count" class="inventory-count">—</span>
           <span id="inventory-dirty-count" class="inventory-dirty" style="display:none;">0</span>
           <span class="inventory-toolbar-spacer"></span>
-          <button type="button" class="btn btn-secondary" id="btn-inventory-discard" disabled data-i18n="inventoryDiscard">ทิ้งการแก้ไข</button>
-          <button type="button" class="btn btn-primary" id="btn-inventory-save" disabled data-i18n="inventorySave">บันทึกการเปลี่ยนแปลง</button>
+          <button type="button" class="btn btn-secondary" id="btn-inventory-discard" disabled data-i18n="inventoryDiscard">Discard edits</button>
+          <button type="button" class="btn btn-primary" id="btn-inventory-save" disabled data-i18n="inventorySave">Save changes</button>
         </div>
-        <div id="inventory-status" class="inventory-status" role="status" aria-live="polite" data-i18n="inventoryLoadHint">กำลังโหลดรายการจากเซิร์ฟเวอร์...</div>
+        <div id="inventory-status" class="inventory-status" role="status" aria-live="polite" data-i18n="inventoryLoadHint">Loading the server catalog...</div>
         <div class="card inventory-sheet">
           <div class="inventory-sheet-scroll">
             <table class="inventory-table">
               <thead>
                 <tr>
                   <th scope="col" data-i18n="inventoryItemId">Item ID</th>
-                  <th scope="col" data-i18n="inventoryDefaultCount">จำนวนในกระเป๋า</th>
+                  <th scope="col" data-i18n="inventoryDefaultCount">Bag quantity</th>
                 </tr>
               </thead>
               <tbody id="inventory-materials-body">
-                <tr><td colspan="2" class="inventory-empty" data-i18n="inventoryLoadHint">กำลังโหลดรายการจากเซิร์ฟเวอร์...</td></tr>
+                <tr><td colspan="2" class="inventory-empty" data-i18n="inventoryLoadHint">Loading the server catalog...</td></tr>
               </tbody>
             </table>
           </div>
           <div class="inventory-pagination">
-            <button type="button" class="btn btn-sm btn-secondary" id="btn-inventory-prev" disabled data-i18n="inventoryPrevious">ก่อนหน้า</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-inventory-prev" disabled data-i18n="inventoryPrevious">Previous</button>
             <span id="inventory-page-label" class="inventory-page-label"></span>
-            <button type="button" class="btn btn-sm btn-secondary" id="btn-inventory-next" disabled data-i18n="inventoryNext">ถัดไป</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-inventory-next" disabled data-i18n="inventoryNext">Next</button>
           </div>
         </div>
       </div>
@@ -480,13 +468,13 @@
     <!-- Monster settings: resource-backed stage inspection plus Calyx-only custom waves. -->
     <section id="tab-monster-settings" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="tabMonsterSettings">ตั้งค่ามอนสเตอร์</h1>
+        <h1 class="page-title" data-i18n="tabMonsterSettings">Monster Setting</h1>
       </div>
       <div id="monster-settings-gac">
         <div class="monster-settings-intro">
-          <p class="card-subtitle" data-i18n="monsterSettingsWebDescription">ดูด่านและคลื่นมอนล่าสุดจากข้อมูลของเว็บ ใช้ได้แม้ไม่ได้เชื่อมต่อเซิร์ฟเวอร์ Custom Enemy ใช้ได้เฉพาะ Golden / Crimson Calyx</p>
+          <p class="card-subtitle" data-i18n="monsterSettingsWebDescription">Browse the newest stages and waves from the web data, connected or not. Custom Enemy only applies in Golden / Crimson Calyx.</p>
           <div class="monster-settings-rule" role="note">
-            <span data-i18n="monsterSettingsRule">Weekly Boss, Stagnant Shadow, Cavern of Corrosion และ Endgame ใช้ข้อมูลด่านจาก Client และแก้คลื่นมอนผ่าน Srtool ไม่ได้</span>
+            <span data-i18n="monsterSettingsRule">Weekly Boss, Stagnant Shadow, Cavern of Corrosion, and Endgame stages use Client data and cannot be changed here.</span>
           </div>
         </div>
 
@@ -507,11 +495,11 @@
           <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-monster-mode="pf" data-i18n="monsterModePf">Pure Fiction</button>
           <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-monster-mode="as" data-i18n="monsterModeAs">Apocalyptic Shadow</button>
           <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-monster-mode="aa" data-i18n="monsterModeAa">Anomaly Arbitration</button>
-          <button type="button" class="monster-settings-tab monster-settings-tab-aha" id="monster-mode-aha" role="tab" aria-selected="false" aria-controls="monster-settings-aha-help" data-monster-mode="aha" data-i18n="ahaHelpTitle">Aha's Help</button>
+          <button type="button" class="monster-settings-tab monster-settings-tab-aha" id="monster-mode-aha" role="tab" aria-selected="false" aria-controls="monster-settings-aha-help" data-monster-mode="aha" data-i18n="ahaHelpTitle">Aha’s Help</button>
           <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-monster-mode="custom" data-i18n="monsterModeCustom">Custom Enemy</button>
           <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-monster-mode="su" data-i18n="monsterModeSu">Simulated Universe</button>
         </div>
-        <div id="monster-settings-status" class="monster-settings-status" role="status" aria-live="polite" data-i18n="monsterSettingsLoading">กำลังอ่าน stage จาก resource ของ Client...</div>
+        <div id="monster-settings-status" class="monster-settings-status" role="status" aria-live="polite" data-i18n="monsterSettingsLoading">Reading stages from Client resources…</div>
         <div id="monster-settings-view" class="monster-settings-view" role="tabpanel" aria-live="polite"></div>
         <div id="endgame-sync-status-list" class="endgame-sync-status-list" hidden></div>
 
@@ -519,8 +507,8 @@
           <div class="aha-help-card" id="aha-help-card">
             <div class="aha-help-heading">
               <div class="aha-help-heading-copy">
-                <h3 data-i18n="ahaHelpTitle">Aha's Help</h3>
-                <p data-i18n="ahaHelpDescription">Choose the support level for the next battle that includes Voracity Corruption. This setting is separate from Aha Global.</p>
+                <h3 data-i18n="ahaHelpTitle">Aha’s Help</h3>
+                <p data-i18n="ahaHelpDescription">Choose the support level for the next battle with Voracity Corruption. This is separate from Aha Global.</p>
               </div>
             </div>
             <div class="aha-help-options" id="aha-help-options" role="group" aria-label="Aha's Help level" aria-describedby="aha-help-status"></div>
@@ -533,7 +521,7 @@
                 <span id="aha-help-status-text" data-i18n="ahaHelpLoading">Loading levels…</span>
               </div>
               <button type="button" class="btn btn-primary aha-help-save-button" id="btn-save-aha-help" disabled>
-                <span data-i18n="ahaHelpSave">Save Aha's Help</span>
+                <span data-i18n="ahaHelpSave">Save settings</span>
               </button>
             </div>
           </div>
@@ -542,10 +530,10 @@
 
       <div id="monster-settings-firefly" hidden>
         <div class="monster-settings-intro">
-          <h2 class="monster-settings-subtitle" id="ff-endgame-title" data-i18n="ffEndgameTitle">FireflyGO Endgame Room</h2>
-          <p class="card-subtitle" id="ff-endgame-description" data-i18n="ffEndgameDescription">เลือกด่าน endgame และคลื่นมอนที่ FireflyGO จะใช้ แล้วเขียนลง battle_config โดยตรง</p>
+          <h2 class="monster-settings-subtitle" id="ff-endgame-title" data-i18n="ffEndgameTitle">Endgame Rooms (FireflyGO)</h2>
+          <p class="card-subtitle" id="ff-endgame-description" data-i18n="ffEndgameDescription">Pick the endgame room and monster waves FireflyGO should load, then write them straight into battle_config.</p>
           <div class="monster-settings-rule" role="note">
-            <span id="ff-endgame-rule" data-i18n="ffEndgameRule">ค่าเหล่านี้เขียนลง battle_config (และ extra_data.challenge สำหรับ Anomaly Arbitration) จากนั้นบันทึกในเครื่องหรือซิงค์ขึ้น FireflyGO</span>
+            <span id="ff-endgame-rule" data-i18n="ffEndgameRule">These values are written to battle_config (plus extra_data.challenge for Anomaly Arbitration), then saved locally or synced to FireflyGO.</span>
           </div>
         </div>
 
@@ -556,13 +544,13 @@
           <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-ff-endgame-mode="peak" data-i18n="ffEndgameModePeak">Anomaly Arbitration</button>
           <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-ff-endgame-mode="custom" data-i18n="monsterModeCustom">Custom Enemy</button>
         </div>
-        <div id="ff-endgame-status" class="monster-settings-status" role="status" aria-live="polite" data-state="loading" data-i18n="ffEndgameLoading">กำลังโหลดข้อมูลด่าน endgame…</div>
+        <div id="ff-endgame-status" class="monster-settings-status" role="status" aria-live="polite" data-state="loading" data-i18n="ffEndgameLoading">Loading endgame data…</div>
         <div id="ff-endgame-view" class="monster-settings-view" role="tabpanel" aria-live="polite"></div>
 
         <div class="ff-endgame-actions">
-          <button type="button" class="btn btn-secondary" id="ff-endgame-reset" data-i18n="ffEndgameReset">↺ รีเซ็ตค่าเริ่มต้น</button>
-          <button type="button" class="btn btn-secondary" id="ff-endgame-apply" data-i18n="ffEndgameApply">ใช้กับ battle_config</button>
-          <button type="button" class="btn btn-primary" id="ff-endgame-apply-sync" data-i18n="ffEndgameApplySync">ใช้และซิงค์</button>
+          <button type="button" class="btn btn-secondary" id="ff-endgame-reset" data-i18n="ffEndgameReset">Reset to defaults</button>
+          <button type="button" class="btn btn-secondary" id="ff-endgame-apply" data-i18n="ffEndgameApply">Apply to battle_config</button>
+          <button type="button" class="btn btn-primary" id="ff-endgame-apply-sync" data-i18n="ffEndgameApplySync">Apply &amp; sync</button>
         </div>
       </div>
     </section>
@@ -570,47 +558,45 @@
     <!-- 3.5. Damage Analyst (In-Game Battle Telemetry & Damage Analysis) -->
     <section id="tab-damage-analyst" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="analystTitle">วิเคราะห์ความเสียหายจากการต่อสู้ (Damage Analyst)</h1>
-        <span class="badge-super-tag" id="badge-analyst-status" data-i18n="analystStatusReady">พร้อมรับข้อมูลจากเกม</span>
+        <h1 class="page-title" data-i18n="analystTitle">In-Game Combat Damage Analyst</h1>
+        <span class="badge-super-tag" id="badge-analyst-status" data-i18n="analystStatusReady">Ready for in-game battle data</span>
       </div>
-      <p class="card-subtitle analyst-intro" data-i18n="analystSubtitle">
-        ดักจับและวิเคราะห์ดาเมจจากการต่อสู้จริงในเกม Star Rail (ระบบเดียวกับ FireflyGO / Veritas)
-      </p>
+      <p class="card-subtitle analyst-intro" data-i18n="analystSubtitle">Capture &amp; analyze real combat statistics from Star Rail (FireflyGO / Veritas architecture)</p>
 
       <div class="analyst-toolbar">
         <button type="button" class="btn btn-primary" id="btn-analyst-fetch">
-          <span data-i18n="analystFetchBtn">ดึงดาเมจล่าสุดจากในเกม</span>
+          <span data-i18n="analystFetchBtn">Fetch In-Game Battle</span>
         </button>
         <label class="analyst-autosync">
           <input type="checkbox" id="chk-analyst-autosync" checked>
-          <span data-i18n="analystAutoSync">ซิงค์อัตโนมัติ</span>
+          <span data-i18n="analystAutoSync">Sync battle data live</span>
         </label>
         <span class="analyst-toolbar-spacer"></span>
         <input type="file" id="input-analyst-file" accept=".json" style="display: none;">
-        <button type="button" class="btn btn-secondary" id="btn-analyst-import" data-i18n="analystImportBtn">นำเข้า JSON</button>
-        <button type="button" class="btn btn-secondary" id="btn-analyst-export" data-i18n="analystExportBtn">ส่งออก JSON</button>
-        <button type="button" class="btn btn-secondary analyst-clear" id="btn-analyst-clear" data-i18n="analystClearBtn">ล้างข้อมูล</button>
+        <button type="button" class="btn btn-secondary" id="btn-analyst-import" data-i18n="analystImportBtn">Import Battle JSON</button>
+        <button type="button" class="btn btn-secondary" id="btn-analyst-export" data-i18n="analystExportBtn">Export JSON</button>
+        <button type="button" class="btn btn-secondary analyst-clear" id="btn-analyst-clear" data-i18n="analystClearBtn">Clear Report</button>
       </div>
 
       <!-- Battle at a glance: one ruled row -->
       <div class="analyst-metrics">
         <div>
-          <div class="analyst-metric-label" data-i18n="analystTotalDamage">ดาเมจรวมทั้งทีม</div>
+          <div class="analyst-metric-label" data-i18n="analystTotalDamage">Team Total Damage</div>
           <div class="analyst-metric-value" id="analyst-team-damage">0</div>
-          <div class="analyst-note" id="analyst-damage-av" data-i18n="analystDamageAvPlaceholder">เฉลี่ยต่อรอบ: -</div>
+          <div class="analyst-note" id="analyst-damage-av" data-i18n="analystDamageAvPlaceholder">Avg per cycle: -</div>
         </div>
         <div>
-          <div class="analyst-metric-label" data-i18n="analystCycles">จำนวนรอบ (Cycles)</div>
-          <div class="analyst-metric-value" id="analyst-cycles" data-i18n="analystCyclesPlaceholder">0 รอบ</div>
-          <div class="analyst-note" id="analyst-cycles-note" data-i18n="analystCyclesNote">MoC / PF / AS Standard</div>
+          <div class="analyst-metric-label" data-i18n="analystCycles">Cycles Elapsed</div>
+          <div class="analyst-metric-value" id="analyst-cycles" data-i18n="analystCyclesPlaceholder">0 Cycles</div>
+          <div class="analyst-note" id="analyst-cycles-note" data-i18n="analystCyclesNote">MoC / PF / AS standard</div>
         </div>
         <div>
-          <div class="analyst-metric-label" data-i18n="analystTurns">เทิร์นทั้งหมด</div>
-          <div class="analyst-metric-value" id="analyst-total-turns" data-i18n="analystTurnsPlaceholder">0 เทิร์น</div>
-          <div class="analyst-note" id="analyst-auto-turns" data-i18n="analystAutoTurnsPlaceholder">เทิร์นอัตโนมัติ: 0</div>
+          <div class="analyst-metric-label" data-i18n="analystTurns">Total Turns</div>
+          <div class="analyst-metric-value" id="analyst-total-turns" data-i18n="analystTurnsPlaceholder">0 Turns</div>
+          <div class="analyst-note" id="analyst-auto-turns" data-i18n="analystAutoTurnsPlaceholder">Auto Turns: 0</div>
         </div>
         <div>
-          <div class="analyst-metric-label" data-i18n="analystDuration">ระยะเวลาการต่อสู้</div>
+          <div class="analyst-metric-label" data-i18n="analystDuration">Combat Duration</div>
           <div class="analyst-metric-value" id="analyst-duration">00:00</div>
           <div class="analyst-note" id="analyst-battle-meta">Stage: - | Battle: -</div>
         </div>
@@ -619,8 +605,8 @@
       <!-- Team Damage Share Bar -->
       <div class="card dash-panel analyst-share-panel">
         <div class="card-title">
-          <span data-i18n="analystDpsShare">สัดส่วนดาเมจของทีม (Team DPS Share)</span>
-          <span class="analyst-note" id="analyst-total-share-label" data-i18n="analystShareTotal">รวม 100%</span>
+          <span data-i18n="analystDpsShare">Damage Share (DPS %)</span>
+          <span class="analyst-note" id="analyst-total-share-label" data-i18n="analystShareTotal">Total 100%</span>
         </div>
         <!-- Progress Bar Container -->
         <div id="analyst-share-bar-container" class="analyst-share-bar">
@@ -640,7 +626,7 @@
       <!-- Target Enemies Encountered -->
       <div class="card dash-panel" id="analyst-enemies-card">
         <div class="card-title">
-          <span data-i18n="analystEnemyTitle">รายชื่อศัตรูที่ถูกโจมตี (Targets / Enemies)</span>
+          <span data-i18n="analystEnemyTitle">Enemy &amp; Target Analysis</span>
         </div>
         <div id="analyst-enemies-container" class="analyst-enemies">
           <!-- Populated by JS -->
@@ -651,43 +637,39 @@
     <!-- 4. Persistent Save Settings (Exclusive to GaCy GO) -->
     <section id="tab-persistent" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="persistentTitle">จัดการไฟล์เซฟ GaCy</h1>
-        <span class="persistent-badge" data-i18n="persistentBadge">เซิร์ฟเวอร์ของเราเอง</span>
+        <h1 class="page-title" data-i18n="persistentTitle">GaCy Save Manager</h1>
+        <span class="persistent-badge" data-i18n="persistentBadge">Our Custom Server</span>
       </div>
-      <p class="card-subtitle persistent-intro" data-i18n="persistentSubtitle">
-        ไฟล์ persistent เก็บการตั้งค่าสถานะผู้เล่นเฉพาะของเซิร์ฟเวอร์ GaCy GO เช่น เพศ/ธาตุตัวเอก, สเตตัส March 7th, สวิตช์ฟังก์ชัน Global ต่างๆ
-      </p>
+      <p class="card-subtitle persistent-intro" data-i18n="persistentSubtitle">The persistent save stores GaCy-specific player states like Trailblazer gender/element, March 7th path, and server-wide global features.</p>
 
       <div class="settings-grid">
         <!-- Main Character & March Path -->
         <div class="card settings-section" id="card-persistent-chars">
-          <div class="card-title" data-i18n="persistentTbM7Title">ผู้บุกเบิก & March 7th</div>
+          <div class="card-title" data-i18n="persistentTbM7Title">Trailblazer &amp; March 7th</div>
           <form id="form-persistent-chars">
             <div class="form-group">
-              <label class="form-label" data-i18n="lblTbGenderElement">เพศ & ธาตุของตัวเอก</label>
+              <label class="form-label" data-i18n="lblTbGenderElement">Trailblazer Gender &amp; Element</label>
               <select id="persistent-mc-select" class="form-select">
-                <option value="MalePhysical" data-i18n="tbOptions.MalePhysical">ผู้บุกเบิกชาย - กายภาพ</option>
-                <option value="FemalePhysical" data-i18n="tbOptions.FemalePhysical">ผู้บุกเบิกหญิง - กายภาพ</option>
-                <option value="MalePreservation" data-i18n="tbOptions.MalePreservation">ผู้บุกเบิกชาย - ไฟ</option>
-                <option value="FemalePreservation" data-i18n="tbOptions.FemalePreservation">ผู้บุกเบิกหญิง - ไฟ</option>
-                <option value="MaleHarmony" data-i18n="tbOptions.MaleHarmony">ผู้บุกเบิกชาย - ประสาน</option>
-                <option value="FemaleHarmony" data-i18n="tbOptions.FemaleHarmony">ผู้บุกเบิกหญิง - ประสาน</option>
-                <option value="MaleRemembrance" data-i18n="tbOptions.MaleRemembrance">ผู้บุกเบิกชาย - ความทรงจำ</option>
-                <option value="FemaleRemembrance" data-i18n="tbOptions.FemaleRemembrance">ผู้บุกเบิกหญิง - ความทรงจำ</option>
+                <option value="MalePhysical" data-i18n="tbOptions.MalePhysical">Trailblazer (Male) - Physical</option>
+                <option value="FemalePhysical" data-i18n="tbOptions.FemalePhysical">Trailblazer (Female) - Physical</option>
+                <option value="MalePreservation" data-i18n="tbOptions.MalePreservation">Trailblazer (Male) - Fire</option>
+                <option value="FemalePreservation" data-i18n="tbOptions.FemalePreservation">Trailblazer (Female) - Fire</option>
+                <option value="MaleHarmony" data-i18n="tbOptions.MaleHarmony">Trailblazer (Male) - Harmony</option>
+                <option value="FemaleHarmony" data-i18n="tbOptions.FemaleHarmony">Trailblazer (Female) - Harmony</option>
+                <option value="MaleRemembrance" data-i18n="tbOptions.MaleRemembrance">Trailblazer (Male) - Remembrance</option>
+                <option value="FemaleRemembrance" data-i18n="tbOptions.FemaleRemembrance">Trailblazer (Female) - Remembrance</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label class="form-label" data-i18n="lblM7Path">สายของ March 7th</label>
+              <label class="form-label" data-i18n="lblM7Path">March 7th Path</label>
               <select id="persistent-march-select" class="form-select">
-                <option value="MarchHunt" data-i18n="marchOptions.MarchHunt">March 7th - ล่าสังหาร</option>
-                <option value="MarchPreservation" data-i18n="marchOptions.MarchPreservation">March 7th - อนุรักษ์</option>
+                <option value="MarchHunt" data-i18n="marchOptions.MarchHunt">March 7th - The Hunt</option>
+                <option value="MarchPreservation" data-i18n="marchOptions.MarchPreservation">March 7th - Preservation</option>
               </select>
             </div>
 
-            <button type="submit" class="btn btn-primary persistent-save" data-i18n="btnSaveCharSettings">
-              บันทึกการตั้งค่าตัวละคร
-            </button>
+            <button type="submit" class="btn btn-primary persistent-save" data-i18n="btnSaveCharSettings">Save Character Settings</button>
           </form>
         </div>
 
@@ -697,7 +679,7 @@
           <div class="camera-settings-head">
             <div class="camera-settings-copy">
               <div class="camera-settings-title">Freecam / FaceCam</div>
-              <div class="camera-settings-hint" data-i18n="cameraHint">เลือกโหมด แล้วกด Tab ในเกมเพื่อเปิดหรือปิดกล้อง</div>
+              <div class="camera-settings-hint" data-i18n="cameraHint">Choose a mode, then press Tab in game to toggle the camera</div>
             </div>
           </div>
 
@@ -706,12 +688,12 @@
           </div>
           <select id="camera-mode" class="camera-native-select" aria-hidden="true" tabindex="-1">
             <option value="freecam">Freecam</option>
-            <option value="facecam" data-i18n="cameraFaceCamExperimental">FaceCam (ทดลอง)</option>
+            <option value="facecam" data-i18n="cameraFaceCamExperimental">FaceCam (experimental)</option>
           </select>
 
           <div class="camera-distance-block" id="camera-distance-block">
             <div class="camera-distance-head">
-              <label class="camera-field-label" for="camera-distance" data-i18n="cameraFaceCamDistance">ระยะ FaceCam</label>
+              <label class="camera-field-label" for="camera-distance" data-i18n="cameraFaceCamDistance">FaceCam distance</label>
               <output class="camera-distance-value" id="camera-distance-value" for="camera-distance">2.0×</output>
             </div>
             <input id="camera-distance" class="camera-distance-range" type="range" min="0.5" max="5" step="0.1" value="2"
@@ -720,15 +702,15 @@
               <span>0.5×</span>
               <span>5×</span>
             </div>
-            <p class="camera-distance-note" id="camera-distance-note" data-i18n="cameraDistanceHint">ใช้กับโหมด FaceCam เท่านั้น — ล้อเมาส์ในเกมปรับระยะชั่วคราวได้</p>
+            <p class="camera-distance-note" id="camera-distance-note" data-i18n="cameraDistanceHint">FaceCam only — the mouse wheel in game adjusts the distance temporarily</p>
           </div>
 
           <div class="camera-actions">
             <span class="camera-save-state" id="camera-save-state" data-state="idle">
               <span class="camera-state-dot" aria-hidden="true"></span>
-              <span id="camera-save-state-text" data-i18n="cameraStatusIdle">พร้อมบันทึก</span>
+              <span id="camera-save-state-text" data-i18n="cameraStatusIdle">Ready to save</span>
             </span>
-            <button type="button" class="btn btn-primary camera-save-button" id="btn-save-camera" data-i18n="cameraSave">บันทึกกล้อง</button>
+            <button type="button" class="btn btn-primary camera-save-button" id="btn-save-camera" data-i18n="cameraSave">Save camera</button>
           </div>
         </div>
         </div>
@@ -739,13 +721,13 @@
           <div class="camera-settings-head">
             <div class="camera-settings-copy">
               <div class="camera-settings-title" data-i18n="timeModTitle">Time Scale</div>
-              <div class="camera-settings-hint" data-i18n="timeModHint">กำหนดความเร็วเวลาของโลกเกม แล้วกด X ในเกมเพื่อสลับระหว่างปกติกับค่าที่ตั้งไว้ (0 = หยุดเวลานิ่ง)</div>
+              <div class="camera-settings-hint" data-i18n="timeModHint">Set the world time speed, then press X in game to toggle between normal and this scale (0 = frozen time)</div>
             </div>
           </div>
 
           <div class="camera-distance-block" id="time-scale-block">
             <div class="camera-distance-head">
-              <label class="camera-field-label" for="time-scale" data-i18n="timeModScale">ความเร็วเวลา (Speed ×)</label>
+              <label class="camera-field-label" for="time-scale" data-i18n="timeModScale">Time speed (×)</label>
               <output class="camera-distance-value" id="time-scale-value" for="time-scale">0.50×</output>
             </div>
             <input id="time-scale" class="camera-distance-range" type="range" min="0" max="5" step="0.05" value="0.5"
@@ -754,27 +736,27 @@
               <span>0×</span>
               <span>5×</span>
             </div>
-            <p class="camera-distance-note" id="time-scale-note" data-i18n="timeModNote">กด X ในเกมเพื่อเปิด/ปิด — ปิดอัตโนมัติเมื่อเปลี่ยนฉาก</p>
+            <p class="camera-distance-note" id="time-scale-note" data-i18n="timeModNote">Press X in game to toggle — it resets automatically on scene changes</p>
           </div>
 
           <div class="camera-actions">
             <span class="camera-save-state" id="time-save-state" data-state="idle">
               <span class="camera-state-dot" aria-hidden="true"></span>
-              <span id="time-save-state-text" data-i18n="timeStatusIdle">พร้อมบันทึก</span>
+              <span id="time-save-state-text" data-i18n="timeStatusIdle">Ready to save</span>
             </span>
-            <button type="button" class="btn btn-primary camera-save-button" id="btn-save-time" data-i18n="timeSave">บันทึกความเร็วเวลา</button>
+            <button type="button" class="btn btn-primary camera-save-button" id="btn-save-time" data-i18n="timeSave">Save time speed</button>
           </div>
         </div>
         </div>
 
         <!-- Global Features & Toggles -->
         <div class="card settings-section" id="card-persistent-global">
-          <div class="card-title" data-i18n="persistentGlobalTitle">สวิตช์ระบบพิเศษของ GaCy</div>
+          <div class="card-title" data-i18n="persistentGlobalTitle">GaCy Special Features</div>
           <div class="settings-rows">
             <div class="settings-row">
               <div>
                 <div class="settings-row-title" data-i18n="globalFeatureSilverWolf">Silver Wolf Global Feature</div>
-                <div class="settings-row-desc" data-i18n="swGlobalDesc">เปิดใช้งานฟังก์ชันพิเศษ SW ทั่วทั้งเซิร์ฟเวอร์</div>
+                <div class="settings-row-desc" data-i18n="swGlobalDesc">Enable server-wide Silver Wolf global mechanic</div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="toggle-sw-global">
@@ -784,7 +766,7 @@
             <div class="settings-row">
               <div>
                 <div class="settings-row-title" data-i18n="globalFeatureCastorice">Castorice Global Feature</div>
-                <div class="settings-row-desc" data-i18n="castoriceGlobalDesc">เปิดใช้งานฟังก์ชันพิเศษ Castorice ทั่วทั้งเซิร์ฟเวอร์</div>
+                <div class="settings-row-desc" data-i18n="castoriceGlobalDesc">Enable server-wide Castorice global mechanic</div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="toggle-castorice-global">
@@ -794,7 +776,7 @@
             <div class="settings-row">
               <div>
                 <div class="settings-row-title" data-i18n="globalFeatureAha">Aeon ★ Aha Global Feature</div>
-                <div class="settings-row-desc" data-i18n="ahaGlobalDesc">เปิดใช้งานฟังก์ชันพิเศษ Aeon ★ Aha ทั่วทั้งเซิร์ฟเวอร์</div>
+                <div class="settings-row-desc" data-i18n="ahaGlobalDesc">Enable server-wide Aeon ★ Aha special trait</div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="toggle-aha-global">
@@ -803,7 +785,7 @@
             </div>
           </div>
           <div class="settings-actions">
-            <button class="btn btn-primary settings-save" id="btn-save-persistent-toggles" data-i18n="btnSaveGlobalSwitch">บันทึกสวิตช์ Global</button>
+            <button class="btn btn-primary settings-save" id="btn-save-persistent-toggles" data-i18n="btnSaveGlobalSwitch">Save Global Toggles</button>
           </div>
         </div>
       </div>
@@ -812,15 +794,13 @@
     <!-- 5. Ex-Rank Tab -->
     <section id="tab-exrank" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="exrankTitle">ระบบปลดล็อค Ex-Rank Skill</h1>
+        <h1 class="page-title" data-i18n="exrankTitle">Ex-Rank Skills System</h1>
         <span class="page-summary" id="exrank-summary"></span>
       </div>
-      <p class="card-subtitle exrank-intro" data-i18n="exrankSubtitle">
-        เปิดใช้งานพรสวรรค์และกลไกพิเศษ Ex-Rank สำหรับตัวละครเฉพาะใน FreeSR (เช่น Jing Yuan โดน CC ไม่หยุดชะงัก, Dan Heng IL, Acheron)
-      </p>
+      <p class="card-subtitle exrank-intro" data-i18n="exrankSubtitle">Toggle special Ex-Rank talents and perks in FreeSR (e.g. Jing Yuan CC immunity, Dan Heng IL, Acheron)</p>
       <div class="exrank-toolbar">
-        <button class="btn btn-secondary" id="btn-exrank-enable-all" data-i18n="btnEnableAll">เปิด Ex-Rank ทั้งหมด</button>
-        <button class="btn btn-secondary" id="btn-exrank-disable-all" data-i18n="btnDisableAll">ปิด Ex-Rank ทั้งหมด</button>
+        <button class="btn btn-secondary" id="btn-exrank-enable-all" data-i18n="btnEnableAll">Enable All Ex-Ranks</button>
+        <button class="btn btn-secondary" id="btn-exrank-disable-all" data-i18n="btnDisableAll">Disable All Ex-Ranks</button>
       </div>
 
       <div id="exrank-list" class="exrank-list">
@@ -831,32 +811,32 @@
     <!-- 6. JSON Management Tab -->
     <section id="tab-json" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="tabJson">จัดการไฟล์ JSON</h1>
+        <h1 class="page-title" data-i18n="tabJson">JSON Management</h1>
       </div>
 
       <div class="card json-card">
         <div class="json-toolbar">
           <div class="json-file-switch" role="group">
             <button class="btn btn-sm btn-primary active" id="btn-select-freesr" data-i18n="btnFreesr">freesr-data.json</button>
-            <button class="btn btn-sm btn-secondary" id="btn-select-persistent" data-i18n="btnPersistent">ไฟล์เซฟ persistent</button>
+            <button class="btn btn-sm btn-secondary" id="btn-select-persistent" data-i18n="btnPersistent">persistent save</button>
             <button class="btn btn-sm btn-secondary" id="btn-select-datagame" data-i18n="btnDataGame" style="display: none;">data-in-game.json</button>
           </div>
           <div class="json-actions">
-            <button class="btn btn-sm btn-secondary" id="btn-json-beautify" data-i18n="btnBeautify">จัดรูปแบบ JSON</button>
-            <button class="btn btn-sm btn-secondary" id="btn-json-download" data-i18n="btnDownload" data-i18n-title="btnDownloadTitle">ดาวน์โหลดไฟล์นี้</button>
+            <button class="btn btn-sm btn-secondary" id="btn-json-beautify" data-i18n="btnBeautify">Beautify JSON</button>
+            <button class="btn btn-sm btn-secondary" id="btn-json-download" data-i18n="btnDownload" data-i18n-title="btnDownloadTitle">Download this file</button>
             <label class="btn btn-sm btn-secondary json-upload">
-              <span data-i18n="btnUpload">อัปโหลดไฟล์</span>
+              <span data-i18n="btnUpload">Upload File</span>
               <input type="file" id="json-file-input" accept=".json,text/plain" class="visually-hidden-input">
             </label>
-            <button class="btn btn-sm btn-primary" id="btn-json-save" data-i18n="btnSaveServer">บันทึกไปยังเซิร์ฟเวอร์</button>
+            <button class="btn btn-sm btn-primary" id="btn-json-save" data-i18n="btnSaveServer">Save to Server</button>
           </div>
         </div>
 
         <div class="json-editor-wrapper">
           <textarea id="json-editor" class="json-textarea" spellcheck="false" placeholder="..."></textarea>
           <div class="json-statusbar">
-            <span id="json-status-info" data-i18n="jsonStatusReady">พร้อมใช้งาน</span>
-            <span data-i18n="jsonTip">คำแนะนำ: สามารถแก้ไขค่าดิบแล้วกด 'บันทึกไปยังเซิร์ฟเวอร์' ได้ทันที</span>
+            <span id="json-status-info" data-i18n="jsonStatusReady">Ready</span>
+            <span data-i18n="jsonTip">Tip: Edit raw JSON and click 'Save to Server' to apply instantly</span>
           </div>
         </div>
       </div>
@@ -864,31 +844,29 @@
       <!-- Enka import: builds a fresh FreeSR document from a real game UID -->
       <div class="card" id="card-enka-import">
         <div class="enka-head">
-          <h2 class="enka-title" data-i18n="enkaImportTitle">สร้างไฟล์ FreeSR จาก UID เกมจริง (Enka)</h2>
+          <h2 class="enka-title" data-i18n="enkaImportTitle">Build a FreeSR file from a real game UID (Enka)</h2>
           <span class="enka-source">enka.network</span>
         </div>
-        <p class="card-subtitle" data-i18n="enkaImportSubtitle">
-          ดึงตัวละคร กรวยแสง และรีลิกส์จากโปรไฟล์ Enka แล้วสร้างเป็นไฟล์ freesr-data.json ใช้ได้ทุกโหมดการเชื่อมต่อ
-        </p>
+        <p class="card-subtitle" data-i18n="enkaImportSubtitle">Pull characters, light cones and relics from an Enka profile and turn them into freesr-data.json. Works in every connection mode.</p>
         <div class="enka-grid">
           <div class="enka-col">
-            <label class="form-label" for="enka-uid-input" data-i18n="enkaUidLabel">UID ของเกม</label>
+            <label class="form-label" for="enka-uid-input" data-i18n="enkaUidLabel">Game UID</label>
             <input id="enka-uid-input" class="form-input" inputmode="numeric" autocomplete="off"
                    placeholder="800000000" data-i18n-placeholder="enkaUidPlaceholder">
             <div class="enka-actions">
               <select id="enka-import-mode" class="form-select">
-                <option value="merge" data-i18n="enkaModeMerge">รวมกับข้อมูลเดิม</option>
-                <option value="replace" data-i18n="enkaModeReplace">แทนที่ตัวละครทั้งหมด</option>
+                <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
+                <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
               </select>
-              <button type="button" class="btn btn-primary" id="btn-enka-fetch" data-i18n="btnEnkaFetch">ดึงข้อมูลจาก Enka</button>
+              <button type="button" class="btn btn-primary" id="btn-enka-fetch" data-i18n="btnEnkaFetch">Fetch from Enka</button>
             </div>
             <div id="enka-import-status" class="enka-status" role="status" aria-live="polite"></div>
           </div>
           <div class="enka-col">
-            <label class="form-label" for="enka-paste-input" data-i18n="enkaPasteLabel">หรือวาง JSON จาก Enka</label>
+            <label class="form-label" for="enka-paste-input" data-i18n="enkaPasteLabel">Or paste the Enka JSON</label>
             <textarea id="enka-paste-input" class="json-textarea enka-paste" spellcheck="false"
                       placeholder="https://enka.network/api/hsr/uid/..." data-i18n-placeholder="enkaPastePlaceholder"></textarea>
-            <button type="button" class="btn btn-secondary enka-paste-btn" id="btn-enka-paste" data-i18n="btnEnkaParsePaste">ใช้ JSON ที่วาง</button>
+            <button type="button" class="btn btn-secondary enka-paste-btn" id="btn-enka-paste" data-i18n="btnEnkaParsePaste">Use the pasted JSON</button>
           </div>
         </div>
       </div>
@@ -897,18 +875,16 @@
     <!-- FireflyGo controls: only offered while FireflyGo is the selected server -->
     <section id="tab-firefly-extras" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="tabFireflyExtras">ตัวควบคุม FireflyGo</h1>
+        <h1 class="page-title" data-i18n="tabFireflyExtras">FireflyGo controls</h1>
         <span class="ffx-badge" data-i18n="fireflyExtrasBadge">POST /sync</span>
       </div>
       <!-- FireflyGo extras: controls the script/server through extra_data -->
       <div id="card-firefly-extras" class="ffx">
-        <p class="card-subtitle ffx-intro" data-i18n="fireflyExtrasSubtitle">
-          ค่าเหล่านี้ถูกส่งไปพร้อมข้อมูลตัวละครทุกครั้งที่ซิงค์ เพื่อสั่งงานสคริปต์และเซิร์ฟเวอร์ Firefly
-        </p>
+        <p class="card-subtitle ffx-intro" data-i18n="fireflyExtrasSubtitle">These values are sent with the character data on every sync to drive the Firefly script and server.</p>
 
         <div class="settings-grid ffx-grid">
           <div class="card settings-section ff-group">
-            <div class="card-title ff-group-title" data-i18n="fireflyMultiPathTitle">Multi-Path ( Trailblazer )</div>
+            <div class="card-title ff-group-title" data-i18n="fireflyMultiPathTitle">Multi-Path (Trailblazer)</div>
             <div class="ff-field">
               <label class="form-label" for="ff-multi-path-main" data-i18n="fireflyMultiPathMain">Main path id</label>
               <input type="number" id="ff-multi-path-main" class="form-input" min="0" step="1" value="0">
@@ -948,11 +924,9 @@
 
           <div class="card settings-section ff-group">
             <div class="card-title ff-group-title" data-i18n="fireflyTheoryTitle">Theory Craft</div>
-            <p class="settings-row-desc ffx-hint" data-i18n="fireflyTheoryModeHint">
-              สวิตช์นี้คือโหมดสร้างสรรค์ (Creative Mode) — เปิดจากที่ไหนก็ได้ อีกที่จะตามให้อัตโนมัติ
-            </p>
+            <p class="settings-row-desc ffx-hint" data-i18n="fireflyTheoryModeHint">This switch is Creative Mode — turn it on anywhere and the other switch follows automatically.</p>
             <label class="ff-toggle">
-              <span data-i18n="fireflyTheoryMode">Enable theory craft</span>
+              <span data-i18n="fireflyTheoryMode">Enable Theory Craft (= Creative Mode)</span>
               <span class="switch"><input type="checkbox" id="ff-theory-mode"><span class="slider"></span></span>
             </label>
             <div class="ff-field">
@@ -966,7 +940,7 @@
             <div class="ff-field">
               <label class="form-label" for="ff-theory-lineup" data-i18n="fireflyTheoryLineup">Custom lineup</label>
               <input type="text" id="ff-theory-lineup" class="form-input" inputmode="numeric"
-                     placeholder="1001, 1002, 1003, 1004" data-i18n-placeholder="fireflyListPlaceholder">
+                     placeholder="1, 2, 3" data-i18n-placeholder="fireflyListPlaceholder">
             </div>
             <div class="ff-field">
               <label class="form-label" for="ff-theory-hp" data-i18n="fireflyTheoryHp">HP overrides (JSON)</label>
@@ -978,12 +952,12 @@
 
         <div class="card settings-section ffx-features">
           <div class="card-title" data-i18n="fireflySettingTitle">Extra features</div>
-          <p class="settings-row-desc ffx-section-desc" data-i18n="fireflySettingDesc">UI and in-game overrides</p>
+          <p class="settings-row-desc ffx-section-desc" data-i18n="fireflySettingDesc">Display overrides and in-game extras</p>
           <div class="settings-rows">
             <div class="settings-row">
               <div>
                 <div class="settings-row-title" data-i18n="fireflySettingHideUi">Hide UI</div>
-                <div class="settings-row-desc" data-i18n="fireflySettingHideUiDesc">Hides the game UI.</div>
+                <div class="settings-row-desc" data-i18n="fireflySettingHideUiDesc">Turn this on to hide the game UI.</div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="ff-setting-hide-ui" data-i18n-aria-label="fireflySettingHideUi">
@@ -993,7 +967,7 @@
             <div class="settings-row">
               <div>
                 <div class="settings-row-title" data-i18n="fireflySettingCensorship">Disable censorship</div>
-                <div class="settings-row-desc" data-i18n="fireflySettingCensorshipDesc">Turns off in-game censorship.</div>
+                <div class="settings-row-desc" data-i18n="fireflySettingCensorshipDesc">Turn this on to remove in-game censorship.</div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="ff-setting-censorship" data-i18n-aria-label="fireflySettingCensorship">
@@ -1004,7 +978,7 @@
               <div class="ffx-aha-head">
                 <div>
                   <label class="settings-row-title" for="ff-setting-invasion-percent" data-i18n="fireflySettingInvasion">Aha's Big Help</label>
-                  <div class="settings-row-desc" data-i18n="fireflySettingInvasionDesc">Invasion progress for Aha's assistance buff.</div>
+                  <div class="settings-row-desc" data-i18n="fireflySettingInvasionDesc">Sets the invasion progress percent for Aha's assistance buff (0% - 100%).</div>
                 </div>
                 <output class="ffx-aha-value" id="ff-setting-invasion-value" for="ff-setting-invasion-percent">0%</output>
               </div>
@@ -1023,7 +997,7 @@
           <div class="settings-row ffx-lua-head">
             <div>
               <div class="settings-row-title" data-i18n="fireflyLuaLabel">Lua script</div>
-              <div class="settings-row-desc" data-i18n="fireflyLuaDesc">Runs a custom Lua script in game.</div>
+              <div class="settings-row-desc" data-i18n="fireflyLuaDesc">A custom Lua script to run in game. Switched off, the script is not sent, but the text stays here.</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="ff-lua-enabled" data-i18n-aria-label="fireflyLuaLabel">
@@ -1037,15 +1011,9 @@
         </div>
 
         <div class="ffx-actions">
-          <button type="button" class="btn btn-secondary" id="btn-firefly-probe" data-i18n="btnFireflyProbe">
-            ดึงค่าจากเซิร์ฟเวอร์
-          </button>
-          <button type="button" class="btn btn-secondary" id="btn-firefly-save-extra" data-i18n="btnFireflySaveExtra">
-            บันทึกตัวควบคุม
-          </button>
-          <button type="button" class="btn btn-primary" id="btn-firefly-sync" data-i18n="btnFireflySync">
-            ซิงค์ลง FireflyGo
-          </button>
+          <button type="button" class="btn btn-secondary" id="btn-firefly-probe" data-i18n="btnFireflyProbe">Pull values from server</button>
+          <button type="button" class="btn btn-secondary" id="btn-firefly-save-extra" data-i18n="btnFireflySaveExtra">Save controls</button>
+          <button type="button" class="btn btn-primary" id="btn-firefly-sync" data-i18n="btnFireflySync">Sync to FireflyGo</button>
         </div>
         <div id="firefly-extra-status" class="ffx-status" role="status" aria-live="polite"></div>
       </div>
@@ -1054,17 +1022,17 @@
     <!-- 8. Settings -->
     <section id="tab-settings" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="tabSettings">ตั้งค่า</h1>
+        <h1 class="page-title" data-i18n="tabSettings">Settings</h1>
       </div>
       <div class="settings-grid">
           <!-- Card 1: Server & Gateway Connection -->
           <div class="card settings-section">
-            <div class="card-title" data-i18n="settingsConnTitle">ตั้งค่าการเชื่อมต่อ API Gateway</div>
-            <p class="card-subtitle" data-i18n="settingsConnSubtitle">กำหนด Endpoint และโหมดของเซิร์ฟเวอร์ที่ต้องการสั่งการ</p>
+            <div class="card-title" data-i18n="settingsConnTitle">API Gateway Connection</div>
+            <p class="card-subtitle" data-i18n="settingsConnSubtitle">Configure server mode and REST endpoint</p>
 
             <form id="form-settings">
               <div class="form-group">
-                <label class="form-label" data-i18n="lblServerMode">โหมดเซิร์ฟเวอร์</label>
+                <label class="form-label" data-i18n="lblServerMode">Server Mode</label>
                 <select id="setting-server-mode" class="form-select">
                   <option value="gac">GaCy GO</option>
                   <option value="firefly" data-i18n="serverModeFirefly">FireflyGo</option>
@@ -1086,28 +1054,28 @@
 
               <!-- March7thHoney only: its POST /sr-tools wants an account login -->
               <div class="form-group" id="march7th-credentials" style="display: none;">
-                <label class="form-label" for="setting-m7-username" data-i18n="lblMarch7thUser">ชื่อผู้ใช้ / UID</label>
+                <label class="form-label" for="setting-m7-username" data-i18n="lblMarch7thUser">Username / UID</label>
                 <input type="text" id="setting-m7-username" class="form-input" autocomplete="username" spellcheck="false">
-                <label class="form-label" for="setting-m7-password" data-i18n="lblMarch7thPass">รหัสผ่าน</label>
+                <label class="form-label" for="setting-m7-password" data-i18n="lblMarch7thPass">Password</label>
                 <input type="password" id="setting-m7-password" class="form-input" autocomplete="current-password">
-                <div class="form-hint" data-i18n="march7thLoginHint">รหัสผ่านเก็บไว้ในแท็บนี้เท่านั้น ปิดแท็บแล้วหาย และไม่ถูกบันทึกถาวร</div>
+                <div class="form-hint" data-i18n="march7thLoginHint">The password stays in this tab only. It is gone when the tab closes and is never saved permanently.</div>
               </div>
 
               <div class="settings-actions">
                 <button type="button" class="btn btn-secondary" id="btn-test-connection">
-                  <span data-i18n="btnTestPing">ทดสอบการเชื่อมต่อ</span>
+                  <span data-i18n="btnTestPing">Test Connection</span>
                   <span id="ping-latency-badge" class="badge-super-tag" style="display: none;">-</span>
                 </button>
-                <button type="submit" class="btn btn-primary settings-save" data-i18n="btnSaveSettings">บันทึกการตั้งค่า</button>
+                <button type="submit" class="btn btn-primary settings-save" data-i18n="btnSaveSettings">Save Settings</button>
               </div>
             </form>
 
             <div class="api-check" id="api-check">
               <div class="api-check-head">
-                <span class="form-label" data-i18n="apiCheckTitle">ตรวจ API</span>
-                <button type="button" class="btn btn-sm btn-secondary" id="btn-api-check" data-i18n="apiCheckRun">ตรวจ API ทั้งหมด</button>
+                <span class="form-label" data-i18n="apiCheckTitle">API check</span>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-api-check" data-i18n="apiCheckRun">Check all APIs</button>
               </div>
-              <div class="form-hint api-check-hint" data-i18n="apiCheckHint">เรียกทุก endpoint ที่หน้าเว็บใช้ในโหมดนี้</div>
+              <div class="form-hint api-check-hint" data-i18n="apiCheckHint">Calls every endpoint this page uses in the current mode and shows the HTTP status, time and the server error message</div>
               <div id="api-check-summary" class="api-check-summary" aria-live="polite"></div>
               <ul id="api-check-results" class="api-check-results"></ul>
             </div>
@@ -1115,26 +1083,24 @@
 
           <!-- Card 2: Battle & Gameplay Preferences -->
           <div class="card settings-section">
-            <div class="card-title" data-i18n="settingsBattleTitle">ค่าเริ่มต้นการต่อสู้ & FreeSR</div>
-            <p class="card-subtitle" data-i18n="settingsBattleSubtitle">ปรับแต่งพฤติกรรมเริ่มต้นของระบบในเกมและการจัดทีม</p>
+            <div class="card-title" data-i18n="settingsBattleTitle">Battle &amp; FreeSR Defaults</div>
+            <p class="card-subtitle" data-i18n="settingsBattleSubtitle">Customize gameplay behavior and lineup defaults</p>
 
             <div class="settings-rows">
               <!-- Server Persistence Mode Information -->
               <div class="settings-note">
                 <div class="settings-row">
-                  <span class="settings-row-title" data-i18n="lblPersistenceInfo">ระบบบันทึกทีมและข้อมูล (Lineup Storage)</span>
+                  <span class="settings-row-title" data-i18n="lblPersistenceInfo">Server save file &amp; data management</span>
                   <span id="badge-persistence-mode" class="badge-super-tag" data-i18n="badgePersistenceGaC">GaCy: persistent.json (/api/persistent)</span>
                 </div>
-                <div class="settings-row-desc" id="desc-persistence-mode" data-i18n="persistentDescription">
-                  GaCy Server เก็บทีมใน persistent.json (รองรับโหมดสร้างสรรค์) • สำหรับ FireflyGo เก็บใน freesr-data.json
-                </div>
+                <div class="settings-row-desc" id="desc-persistence-mode" data-i18n="persistentDescription">GaCy stores the lineup in persistent.json (including Creative Mode) • FireflyGo stores it in freesr-data.json</div>
               </div>
 
               <!-- Auto-Sync Toggle -->
               <div class="settings-row">
                 <div>
-                  <div class="settings-row-title" data-i18n="lblAutoSync">ซิงค์ไปยังเซิร์ฟเวอร์อัตโนมัติ (Auto-Sync)</div>
-                  <div class="settings-row-desc" data-i18n="descAutoSync">ส่งการเปลี่ยนแปลงไปยังเซิร์ฟเวอร์ทันทีเมื่อแก้ไขตัวละครหรือไอเทม</div>
+                  <div class="settings-row-title" data-i18n="lblAutoSync">Auto-Sync to Server</div>
+                  <div class="settings-row-desc" data-i18n="descAutoSync">Instantly send character and equipment updates to the server</div>
                 </div>
                 <label class="switch">
                   <input type="checkbox" id="setting-auto-sync" checked>
@@ -1145,8 +1111,8 @@
               <!-- Creative Mode Default -->
               <div class="settings-row">
                 <div>
-                  <div class="settings-row-title" data-i18n="lblDefaultCreative">เปิดโหมดสร้างสรรค์เมื่อเริ่มต้น (Creative Mode)</div>
-                  <div class="settings-row-desc" data-i18n="descDefaultCreative">อนุญาตให้ใส่ตัวละครซ้ำหรือจัดทีมได้มากกว่า 4 ช่องตลอดเวลา</div>
+                  <div class="settings-row-title" data-i18n="lblDefaultCreative">Creative Mode by Default</div>
+                  <div class="settings-row-desc" data-i18n="descDefaultCreative">Allow duplicate characters and more than 4 lineup slots</div>
                 </div>
                 <label class="switch">
                   <input type="checkbox" id="setting-default-creative">
@@ -1157,15 +1123,15 @@
           </div>
           <!-- Card 3: Showcase Card Display Settings -->
           <div class="card settings-section">
-            <div class="card-title" data-i18n="settingsShowcaseTitle">การแสดงผลการ์ด Showcase</div>
-            <p class="card-subtitle" data-i18n="settingsShowcaseSubtitle">ปรับแต่งความสวยงามและรายละเอียดในหน้าการ์ดแสดงผล Build</p>
+            <div class="card-title" data-i18n="settingsShowcaseTitle">Showcase Card Display</div>
+            <p class="card-subtitle" data-i18n="settingsShowcaseSubtitle">Customize character build card styling and details</p>
 
             <div class="settings-rows">
               <!-- Show Roll Counts on Relics -->
               <div class="settings-row">
                 <div>
-                  <div class="settings-row-title" data-i18n="lblShowRolls">แสดงจำนวน Roll ของซับสเตตัสรีลิกส์</div>
-                  <div class="settings-row-desc" data-i18n="descShowRolls">แสดงแท็กจำนวนครั้งที่สุ่มลงสเตตัสย่อย (Sub-stat Roll Counts)</div>
+                  <div class="settings-row-title" data-i18n="lblShowRolls">Show Sub-stat Roll Counts</div>
+                  <div class="settings-row-desc" data-i18n="descShowRolls">Display roll tags for relic sub-affixes</div>
                 </div>
                 <label class="switch">
                   <input type="checkbox" id="setting-showcase-rolls" checked>
@@ -1176,8 +1142,8 @@
               <!-- Dynamic Element Aura Glow -->
               <div class="settings-row">
                 <div>
-                  <div class="settings-row-title" data-i18n="lblCardElementColor">แถบสีธาตุบนการ์ด</div>
-                  <div class="settings-row-desc" data-i18n="descCardElementColor">ใช้สีไฮไลต์ตามธาตุของตัวละครที่แถบใต้ชื่อ</div>
+                  <div class="settings-row-title" data-i18n="lblCardElementColor">Element color on the card</div>
+                  <div class="settings-row-desc" data-i18n="descCardElementColor">Color the band under the name with the character's element</div>
                 </div>
                 <label class="switch">
                   <input type="checkbox" id="setting-showcase-aura" checked>
@@ -1189,22 +1155,18 @@
 
           <!-- Card 4: Diagnostics & Cache Reset -->
           <div class="card settings-section">
-            <div class="card-title" data-i18n="settingsCacheTitle">จัดการข้อมูลแคช & รีเซ็ตระบบ</div>
-            <p class="card-subtitle" data-i18n="settingsCacheSubtitle">ล้างข้อมูลชั่วคราวในเบราว์เซอร์หรือคืนค่าเครื่องมือเป็นค่าเริ่มต้น</p>
+            <div class="card-title" data-i18n="settingsCacheTitle">Cache Management &amp; Reset</div>
+            <p class="card-subtitle" data-i18n="settingsCacheSubtitle">Clear temporary browser data or restore default settings</p>
 
             <div class="settings-rows">
               <div class="settings-row">
-                <span class="settings-row-desc" data-i18n="lblCacheSize">สถานะหน่วยความจำ LocalStorage:</span>
+                <span class="settings-row-desc" data-i18n="lblCacheSize">LocalStorage Memory Usage:</span>
                 <strong id="lbl-cache-usage" class="settings-value">—</strong>
               </div>
 
               <div class="settings-danger">
-                <button type="button" class="btn btn-secondary" id="btn-clear-browser-cache" data-i18n="btnClearCache">
-                  ล้างแคชเบราว์เซอร์
-                </button>
-                <button type="button" class="btn btn-danger" id="btn-reset-settings" data-i18n="btnFactoryReset">
-                  คืนค่าเริ่มต้นทั้งหมด
-                </button>
+                <button type="button" class="btn btn-secondary" id="btn-clear-browser-cache" data-i18n="btnClearCache">Clear Browser Cache</button>
+                <button type="button" class="btn btn-danger" id="btn-reset-settings" data-i18n="btnFactoryReset">Factory Reset</button>
               </div>
             </div>
           </div>
@@ -1218,28 +1180,22 @@
     <div class="modal-content" style="max-width: 860px;">
       <!-- Modal Header -->
       <div class="modal-header editor-header">
-        <button type="button" class="btn btn-sm btn-secondary editor-back" id="btn-close-avatar-modal" aria-label="กลับไปรายชื่อตัวละคร" data-i18n-aria-label="backToRoster"><span data-i18n="tabAvatars">ตัวละคร</span></button>
-        <h3 id="modal-char-title" class="editor-title" data-i18n="modalTitleCharEdit">
-          ปรับแต่งตัวละคร
-        </h3>
+        <button type="button" class="btn btn-sm btn-secondary editor-back" id="btn-close-avatar-modal" aria-label="Back to the character list" data-i18n-aria-label="backToRoster"><span data-i18n="tabAvatars">Characters</span></button>
+        <h3 id="modal-char-title" class="editor-title" data-i18n="modalTitleCharEdit">Character Customization</h3>
       </div>
 
       <!-- Character Top Banner & Quick Max All -->
       <div style="display: flex; gap: 1.25rem; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap;">
         <div class="avatar-image-container" style="width: 76px; height: 76px;">
-          <img id="modal-char-img" class="avatar-img" src="" alt="">
+          <img id="modal-char-img" class="avatar-img" src="data:," alt="">
         </div>
         <div style="flex: 1; min-width: 180px;">
           <div id="modal-char-name" style="font-size: 1.25rem; font-weight: 800;"></div>
           <div id="modal-char-meta" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;"></div>
         </div>
         <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-          <button type="button" class="btn btn-primary" id="btn-modal-e0s1" style="padding: 0.5rem 0.95rem; font-weight: 800;" data-i18n="btnE0S1" title="Lv.80, E0, Max Skills, S1">
-            E0S1
-          </button>
-          <button type="button" class="btn btn-gold" id="btn-modal-e6s5" style="padding: 0.5rem 0.95rem; font-weight: 800;" data-i18n="btnE6S5" title="Lv.80, E6, Max Skills, S5">
-            E6S5
-          </button>
+          <button type="button" class="btn btn-primary" id="btn-modal-e0s1" style="padding: 0.5rem 0.95rem; font-weight: 800;" data-i18n="btnE0S1" title="Lv.80, E0, Max Skills, S1">E0S1</button>
+          <button type="button" class="btn btn-gold" id="btn-modal-e6s5" style="padding: 0.5rem 0.95rem; font-weight: 800;" data-i18n="btnE6S5" title="Lv.80, E6, Max Skills, S5">E6S5</button>
         </div>
       </div>
 
@@ -1247,7 +1203,7 @@
         <div class="grid-2" style="gap: 1rem; margin-bottom: 1rem;">
           <div class="form-group">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-              <label class="form-label" style="margin: 0;" data-i18n="lblLevelRange">ระดับเลเวล (1-80)</label>
+              <label class="form-label" style="margin: 0;" data-i18n="lblLevelRange">Level (1-80)</label>
               <div style="display: flex; gap: 0.25rem;">
                 <button type="button" class="btn btn-sm btn-secondary btn-lvl-preset" data-lvl="1">1</button>
                 <button type="button" class="btn btn-sm btn-secondary btn-lvl-preset" data-lvl="20">20</button>
@@ -1260,7 +1216,7 @@
           </div>
           <div class="form-group">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-              <label class="form-label" style="margin: 0;" data-i18n="lblPromotionRange">การเลื่อนขั้น (0-6)</label>
+              <label class="form-label" style="margin: 0;" data-i18n="lblPromotionRange">Ascension / Promotion (0-6)</label>
               <div style="display: flex; gap: 0.25rem;">
                 <button type="button" class="btn btn-sm btn-secondary btn-prom-preset" data-prom="0">0</button>
                 <button type="button" class="btn btn-sm btn-secondary btn-prom-preset" data-prom="3">3</button>
@@ -1275,14 +1231,14 @@
           <!-- Eidolon: the level and what it gives -->
           <section class="build-step">
             <div class="build-step-head">
-              <h3 data-i18n="lblEidolonLevel">ระดับ Eidolon</h3>
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-quick-e0" data-i18n="btnResetE0">รีเซ็ต E0</button>
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-quick-e6" data-i18n="btnMaxE6">ปลดเต็ม E6</button>
+              <h3 data-i18n="lblEidolonLevel">Eidolon Level</h3>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-quick-e0" data-i18n="btnResetE0">Reset E0</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-quick-e6" data-i18n="btnMaxE6">Max E6</button>
             </div>
             <div class="eidolon-buttons" id="modal-char-eidolon-btns"></div>
             <div class="build-step-effect" id="modal-eidolon-effect" aria-live="polite"></div>
             <details class="build-step-all">
-              <summary data-i18n="eidolonShowAll">ดู E1–E6 ทั้งหมด</summary>
+              <summary data-i18n="eidolonShowAll">Show all, E1 to E6</summary>
               <ol id="modal-eidolon-all"></ol>
             </details>
           </section>
@@ -1290,8 +1246,8 @@
           <!-- Superimposition: the rank and the ability at that rank -->
           <section class="build-step">
             <div class="build-step-head">
-              <h3 data-i18n="lblLcRank">ระดับการขัดเกลา</h3>
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-pick-lc" data-i18n="btnChangeLc">เปลี่ยน Light Cone</button>
+              <h3 data-i18n="lblLcRank">Superimposition (S1-S5)</h3>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-pick-lc" data-i18n="btnChangeLc">Change Light Cone</button>
             </div>
             <div class="eidolon-buttons" id="modal-lc-rank-btns">
               <button type="button" class="eidolon-pip modal-eidolon-pip lc-super-pip" data-rank="1">S1</button>
@@ -1313,21 +1269,11 @@
 
       <!-- Sub Tabs Navigation (srtools & neonteam style) -->
       <div class="modal-subtabs" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; overflow-x: auto;">
-        <button type="button" class="modal-subtab-btn active" data-modaltab="modaltab-overview" data-i18n="modalTabOverview">
-          ข้อมูลภาพรวม
-        </button>
-        <button type="button" class="modal-subtab-btn" data-modaltab="modaltab-relics" data-i18n="modalTabRelics">
-          รีลิกส์ & อุปกรณ์
-        </button>
-        <button type="button" class="modal-subtab-btn" data-modaltab="modaltab-skills" data-i18n="modalTabSkills">
-          สกิลและร่องรอย
-        </button>
-        <button type="button" class="modal-subtab-btn" data-modaltab="modaltab-showcase" data-i18n="modalTabShowcase">
-          การ์ดสรุปบิลด์
-        </button>
-        <button type="button" class="modal-subtab-btn" data-modaltab="modaltab-build-guide" data-i18n="modalTabBuildGuide">
-          แนวทาง Build
-        </button>
+        <button type="button" class="modal-subtab-btn active" data-modaltab="modaltab-overview" data-i18n="modalTabOverview">Overview</button>
+        <button type="button" class="modal-subtab-btn" data-modaltab="modaltab-relics" data-i18n="modalTabRelics">Relics &amp; Gear</button>
+        <button type="button" class="modal-subtab-btn" data-modaltab="modaltab-skills" data-i18n="modalTabSkills">Skills &amp; Traces</button>
+        <button type="button" class="modal-subtab-btn" data-modaltab="modaltab-showcase" data-i18n="modalTabShowcase">Showcase Card</button>
+        <button type="button" class="modal-subtab-btn" data-modaltab="modaltab-build-guide" data-i18n="modalTabBuildGuide">Build Guide</button>
       </div>
 
       <!-- Sub Tab 0: Overview & Combat Stats (Neonteam style https://srtools.neonteam.dev/1001/detail) -->
@@ -1343,8 +1289,8 @@
           <div class="overview-facts">
             <section>
               <div class="skill-section-head">
-                <h3 data-i18n="overviewStatsTitle">ค่าพลังการต่อสู้ (Combat Stats)</h3>
-                <span class="overview-note" data-i18n="overviewStatsNote">รวมโบนัสกรวยแสงและรีลิกส์</span>
+                <h3 data-i18n="overviewStatsTitle">Combat Stats</h3>
+                <span class="overview-note" data-i18n="overviewStatsNote">Includes Lightcone &amp; Relic bonuses</span>
               </div>
               <div class="overview-stats" id="overview-stats-grid"></div>
             </section>
@@ -1352,8 +1298,8 @@
             <div class="overview-gear">
               <section>
                 <div class="skill-section-head">
-                  <h3 data-i18n="overviewEquippedLc">กรวยแสงที่สวมใส่</h3>
-                  <button type="button" class="btn btn-sm btn-secondary" id="btn-overview-lc" data-i18n="btnChangeLc">เปลี่ยน Light Cone</button>
+                  <h3 data-i18n="overviewEquippedLc">Equipped Lightcone</h3>
+                  <button type="button" class="btn btn-sm btn-secondary" id="btn-overview-lc" data-i18n="btnChangeLc">Change Light Cone</button>
                 </div>
                 <div class="gear-lc">
                   <img id="overview-lc-thumb" src="data:," alt="">
@@ -1365,8 +1311,8 @@
               </section>
               <section>
                 <div class="skill-section-head">
-                  <h3 data-i18n="overviewEquippedRelics">รีลิกส์และเซ็ต</h3>
-                  <button type="button" class="btn btn-sm btn-secondary" id="btn-overview-relics" data-i18n="btnManage">จัดการ</button>
+                  <h3 data-i18n="overviewEquippedRelics">Relics &amp; Set Bonuses</h3>
+                  <button type="button" class="btn btn-sm btn-secondary" id="btn-overview-relics" data-i18n="btnManage">Manage</button>
                 </div>
                 <div class="showcase-sets overview-sets" id="overview-relics-summary"></div>
               </section>
@@ -1380,10 +1326,10 @@
         <div class="gear-sheet">
           <section class="gear-pieces">
             <div class="skill-section-head">
-              <h3 data-i18n="modalRelicsTitle">สวมใส่รีลิกส์ (Relics 6 ชิ้น)</h3>
+              <h3 data-i18n="modalRelicsTitle">Equip Relics (6 Slots)</h3>
               <div class="gear-actions">
-                <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-relics-auto" data-i18n="btnAutoEquipRelics">สวมใส่เซ็ตแนะนำครบชุด</button>
-                <button type="button" class="btn btn-sm btn-danger" id="btn-modal-relics-clear" data-i18n="btnClearAllRelics">ถอดทั้งหมด</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-relics-auto" data-i18n="btnAutoEquipRelics">Equip Recommended Sets</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btn-modal-relics-clear" data-i18n="btnClearAllRelics">Unequip All</button>
               </div>
             </div>
             <ul class="gear-slots" id="modal-relics-slots-grid"></ul>
@@ -1393,7 +1339,7 @@
             <section>
               <div class="skill-section-head">
                 <h3 data-i18n="gearLightCone">Light Cone</h3>
-                <button type="button" class="btn btn-sm btn-secondary" id="btn-relics-change-lc" data-i18n="btnChangeLc">เปลี่ยน Light Cone</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-relics-change-lc" data-i18n="btnChangeLc">Change Light Cone</button>
               </div>
               <div class="gear-lc">
                 <img id="relics-tab-lc-thumb" src="data:," alt="">
@@ -1405,7 +1351,7 @@
               </div>
             </section>
             <section>
-              <div class="skill-section-head"><h3 data-i18n="activeSetEffects">เอฟเฟกต์เซ็ตที่เปิดใช้งาน</h3></div>
+              <div class="skill-section-head"><h3 data-i18n="activeSetEffects">Active Set Bonuses</h3></div>
               <div id="modal-relics-active-sets"></div>
             </section>
           </div>
@@ -1418,18 +1364,18 @@
         <div class="skill-sheet">
           <section class="skill-section">
             <div class="skill-section-head">
-              <h3 data-i18n="modalSkillCombatTitle">ระดับสกิลต่อสู้</h3>
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-max-skills" data-i18n="modalBtnMaxSkills">ปรับสกิลและร่องรอยเต็ม</button>
+              <h3 data-i18n="modalSkillCombatTitle">Combat Skill Levels</h3>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-max-skills" data-i18n="modalBtnMaxSkills">Max skills and traces</button>
             </div>
             <ul class="skill-list">
             <li class="skill-entry">
               <span class="skill-art"><img id="skill-icon-basic" src="data:," alt="" hidden></span>
               <div class="skill-head">
                 <span class="skill-title" id="skill-real-name-basic"></span>
-                <span class="skill-kind" data-i18n="modalSkillBasic">โจมตีปกติ</span>
+                <span class="skill-kind" data-i18n="modalSkillBasic">Basic ATK</span>
               </div>
               <div class="skill-level">
-                <input type="range" min="1" max="6" value="6" id="range-skill-basic" class="skill-level-input" data-i18n-aria-label="modalSkillBasic" aria-label="Basic">
+                <input type="range" min="1" max="6" value="6" id="range-skill-basic" class="skill-level-input" data-i18n-aria-label="modalSkillBasic" aria-label="Basic ATK">
                 <div class="skill-cells" id="skill-cells-basic" aria-hidden="true"></div>
               </div>
               <div class="skill-desc" id="skill-desc-basic"></div>
@@ -1438,7 +1384,7 @@
               <span class="skill-art"><img id="skill-icon-skill" src="data:," alt="" hidden></span>
               <div class="skill-head">
                 <span class="skill-title" id="skill-real-name-skill"></span>
-                <span class="skill-kind" data-i18n="modalSkillSkill">สกิลต่อสู้</span>
+                <span class="skill-kind" data-i18n="modalSkillSkill">Skill</span>
               </div>
               <div class="skill-level">
                 <input type="range" min="1" max="10" value="10" id="range-skill-skill" class="skill-level-input" data-i18n-aria-label="modalSkillSkill" aria-label="Skill">
@@ -1450,10 +1396,10 @@
               <span class="skill-art"><img id="skill-icon-ultra" src="data:," alt="" hidden></span>
               <div class="skill-head">
                 <span class="skill-title" id="skill-real-name-ultra"></span>
-                <span class="skill-kind" data-i18n="modalSkillUltra">ท่าไม้ตาย</span>
+                <span class="skill-kind" data-i18n="modalSkillUltra">Ultimate</span>
               </div>
               <div class="skill-level">
-                <input type="range" min="1" max="10" value="10" id="range-skill-ultra" class="skill-level-input" data-i18n-aria-label="modalSkillUltra" aria-label="Ultra">
+                <input type="range" min="1" max="10" value="10" id="range-skill-ultra" class="skill-level-input" data-i18n-aria-label="modalSkillUltra" aria-label="Ultimate">
                 <div class="skill-cells" id="skill-cells-ultra" aria-hidden="true"></div>
               </div>
               <div class="skill-desc" id="skill-desc-ultra"></div>
@@ -1462,7 +1408,7 @@
               <span class="skill-art"><img id="skill-icon-talent" src="data:," alt="" hidden></span>
               <div class="skill-head">
                 <span class="skill-title" id="skill-real-name-talent"></span>
-                <span class="skill-kind" data-i18n="modalSkillTalent">พรสวรรค์</span>
+                <span class="skill-kind" data-i18n="modalSkillTalent">Talent</span>
               </div>
               <div class="skill-level">
                 <input type="range" min="1" max="10" value="10" id="range-skill-talent" class="skill-level-input" data-i18n-aria-label="modalSkillTalent" aria-label="Talent">
@@ -1474,17 +1420,17 @@
           </section>
           <section class="skill-section">
             <div class="skill-section-head">
-              <h3 data-i18n="modalTracesTitle">ร่องรอยและเทคนิค</h3>
+              <h3 data-i18n="modalTracesTitle">Traces &amp; Technique</h3>
             </div>
             <ul class="skill-list">
             <li class="skill-entry">
               <span class="skill-art"><img id="skill-icon-technique" src="data:," alt="" hidden></span>
               <div class="skill-head">
                 <span class="skill-title" id="skill-real-name-technique"></span>
-                <span class="skill-kind" data-i18n="modalTraceTechnique">เทคนิค</span>
+                <span class="skill-kind" data-i18n="modalTraceTechnique">Technique — Pre-battle active</span>
               </div>
               <label class="switch">
-                <input type="checkbox" id="check-trace-technique" checked data-i18n-aria-label="modalTraceTechnique" aria-label="check-trace-technique">
+                <input type="checkbox" id="check-trace-technique" checked data-i18n-aria-label="modalTraceTechnique" aria-label="Technique — Pre-battle active">
                 <span class="slider"></span>
               </label>
               <div class="skill-desc" id="skill-desc-technique"></div>
@@ -1493,10 +1439,10 @@
               <span class="skill-art"><img id="trace-icon-a2" src="data:," alt="" hidden></span>
               <div class="skill-head">
                 <span class="skill-title" id="trace-name-a2"></span>
-                <span class="skill-kind" data-i18n="traceA2">ร่องรอยพิเศษ A2</span>
+                <span class="skill-kind" data-i18n="traceA2">Bonus Trace A2</span>
               </div>
               <label class="switch">
-                <input type="checkbox" id="check-trace-a2" checked data-i18n-aria-label="traceA2" aria-label="check-trace-a2">
+                <input type="checkbox" id="check-trace-a2" checked data-i18n-aria-label="traceA2" aria-label="Bonus Trace A2">
                 <span class="slider"></span>
               </label>
               <div class="skill-desc" id="trace-desc-a2"></div>
@@ -1505,10 +1451,10 @@
               <span class="skill-art"><img id="trace-icon-a4" src="data:," alt="" hidden></span>
               <div class="skill-head">
                 <span class="skill-title" id="trace-name-a4"></span>
-                <span class="skill-kind" data-i18n="traceA4">ร่องรอยพิเศษ A4</span>
+                <span class="skill-kind" data-i18n="traceA4">Bonus Trace A4</span>
               </div>
               <label class="switch">
-                <input type="checkbox" id="check-trace-a4" checked data-i18n-aria-label="traceA4" aria-label="check-trace-a4">
+                <input type="checkbox" id="check-trace-a4" checked data-i18n-aria-label="traceA4" aria-label="Bonus Trace A4">
                 <span class="slider"></span>
               </label>
               <div class="skill-desc" id="trace-desc-a4"></div>
@@ -1517,20 +1463,20 @@
               <span class="skill-art"><img id="trace-icon-a6" src="data:," alt="" hidden></span>
               <div class="skill-head">
                 <span class="skill-title" id="trace-name-a6"></span>
-                <span class="skill-kind" data-i18n="traceA6">ร่องรอยพิเศษ A6</span>
+                <span class="skill-kind" data-i18n="traceA6">Bonus Trace A6</span>
               </div>
               <label class="switch">
-                <input type="checkbox" id="check-trace-a6" checked data-i18n-aria-label="traceA6" aria-label="check-trace-a6">
+                <input type="checkbox" id="check-trace-a6" checked data-i18n-aria-label="traceA6" aria-label="Bonus Trace A6">
                 <span class="slider"></span>
               </label>
               <div class="skill-desc" id="trace-desc-a6"></div>
             </li>
             <li class="skill-entry skill-entry-plain">
               <div class="skill-head">
-                <span class="skill-title" data-i18n="traceStatNodes">โหนดสเตตัสเสริมทั้งหมด (10 โหนด)</span>
+                <span class="skill-title" data-i18n="traceStatNodes">All Stat Bonus Nodes (10 nodes)</span>
               </div>
               <label class="switch">
-                <input type="checkbox" id="check-trace-stats" checked data-i18n-aria-label="traceStatNodes" aria-label="check-trace-stats">
+                <input type="checkbox" id="check-trace-stats" checked data-i18n-aria-label="traceStatNodes" aria-label="All Stat Bonus Nodes (10 nodes)">
                 <span class="slider"></span>
               </label>
             </li>
@@ -1545,9 +1491,9 @@
         <div class="lc-preview-container">
           <!-- Left: Full vertical artwork card -->
           <div class="lc-art-wrapper" id="modal-lc-art-wrapper">
-            <img id="modal-lc-full-img" class="lc-full-img" src="" alt="Light Cone Artwork" data-i18n-alt="lightConeArtwork">
+            <img id="modal-lc-full-img" class="lc-full-img" src="data:," alt="Light Cone artwork" data-i18n-alt="lightConeArtwork">
             <div id="modal-lc-no-art" class="lc-placeholder-text" style="display: none;">
-              <span data-i18n="lightConeArtworkMissing">ไม่มีรูปตัวอย่าง</span>
+              <span data-i18n="lightConeArtworkMissing">Light Cone preview unavailable</span>
             </div>
           </div>
 
@@ -1564,7 +1510,7 @@
             <!-- Level Row with Slider -->
             <div class="form-group" style="margin-top: 0.75rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                <label class="form-label" style="margin: 0;" data-i18n="lblLcLevel">เลเวล (1-80)</label>
+                <label class="form-label" style="margin: 0;" data-i18n="lblLcLevel">Lightcone Level (1-80)</label>
                 <span id="modal-lc-lvl-val" style="font-weight: 800; font-family: monospace; color: var(--accent-cyan);">80 / 80</span>
               </div>
               <div style="display: flex; gap: 0.75rem; align-items: center;">
@@ -1576,12 +1522,10 @@
             <!-- Change Lightcone Section -->
             <div style="margin-top: 1rem; display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap;">
               <div style="flex: 1; min-width: 220px;">
-                <label class="form-label" data-i18n="lblSelectLc">เลือกเปลี่ยน Light Cone</label>
+                <label class="form-label" data-i18n="lblSelectLc">Select Light Cone</label>
                 <select id="select-modal-change-lc" class="form-select"></select>
               </div>
-              <button type="button" class="btn btn-primary" id="btn-modal-apply-change-lc" style="padding: 0.65rem 1.25rem; font-weight: 700;" data-i18n="btnChangeLc">
-                เปลี่ยน Light Cone
-              </button>
+              <button type="button" class="btn btn-primary" id="btn-modal-apply-change-lc" style="padding: 0.65rem 1.25rem; font-weight: 700;" data-i18n="btnChangeLc">Change Light Cone</button>
             </div>
             <input type="hidden" id="modal-lc-id" value="">
           </div>
@@ -1591,14 +1535,14 @@
       <!-- Sub Tab 4: Showcase Card (Matching srtools.punklorde.org/showcase-card) -->
       <div id="modaltab-showcase" class="modal-subtab-content" style="display: none;">
         <div class="showcase-toolbar">
-          <div class="eq-switch" id="showcase-style-switch" role="group" data-i18n-aria-label="showcaseStyleLabel" aria-label="รูปแบบการ์ด">
-            <button type="button" class="btn btn-sm eq-subtab-btn" data-card-style="planner" data-i18n="showcaseStylePlanner">สมุดแพลนเนอร์</button>
-            <button type="button" class="btn btn-sm eq-subtab-btn" data-card-style="poster" data-i18n="showcaseStylePoster">โปสเตอร์</button>
+          <div class="eq-switch" id="showcase-style-switch" role="group" data-i18n-aria-label="showcaseStyleLabel" aria-label="Card style">
+            <button type="button" class="btn btn-sm eq-subtab-btn" data-card-style="planner" data-i18n="showcaseStylePlanner">Planner</button>
+            <button type="button" class="btn btn-sm eq-subtab-btn" data-card-style="poster" data-i18n="showcaseStylePoster">Poster</button>
           </div>
           <div class="showcase-toolbar-actions">
-            <button type="button" class="btn btn-sm btn-secondary" id="btn-showcase-auto-relics" data-i18n="showcaseAutoRelics">ติดตั้งรีลิกส์แนะนำ</button>
-            <button type="button" class="btn btn-sm btn-secondary" id="btn-showcase-copy-text" data-i18n="showcaseCopy">คัดลอกข้อความ</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btn-showcase-export-img" data-i18n="showcaseExport">ส่งออกรูปภาพ</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-showcase-auto-relics" data-i18n="showcaseAutoRelics">Auto-equip Relics</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-showcase-copy-text" data-i18n="showcaseCopy">Copy Text</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-showcase-export-img" data-i18n="showcaseExport">Export Image</button>
           </div>
         </div>
 
@@ -1617,12 +1561,8 @@
 
       <!-- Modal Footer -->
       <div class="editor-actions">
-        <button type="button" class="btn btn-secondary" id="btn-modal-cancel-avatar" data-i18n="modalBtnClose">
-          ✕ ปิด
-        </button>
-        <button type="button" class="btn btn-success" id="btn-modal-save-avatar" data-i18n="modalBtnSave">
-          บันทึกตัวละคร
-        </button>
+        <button type="button" class="btn btn-secondary" id="btn-modal-cancel-avatar" data-i18n="modalBtnClose">✕ Close</button>
+        <button type="button" class="btn btn-success" id="btn-modal-save-avatar" data-i18n="modalBtnSave">Save Character</button>
       </div>
     </div>
   </div>
@@ -1631,10 +1571,10 @@
   <div class="modal-overlay" id="modal-lineup-picker">
     <div class="modal-content" style="width: min(1100px, 96vw); max-width: 1100px; max-height: 92vh; display: flex; flex-direction: column;">
       <div class="modal-header">
-        <h3 id="modal-picker-title" style="font-weight: 800;" data-i18n="pickerTitle">เลือกตัวละครเข้าทีม</h3>
+        <h3 id="modal-picker-title" style="font-weight: 800;" data-i18n="pickerTitle">Select Character for Lineup</h3>
         <button class="btn btn-sm btn-secondary" id="btn-close-picker-modal">✕</button>
       </div>
-      <input type="text" id="picker-search" class="form-input" data-i18n-placeholder="pickerSearchPlaceholder" placeholder="ค้นหาตัวละครเพื่อลงทีม..." style="margin-bottom: 1rem;">
+      <input type="text" id="picker-search" class="form-input" data-i18n-placeholder="pickerSearchPlaceholder" placeholder="Search character to add..." style="margin-bottom: 1rem;">
       <div id="picker-avatars-grid" class="picker-grid-container" style="overflow-y: auto; flex: 1; min-height: 0; padding-right: 0.5rem;">
         <!-- Injected by JS -->
       </div>
@@ -1645,17 +1585,17 @@
   <div class="modal-overlay" id="modal-settings">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 style="font-weight: 700;" data-i18n="apiModalTitle">ตั้งค่าการเชื่อมต่อ API Server</h3>
+        <h3 style="font-weight: 700;" data-i18n="apiModalTitle">API Server Connection Settings</h3>
         <button class="btn btn-sm btn-secondary" id="btn-close-modal">✕</button>
       </div>
       <div>
         <div class="form-group">
-          <label class="form-label" data-i18n="lblApiGatewayUrl">Server REST API URL</label>
+          <label class="form-label" data-i18n="lblApiGatewayUrl">REST API Gateway URL</label>
           <input type="text" id="modal-api-url" class="form-input">
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
-          <button class="btn btn-secondary" id="btn-modal-cancel" data-i18n="btnCancel">ยกเลิก</button>
-          <button class="btn btn-primary" id="btn-modal-save" data-i18n="btnSaveTest">บันทึก & ทดสอบ</button>
+          <button class="btn btn-secondary" id="btn-modal-cancel" data-i18n="btnCancel">Cancel</button>
+          <button class="btn btn-primary" id="btn-modal-save" data-i18n="btnSaveTest">Save &amp; Test</button>
         </div>
       </div>
     </div>
@@ -1665,19 +1605,17 @@
   <div class="modal-overlay" id="modal-add-lc">
     <div class="modal-content" style="width: min(1100px, 96vw); max-width: 1100px; max-height: 92vh; display: flex; flex-direction: column;">
       <div class="modal-header" style="padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.75rem;">
-        <h3 style="font-weight: 800; margin: 0; display: flex; align-items: center; gap: 0.5rem;" data-i18n="modalAddLcTitle">
-          เพิ่มกรวยแสงลง FreeSR
-        </h3>
+        <h3 style="font-weight: 800; margin: 0; display: flex; align-items: center; gap: 0.5rem;" data-i18n="modalAddLcTitle">Add Light Cone to FreeSR</h3>
         <button type="button" class="btn btn-sm btn-secondary" id="btn-close-add-lc-modal">✕</button>
       </div>
 
       <form id="form-add-lc" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
         <!-- 1. Selected Lightcone Preview Strip -->
         <div id="add-lc-preview-banner" style="display: flex; gap: 0.85rem; align-items: center; background: rgba(251, 191, 36, 0.08); border: 1.5px solid var(--accent-gold); border-radius: var(--radius-sm); padding: 0.6rem 0.85rem; margin-bottom: 0.75rem;">
-          <img id="add-lc-preview-thumb" src="" alt="" style="width: clamp(90px, 15vw, 150px); height: 190px; border-radius: 4px; object-fit: contain; border: 1px solid var(--accent-gold); background: #0b0d14; flex-shrink: 0;">
+          <img id="add-lc-preview-thumb" src="data:," alt="" style="width: clamp(90px, 15vw, 150px); height: 190px; border-radius: 4px; object-fit: contain; border: 1px solid var(--accent-gold); background: #0b0d14; flex-shrink: 0;">
           <div style="flex: 1; min-width: 0;">
             <div style="font-size: 0.7rem; color: var(--accent-gold); font-weight: 800; text-transform: uppercase;">
-              <span data-i18n="selectedLightConeLabel">✓ กรวยแสงที่เลือก (Selected)</span>
+              <span data-i18n="selectedLightConeLabel">✓ Selected Light Cone</span>
             </div>
             <div id="add-lc-preview-name" style="font-weight: 800; font-size: 0.95rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</div>
             <div id="add-lc-preview-meta" style="display: flex; gap: 0.65rem; font-size: 0.72rem; color: var(--text-muted); margin-top: 0.15rem; align-items: center; flex-wrap: wrap;">
@@ -1690,24 +1628,24 @@
 
         <!-- 2. Search & Filter Bar -->
         <div style="display: flex; gap: 0.5rem; margin-bottom: 0.6rem; flex-wrap: wrap;">
-          <input type="text" id="add-lc-search" class="form-input" data-i18n-placeholder="lightConeSearchPlaceholder" placeholder="ค้นหากรวยแสง (ชื่อหรือ ID)..." style="flex: 1; min-width: 160px;">
+          <input type="text" id="add-lc-search" class="form-input" data-i18n-placeholder="lightConeSearchPlaceholder" placeholder="Search Light Cones by name or ID..." style="flex: 1; min-width: 160px;">
           <select id="add-lc-filter-path" class="form-select" style="max-width: 140px;">
-            <option value="all" data-i18n="filterAllPaths">ทุกสาย (All)</option>
-            <option value="Destruction" data-i18n="paths.Destruction">ทำลายล้าง</option>
-            <option value="Hunt" data-i18n="paths.Hunt">ล่าสังหาร</option>
-            <option value="Erudition" data-i18n="paths.Erudition">ปัญญา</option>
-            <option value="Harmony" data-i18n="paths.Harmony">ประสาน</option>
-            <option value="Nihility" data-i18n="paths.Nihility">ลบล้าง</option>
-            <option value="Preservation" data-i18n="paths.Preservation">อนุรักษ์</option>
-            <option value="Abundance" data-i18n="paths.Abundance">เฟื่องฟู</option>
-            <option value="Remembrance" data-i18n="paths.Remembrance">ความทรงจำ</option>
-            <option value="Elation" data-i18n="paths.Elation">ปีติ</option>
+            <option value="all" data-i18n="filterAllPaths">All Paths</option>
+            <option value="Destruction" data-i18n="paths.Destruction">Destruction</option>
+            <option value="Hunt" data-i18n="paths.Hunt">Hunt</option>
+            <option value="Erudition" data-i18n="paths.Erudition">Erudition</option>
+            <option value="Harmony" data-i18n="paths.Harmony">Harmony</option>
+            <option value="Nihility" data-i18n="paths.Nihility">Nihility</option>
+            <option value="Preservation" data-i18n="paths.Preservation">Preservation</option>
+            <option value="Abundance" data-i18n="paths.Abundance">Abundance</option>
+            <option value="Remembrance" data-i18n="paths.Remembrance">Remembrance</option>
+            <option value="Elation" data-i18n="paths.Elation">Elation</option>
           </select>
           <select id="add-lc-filter-rarity" class="form-select" style="max-width: 110px;">
-            <option value="all" data-i18n="filterAllRarity">ทุกระดับดาว</option>
-            <option value="5" selected data-i18n="filter5Star">★5 ดาว</option>
-            <option value="4" data-i18n="filter4Star">★4 ดาว</option>
-            <option value="3" data-i18n="filter3Star">★3 ดาว</option>
+            <option value="all" data-i18n="filterAllRarity">All Rarities</option>
+            <option value="5" selected data-i18n="filter5Star">5-Star</option>
+            <option value="4" data-i18n="filter4Star">4-Star</option>
+            <option value="3" data-i18n="filter3Star">3-Star</option>
           </select>
         </div>
 
@@ -1719,15 +1657,15 @@
         <!-- 4. Level, Promotion, Superimpose, and Equip Avatar -->
         <div class="grid-4" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem; margin-bottom: 0.75rem; align-items: start;">
           <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label" data-i18n="modalColLevel" style="font-size: 0.75rem;">เลเวล (1-80)</label>
+            <label class="form-label" data-i18n="modalColLevel" style="font-size: 0.75rem;">Level</label>
             <input type="number" id="add-lc-level" class="form-input" min="1" max="80" value="80" required>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label" data-i18n="lblPromotion" style="font-size: 0.75rem;">เลื่อนขั้น (0-6)</label>
+            <label class="form-label" data-i18n="lblPromotion" style="font-size: 0.75rem;">Ascension Rank</label>
             <input type="number" id="add-lc-promotion" class="form-input" min="0" max="6" value="6" required>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label" data-i18n="superimpositionLabel" style="font-size: 0.75rem;">Superimpose (ขัดเกลา)</label>
+            <label class="form-label" data-i18n="superimpositionLabel" style="font-size: 0.75rem;">Superimposition</label>
             <select id="add-lc-rank" class="form-select" required>
               <option value="5" selected data-superimposition-rank>S5 (ขัดเกลา 5)</option>
               <option value="4" data-superimposition-rank>S4 (ขัดเกลา 4)</option>
@@ -1737,7 +1675,7 @@
             </select>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label" data-i18n="lblEquipAvatar" style="font-size: 0.75rem;">สวมใส่ให้ตัวละคร (ถ้าต้องการ)</label>
+            <label class="form-label" data-i18n="lblEquipAvatar" style="font-size: 0.75rem;">Equip to Avatar</label>
             <select id="add-lc-avatar" class="sr-only-select" tabindex="-1" aria-hidden="true">
               <option value="0" selected>0</option>
             </select>
@@ -1749,8 +1687,8 @@
 
         <!-- 5. Footer Buttons -->
         <div style="display: flex; justify-content: flex-end; gap: 0.5rem; padding-top: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.08);">
-          <button type="button" class="btn btn-secondary" id="btn-cancel-add-lc" data-i18n="btnCancel">ยกเลิก</button>
-          <button type="submit" class="btn btn-success" data-i18n="btnAddLcSubmit">เพิ่มลง FreeSR</button>
+          <button type="button" class="btn btn-secondary" id="btn-cancel-add-lc" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-success" data-i18n="btnAddLcSubmit">Add to FreeSR</button>
         </div>
       </form>
     </div>
@@ -1760,19 +1698,19 @@
   <div class="modal-overlay" id="modal-add-relic">
     <div class="modal-content add-relic-modal">
       <div class="modal-header">
-        <h3 style="font-weight: 800;" data-i18n="modalAddRelicTitle">เพิ่มรีลิกส์ลง FreeSR</h3>
+        <h3 style="font-weight: 800;" data-i18n="modalAddRelicTitle">Add Relic to FreeSR</h3>
         <button type="button" class="btn btn-sm btn-secondary" id="btn-close-add-relic-modal">✕</button>
       </div>
       <form id="form-add-relic">
         <div class="form-group">
-          <label class="form-label" data-i18n="lblSelectRelicSet">เลือกเซ็ตรีลิกส์</label>
-          <input id="add-relic-search" class="form-input add-relic-search" type="search" placeholder="Search / ค้นหา" aria-label="Search relic sets" data-i18n-placeholder="relicSetSearchPlaceholder" data-i18n-aria-label="relicSetSearchLabel">
+          <label class="form-label" data-i18n="lblSelectRelicSet">Select Relic Set</label>
+          <input id="add-relic-search" class="form-input add-relic-search" type="search" placeholder="Search relic sets..." aria-label="Search relic sets" data-i18n-placeholder="relicSetSearchPlaceholder" data-i18n-aria-label="relicSetSearchLabel">
           <div class="add-relic-set-grid" id="add-relic-set-grid" role="group" aria-label="Relic sets" data-i18n-aria-label="relicSetGridLabel"></div>
           <select id="add-relic-set" class="sr-only-select" tabindex="-1" aria-hidden="true" required></select>
         </div>
         <div class="grid-2" style="gap: 0.75rem; margin-bottom: 1rem;">
           <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label" data-i18n="lblRelicSlot">ชิ้นส่วน (Slot)</label>
+            <label class="form-label" data-i18n="lblRelicSlot">Relic Slot</label>
             <select id="add-relic-slot" class="form-select" required>
               <option value="1" data-relic-slot="head">1: ส่วนหัว (Head / HP)</option>
               <option value="2" data-relic-slot="hands">2: ส่วนมือ (Hands / ATK)</option>
@@ -1783,18 +1721,18 @@
             </select>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label" data-i18n="modalColLevel">เลเวล (0-15)</label>
+            <label class="form-label" data-i18n="modalColLevel">Level</label>
             <input type="number" id="add-relic-level" class="form-input" min="0" max="15" value="15" required>
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label" data-i18n="lblMainAffix">สเตตัสหลัก (Main Affix)</label>
+          <label class="form-label" data-i18n="lblMainAffix">Main Stat</label>
           <select id="add-relic-main-affix" class="form-select" required>
             <!-- Dynamic according to selected slot -->
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" data-i18n="lblEquipAvatar">สวมใส่ให้ตัวละคร (ถ้าต้องการ)</label>
+          <label class="form-label" data-i18n="lblEquipAvatar">Equip to Avatar</label>
           <select id="add-relic-avatar" class="sr-only-select" tabindex="-1" aria-hidden="true">
             <option value="0" selected>0</option>
           </select>
@@ -1803,8 +1741,8 @@
           </button>
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem;">
-          <button type="button" class="btn btn-secondary" id="btn-cancel-add-relic" data-i18n="btnCancel">ยกเลิก</button>
-          <button type="submit" class="btn btn-success" data-i18n="btnAddRelicSubmit">เพิ่มลง FreeSR</button>
+          <button type="button" class="btn btn-secondary" id="btn-cancel-add-relic" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="btn btn-success" data-i18n="btnAddRelicSubmit">Add to FreeSR</button>
         </div>
       </form>
     </div>
@@ -1815,14 +1753,14 @@
     <div class="modal-content assign-picker-modal" role="dialog" aria-modal="true" aria-labelledby="modal-assign-title">
       <div class="modal-header assign-picker-header">
         <div class="assign-picker-heading">
-          <h3 id="modal-assign-title" data-i18n="assignPickerTitleRelic" style="font-weight: 800; margin: 0; font-size: 1.15rem;">สวมใส่ให้ตัวละคร</h3>
+          <h3 id="modal-assign-title" data-i18n="assignPickerTitleRelic" style="font-weight: 800; margin: 0; font-size: 1.15rem;">Equip Relic to a Character</h3>
           <div id="modal-assign-subtitle" class="assign-picker-subtitle"></div>
         </div>
         <button type="button" class="btn btn-sm btn-secondary" id="btn-close-assign-picker">✕</button>
       </div>
 
       <input type="search" id="assign-picker-search" class="form-input assign-picker-search"
-             data-i18n-placeholder="assignPickerSearch" placeholder="ค้นหาชื่อหรือ ID ตัวละคร..." autocomplete="off">
+             data-i18n-placeholder="assignPickerSearch" placeholder="Search character name or ID..." autocomplete="off">
 
       <div id="assign-picker-grid" class="picker-grid-container assign-picker-grid">
         <!-- Injected by JS -->
@@ -1830,12 +1768,12 @@
 
       <div class="assign-picker-footer">
         <div class="assign-picker-current">
-          <span class="assign-current-label" data-i18n="assignCurrent">เลือกอยู่:</span>
+          <span class="assign-current-label" data-i18n="assignCurrent">Selected:</span>
           <span id="assign-picker-current-value" class="assign-current-value">—</span>
         </div>
         <div class="assign-picker-actions">
-          <button type="button" class="btn btn-secondary" id="btn-cancel-assign-picker" data-i18n="btnCancel">ยกเลิก</button>
-          <button type="button" class="btn btn-primary" id="btn-confirm-assign-picker" data-i18n="assignConfirm">ตกลง</button>
+          <button type="button" class="btn btn-secondary" id="btn-cancel-assign-picker" data-i18n="btnCancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-confirm-assign-picker" data-i18n="assignConfirm">Confirm</button>
         </div>
       </div>
     </div>
@@ -1843,101 +1781,59 @@
 
   <!-- Modal: Select Relic for Specific Slot (Large, Spacious & Easy to Use) -->
   <div class="modal-overlay" id="modal-select-relic-slot">
-    <div class="modal-content relic-picker-modal-content">
-      <div class="modal-header" style="margin-bottom: 0.75rem;">
-        <div style="display: flex; align-items: center; gap: 0.65rem;">
-
-          <div>
-            <h3 id="modal-slot-picker-title" style="font-weight: 800; font-size: 1.15rem; margin: 0;" data-i18n="slotPickerTitle">
-              เลือกสวมใส่รีลิกส์
-            </h3>
-            <div id="modal-slot-picker-subtitle" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;" data-i18n="slotPickerSubtitle">
-              เลือกสวมใส่ชิ้นที่มีอยู่ หรือสร้างชิ้นใหม่ตรงตามบิลด์ที่แนะนำ
-            </div>
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm btn-secondary" id="btn-close-slot-picker">✕</button>
-      </div>
-
-      <!-- Current Equipped Relic Banner with Unequip Button -->
-      <div id="slot-picker-current-box" class="slot-picker-current-banner">
-        <!-- Injected currently equipped relic or empty status -->
-      </div>
-
-      <!-- Tabs Navigation -->
-      <div class="slot-picker-tabs">
-        <button type="button" class="slot-picker-tab-btn active" id="tab-btn-relic-quick" data-pickertab="slot-picker-quick-tab">
-          <span data-i18n="tabQuickGen">สวมใส่ / สร้างชิ้นแนะนำ</span>
-        </button>
-        <button type="button" class="slot-picker-tab-btn" id="tab-btn-relic-inventory" data-pickertab="slot-picker-inventory-tab">
-          <span data-i18n="tabFromInventory">เลือกจากคลัง</span> (<span id="slot-picker-inv-count">0</span>)
-        </button>
-      </div>
-
-      <!-- Tab 1: Quick & Recommended Builder -->
-      <div id="slot-picker-quick-tab" class="slot-picker-tab-pane">
-        <!-- Recommended Fast Equip Card -->
-        <div class="slot-picker-rec-highlight" id="slot-picker-rec-highlight">
-          <!-- Injected recommended set card and instant equip button -->
-        </div>
-
-        <!-- Custom Relic Creator -->
+    <div class="modal-content relic-picker">
+      <div class="modal-header">
         <div>
-          <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-highlight); margin-bottom: 0.5rem;" data-i18n="chooseSet">
-            เลือกเซ็ตที่ต้องการ:
-          </div>
-          <div class="slot-picker-set-grid" id="slot-picker-set-grid">
-            <!-- Injected set cards for this slot -->
-          </div>
+          <h3 id="modal-slot-picker-title" data-i18n="slotPickerTitle">Select Relic to Equip</h3>
+          <p class="relic-picker-note" id="modal-slot-picker-subtitle" data-i18n="slotPickerSubtitle">Choose an owned piece or create one based on the recommended build</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-close-slot-picker" aria-label="Close" data-i18n-aria-label="printClose">✕</button>
+      </div>
 
-          <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-highlight); margin-top: 0.85rem; margin-bottom: 0.5rem;" data-i18n="chooseMainStat">
-            เลือกสเตตัสหลัก (Main Stat):
-          </div>
-          <div class="slot-picker-mainstat-pills" id="slot-picker-mainstat-pills">
-            <!-- Injected main stat pill buttons -->
-          </div>
+      <div id="slot-picker-current-box"></div>
 
-          <!-- Substats Customizer -->
-          <div class="slot-picker-substats-section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
-              <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-highlight);" data-i18n="substatCustomizerTitle">
-                ปรับแต่งออฟรอง (Substats Customizer):
+      <div class="relic-picker-tabs">
+        <button type="button" class="active" id="tab-btn-relic-quick"><span data-i18n="tabQuickGen">Quick &amp; Recommended</span></button>
+        <button type="button" id="tab-btn-relic-inventory"><span data-i18n="tabFromInventory">From Inventory</span> (<span id="slot-picker-inv-count">0</span>)</button>
+      </div>
+
+      <div id="slot-picker-quick-tab" class="relic-picker-pane">
+        <div class="relic-builder">
+          <section>
+            <h4 data-i18n="relicPickerSet">Set</h4>
+            <div class="relic-set-list" id="slot-picker-set-grid"></div>
+          </section>
+          <div class="relic-builder-stats">
+            <section>
+              <h4 data-i18n="relicPickerMain">Main stat</h4>
+              <div class="relic-main-list" id="slot-picker-mainstat-pills"></div>
+            </section>
+            <section>
+              <div class="relic-builder-head">
+                <h4 data-i18n="buildGuideSubstats">Sub stats</h4>
+                <button type="button" class="btn btn-sm btn-secondary btn-substat-preset" data-preset="real" data-i18n="relicPickerReroll">Reroll like in game</button>
               </div>
-              <div class="substat-presets-strip">
-                <button type="button" class="btn-substat-preset" data-preset="god" data-i18n="substatPresetRecommended" data-i18n-title="substatPresetRecommended" title="ออฟแนะนำตามตัวละคร">ออฟเทพแนะนำ</button>
-                <button type="button" class="btn-substat-preset" data-preset="crit" data-i18n="substatPresetCrit" data-i18n-title="substatPresetCrit" title="เน้นคริล้วน">คริ Rate/DMG</button>
-                <button type="button" class="btn-substat-preset" data-preset="spd" data-i18n="substatPresetSpeed" data-i18n-title="substatPresetSpeed" title="เน้นความเร็ว">สปีด SPD</button>
-                <button type="button" class="btn-substat-preset" data-preset="break" data-i18n="substatPresetBreak" data-i18n-title="substatPresetBreak" title="เน้นทำลายล้าง">Break Effect</button>
-                <button type="button" class="btn-substat-preset" data-preset="tank" data-i18n="substatPresetTank" data-i18n-title="substatPresetTank" title="เน้นถึก ป้องกัน เลือด">ถึก HP/DEF</button>
+              <div id="slot-picker-substats-grid"></div>
+              <div class="relic-perfect">
+                <span data-i18n="relicPickerPerfect">Perfect rolls:</span>
+                <button type="button" class="btn-substat-preset" data-preset="god" data-i18n="substatPresetRecommended">Recommended Stats</button>
+                <button type="button" class="btn-substat-preset" data-preset="crit" data-i18n="substatPresetCrit">CRIT Rate/DMG</button>
+                <button type="button" class="btn-substat-preset" data-preset="spd" data-i18n="substatPresetSpeed">Speed SPD</button>
+                <button type="button" class="btn-substat-preset" data-preset="break" data-i18n="substatPresetBreak">Break Effect</button>
+                <button type="button" class="btn-substat-preset" data-preset="tank" data-i18n="substatPresetTank">HP/DEF</button>
               </div>
-            </div>
-
-            <div class="slot-picker-substats-grid" id="slot-picker-substats-grid">
-              <!-- Injected by JS: 4 substat rows with selects, steppers & previews -->
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem; padding: 0.4rem 0.75rem; background: rgba(10, 14, 23, 0.75); border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-size: 0.775rem;">
-              <span style="color: var(--text-muted);">
-                <span data-i18n="substatRollCountLabel">รวมจำนวนโรล (Rolls):</span> <strong id="slot-picker-total-rolls" style="color: var(--accent-gold); font-family: monospace; font-size: 0.9rem;">9</strong> <span id="slot-picker-roll-limit" data-i18n="substatRollLimit">/ 9 โรล (ระดับ 5★ เลเวล 15)</span>
-              </span>
-              <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-substats" data-i18n="substatResetButton" style="font-size: 0.725rem; padding: 0.2rem 0.6rem;">↺ คืนค่าเดิม</button>
-            </div>
+            </section>
           </div>
-
-          <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-            <div id="slot-picker-edit-mode-indicator" style="font-size: 0.8rem; color: var(--accent-cyan); font-weight: 700;"></div>
-            <button type="button" class="btn btn-primary" id="btn-slot-picker-confirm-custom" style="padding: 0.65rem 1.4rem; font-weight: 800; font-size: 0.9rem;" data-i18n="btnEquipInstant">
-              สวมใส่ชิ้นนี้ทันที (+15 5★ ออฟที่เลือก)
-            </button>
-          </div>
+        </div>
+        <div class="relic-picker-foot">
+          <span class="relic-picker-note"><span data-i18n="substatRollCountLabel">Total rolls:</span> <strong id="slot-picker-total-rolls">9</strong> <span data-i18n="substatRollLimit">/ 9 rolls (5★ Level 15)</span></span>
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-reset-substats" data-i18n="substatResetButton">Reset</button>
+          <button type="button" class="btn btn-primary" id="btn-slot-picker-confirm-custom" data-i18n="relicPickerEquipNow">Equip this piece now (+15 5★ with selected stats)</button>
         </div>
       </div>
 
-      <!-- Tab 2: Inventory Grid -->
-      <div id="slot-picker-inventory-tab" class="slot-picker-tab-pane" style="display: none;">
-        <div id="slot-picker-inventory-list" class="slot-picker-inv-grid">
-          <!-- Injected cards of matching slot relics -->
-        </div>
+      <div id="slot-picker-inventory-tab" class="relic-picker-pane" hidden>
+        <div id="slot-picker-inventory-list" class="relic-stock"></div>
       </div>
     </div>
   </div>
@@ -1946,29 +1842,27 @@
   <div class="modal-overlay" id="modal-select-lightcone">
     <div class="modal-content" style="width: min(1100px, 96vw); max-width: 1100px; max-height: 92vh; display: flex; flex-direction: column;">
       <div class="modal-header">
-        <h3 id="modal-lc-picker-title" style="font-weight: 800;" data-i18n="lcPickerTitle">
-          เลือกสวมใส่กรวยแสง (Light Cone)
-        </h3>
+        <h3 id="modal-lc-picker-title" style="font-weight: 800;" data-i18n="lcPickerTitle">Select Light Cone to Equip</h3>
         <button type="button" class="btn btn-sm btn-secondary" id="btn-close-lc-picker">✕</button>
       </div>
 
       <!-- Search & Filters -->
       <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
-        <input type="text" id="lc-picker-search" class="form-input" data-i18n-placeholder="lightConeSearchPlaceholder" placeholder="ค้นหาชื่อหรือ ID กรวยแสง..." style="flex: 1; min-width: 160px;">
+        <input type="text" id="lc-picker-search" class="form-input" data-i18n-placeholder="lightConeSearchPlaceholder" placeholder="Search Light Cones by name or ID..." style="flex: 1; min-width: 160px;">
         <select id="lc-picker-filter-path" class="form-select" style="max-width: 140px;">
-          <option value="all" data-i18n="filterAllPaths">ทุกสาย</option>
-          <option value="same" selected data-i18n="filterSamePath">ตรงสายตัวละคร</option>
-          <option value="Destruction" data-i18n="paths.Destruction">ทำลายล้าง</option>
-          <option value="Hunt" data-i18n="paths.Hunt">ล่าสังหาร</option>
-          <option value="Erudition" data-i18n="paths.Erudition">ปัญญา</option>
-          <option value="Harmony" data-i18n="paths.Harmony">ประสาน</option>
-          <option value="Nihility" data-i18n="paths.Nihility">ลบล้าง</option>
-          <option value="Preservation" data-i18n="paths.Preservation">อนุรักษ์</option>
-          <option value="Abundance" data-i18n="paths.Abundance">เฟื่องฟู</option>
-          <option value="Remembrance" data-i18n="paths.Remembrance">ความทรงจำ</option>
-          <option value="Elation" data-i18n="paths.Elation">ปีติ</option>
+          <option value="all" data-i18n="filterAllPaths">All Paths</option>
+          <option value="same" selected data-i18n="filterSamePath">Same Path</option>
+          <option value="Destruction" data-i18n="paths.Destruction">Destruction</option>
+          <option value="Hunt" data-i18n="paths.Hunt">Hunt</option>
+          <option value="Erudition" data-i18n="paths.Erudition">Erudition</option>
+          <option value="Harmony" data-i18n="paths.Harmony">Harmony</option>
+          <option value="Nihility" data-i18n="paths.Nihility">Nihility</option>
+          <option value="Preservation" data-i18n="paths.Preservation">Preservation</option>
+          <option value="Abundance" data-i18n="paths.Abundance">Abundance</option>
+          <option value="Remembrance" data-i18n="paths.Remembrance">Remembrance</option>
+          <option value="Elation" data-i18n="paths.Elation">Elation</option>
         </select>
-        <select id="lc-picker-rank" class="form-select" style="max-width: 110px;" data-i18n-title="superimpositionSelectTitle" title="ระดับการขัดเกลาเมื่อสวมใส่">
+        <select id="lc-picker-rank" class="form-select" style="max-width: 110px;" data-i18n-title="superimpositionSelectTitle" title="Choose superimposition when equipping">
           <option value="5" selected data-superimposition-rank>ขัดเกลา S5</option>
           <option value="4" data-superimposition-rank>ขัดเกลา S4</option>
           <option value="3" data-superimposition-rank>ขัดเกลา S3</option>
@@ -1980,13 +1874,13 @@
       <!-- Signature Recommendation Box -->
       <div id="lc-picker-signature-box" style="display: none; background: rgba(251, 191, 36, 0.1); border: 1px dashed rgba(251, 191, 36, 0.5); border-radius: var(--radius-sm); padding: 0.65rem 0.85rem; margin-bottom: 0.75rem; align-items: center; justify-content: space-between; gap: 0.75rem;">
         <div style="display: flex; gap: 0.6rem; align-items: center; min-width: 0;">
-          <img id="lc-picker-sig-thumb" src="" alt="" style="width: 38px; height: 52px; border-radius: 4px; object-fit: cover; border: 1px solid var(--accent-gold);">
+          <img id="lc-picker-sig-thumb" src="data:," alt="" style="width: 38px; height: 52px; border-radius: 4px; object-fit: cover; border: 1px solid var(--accent-gold);">
           <div style="min-width: 0;">
-            <div style="font-size: 0.7rem; color: var(--accent-gold); font-weight: 800;" data-i18n="lcPickerSigTitle">กรวยแสงประจำตัวแนะนำ (Signature)</div>
+            <div style="font-size: 0.7rem; color: var(--accent-gold); font-weight: 800;" data-i18n="lcPickerSigTitle">Signature Light Cone</div>
             <div id="lc-picker-sig-name" style="font-weight: 700; font-size: 0.875rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</div>
           </div>
         </div>
-        <button type="button" class="btn btn-sm btn-gold" id="btn-lc-picker-quick-sig" data-i18n="lcPickerEquipSig">สวมใส่ชิ้นนี้</button>
+        <button type="button" class="btn btn-sm btn-gold" id="btn-lc-picker-quick-sig" data-i18n="lcPickerEquipSig">Equip This</button>
       </div>
 
       <!-- Lightcones List Grid -->
@@ -1996,8 +1890,8 @@
 
       <!-- Footer Actions -->
       <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
-        <button type="button" class="btn btn-sm btn-secondary" id="btn-lc-picker-unequip" style="color: var(--accent-red);" data-i18n="lcPickerUnequip">✕ ถอดกรวยแสงออก</button>
-        <button type="button" class="btn btn-sm btn-secondary" id="btn-lc-picker-close" data-i18n="modalBtnClose">ปิด</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-lc-picker-unequip" style="color: var(--accent-red);" data-i18n="lcPickerUnequip">✕ Unequip Light Cone</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-lc-picker-close" data-i18n="modalBtnClose">✕ Close</button>
       </div>
     </div>
   </div>
@@ -2020,13 +1914,13 @@
             <div class="item-catalog-detail-description" id="item-catalog-detail-description"></div>
           </section>
           <section class="item-catalog-detail-section item-catalog-detail-lore" id="item-catalog-detail-lore-section" hidden>
-            <h3 data-i18n="itemCatalogLore">Background</h3>
+            <h3 data-i18n="itemCatalogLore">Additional Details</h3>
             <div id="item-catalog-detail-lore"></div>
           </section>
         </div>
       </div>
       <div class="item-catalog-detail-quantity">
-        <label for="item-catalog-detail-amount" data-i18n="itemCatalogQuantity">Quantity</label>
+        <label for="item-catalog-detail-amount" data-i18n="itemCatalogQuantity">Selected quantity</label>
         <div class="item-catalog-amount-stepper">
           <button type="button" id="item-catalog-amount-minus" data-i18n-aria-label="itemCatalogDecrease" aria-label="Decrease quantity"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
           <input type="number" id="item-catalog-detail-amount" inputmode="numeric" min="1" max="1" value="1">
@@ -2044,6 +1938,6 @@
   <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=3.87"></script>
+  <script type="module" src="js/app.js?v=3.88"></script>
 </body>
 </html>

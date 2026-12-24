@@ -18,7 +18,56 @@
     "path": "Preservation",
     "element": "Ice",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1058.4,
+      "atk": 511.56,
+      "def": 573.3,
+      "spd": 101,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "202": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "203": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "206": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "207": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "208": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "209": [
+          "IceAddedRatio",
+          0.064
+        ],
+        "210": [
+          "DefenceAddedRatio",
+          0.1
+        ]
+      }
+    }
   },
   "1002": {
     "names": {
@@ -39,7 +88,56 @@
     "path": "Hunt",
     "element": "Wind",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 882,
+      "atk": 546.84,
+      "def": 396.9,
+      "spd": 110,
+      "energy": 100,
+      "traces": {
+        "201": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "WindAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1003": {
     "names": {
@@ -60,7 +158,56 @@
     "path": "Erudition",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1047.816,
+      "atk": 756.756,
+      "def": 436.59,
+      "spd": 96,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "FireAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1004": {
     "names": {
@@ -81,7 +228,56 @@
     "path": "Nihility",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1125.432,
+      "atk": 620.928,
+      "def": 509.355,
+      "spd": 102,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "ImaginaryAddedRatio",
+          0.032
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "ImaginaryAddedRatio",
+          0.048
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "ImaginaryAddedRatio",
+          0.064
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1005": {
     "names": {
@@ -102,7 +298,56 @@
     "path": "Nihility",
     "element": "Lightning",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1086.624,
+      "atk": 679.14,
+      "def": 485.1,
+      "spd": 100,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "StatusProbabilityBase",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1006": {
     "names": {
@@ -123,7 +368,56 @@
     "path": "Nihility",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1047.816,
+      "atk": 640.332,
+      "def": 460.845,
+      "spd": 107,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "209": [
+          "StatusProbabilityBase",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1008": {
     "names": {
@@ -144,7 +438,56 @@
     "path": "Destruction",
     "element": "Lightning",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1199.52,
+      "atk": 599.76,
+      "def": 330.75,
+      "spd": 102,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "StatusResistanceBase",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1009": {
     "names": {
@@ -165,7 +508,56 @@
     "path": "Harmony",
     "element": "Fire",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1023.12,
+      "atk": 511.56,
+      "def": 463.05,
+      "spd": 106,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "202": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "203": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "204": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "205": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "206": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "207": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "208": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "209": [
+          "DefenceAddedRatio",
+          0.1
+        ],
+        "210": [
+          "FireAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1013": {
     "names": {
@@ -186,7 +578,56 @@
     "path": "Erudition",
     "element": "Ice",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 952.56,
+      "atk": 582.12,
+      "def": 396.9,
+      "spd": 100,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "202": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "203": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "204": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "205": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "206": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "207": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "208": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "209": [
+          "DefenceAddedRatio",
+          0.1
+        ],
+        "210": [
+          "IceAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1014": {
     "names": {
@@ -207,7 +648,56 @@
     "path": "Destruction",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1241.856,
+      "atk": 601.524,
+      "def": 654.885,
+      "spd": 101,
+      "energy": 360,
+      "traces": {
+        "201": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "WindAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1015": {
     "names": {
@@ -228,7 +718,56 @@
     "path": "Hunt",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1164.24,
+      "atk": 620.928,
+      "def": 485.1,
+      "spd": 105,
+      "energy": 220,
+      "traces": {
+        "201": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "204": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "205": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "208": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "QuantumAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1101": {
     "names": {
@@ -249,7 +788,56 @@
     "path": "Harmony",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1241.856,
+      "atk": 582.12,
+      "def": 533.61,
+      "spd": 99,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "202": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "203": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "206": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "207": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "CriticalDamageBase",
+          0.107
+        ],
+        "210": [
+          "WindAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1102": {
     "names": {
@@ -270,7 +858,56 @@
     "path": "Hunt",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 931.392,
+      "atk": 640.332,
+      "def": 363.825,
+      "spd": 115,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "CriticalDamageBase",
+          0.107
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1103": {
     "names": {
@@ -291,7 +928,56 @@
     "path": "Erudition",
     "element": "Lightning",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 917.28,
+      "atk": 652.68,
+      "def": 374.85,
+      "spd": 104,
+      "energy": 100,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "StatusProbabilityBase",
+          0.08
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
+    }
   },
   "1104": {
     "names": {
@@ -312,7 +998,56 @@
     "path": "Preservation",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1397.088,
+      "atk": 543.312,
+      "def": 654.885,
+      "spd": 92,
+      "energy": 100,
+      "traces": {
+        "201": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "202": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "203": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "206": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "207": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "StatusResistanceBase",
+          0.08
+        ],
+        "210": [
+          "IceAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1105": {
     "names": {
@@ -333,7 +1068,56 @@
     "path": "Abundance",
     "element": "Physical",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1164.24,
+      "atk": 476.28,
+      "def": 507.15,
+      "spd": 98,
+      "energy": 90,
+      "traces": {
+        "201": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "202": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "203": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "206": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "207": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "StatusResistanceBase",
+          0.08
+        ],
+        "210": [
+          "HPAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1106": {
     "names": {
@@ -354,7 +1138,56 @@
     "path": "Nihility",
     "element": "Ice",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 987.84,
+      "atk": 546.84,
+      "def": 463.05,
+      "spd": 105,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "204": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "205": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "208": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "IceAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1107": {
     "names": {
@@ -375,7 +1208,56 @@
     "path": "Destruction",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1241.856,
+      "atk": 737.352,
+      "def": 485.1,
+      "spd": 90,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "PhysicalAddedRatio",
+          0.032
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "PhysicalAddedRatio",
+          0.048
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "PhysicalAddedRatio",
+          0.064
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1108": {
     "names": {
@@ -396,7 +1278,56 @@
     "path": "Nihility",
     "element": "Wind",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1023.12,
+      "atk": 617.4,
+      "def": 396.9,
+      "spd": 102,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "StatusProbabilityBase",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1109": {
     "names": {
@@ -417,7 +1348,56 @@
     "path": "Destruction",
     "element": "Fire",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1340.64,
+      "atk": 617.4,
+      "def": 352.8,
+      "spd": 94,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1110": {
     "names": {
@@ -438,7 +1418,56 @@
     "path": "Abundance",
     "element": "Quantum",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1058.4,
+      "atk": 493.92,
+      "def": 551.25,
+      "spd": 100,
+      "energy": 100,
+      "traces": {
+        "201": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "202": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "203": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "206": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "207": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "DefenceAddedRatio",
+          0.1
+        ],
+        "210": [
+          "HPAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1111": {
     "names": {
@@ -459,7 +1488,56 @@
     "path": "Nihility",
     "element": "Physical",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 917.28,
+      "atk": 582.12,
+      "def": 485.1,
+      "spd": 103,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "StatusProbabilityBase",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1112": {
     "names": {
@@ -480,7 +1558,56 @@
     "path": "Hunt",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 931.392,
+      "atk": 620.928,
+      "def": 412.335,
+      "spd": 110,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "FireAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1201": {
     "names": {
@@ -501,7 +1628,56 @@
     "path": "Erudition",
     "element": "Quantum",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1023.12,
+      "atk": 652.68,
+      "def": 441,
+      "spd": 98,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "QuantumAddedRatio",
+          0.064
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1202": {
     "names": {
@@ -522,7 +1698,56 @@
     "path": "Harmony",
     "element": "Lightning",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 846.72,
+      "atk": 529.2,
+      "def": 396.9,
+      "spd": 112,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "ThunderAddedRatio",
+          0.032
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "ThunderAddedRatio",
+          0.048
+        ],
+        "209": [
+          "DefenceAddedRatio",
+          0.1
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1203": {
     "names": {
@@ -543,7 +1768,56 @@
     "path": "Abundance",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1280.664,
+      "atk": 756.756,
+      "def": 363.825,
+      "spd": 101,
+      "energy": 100,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1204": {
     "names": {
@@ -564,7 +1838,56 @@
     "path": "Erudition",
     "element": "Lightning",
     "rarity": 5,
-    "hasExRank": true
+    "hasExRank": true,
+    "stats": {
+      "hp": 1164.24,
+      "atk": 698.544,
+      "def": 485.1,
+      "spd": 99,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1205": {
     "names": {
@@ -585,7 +1908,56 @@
     "path": "Destruction",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1358.28,
+      "atk": 543.312,
+      "def": 485.1,
+      "spd": 97,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "HPAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1206": {
     "names": {
@@ -606,7 +1978,56 @@
     "path": "Hunt",
     "element": "Physical",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 917.28,
+      "atk": 564.48,
+      "def": 418.95,
+      "spd": 107,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1207": {
     "names": {
@@ -627,7 +2048,56 @@
     "path": "Harmony",
     "element": "Imaginary",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 917.28,
+      "atk": 599.76,
+      "def": 374.85,
+      "spd": 107,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "ImaginaryAddedRatio",
+          0.032
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "ImaginaryAddedRatio",
+          0.032
+        ],
+        "204": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "205": [
+          "ImaginaryAddedRatio",
+          0.048
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "ImaginaryAddedRatio",
+          0.048
+        ],
+        "208": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "ImaginaryAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1208": {
     "names": {
@@ -648,7 +2118,56 @@
     "path": "Preservation",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1474.704,
+      "atk": 465.696,
+      "def": 606.375,
+      "spd": 100,
+      "energy": 135,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
+    }
   },
   "1209": {
     "names": {
@@ -669,7 +2188,56 @@
     "path": "Hunt",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 892.584,
+      "atk": 679.14,
+      "def": 412.335,
+      "spd": 109,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "IceAddedRatio",
+          0.064
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1210": {
     "names": {
@@ -690,7 +2258,56 @@
     "path": "Nihility",
     "element": "Fire",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 882,
+      "atk": 582.12,
+      "def": 441,
+      "spd": 106,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "202": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "203": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "204": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "205": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "206": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "207": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "208": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "209": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ],
+        "210": [
+          "FireAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1211": {
     "names": {
@@ -711,7 +2328,56 @@
     "path": "Abundance",
     "element": "Lightning",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1319.472,
+      "atk": 562.716,
+      "def": 485.1,
+      "spd": 98,
+      "energy": 100,
+      "traces": {
+        "201": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "202": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "203": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "206": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "207": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "DefenceAddedRatio",
+          0.1
+        ],
+        "210": [
+          "HPAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1212": {
     "names": {
@@ -732,7 +2398,56 @@
     "path": "Destruction",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1435.896,
+      "atk": 679.14,
+      "def": 485.1,
+      "spd": 96,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
+    }
   },
   "1213": {
     "names": {
@@ -753,7 +2468,56 @@
     "path": "Destruction",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": true
+    "hasExRank": true,
+    "stats": {
+      "hp": 1241.856,
+      "atk": 698.544,
+      "def": 363.825,
+      "spd": 102,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "ImaginaryAddedRatio",
+          0.032
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "ImaginaryAddedRatio",
+          0.032
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "ImaginaryAddedRatio",
+          0.048
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "ImaginaryAddedRatio",
+          0.048
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "ImaginaryAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1214": {
     "names": {
@@ -774,7 +2538,56 @@
     "path": "Destruction",
     "element": "Quantum",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1058.4,
+      "atk": 599.76,
+      "def": 396.9,
+      "spd": 103,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "204": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "205": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "208": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ]
+      }
+    }
   },
   "1215": {
     "names": {
@@ -795,7 +2608,56 @@
     "path": "Harmony",
     "element": "Physical",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 917.28,
+      "atk": 564.48,
+      "def": 352.8,
+      "spd": 110,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1217": {
     "names": {
@@ -816,7 +2678,56 @@
     "path": "Abundance",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1358.28,
+      "atk": 601.524,
+      "def": 509.355,
+      "spd": 98,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "202": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "203": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "206": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "207": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "StatusResistanceBase",
+          0.08
+        ],
+        "210": [
+          "HPAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1218": {
     "names": {
@@ -837,7 +2748,56 @@
     "path": "Nihility",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1358.28,
+      "atk": 601.524,
+      "def": 509.355,
+      "spd": 98,
+      "energy": 100,
+      "traces": {
+        "201": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "202": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "203": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "206": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "207": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "FireAddedRatio",
+          0.064
+        ],
+        "210": [
+          "StatusProbabilityBase",
+          0.08
+        ]
+      }
+    }
   },
   "1220": {
     "names": {
@@ -858,7 +2818,56 @@
     "path": "Hunt",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1047.816,
+      "atk": 601.524,
+      "def": 388.08,
+      "spd": 112,
+      "energy": 12,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1221": {
     "names": {
@@ -879,7 +2888,56 @@
     "path": "Destruction",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1358.28,
+      "atk": 679.14,
+      "def": 460.845,
+      "spd": 94,
+      "energy": 240,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1222": {
     "names": {
@@ -900,7 +2958,56 @@
     "path": "Abundance",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1358.28,
+      "atk": 679.14,
+      "def": 436.59,
+      "spd": 98,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "204": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "205": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "208": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ]
+      }
+    }
   },
   "1223": {
     "names": {
@@ -921,7 +3028,56 @@
     "path": "Hunt",
     "element": "Lightning",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 811.44,
+      "atk": 599.76,
+      "def": 352.8,
+      "spd": 111,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
+    }
   },
   "1224": {
     "names": {
@@ -942,7 +3098,56 @@
     "path": "Hunt",
     "element": "Imaginary",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1058.4,
+      "atk": 564.48,
+      "def": 441,
+      "spd": 102,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "CriticalDamageBase",
+          0.107
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1225": {
     "names": {
@@ -963,7 +3168,56 @@
     "path": "Nihility",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1125.432,
+      "atk": 582.12,
+      "def": 557.865,
+      "spd": 102,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "SpeedDelta",
+          2
+        ],
+        "202": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "203": [
+          "SpeedDelta",
+          2
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "SpeedDelta",
+          3
+        ],
+        "206": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "207": [
+          "SpeedDelta",
+          3
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ],
+        "210": [
+          "SpeedDelta",
+          4
+        ]
+      }
+    }
   },
   "1301": {
     "names": {
@@ -984,7 +3238,56 @@
     "path": "Abundance",
     "element": "Fire",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1305.36,
+      "atk": 529.2,
+      "def": 441,
+      "spd": 98,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "202": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "203": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "206": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "207": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "StatusResistanceBase",
+          0.08
+        ],
+        "210": [
+          "HPAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1302": {
     "names": {
@@ -1005,7 +3308,56 @@
     "path": "Erudition",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1047.816,
+      "atk": 737.352,
+      "def": 363.825,
+      "spd": 103,
+      "energy": 180,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "PhysicalAddedRatio",
+          0.032
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "PhysicalAddedRatio",
+          0.048
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "PhysicalAddedRatio",
+          0.064
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1303": {
     "names": {
@@ -1026,7 +3378,56 @@
     "path": "Harmony",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1086.624,
+      "atk": 659.736,
+      "def": 485.1,
+      "spd": 104,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "202": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "203": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "206": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "207": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "DefenceAddedRatio",
+          0.1
+        ],
+        "210": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ]
+      }
+    }
   },
   "1304": {
     "names": {
@@ -1047,7 +3448,56 @@
     "path": "Preservation",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1203.048,
+      "atk": 446.292,
+      "def": 654.885,
+      "spd": 106,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "202": [
+          "ImaginaryAddedRatio",
+          0.032
+        ],
+        "203": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "206": [
+          "ImaginaryAddedRatio",
+          0.048
+        ],
+        "207": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "ImaginaryAddedRatio",
+          0.064
+        ],
+        "210": [
+          "DefenceAddedRatio",
+          0.1
+        ]
+      }
+    }
   },
   "1305": {
     "names": {
@@ -1068,7 +3518,56 @@
     "path": "Hunt",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1047.816,
+      "atk": 776.16,
+      "def": 460.845,
+      "spd": 103,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1306": {
     "names": {
@@ -1089,7 +3588,56 @@
     "path": "Harmony",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1397.088,
+      "atk": 523.908,
+      "def": 485.1,
+      "spd": 101,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "203": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "207": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "CriticalDamageBase",
+          0.107
+        ],
+        "210": [
+          "HPAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1307": {
     "names": {
@@ -1110,7 +3658,56 @@
     "path": "Nihility",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1086.624,
+      "atk": 659.736,
+      "def": 485.1,
+      "spd": 102,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "209": [
+          "WindAddedRatio",
+          0.064
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1308": {
     "names": {
@@ -1131,7 +3728,56 @@
     "path": "Nihility",
     "element": "Lightning",
     "rarity": 5,
-    "hasExRank": true
+    "hasExRank": true,
+    "stats": {
+      "hp": 1125.432,
+      "atk": 698.544,
+      "def": 436.59,
+      "spd": 101,
+      "energy": 9,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "ThunderAddedRatio",
+          0.032
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "ThunderAddedRatio",
+          0.048
+        ],
+        "209": [
+          "CriticalDamageBase",
+          0.107
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1309": {
     "names": {
@@ -1152,7 +3798,56 @@
     "path": "Harmony",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1280.664,
+      "atk": 640.332,
+      "def": 485.1,
+      "spd": 102,
+      "energy": 160,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1310": {
     "names": {
@@ -1173,7 +3868,56 @@
     "path": "Destruction",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 814.968,
+      "atk": 523.908,
+      "def": 776.16,
+      "spd": 104,
+      "energy": 240,
+      "traces": {
+        "201": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "202": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "203": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "206": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "207": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "StatusResistanceBase",
+          0.08
+        ],
+        "210": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ]
+      }
+    }
   },
   "1312": {
     "names": {
@@ -1194,7 +3938,56 @@
     "path": "Destruction",
     "element": "Ice",
     "rarity": 4,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1270.08,
+      "atk": 599.76,
+      "def": 396.9,
+      "spd": 96,
+      "energy": 100,
+      "traces": {
+        "201": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "202": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "203": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "204": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "205": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "206": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "207": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "208": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "209": [
+          "DefenceAddedRatio",
+          0.1
+        ],
+        "210": [
+          "IceAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1313": {
     "names": {
@@ -1215,7 +4008,56 @@
     "path": "Harmony",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1241.856,
+      "atk": 640.332,
+      "def": 533.61,
+      "spd": 96,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "StatusResistanceBase",
+          0.08
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
+    }
   },
   "1314": {
     "names": {
@@ -1236,7 +4078,56 @@
     "path": "Erudition",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1086.624,
+      "atk": 659.736,
+      "def": 509.355,
+      "spd": 103,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "QuantumAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1315": {
     "names": {
@@ -1257,7 +4148,56 @@
     "path": "Hunt",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1203.048,
+      "atk": 620.928,
+      "def": 436.59,
+      "spd": 107,
+      "energy": 115,
+      "traces": {
+        "201": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ]
+      }
+    }
   },
   "1317": {
     "names": {
@@ -1278,7 +4218,56 @@
     "path": "Erudition",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1086.624,
+      "atk": 717.948,
+      "def": 460.845,
+      "spd": 96,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1321": {
     "names": {
@@ -1299,7 +4288,56 @@
     "path": "Nihility",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1086.624,
+      "atk": 679.14,
+      "def": 606.375,
+      "spd": 96,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "202": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "203": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "206": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "207": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "StatusResistanceBase",
+          0.08
+        ],
+        "210": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ]
+      }
+    }
   },
   "1401": {
     "names": {
@@ -1320,7 +4358,56 @@
     "path": "Erudition",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1164.24,
+      "atk": 679.14,
+      "def": 485.1,
+      "spd": 99,
+      "energy": 220,
+      "traces": {
+        "201": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "IceAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1402": {
     "names": {
@@ -1351,6 +4438,55 @@
         20,
         6
       ]
+    },
+    "stats": {
+      "hp": 1241.856,
+      "atk": 698.544,
+      "def": 485.1,
+      "spd": 102,
+      "energy": 350,
+      "traces": {
+        "201": [
+          "ThunderAddedRatio",
+          0.032
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "ThunderAddedRatio",
+          0.032
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "ThunderAddedRatio",
+          0.048
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "ThunderAddedRatio",
+          0.048
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "ThunderAddedRatio",
+          0.064
+        ]
+      }
     }
   },
   "1403": {
@@ -1372,7 +4508,56 @@
     "path": "Harmony",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1047.816,
+      "atk": 523.908,
+      "def": 727.65,
+      "spd": 96,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
+    }
   },
   "1404": {
     "names": {
@@ -1393,7 +4578,56 @@
     "path": "Destruction",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1552.32,
+      "atk": 426.888,
+      "def": 194.04,
+      "spd": 95,
+      "energy": 160,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
+    }
   },
   "1405": {
     "names": {
@@ -1414,7 +4648,56 @@
     "path": "Erudition",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 970.2,
+      "atk": 756.756,
+      "def": 557.865,
+      "spd": 97,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "WindAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1406": {
     "names": {
@@ -1435,7 +4718,56 @@
     "path": "Nihility",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 931.392,
+      "atk": 640.332,
+      "def": 509.355,
+      "spd": 106,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "SpeedDelta",
+          2
+        ],
+        "202": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "203": [
+          "SpeedDelta",
+          2
+        ],
+        "204": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "205": [
+          "SpeedDelta",
+          3
+        ],
+        "206": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "207": [
+          "SpeedDelta",
+          3
+        ],
+        "208": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "209": [
+          "QuantumAddedRatio",
+          0.064
+        ],
+        "210": [
+          "SpeedDelta",
+          4
+        ]
+      }
+    }
   },
   "1407": {
     "names": {
@@ -1466,6 +4798,55 @@
         20,
         6
       ]
+    },
+    "stats": {
+      "hp": 1629.936,
+      "atk": 523.908,
+      "def": 485.1,
+      "spd": 95,
+      "energy": 0,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "209": [
+          "QuantumAddedRatio",
+          0.064
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
     }
   },
   "1408": {
@@ -1487,7 +4868,56 @@
     "path": "Destruction",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1435.896,
+      "atk": 582.12,
+      "def": 703.395,
+      "spd": 94,
+      "energy": 12,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
+    }
   },
   "1409": {
     "names": {
@@ -1518,6 +4948,55 @@
         20,
         6
       ]
+    },
+    "stats": {
+      "hp": 1086.624,
+      "atk": 388.08,
+      "def": 630.63,
+      "spd": 110,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "SpeedDelta",
+          2
+        ],
+        "202": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "203": [
+          "SpeedDelta",
+          2
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "SpeedDelta",
+          3
+        ],
+        "206": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "207": [
+          "SpeedDelta",
+          3
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "StatusResistanceBase",
+          0.08
+        ],
+        "210": [
+          "SpeedDelta",
+          4
+        ]
+      }
     }
   },
   "1410": {
@@ -1539,7 +5018,56 @@
     "path": "Nihility",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1203.048,
+      "atk": 601.524,
+      "def": 485.1,
+      "spd": 102,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "SpeedDelta",
+          2
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "SpeedDelta",
+          2
+        ],
+        "204": [
+          "StatusProbabilityBase",
+          0.04
+        ],
+        "205": [
+          "SpeedDelta",
+          3
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "SpeedDelta",
+          3
+        ],
+        "208": [
+          "StatusProbabilityBase",
+          0.06
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "SpeedDelta",
+          4
+        ]
+      }
+    }
   },
   "1412": {
     "names": {
@@ -1560,7 +5088,56 @@
     "path": "Harmony",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1358.28,
+      "atk": 620.928,
+      "def": 485.1,
+      "spd": 99,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "WindAddedRatio",
+          0.032
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "WindAddedRatio",
+          0.048
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "WindAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1413": {
     "names": {
@@ -1591,6 +5168,55 @@
         20,
         6
       ]
+    },
+    "stats": {
+      "hp": 1319.472,
+      "atk": 543.312,
+      "def": 582.12,
+      "spd": 99,
+      "energy": 240,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
     }
   },
   "1414": {
@@ -1612,7 +5238,56 @@
     "path": "Preservation",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1047.816,
+      "atk": 582.12,
+      "def": 776.16,
+      "spd": 97,
+      "energy": 135,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "DefenceAddedRatio",
+          0.1
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1415": {
     "names": {
@@ -1643,6 +5318,55 @@
         20,
         6
       ]
+    },
+    "stats": {
+      "hp": 1397.088,
+      "atk": 446.292,
+      "def": 582.12,
+      "spd": 101,
+      "energy": 24,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
     }
   },
   "1501": {
@@ -1670,6 +5394,55 @@
         22,
         10
       ]
+    },
+    "stats": {
+      "hp": 1047.816,
+      "atk": 640.332,
+      "def": 460.845,
+      "spd": 107,
+      "energy": 160,
+      "traces": {
+        "201": [
+          "ElationDamageAddedRatioBase",
+          0.04
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "ElationDamageAddedRatioBase",
+          0.04
+        ],
+        "204": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "205": [
+          "ElationDamageAddedRatioBase",
+          0.06
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "ElationDamageAddedRatioBase",
+          0.06
+        ],
+        "208": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "ElationDamageAddedRatioBase",
+          0.08
+        ]
+      }
     }
   },
   "1502": {
@@ -1697,6 +5470,55 @@
         22,
         10
       ]
+    },
+    "stats": {
+      "hp": 1241.856,
+      "atk": 465.696,
+      "def": 654.885,
+      "spd": 101,
+      "energy": 180,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "ElationDamageAddedRatioBase",
+          0.04
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "ElationDamageAddedRatioBase",
+          0.06
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
     }
   },
   "1503": {
@@ -1724,6 +5546,55 @@
         22,
         10
       ]
+    },
+    "stats": {
+      "hp": 1203.048,
+      "atk": 465.696,
+      "def": 727.65,
+      "spd": 99,
+      "energy": 180,
+      "traces": {
+        "201": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "204": [
+          "ElationDamageAddedRatioBase",
+          0.04
+        ],
+        "205": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "208": [
+          "ElationDamageAddedRatioBase",
+          0.06
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "DefenceAddedRatio",
+          0.1
+        ]
+      }
     }
   },
   "1504": {
@@ -1745,7 +5616,56 @@
     "path": "Hunt",
     "element": "Lightning",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 853.776,
+      "atk": 776.16,
+      "def": 388.08,
+      "spd": 106,
+      "energy": 150,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "ThunderAddedRatio",
+          0.032
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "ThunderAddedRatio",
+          0.048
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "209": [
+          "ThunderAddedRatio",
+          0.064
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
+    }
   },
   "1505": {
     "names": {
@@ -1772,6 +5692,55 @@
         22,
         10
       ]
+    },
+    "stats": {
+      "hp": 1047.816,
+      "atk": 737.352,
+      "def": 460.845,
+      "spd": 104,
+      "energy": 480,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "ElationDamageAddedRatioBase",
+          0.04
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "ElationDamageAddedRatioBase",
+          0.06
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "ElationDamageAddedRatioBase",
+          0.08
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
     }
   },
   "1506": {
@@ -1799,6 +5768,55 @@
         22,
         10
       ]
+    },
+    "stats": {
+      "hp": 1047.816,
+      "atk": 388.08,
+      "def": 654.885,
+      "spd": 110,
+      "energy": 60,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "ElationDamageAddedRatioBase",
+          0.04
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "ElationDamageAddedRatioBase",
+          0.06
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
     }
   },
   "1507": {
@@ -1820,7 +5838,56 @@
     "path": "Nihility",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1358.28,
+      "atk": 543.312,
+      "def": 485.1,
+      "spd": 107,
+      "energy": 160,
+      "traces": {
+        "201": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "FireAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1508": {
     "names": {
@@ -1841,7 +5908,56 @@
     "path": "Erudition",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1047.816,
+      "atk": 698.544,
+      "def": 460.845,
+      "spd": 102,
+      "energy": 160,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
+    }
   },
   "1509": {
     "names": {
@@ -1862,7 +5978,56 @@
     "path": "Destruction",
     "element": "Lightning",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1125.432,
+      "atk": 717.948,
+      "def": 509.355,
+      "spd": 97,
+      "energy": 360,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "ThunderAddedRatio",
+          0.032
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "ThunderAddedRatio",
+          0.048
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
+    }
   },
   "1510": {
     "names": {
@@ -1883,7 +6048,56 @@
     "path": "Erudition",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1125.432,
+      "atk": 756.756,
+      "def": 485.1,
+      "spd": 98,
+      "energy": 150,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "FireAddedRatio",
+          0.032
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "FireAddedRatio",
+          0.048
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "1511": {
     "names": {
@@ -1914,6 +6128,55 @@
         23,
         1
       ]
+    },
+    "stats": {
+      "hp": 1047.816,
+      "atk": 679.14,
+      "def": 509.355,
+      "spd": 94,
+      "energy": 8,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
     }
   },
   "1512": {
@@ -1945,6 +6208,55 @@
         20,
         6
       ]
+    },
+    "stats": {
+      "hp": 1203.048,
+      "atk": 601.524,
+      "def": 485.1,
+      "spd": 95,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "SpeedDelta",
+          2
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "SpeedDelta",
+          2
+        ],
+        "204": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "205": [
+          "SpeedDelta",
+          3
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "SpeedDelta",
+          3
+        ],
+        "208": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "SpeedDelta",
+          4
+        ]
+      }
     }
   },
   "1513": {
@@ -1972,6 +6284,55 @@
         22,
         10
       ]
+    },
+    "stats": {
+      "hp": 1164.24,
+      "atk": 485.1,
+      "def": 606.375,
+      "spd": 107,
+      "energy": 130,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "ElationDamageAddedRatioBase",
+          0.04
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "ElationDamageAddedRatioBase",
+          0.06
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
     }
   },
   "1514": {
@@ -1993,7 +6354,56 @@
     "path": "Destruction",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1203.048,
+      "atk": 756.756,
+      "def": 533.61,
+      "spd": 96,
+      "energy": 240,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "IceAddedRatio",
+          0.032
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "IceAddedRatio",
+          0.048
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "IceAddedRatio",
+          0.064
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
+    }
   },
   "1515": {
     "names": {
@@ -2014,7 +6424,56 @@
     "path": "Harmony",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1241.856,
+      "atk": 659.736,
+      "def": 460.845,
+      "spd": 99,
+      "energy": 240,
+      "traces": {
+        "201": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "QuantumAddedRatio",
+          0.032
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "QuantumAddedRatio",
+          0.048
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "QuantumAddedRatio",
+          0.064
+        ]
+      }
+    }
   },
   "1601": {
     "names": {
@@ -2037,6 +6496,55 @@
     "images": {
       "icon": "https://static.nanoka.cc/assets/hsr/avatarroundicon/1601.webp",
       "splash": "https://static.nanoka.cc/assets/hsr/avatardrawcard/1601.webp"
+    },
+    "stats": {
+      "hp": 1009.008,
+      "atk": 523.908,
+      "def": 630.63,
+      "spd": 105,
+      "energy": 100,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
     }
   },
   "1602": {
@@ -2054,6 +6562,55 @@
     "images": {
       "icon": "https://static.nanoka.cc/assets/hsr/avatarroundicon/1602.webp",
       "splash": "https://static.nanoka.cc/assets/hsr/avatardrawcard/1602.webp"
+    },
+    "stats": {
+      "hp": 1164.24,
+      "atk": 620.928,
+      "def": 485.1,
+      "spd": 102,
+      "energy": 220,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "SpeedDelta",
+          2
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "SpeedDelta",
+          3
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
     }
   },
   "8001": {
@@ -2075,7 +6632,56 @@
     "path": "Destruction",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1203.048,
+      "atk": 620.928,
+      "def": 460.845,
+      "spd": 100,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "8002": {
     "names": {
@@ -2096,7 +6702,56 @@
     "path": "Destruction",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1203.048,
+      "atk": 620.928,
+      "def": 460.845,
+      "spd": 100,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
+    }
   },
   "8003": {
     "names": {
@@ -2117,7 +6772,56 @@
     "path": "Preservation",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1241.856,
+      "atk": 601.524,
+      "def": 606.375,
+      "spd": 95,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "DefenceAddedRatio",
+          0.1
+        ]
+      }
+    }
   },
   "8004": {
     "names": {
@@ -2138,7 +6842,56 @@
     "path": "Preservation",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1241.856,
+      "atk": 601.524,
+      "def": 606.375,
+      "spd": 95,
+      "energy": 120,
+      "traces": {
+        "201": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "DefenceAddedRatio",
+          0.05
+        ],
+        "204": [
+          "HPAddedRatio",
+          0.04
+        ],
+        "205": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "206": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "207": [
+          "DefenceAddedRatio",
+          0.075
+        ],
+        "208": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "209": [
+          "AttackAddedRatio",
+          0.08
+        ],
+        "210": [
+          "DefenceAddedRatio",
+          0.1
+        ]
+      }
+    }
   },
   "8005": {
     "names": {
@@ -2159,7 +6912,56 @@
     "path": "Harmony",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1086.624,
+      "atk": 446.292,
+      "def": 679.14,
+      "spd": 105,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "202": [
+          "ImaginaryAddedRatio",
+          0.032
+        ],
+        "203": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "206": [
+          "ImaginaryAddedRatio",
+          0.048
+        ],
+        "207": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "ImaginaryAddedRatio",
+          0.064
+        ],
+        "210": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ]
+      }
+    }
   },
   "8006": {
     "names": {
@@ -2180,7 +6982,56 @@
     "path": "Harmony",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "stats": {
+      "hp": 1086.624,
+      "atk": 446.292,
+      "def": 679.14,
+      "spd": 105,
+      "energy": 140,
+      "traces": {
+        "201": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "202": [
+          "ImaginaryAddedRatio",
+          0.032
+        ],
+        "203": [
+          "BreakDamageAddedRatioBase",
+          0.053
+        ],
+        "204": [
+          "StatusResistanceBase",
+          0.04
+        ],
+        "205": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "206": [
+          "ImaginaryAddedRatio",
+          0.048
+        ],
+        "207": [
+          "BreakDamageAddedRatioBase",
+          0.08
+        ],
+        "208": [
+          "StatusResistanceBase",
+          0.06
+        ],
+        "209": [
+          "ImaginaryAddedRatio",
+          0.064
+        ],
+        "210": [
+          "BreakDamageAddedRatioBase",
+          0.107
+        ]
+      }
+    }
   },
   "8007": {
     "names": {
@@ -2215,6 +7066,55 @@
         21,
         1
       ]
+    },
+    "stats": {
+      "hp": 1047.816,
+      "atk": 543.312,
+      "def": 630.63,
+      "spd": 103,
+      "energy": 160,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
     }
   },
   "8008": {
@@ -2250,6 +7150,55 @@
         21,
         1
       ]
+    },
+    "stats": {
+      "hp": 1047.816,
+      "atk": 543.312,
+      "def": 630.63,
+      "spd": 103,
+      "energy": 160,
+      "traces": {
+        "201": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "202": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "203": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "204": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "205": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "206": [
+          "HPAddedRatio",
+          0.06
+        ],
+        "207": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "208": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "209": [
+          "HPAddedRatio",
+          0.08
+        ],
+        "210": [
+          "CriticalDamageBase",
+          0.107
+        ]
+      }
     }
   },
   "8009": {
@@ -2277,6 +7226,55 @@
         22,
         10
       ]
+    },
+    "stats": {
+      "hp": 1086.624,
+      "atk": 465.696,
+      "def": 630.63,
+      "spd": 106,
+      "energy": 160,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
     }
   },
   "8010": {
@@ -2304,6 +7302,55 @@
         22,
         10
       ]
+    },
+    "stats": {
+      "hp": 1086.624,
+      "atk": 465.696,
+      "def": 630.63,
+      "spd": 106,
+      "energy": 160,
+      "traces": {
+        "201": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "202": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "203": [
+          "AttackAddedRatio",
+          0.04
+        ],
+        "204": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "205": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "206": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "207": [
+          "AttackAddedRatio",
+          0.06
+        ],
+        "208": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "209": [
+          "CriticalChanceBase",
+          0.053
+        ],
+        "210": [
+          "AttackAddedRatio",
+          0.08
+        ]
+      }
     }
   },
   "8011": {
@@ -2327,6 +7374,55 @@
     "images": {
       "icon": "https://static.nanoka.cc/assets/hsr/avatarroundicon/8011.webp",
       "splash": "https://static.nanoka.cc/assets/hsr/avatardrawcard/8011.webp"
+    },
+    "stats": {
+      "hp": 1009.008,
+      "atk": 543.312,
+      "def": 582.12,
+      "spd": 106,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
     }
   },
   "8012": {
@@ -2350,6 +7446,55 @@
     "images": {
       "icon": "https://static.nanoka.cc/assets/hsr/avatarroundicon/8012.webp",
       "splash": "https://static.nanoka.cc/assets/hsr/avatardrawcard/8012.webp"
+    },
+    "stats": {
+      "hp": 1009.008,
+      "atk": 543.312,
+      "def": 582.12,
+      "spd": 106,
+      "energy": 110,
+      "traces": {
+        "201": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "202": [
+          "SpeedDelta",
+          2
+        ],
+        "203": [
+          "CriticalChanceBase",
+          0.027
+        ],
+        "204": [
+          "CriticalDamageBase",
+          0.053
+        ],
+        "205": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "206": [
+          "SpeedDelta",
+          3
+        ],
+        "207": [
+          "CriticalChanceBase",
+          0.04
+        ],
+        "208": [
+          "CriticalDamageBase",
+          0.08
+        ],
+        "209": [
+          "SpeedDelta",
+          4
+        ],
+        "210": [
+          "CriticalChanceBase",
+          0.053
+        ]
+      }
     }
   }
 }

@@ -51,6 +51,35 @@ export function extraSkillPoints(skillTrees) {
   }
   return out;
 }
+
+const round = (value, digits = 3) => Number(value.toFixed(digits));
+
+/**
+ * Lv.80 base stats, Energy, and the stat bonus of every minor Trace as
+ * { "201": [property, value] }, keyed like the save by the end of the point ID.
+ */
+export function characterStats(detail) {
+  const top = detail?.stats?.['6'];
+  if (!top) return null;
+  const at80 = (name) => round(top[`${name}_base`] + top[`${name}_add`] * 79);
+  const traces = {};
+  for (const levels of Object.values(detail.skill_trees || {})) {
+    const point = Object.values(levels || {})[0];
+    const bonus = point?.status_add_list?.[0];
+    if (bonus) traces[String(point.point_id).slice(-3)] = [bonus.property_type, round(bonus.value, 4)];
+  }
+  const stats = { hp: at80('hp'), atk: at80('attack'), def: at80('defence'), spd: top.speed_base, energy: Number(detail.sp_need) || 0, traces };
+  return [stats.hp, stats.atk, stats.def, stats.spd].every((value) => value > 0) ? stats : null;
+}
+
+/** [HP, ATK, DEF] of a Light Cone at Lv.80. */
+export function lightconeStats(detail) {
+  const top = detail?.stats?.at?.(-1);
+  if (!top || top.max_level !== 80) return null;
+  const stats = ['hp', 'attack', 'defence'].map((name) => round(top[`base_${name}`] + top[`base_${name}_add`] * 79));
+  return stats.every((value) => value > 0) ? stats : null;
+}
+
 export function mapRarity(value) {
   const match = /(\d)$/.exec(String(value ?? ''));
   if (!match) throw new Error(`Invalid rarity "${value}"`);

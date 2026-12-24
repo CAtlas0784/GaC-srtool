@@ -1,13 +1,15 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.28';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.34';
-import { initializeItemCatalog } from './item-catalog.js?v=18';
-import { initializeUnstuck } from './unstuck.js?v=10';
+import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.29';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.35';
+import { initializeItemCatalog } from './item-catalog.js?v=19';
+import { initializeUnstuck } from './unstuck.js?v=11';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
+import { farmSubstats } from './relic-roller.js?v=1';
+import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.59';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.60';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=5';
@@ -1558,25 +1560,19 @@ function applyTranslations() {
     const key = elem.getAttribute('data-i18n');
     const val = t(key);
     if (val && val !== key) {
-      const icons = { substatPresetCrit: ['IconCriticalChance', 'IconCriticalDamage'], substatPresetSpeed: ['IconSpeed'], substatPresetBreak: ['IconBreakUp'], substatPresetTank: ['IconMaxHP', 'IconDefence'] }[key];
-      if (icons) {
-        elem.textContent = val.replace(/^[\s]+/u, '');
-        icons.slice().reverse().forEach(icon => elem.insertAdjacentHTML('afterbegin', getStatIconHtml(icon, 16, '')));
-      } else {
-        elem.textContent = val;
-        const equipmentIcons = {
-          modalAddLcTitle: './assets/lightcones/22009-icon.webp',
-          eqLcTitle: './assets/lightcones/22009-icon.webp',
-          modalAddRelicTitle: './assets/relic-slots/1.png',
-          eqRelicTitle: './assets/relic-slots/1.png'
-        };
-        if (equipmentIcons[key]) {
-          const icon = document.createElement('img');
-          icon.src = equipmentIcons[key];
-          icon.alt = '';
-          icon.className = 'game-inline-icon';
-          elem.prepend(icon, ' ');
-        }
+      elem.textContent = val;
+      const equipmentIcons = {
+        modalAddLcTitle: './assets/lightcones/22009-icon.webp',
+        eqLcTitle: './assets/lightcones/22009-icon.webp',
+        modalAddRelicTitle: './assets/relic-slots/1.png',
+        eqRelicTitle: './assets/relic-slots/1.png'
+      };
+      if (equipmentIcons[key]) {
+        const icon = document.createElement('img');
+        icon.src = equipmentIcons[key];
+        icon.alt = '';
+        icon.className = 'game-inline-icon';
+        elem.prepend(icon, ' ');
       }
     }
   });
@@ -2625,7 +2621,7 @@ async function dispatchGMCommand(rawCmd) {
   } else if (lowerCmd.startsWith('/max')) {
     logToConsole('Local fallback: setting all characters to maximum values...', 'SYS');
     await maxAllAvatars({ englishOnly: true });
-    logToConsole('Local: all characters updated to Level 80 and E6.', 'OK');
+    logToConsole('Local: all characters updated to Level 80, E6 and S5.', 'OK');
   } else if (lowerCmd.startsWith('/clear lineup')) {
     logToConsole('Local fallback: clearing the active lineup...', 'SYS');
     await quickClearLineup({ englishOnly: true });
@@ -3775,12 +3771,12 @@ const GUIDE_STAT_KEYS = {
 };
 function guideUsageStat(item, slot) {
   const element = SPHERE_ELEMENTS.find(name => item.name === `${name} DMG Boost`);
-  const stat = PERCENT_MAIN_STATS[GUIDE_STAT_KEYS[item.name]];
+  const stat = PERCENT_STAT_LABELS[GUIDE_STAT_KEYS[item.name]];
   let icon = '';
   let name = item.name;
   if (element) [icon, name] = [elementStatIcon(element), t('statDmgBoost', { element: translateElement(element) })];
   else if (item.name === 'SPD') [icon, name] = ['IconSpeed', t('statSpd')];
-  else if (stat) [icon, name] = [stat[1], t(stat[2])];
+  else if (stat) [icon, name] = [stat[0], t(stat[1])];
   let value = MAIN_STAT_BY_SLOT[slot].indexOf(GUIDE_STAT_KEYS[item.name]) + 1;
   if (element) value = SPHERE_ELEMENTS.indexOf(element) + 4;
   if (item.name === 'SPD') value = 4;
@@ -3893,6 +3889,8 @@ function renderCharacterBuildGuide(avatarId) {
   const relics = (state.fullFreesrData?.relics || []).filter(r => r.equip_avatar === aid);
   const worn = (state.fullFreesrData?.lightcones || []).find(lc => lc.equip_avatar === aid);
   const start = currentChoice(relics, worn?.item_id || SIGNATURE_LIGHTCONES[aid], getOptimalBuildForAvatar(aid));
+  // Rolled pieces do not always lead with the substat that was asked for.
+  start.sub = guideSubByAvatar[aid] ?? getOptimalBuildForAvatar(aid).substats[0];
   guidePick = { aid, relics, start, hasCone: Boolean(worn), choice: { ...start } };
 
   // Whichever source has something to say comes first.
@@ -3917,6 +3915,7 @@ function renderCharacterBuildGuide(avatarId) {
 
 // The picks of the open Build Guide: `start` is what the character wears.
 let guidePick = null;
+const guideSubByAvatar = {};
 const cavernSlots = (value) => (Array.isArray(value) ? value : [value, value, value, value]);
 
 function guideChanges() {
@@ -3943,6 +3942,7 @@ async function equipGuidePick() {
   const { cone, slots } = guideChanges();
   const button = document.getElementById('btn-guide-equip');
   button.disabled = true;
+  guideSubByAvatar[aid] = choice.sub;
   if (slots.length) setBuildRelicsLocal(aid, buildFromChoice(choice, getOptimalBuildForAvatar(aid)), slots);
   if (cone) {
     // Saves the relics above too, and reports the result itself.
@@ -4196,23 +4196,11 @@ export const RELIC_SUBSTATS_CONFIG = [
   { id: 3, name: "DEF (Flat)", short: "DEF", icon: "IconDefence" }
 ];
 
-export function formatRelicSubstatValue(affixId, rolls = 1) {
-  const r = parseInt(rolls, 10) || 1;
-  switch (parseInt(affixId, 10)) {
-    case 1: return `${Math.round(42 * r)}`;
-    case 2: return `${Math.round(21 * r)}`;
-    case 3: return `${Math.round(21 * r)}`;
-    case 4: return `${(4.3 * r).toFixed(1)}%`;
-    case 5: return `${(4.3 * r).toFixed(1)}%`;
-    case 6: return `${(5.4 * r).toFixed(1)}%`;
-    case 7: return `${(2.6 * r).toFixed(1)}`;
-    case 8: return `${(3.2 * r).toFixed(1)}%`;
-    case 9: return `${(6.4 * r).toFixed(1)}%`;
-    case 10: return `${(4.3 * r).toFixed(1)}%`;
-    case 11: return `${(4.3 * r).toFixed(1)}%`;
-    case 12: return `${(6.4 * r).toFixed(1)}%`;
-    default: return `${r}`;
-  }
+export function formatRelicSubstatValue(affixId, rolls = 1, step = 0) {
+  const id = parseInt(affixId, 10);
+  const value = substatValue(id, parseInt(rolls, 10) || 1, step);
+  if (id <= 3) return `${cut(value)}`;
+  return id === 7 ? cut(value, 1).toFixed(1) : `${cut(value, 1).toFixed(1)}%`;
 }
 
 export function getConflictingSubstat(slot, mainAffixId) {
@@ -4339,118 +4327,40 @@ function renderModalSwitcher(currentAvatarId) {
 
 // Combat stats from the equipped relics. The overview and the build card share
 // them, so both always show the same numbers.
-function computeCombatStats(meta, lcInfo, relics) {
-  const baseHp = meta.rarity === 5 ? 1241 : 1058;
-  const baseAtk = meta.rarity === 5 ? 620 : 529;
-  const baseDef = meta.rarity === 5 ? 530 : 441;
-  const baseSpd = meta.speed || (meta.rawPath === 'Hunt' ? 110 : 100);
-
-  const lcHp = lcInfo.rarity === 5 ? 1058 : 846;
-  const lcAtk = lcInfo.rarity === 5 ? 582 : 476;
-  const lcDef = lcInfo.rarity === 5 ? 463 : 396;
-
-  let hpPercentBonus = 0;
-  let flatHpBonus = 0;
-  let atkPercentBonus = 0;
-  let flatAtkBonus = 0;
-  let defPercentBonus = 0;
-  let flatDefBonus = 0;
-  let spdFlatBonus = 0;
-  let spdPercentBonus = 0;
-  let critRateBonus = 0;
-  let critDmgBonus = 0;
-  let breakEffectBonus = 0;
-  let healBoostBonus = 0;
-  let errBonus = 0;
-  let ehrBonus = 0;
-  let effectResBonus = 0;
-  let elemDmgBonus = 0;
-
+// What the in-game details page shows for one character in the save. `lc` and
+// `level` win over the saved ones, so an open editor sees its own picks.
+function computeCombatStats(avatarId, lc, relics, level) {
+  const meta = AVATAR_METADATA[avatarId];
+  const av = state.fullFreesrData?.avatars?.[avatarId];
+  const cone = LIGHTCONE_METADATA[lc.id];
+  const setCounts = {};
   relics.forEach(r => {
-    const slot = r.relic_id % 10;
-    const lvl = r.level || 15;
-    const ratio = lvl / 15;
-
-    // Main Affixes
-    if (slot === 1) {
-      flatHpBonus += Math.round(705.6 * ratio);
-    } else if (slot === 2) {
-      flatAtkBonus += Math.round(352.8 * ratio);
-    } else if (slot === 3) {
-      if (r.main_affix_id === 1) hpPercentBonus += 43.2 * ratio;
-      else if (r.main_affix_id === 2) atkPercentBonus += 43.2 * ratio;
-      else if (r.main_affix_id === 3) defPercentBonus += 54.0 * ratio;
-      else if (r.main_affix_id === 4) critRateBonus += 32.4 * ratio;
-      else if (r.main_affix_id === 5) critDmgBonus += 64.8 * ratio;
-      else if (r.main_affix_id === 6) healBoostBonus += 34.5 * ratio;
-      else if (r.main_affix_id === 7) ehrBonus += 43.2 * ratio;
-    } else if (slot === 4) {
-      if (r.main_affix_id === 1) hpPercentBonus += 43.2 * ratio;
-      else if (r.main_affix_id === 2) atkPercentBonus += 43.2 * ratio;
-      else if (r.main_affix_id === 3) defPercentBonus += 54.0 * ratio;
-      else if (r.main_affix_id === 4) spdFlatBonus += 25 * ratio;
-    } else if (slot === 5) {
-      if (r.main_affix_id === 1) hpPercentBonus += 43.2 * ratio;
-      else if (r.main_affix_id === 2) atkPercentBonus += 43.2 * ratio;
-      else if (r.main_affix_id === 3) defPercentBonus += 54.0 * ratio;
-      else if (r.main_affix_id >= 4) elemDmgBonus += 38.8 * ratio;
-    } else if (slot === 6) {
-      if (r.main_affix_id === 1) breakEffectBonus += 64.8 * ratio;
-      else if (r.main_affix_id === 2) errBonus += 19.4 * ratio;
-      else if (r.main_affix_id === 3) hpPercentBonus += 43.2 * ratio;
-      else if (r.main_affix_id === 4) atkPercentBonus += 43.2 * ratio;
-      else if (r.main_affix_id === 5) defPercentBonus += 54.0 * ratio;
-    }
-
-    // Sub Affixes
-    (r.sub_affixes || []).forEach(sub => {
-      const rolls = sub.count || sub.cnt || 1;
-      const sId = sub.sub_affix_id;
-      if (sId === 1) flatHpBonus += Math.round(42 * rolls);
-      else if (sId === 2) flatAtkBonus += Math.round(21 * rolls);
-      else if (sId === 3) flatDefBonus += Math.round(21 * rolls);
-      else if (sId === 4) hpPercentBonus += 4.3 * rolls;
-      else if (sId === 5) atkPercentBonus += 4.3 * rolls;
-      else if (sId === 6) defPercentBonus += 5.4 * rolls;
-      else if (sId === 7) spdFlatBonus += 2.6 * rolls;
-      else if (sId === 8) critRateBonus += 3.2 * rolls;
-      else if (sId === 9) critDmgBonus += 6.4 * rolls;
-      else if (sId === 10) ehrBonus += 4.3 * rolls;
-      else if (sId === 11) effectResBonus += 4.3 * rolls;
-      else if (sId === 12) breakEffectBonus += 6.4 * rolls;
-    });
+    const setId = Math.floor((r.relic_id % 10000) / 10);
+    setCounts[setId] = (setCounts[setId] || 0) + 1;
   });
-
-  const finalBaseHp = baseHp + lcHp;
-  const extraHp = Math.round(finalBaseHp * (hpPercentBonus / 100) + flatHpBonus);
-  const totalHp = finalBaseHp + extraHp;
-
-  const finalBaseAtk = baseAtk + lcAtk;
-  const extraAtk = Math.round(finalBaseAtk * (atkPercentBonus / 100) + flatAtkBonus);
-  const totalAtk = finalBaseAtk + extraAtk;
-
-  const finalBaseDef = baseDef + lcDef;
-  const extraDef = Math.round(finalBaseDef * (defPercentBonus / 100) + flatDefBonus);
-  const totalDef = finalBaseDef + extraDef;
-
-  const finalBaseSpd = baseSpd;
-  const extraSpd = Math.round((spdFlatBonus + finalBaseSpd * (spdPercentBonus / 100)) * 10) / 10;
-  const totalSpd = (finalBaseSpd + extraSpd).toFixed(1);
-
-  const totalCritRate = (5.0 + critRateBonus).toFixed(1);
-  const totalCritDmg = (50.0 + critDmgBonus).toFixed(1);
-  const totalBreakEffect = breakEffectBonus.toFixed(1);
-  const totalHealBoost = healBoostBonus.toFixed(1);
-  const maxEnergy = 120;
-  const totalErr = (100.0 + errBonus).toFixed(1);
-  const totalEhr = ehrBonus.toFixed(1);
-  const totalRes = (10.0 + effectResBonus).toFixed(1);
-  const totalElemDmg = elemDmgBonus.toFixed(1);
-
+  const effects = Object.entries(setCounts).flatMap(([setId, count]) => {
+    const set = RELIC_SET_METADATA[setId];
+    return [count >= 2 && set?.desc2, count >= 4 && set?.desc4].filter(Boolean);
+  });
+  // A Light Cone's effect only works on its own Path.
+  if (cone && cone.path === meta?.path) {
+    const values = cone.passive?.values?.[lc.rank - 1] || [];
+    effects.push((cone.passive?.en || '').replace(/\{(\d+)\}/g, (match, index) => values[index] ?? match));
+  }
+  const s = panelStats({
+    character: meta?.stats || { hp: 0, atk: 0, def: 0, spd: 100, energy: 0 },
+    element: normalizeElement(meta?.element), level, promotion: av?.promotion ?? 6, skills: av?.data?.skills,
+    cone: cone?.stats, coneLevel: lc.level, conePromotion: lc.promotion ?? 6, relics, effects
+  });
+  const percent = (value) => cut(value, 1).toFixed(1);
   return {
-    finalBaseHp, extraHp, totalHp, finalBaseAtk, extraAtk, totalAtk, finalBaseDef, extraDef, totalDef,
-    finalBaseSpd, extraSpd, totalSpd, totalCritRate, totalCritDmg, totalBreakEffect, totalHealBoost,
-    maxEnergy, totalErr, totalEhr, totalRes, totalElemDmg
+    finalBaseHp: s.hp.base, extraHp: s.hp.extra, totalHp: s.hp.total,
+    finalBaseAtk: s.atk.base, extraAtk: s.atk.extra, totalAtk: s.atk.total,
+    finalBaseDef: s.def.base, extraDef: s.def.extra, totalDef: s.def.total,
+    finalBaseSpd: s.spd.base, extraSpd: s.spd.extra, totalSpd: s.spd.total.toFixed(1),
+    totalCritRate: percent(s.critRate), totalCritDmg: percent(s.critDmg), totalBreakEffect: percent(s.breakEffect),
+    totalHealBoost: percent(s.heal), maxEnergy: s.maxEnergy, totalErr: percent(s.energy), totalEhr: percent(s.ehr),
+    totalRes: percent(s.res), totalElemDmg: percent(s.elementDmg)
   };
 }
 
@@ -4502,7 +4412,8 @@ function renderModalOverviewTab(avatarId) {
   }
 
   if (!el.overviewStatsGrid) return;
-  const s = computeCombatStats(meta, lcInfo, relics);
+  const s = computeCombatStats(aid, { id: lcId, rank: lc?.rank || 5, level: lc?.level || 80, promotion: lc?.promotion },
+    relics, state.fullFreesrData?.avatars?.[aid]?.level || 80);
   // [icon, label, total, base, bonus]; base and bonus only where the game splits them.
   const table = (title, rows) => `<div><h4>${t(title)}</h4><div class="showcase-stats">${rows.map(([icon, label, total, base, bonus]) => `
     <div><span>${getStatIconHtml(icon, 18)}${label}</span>${bonus > 0 ? `<small>${base.toLocaleString()} + ${bonus.toLocaleString()}</small>` : ''}<strong>${total.toLocaleString()}</strong></div>`).join('')}</div></div>`;
@@ -4587,7 +4498,7 @@ function renderModalRelicsTab(avatarId) {
       const subs = (equipped.sub_affixes || []).slice(0, 4).map(sub => {
         const rolls = sub.count || sub.cnt || 1;
         const stat = relicSubstat(sub.sub_affix_id);
-        return `<span class="showcase-sub" title="${escapeHtml(stat.label)}">${getStatIconHtml(stat.icon, 16, escapeHtml(stat.label))}${formatRelicSubstatValue(sub.sub_affix_id, rolls)}<small>×${rolls}</small></span>`;
+        return `<span class="showcase-sub" title="${escapeHtml(stat.label)}">${getStatIconHtml(stat.icon, 16, escapeHtml(stat.label))}${formatRelicSubstatValue(sub.sub_affix_id, rolls, sub.step)}<small>×${rolls}</small></span>`;
       }).join('');
       const unequipLabel = `${t('relicSlotUnequip')}: ${slotInfo.name}`;
       item.innerHTML = `
@@ -4643,13 +4554,40 @@ function renderModalRelicsTab(avatarId) {
 let slotPickerSelectedSetId = 101;
 let slotPickerSelectedMainAffix = 1;
 let slotPickerTargetRelic = null; // When non-null, editing an existing relic
-let slotPickerSubstats = [
-  { sub_affix_id: 8, count: 4, step: 2 },
-  { sub_affix_id: 9, count: 3, step: 2 },
-  { sub_affix_id: 7, count: 1, step: 2 },
-  { sub_affix_id: 5, count: 1, step: 2 }
-];
+let slotPickerSubstats = [];
 let slotPickerInitialSubstats = [];
+
+// Changes how many rolls a substat has. Added rolls are mid ones, unless the
+// line only has top rolls: then it stays perfect.
+function setSubstatRolls(sub, count) {
+  const perfect = sub.step >= sub.count * 2;
+  sub.step = perfect ? count * 2 : Math.min(count * 2, Math.max(0, sub.step + count - sub.count));
+  sub.count = count;
+}
+
+const savedSubstats = (subs) => subs.map(sub => {
+  const count = parseInt(sub.count || sub.cnt || 1, 10);
+  return { sub_affix_id: parseInt(sub.sub_affix_id, 10), cnt: count, count, step: Math.min(count * 2, parseInt(sub.step, 10) || 0) };
+});
+
+// The lines of one relic: kind, set, main stat and substats.
+function relicPieceHtml(relic, kind) {
+  const slot = relic.relic_id % 10;
+  const setId = Math.floor((relic.relic_id % 10000) / 10);
+  const main = relicMainStat(slot, relic.main_affix_id, relic.level ?? 15);
+  const subs = (relic.sub_affixes || []).map(sub => {
+    const stat = relicSubstat(sub.sub_affix_id);
+    const rolls = sub.count || sub.cnt || 1;
+    return `<span class="showcase-sub" title="${escapeHtml(stat.label)}">${getStatIconHtml(stat.icon, 16, escapeHtml(stat.label))}${formatRelicSubstatValue(sub.sub_affix_id, rolls, sub.step)}<small>×${rolls}</small></span>`;
+  }).join('');
+  return `<img class="gear-slot-art" src="${getRelicImage(setId, slot)}" onerror="this.src='./assets/logo.png'" alt="">
+    <span class="gear-slot-body">
+      <span class="gear-slot-kind">${kind} · +${relic.level ?? 15}</span>
+      <span class="gear-slot-set">${escapeHtml(getRelicSetInfo(setId).name)}</span>
+      ${main ? `<span class="gear-slot-stat">${getStatIconHtml(main.icon, 16)}${main.label} <strong>${main.value}</strong></span>` : ''}
+      <span class="gear-slot-subs">${subs}</span>
+    </span>`;
+}
 
 export function openSlotPickerForRelic(relic) {
   if (!relic) return;
@@ -4677,7 +4615,6 @@ async function openSlotPicker(avatarId, slotNum, targetRelicToEdit = null) {
   // Title & Subtitle
   const titleEl = document.getElementById('modal-slot-picker-title');
   const subtitleEl = document.getElementById('modal-slot-picker-subtitle');
-  const editModeIndicator = document.getElementById('slot-picker-edit-mode-indicator');
   const btnConfirmCustom = document.getElementById('btn-slot-picker-confirm-custom');
 
   if (slotPickerTargetRelic) {
@@ -4685,12 +4622,10 @@ async function openSlotPicker(avatarId, slotNum, targetRelicToEdit = null) {
     const curSetInfo = getRelicSetInfo(curSetId);
     if (titleEl) titleEl.textContent = t('relicPickerEditTitle', { set: curSetInfo.name, slot: slotInfo.name, name: meta.name });
     if (subtitleEl) subtitleEl.textContent = t('relicPickerEditSubtitle', { id: slotPickerTargetRelic.internal_uid });
-    if (editModeIndicator) editModeIndicator.innerHTML = t('relicPickerEditing', { id: slotPickerTargetRelic.internal_uid });
     if (btnConfirmCustom) btnConfirmCustom.textContent = t('relicPickerSaveChanges');
   } else {
     if (titleEl) titleEl.textContent = `${t('relicPickerTitle', { slot: slotInfo.name })} - ${meta.name}`;
     if (subtitleEl) subtitleEl.textContent = t('quickGenRecDesc');
-    if (editModeIndicator) editModeIndicator.textContent = '';
     if (btnConfirmCustom) btnConfirmCustom.textContent = t('relicPickerEquipNow');
   }
 
@@ -4701,53 +4636,13 @@ async function openSlotPicker(avatarId, slotNum, targetRelicToEdit = null) {
 
   if (currentBox) {
     if (currentRelic) {
-      const curSetId = Math.floor((currentRelic.relic_id % 10000) / 10);
-      const curSetInfo = getRelicSetInfo(curSetId);
-      const curMainAffixName = getRelicMainAffixName(slot, currentRelic.main_affix_id);
-
-      const subsSnippet = (currentRelic.sub_affixes || []).map(s => {
-        const sName = getRelicSubAffixName(s.sub_affix_id);
-        const rolls = s.count || s.cnt || 1;
-        const val = formatRelicSubstatValue(s.sub_affix_id, rolls);
-        return `<span style="display: inline-block; background: rgba(0,0,0,0.35); border: 1px solid var(--border-color); border-radius: 4px; padding: 2px 6px; font-size: 0.725rem; color: #fff;">${sName} +${val} <strong style="color:var(--accent-gold);">(+${rolls})</strong></span>`;
-      }).join(' ');
-
-      currentBox.className = 'slot-picker-current-banner';
+      currentBox.className = 'relic-worn';
       currentBox.innerHTML = `
-        <div style="display: flex; gap: 0.85rem; align-items: center; min-width: 0; flex: 1;">
-          <img src="${getRelicImage(curSetId, slot)}"
-               onerror="this.src='./assets/logo.png'" alt="Relic"
-               style="width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">
-          <div style="min-width: 0;">
-            <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
-              <span style="font-size: 0.75rem; color: var(--accent-gold); font-weight: 700;">
-                ${currentRelic.equip_avatar ? t('currentEquipped') : t('relicPickerInInventory')} (+${currentRelic.level || 15})
-              </span>
-              <span style="font-size: 0.75rem; color: var(--accent-cyan); font-weight: 800;">
-                ✦ ${curMainAffixName}
-              </span>
-            </div>
-            <div style="font-size: 0.95rem; font-weight: 800; color: #fff; margin: 2px 0;">
-              ${curSetInfo.name}
-            </div>
-            <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 3px;">
-              ${subsSnippet}
-            </div>
-          </div>
-        </div>
-        <div style="display: flex; gap: 0.4rem; align-items: center;">
-          ${!slotPickerTargetRelic ? `
-            <button type="button" class="btn btn-sm btn-warning" id="btn-slot-picker-edit-curr" style="padding: 0.45rem 0.85rem; font-weight: 700;" title="${t('relicPickerEditThisTitle')}">
-              ${t('relicPickerEditThis')}
-            </button>
-          ` : ''}
-          ${currentRelic.equip_avatar ? `
-            <button type="button" class="btn btn-sm btn-danger" id="btn-slot-picker-unequip" style="padding: 0.45rem 0.85rem; font-weight: 700;">
-              ${t('btnUnequip')}
-            </button>
-          ` : ''}
-        </div>
-      `;
+        ${relicPieceHtml(currentRelic, currentRelic.equip_avatar ? t('currentEquipped') : t('relicPickerInInventory'))}
+        <div class="gear-actions">
+          ${!slotPickerTargetRelic ? `<button type="button" class="btn btn-sm btn-secondary" id="btn-slot-picker-edit-curr" title="${t('relicPickerEditThisTitle')}">${t('relicPickerEditThis')}</button>` : ''}
+          ${currentRelic.equip_avatar ? `<button type="button" class="btn btn-sm btn-danger" id="btn-slot-picker-unequip">${t('btnUnequip')}</button>` : ''}
+        </div>`;
 
       document.getElementById('btn-slot-picker-edit-curr')?.addEventListener('click', () => {
         openSlotPicker(aid, slot, currentRelic);
@@ -4764,8 +4659,8 @@ async function openSlotPicker(avatarId, slotNum, targetRelicToEdit = null) {
   showToast(t('toastRelicUnequipped'), 'info');
       });
     } else {
-      currentBox.className = 'slot-picker-current-banner empty';
-      currentBox.innerHTML = `<span>${t('noRelicEquipped')}</span>`;
+      currentBox.className = 'relic-worn is-empty';
+      currentBox.textContent = t('noRelicEquipped');
     }
   }
 
@@ -4782,55 +4677,18 @@ async function openSlotPicker(avatarId, slotNum, targetRelicToEdit = null) {
     slotPickerSelectedSetId = Math.floor((slotPickerTargetRelic.relic_id % 10000) / 10);
     slotPickerSelectedMainAffix = slotPickerTargetRelic.main_affix_id;
     if (slotPickerTargetRelic.sub_affixes && slotPickerTargetRelic.sub_affixes.length > 0) {
-      slotPickerSubstats = slotPickerTargetRelic.sub_affixes.map(s => ({
-        sub_affix_id: s.sub_affix_id,
-        count: s.count || s.cnt || 1,
-        step: s.step ?? 2
-      }));
+      slotPickerSubstats = savedSubstats(slotPickerTargetRelic.sub_affixes);
     } else {
-      applySubstatPreset('god', slot, slotPickerSelectedMainAffix, aid);
+      applySubstatPreset('real', slot, slotPickerSelectedMainAffix, aid);
     }
   } else {
     slotPickerSelectedSetId = recSetId;
     slotPickerSelectedMainAffix = recMainStat;
-    applySubstatPreset('god', slot, slotPickerSelectedMainAffix, aid);
+    applySubstatPreset('real', slot, slotPickerSelectedMainAffix, aid);
   }
 
   // Clone initial substats for reset button
   slotPickerInitialSubstats = JSON.parse(JSON.stringify(slotPickerSubstats));
-
-  // Render Recommended Highlight Banner
-  const recHighlight = document.getElementById('slot-picker-rec-highlight');
-  if (recHighlight) {
-    const recSetInfo = getRelicSetInfo(recSetId);
-    const recMainName = getRelicMainAffixName(slot, recMainStat);
-
-    recHighlight.innerHTML = `
-      <div style="display: flex; gap: 0.85rem; align-items: center;">
-        <img src="${getRelicImage(recSetId, slot)}"
-             onerror="this.src='./assets/logo.png'" alt="Relic"
-             style="width: 52px; height: 52px; object-fit: contain;">
-        <div>
-          <div style="font-size: 0.75rem; color: var(--accent-cyan); font-weight: 800; text-transform: uppercase;">
-            ${t('recommendedBadge')}: ${recSetInfo.name} (+15 5★)
-          </div>
-          <div style="font-size: 0.95rem; font-weight: 800; color: #fff; margin-top: 2px;">
-            ✦ ${recMainName}
-          </div>
-          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
-            ${t('relicPickerRecommended')}
-          </div>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary" id="btn-slot-picker-quick-rec" style="font-weight: 800; padding: 0.55rem 1.15rem; font-size: 0.875rem;">
-        ${t('btnEquipInstant')}
-      </button>
-    `;
-
-    document.getElementById('btn-slot-picker-quick-rec')?.addEventListener('click', async () => {
-      await equipCustomSlotRelic(aid, slot, recSetId, recMainStat, slotPickerSubstats);
-    });
-  }
 
   // Populate Set Grid
   renderSlotPickerSetGrid(slot, recSetId);
@@ -4870,21 +4728,21 @@ async function openSlotPicker(avatarId, slotNum, targetRelicToEdit = null) {
   if (tabQuickBtn && tabInvBtn && paneQuick && paneInv) {
     tabQuickBtn.classList.add('active');
     tabInvBtn.classList.remove('active');
-    paneQuick.style.display = 'flex';
-    paneInv.style.display = 'none';
+    paneQuick.hidden = false;
+    paneInv.hidden = true;
 
     tabQuickBtn.onclick = () => {
       tabQuickBtn.classList.add('active');
       tabInvBtn.classList.remove('active');
-      paneQuick.style.display = 'flex';
-      paneInv.style.display = 'none';
+      paneQuick.hidden = false;
+      paneInv.hidden = true;
     };
 
     tabInvBtn.onclick = () => {
       tabInvBtn.classList.add('active');
       tabQuickBtn.classList.remove('active');
-      paneQuick.style.display = 'none';
-      paneInv.style.display = 'flex';
+      paneQuick.hidden = true;
+      paneInv.hidden = false;
     };
   }
 
@@ -4901,7 +4759,7 @@ async function openSlotPicker(avatarId, slotNum, targetRelicToEdit = null) {
   if (btnConfirmCustom) {
     btnConfirmCustom.onclick = async () => {
       if (!canCreateRelicSet(slotPickerSelectedSetId) || !isCapturedMainAffixValid(slotPickerSelectedSetId, slot, slotPickerSelectedMainAffix) || !areCapturedSubAffixesValid(slotPickerSelectedSetId, slot, slotPickerSelectedMainAffix, slotPickerSubstats)) {
-        showToast('Requires matching server relic and main affix data.', 'warning');
+        showToast(t('relicNeedsServerData'), 'warning');
         return;
       }
       if (slotPickerTargetRelic) {
@@ -4935,34 +4793,27 @@ function renderSlotPickerSubstats(slot, mainAffixId) {
 
   slotPickerSubstats.forEach((sub, idx) => {
     const card = document.createElement('div');
-    card.className = 'substat-row-card';
+    card.className = 'substat-row';
 
-    const sVal = formatRelicSubstatValue(sub.sub_affix_id, sub.count);
-
-    const selectedStat = RELIC_SUBSTATS_CONFIG.find(stat => stat.id === sub.sub_affix_id);
+    const selectedStat = relicSubstat(sub.sub_affix_id);
     const options = RELIC_SUBSTATS_CONFIG.map(stat => {
       const conflict = stat.id === conflictSub;
       const used = slotPickerSubstats.some((other, i) => i !== idx && other.sub_affix_id === stat.id);
       const reason = conflict ? t('substatMainConflict') : (used ? t('substatAlreadyChosen') : '');
       return `<button type="button" class="substat-option" data-stat-id="${stat.id}" ${conflict || used ? 'disabled' : ''}>
-        ${getStatIconHtml(stat.icon, 18, '')}<span>${stat.name}${reason}</span></button>`;
+        ${getStatIconHtml(stat.icon, 18, '')}<span>${relicSubstat(stat.id).label}${reason}</span></button>`;
     }).join('');
     card.innerHTML = `
-      <div class="substat-row-header">
-        <span class="substat-slot-label">${t('substatSlotLabel', { n: idx + 1 })}</span>
-        <span class="substat-preview-badge" id="substat-preview-${idx}">${t('substatRolls', { value: sVal, count: sub.count })}</span>
+      <details class="substat-menu">
+        <summary class="substat-choice" aria-label="${t('substatSlotLabel', { n: idx + 1 })}">${getStatIconHtml(selectedStat.icon, 18, '')}<span>${selectedStat.label}</span></summary>
+        <div class="substat-options">${options}</div>
+      </details>
+      <div class="substat-stepper">
+        <button type="button" class="btn-substat-step minus" title="${t('substatDecreaseRoll')}">−</button>
+        <input type="number" class="substat-count-input" data-idx="${idx}" min="1" max="25" value="${sub.count}" aria-label="${t('substatRollCountLabel')}">
+        <button type="button" class="btn-substat-step plus" title="${t('substatIncreaseRoll')}">+</button>
       </div>
-      <div class="substat-row-controls">
-        <details class="substat-menu">
-          <summary class="substat-choice">${getStatIconHtml(selectedStat?.icon, 18, '')}<span>${selectedStat?.name || ''}</span></summary>
-          <div class="substat-options">${options}</div>
-        </details>
-        <div class="substat-stepper">
-          <button type="button" class="btn-substat-step minus" data-idx="${idx}" title="${t('substatDecreaseRoll')}">−</button>
-          <input type="number" class="substat-count-input" data-idx="${idx}" min="1" max="25" value="${sub.count}">
-          <button type="button" class="btn-substat-step plus" data-idx="${idx}" title="${t('substatIncreaseRoll')}">+</button>
-        </div>
-      </div>`;
+      <strong class="substat-value" id="substat-preview-${idx}">${formatRelicSubstatValue(sub.sub_affix_id, sub.count, sub.step)}</strong>`;
     card.querySelectorAll('.substat-option').forEach(button => button.addEventListener('click', () => {
       slotPickerSubstats[idx].sub_affix_id = Number(button.dataset.statId);
       renderSlotPickerSubstats(slot, slotPickerSelectedMainAffix);
@@ -4971,7 +4822,7 @@ function renderSlotPickerSubstats(slot, mainAffixId) {
     // Stepper buttons
     card.querySelector('.btn-substat-step.minus')?.addEventListener('click', () => {
       if (slotPickerSubstats[idx].count > 1) {
-        slotPickerSubstats[idx].count--;
+        setSubstatRolls(slotPickerSubstats[idx], slotPickerSubstats[idx].count - 1);
         updateSubstatCardPreview(idx);
         updateTotalRollsCount();
       }
@@ -4979,7 +4830,7 @@ function renderSlotPickerSubstats(slot, mainAffixId) {
 
     card.querySelector('.btn-substat-step.plus')?.addEventListener('click', () => {
       if (slotPickerSubstats[idx].count < 25) {
-        slotPickerSubstats[idx].count++;
+        setSubstatRolls(slotPickerSubstats[idx], slotPickerSubstats[idx].count + 1);
         updateSubstatCardPreview(idx);
         updateTotalRollsCount();
       }
@@ -4989,7 +4840,7 @@ function renderSlotPickerSubstats(slot, mainAffixId) {
       let val = parseInt(e.target.value, 10);
       if (isNaN(val) || val < 1) val = 1;
       if (val > 30) val = 30;
-      slotPickerSubstats[idx].count = val;
+      setSubstatRolls(slotPickerSubstats[idx], val);
       updateSubstatCardPreview(idx);
       updateTotalRollsCount();
     });
@@ -5006,8 +4857,7 @@ function updateSubstatCardPreview(idx) {
   const badge = document.getElementById(`substat-preview-${idx}`);
   const input = document.querySelector(`.substat-count-input[data-idx="${idx}"]`);
   if (badge) {
-    const sVal = formatRelicSubstatValue(sub.sub_affix_id, sub.count);
-    badge.textContent = t('substatRolls', { value: sVal, count: sub.count });
+    badge.textContent = formatRelicSubstatValue(sub.sub_affix_id, sub.count, sub.step);
   }
   if (input) {
     input.value = sub.count;
@@ -5019,13 +4869,7 @@ function updateTotalRollsCount() {
   if (!lbl) return;
   const total = slotPickerSubstats.reduce((sum, s) => sum + (parseInt(s.count, 10) || 1), 0);
   lbl.textContent = total;
-  if (total === 9) {
-    lbl.style.color = '#fbbf24';
-  } else if (total > 9) {
-    lbl.style.color = 'var(--accent-cyan)';
-  } else {
-    lbl.style.color = 'var(--text-muted)';
-  }
+  lbl.classList.toggle('is-over', total > 9);
 }
 
 function applySubstatPreset(presetKey, slot, mainAffixId, avatarId) {
@@ -5033,6 +4877,13 @@ function applySubstatPreset(presetKey, slot, mainAffixId, avatarId) {
   const aid = parseInt(avatarId, 10);
   const rec = getOptimalBuildForAvatar(aid);
 
+  if (presetKey === 'real') {
+    slotPickerSubstats = farmSubstats(rec.substats, conflict);
+    renderSlotPickerSubstats(slot, mainAffixId);
+    return;
+  }
+
+  // The other presets are perfect pieces: nine rolls, all of them top rolls.
   let targetIds = [];
   let rolls = [4, 3, 1, 1];
 
@@ -5083,7 +4934,7 @@ function applySubstatPreset(presetKey, slot, mainAffixId, avatarId) {
   slotPickerSubstats = targetIds.slice(0, 4).map((sid, i) => ({
     sub_affix_id: sid,
     count: rolls[i] || 1,
-    step: 2
+    step: (rolls[i] || 1) * 2
   }));
 
   renderSlotPickerSubstats(slot, mainAffixId);
@@ -5110,99 +4961,50 @@ function renderSlotPickerSetGrid(slot, recSetId) {
 
   eligibleSetIds.forEach(sId => {
     const sInfo = getRelicSetInfo(sId);
-    const card = document.createElement('div');
-    const isSelected = sId === slotPickerSelectedSetId;
-    card.className = `slot-picker-set-card ${isSelected ? 'selected' : ''}`;
-    card.innerHTML = `
-      <img src="${getRelicImage(sId, slot)}"
-           onerror="this.src='./assets/logo.png'" alt="${sInfo.name}">
-      <span title="${sInfo.name}">${sInfo.name}</span>
-      ${sId === recSetId ? `<span style="font-size: 0.65rem; color: var(--accent-gold); font-weight: 800;">${t('recommendedBadge')}</span>` : ''}
-    `;
-
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'guide-pick';
+    card.setAttribute('aria-pressed', String(sId === slotPickerSelectedSetId));
+    card.innerHTML = `<span class="guide-mark" aria-hidden="true"></span>
+      <img src="${getRelicImage(sId, slot)}" onerror="this.src='./assets/logo.png'" alt="" loading="lazy">
+      <span class="guide-name">${escapeHtml(sInfo.name)}${sId === recSetId ? `<small>${t('recommendedBadge')}</small>` : ''}</span>`;
     if (!canCreateRelicSet(sId)) {
-      card.style.opacity = '0.5';
-      card.title = 'Requires matching server relic and main affix data';
-      card.setAttribute('aria-disabled', 'true');
-      grid.appendChild(card);
-      return;
+      card.disabled = true;
+      card.title = t('relicNeedsServerData');
     }
     card.addEventListener('click', () => {
       slotPickerSelectedSetId = sId;
-      grid.querySelectorAll('.slot-picker-set-card').forEach(c => c.classList.remove('selected'));
-      card.classList.add('selected');
+      grid.querySelectorAll('.guide-pick').forEach(other => other.setAttribute('aria-pressed', String(other === card)));
     });
 
     grid.appendChild(card);
   });
 }
 
-// Render Main Stat Pills for Slot
+// Main stat IDs of each slot, most used first.
+const MAIN_AFFIX_ORDER = {
+  1: [1], 2: [1], 3: [4, 5, 2, 1, 3, 6, 7], 4: [4, 2, 1, 3], 5: [4, 5, 6, 7, 8, 9, 10, 2, 1, 3], 6: [2, 1, 4, 3, 5]
+};
+
 function renderSlotPickerMainStatPills(slot, recMainStat) {
   const container = document.getElementById('slot-picker-mainstat-pills');
   if (!container) return;
   container.innerHTML = '';
 
-  const affixesBySlot = {
-    1: [{ id: 1, name: "HP (Flat)" }],
-    2: [{ id: 1, name: "ATK (Flat)" }],
-    3: [
-      { id: 4, name: "CRIT Rate%" },
-      { id: 5, name: "CRIT DMG%" },
-      { id: 2, name: "ATK%" },
-      { id: 1, name: "HP%" },
-      { id: 3, name: "DEF%" },
-      { id: 6, name: "Healing Boost%" },
-      { id: 7, name: "Effect Hit Rate%" }
-    ],
-    4: [
-      { id: 4, name: "SPD" },
-      { id: 2, name: "ATK%" },
-      { id: 1, name: "HP%" },
-      { id: 3, name: "DEF%" }
-    ],
-    5: [
-      { id: 4, name: "Physical DMG%" },
-      { id: 5, name: "Fire DMG%" },
-      { id: 6, name: "Ice DMG%" },
-      { id: 7, name: "Lightning DMG%" },
-      { id: 8, name: "Wind DMG%" },
-      { id: 9, name: "Quantum DMG%" },
-      { id: 10, name: "Imaginary DMG%" },
-      { id: 2, name: "ATK%" },
-      { id: 1, name: "HP%" },
-      { id: 3, name: "DEF%" }
-    ],
-    6: [
-      { id: 2, name: "Energy Regen Rate%" },
-      { id: 1, name: "Break Effect%" },
-      { id: 4, name: "ATK%" },
-      { id: 3, name: "HP%" },
-      { id: 5, name: "DEF%" }
-    ]
-  };
-
-  const list = affixesBySlot[slot] || [{ id: 1, name: "HP (Flat)" }];
-
-  list.forEach(item => {
-    const isSelected = item.id === slotPickerSelectedMainAffix;
-    const isRec = item.id === recMainStat;
-
-    const pill = document.createElement('button');
-    pill.type = 'button';
-    pill.className = `slot-picker-pill ${isSelected ? 'selected' : ''} ${isRec ? 'recommended' : ''}`;
-    pill.innerHTML = `
-      ${isRec ? '' : ''}<span>${item.name}</span>
-    `;
-
-    pill.addEventListener('click', () => {
-      slotPickerSelectedMainAffix = item.id;
-      container.querySelectorAll('.slot-picker-pill').forEach(p => p.classList.remove('selected'));
-      pill.classList.add('selected');
+  MAIN_AFFIX_ORDER[slot].forEach(id => {
+    const main = relicMainStat(slot, id, 15);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'guide-pick';
+    button.setAttribute('aria-pressed', String(id === slotPickerSelectedMainAffix));
+    button.innerHTML = `<span class="guide-mark" aria-hidden="true"></span>${getStatIconHtml(main.icon, 18, '')}
+      <span class="guide-name">${main.label}${id === recMainStat && slot > 2 ? `<small>${t('recommendedBadge')}</small>` : ''}</span><strong>${main.value}</strong>`;
+    button.addEventListener('click', () => {
+      slotPickerSelectedMainAffix = id;
+      container.querySelectorAll('.guide-pick').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
       renderSlotPickerSubstats(slot, slotPickerSelectedMainAffix);
     });
-
-    container.appendChild(pill);
+    container.appendChild(button);
   });
 }
 
@@ -5218,67 +5020,22 @@ function renderSlotPickerInventoryGrid(aid, slot) {
   if (countBadge) countBadge.textContent = matchingRelics.length;
 
   if (matchingRelics.length === 0) {
-    container.innerHTML = `
-      <div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 2.5rem 1rem;">
-        <div style="font-size: 2rem; margin-bottom: 0.5rem;"></div>
-        <div style="font-size: 1rem; font-weight: 700; color: #fff;">${t('relicEmptyInventoryTitle')}</div>
-        <div style="font-size: 0.8rem; margin-top: 0.25rem;">
-          ${t('relicEmptyInventoryHint')}
-        </div>
-      </div>
-    `;
+    container.innerHTML = `<p class="gear-none">${t('relicEmptyInventoryTitle')} ${t('relicEmptyInventoryHint')}</p>`;
     return;
   }
 
   matchingRelics.forEach(r => {
     const setId = Math.floor((r.relic_id % 10000) / 10);
     const rInfo = getRelicSetInfo(setId);
-    const mainAffixName = getRelicMainAffixName(slot, r.main_affix_id);
     const isCurrent = r.equip_avatar === aid;
     const wearerMeta = r.equip_avatar && r.equip_avatar !== aid ? getAvatarInfo(r.equip_avatar) : null;
 
-    const card = document.createElement('div');
-    card.className = `slot-picker-inv-card ${isCurrent ? 'active-wearer' : ''}`;
-    card.innerHTML = `
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-        <div style="display: flex; gap: 0.65rem; align-items: center; min-width: 0;">
-          <img src="${getRelicImage(setId, slot)}"
-               onerror="this.src='./assets/logo.png'" alt="${rInfo.name}"
-               style="width: 40px; height: 40px; object-fit: contain;">
-          <div style="min-width: 0;">
-            <div style="font-weight: 800; font-size: 0.85rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-              ${rInfo.name}
-            </div>
-            <div style="font-size: 0.725rem; color: var(--accent-gold); font-weight: 700;">
-              5★ • Lv.${r.level}
-            </div>
-          </div>
-        </div>
-        <span class="badge-super-tag" style="background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); border-color: rgba(56, 189, 248, 0.4);">
-          ✦ ${mainAffixName}
-        </span>
-      </div>
-
-      <div style="font-size: 0.75rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.2rem; padding: 0.35rem 0.5rem; background: rgba(0,0,0,0.25); border-radius: 4px;">
-        ${(r.sub_affixes || []).map(s => {
-          const sName = getRelicSubAffixName(s.sub_affix_id);
-          const rolls = s.count || s.cnt || 1;
-          const val = formatRelicSubstatValue(s.sub_affix_id, rolls);
-          return `<div>• ${sName} +${val} (+${rolls})</div>`;
-        }).join('')}
-      </div>
-
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.25rem;">
-        <div style="font-size: 0.75rem;">
-          ${isCurrent ? `<span style="color: var(--accent-gold); font-weight: 800;">(${t('relicEquippedNow')})</span>` :
-            wearerMeta ? `<span style="color: var(--accent-cyan); font-weight: 700;">(${t('relicWornBy', { name: wearerMeta.name })})</span>` :
-            `<span style="color: #4ade80; font-weight: 700;">(${t('relicFreeInInventory')})</span>`}
-        </div>
-        <button type="button" class="btn btn-sm ${isCurrent ? 'btn-gold' : 'btn-primary'}" style="font-size: 0.75rem; padding: 0.35rem 0.85rem;">
-          ${isCurrent ? t('relicInUse') : t('relicSelectThis')}
-        </button>
-      </div>
-    `;
+    const where = isCurrent ? t('relicEquippedNow') : wearerMeta ? t('relicWornBy', { name: wearerMeta.name }) : t('relicFreeInInventory');
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'gear-slot-main';
+    card.disabled = isCurrent;
+    card.innerHTML = relicPieceHtml(r, escapeHtml(where));
 
     card.addEventListener('click', async () => {
       if (!isCurrent) {
@@ -5317,32 +5074,9 @@ async function equipCustomSlotRelic(avatarId, slotNum, setId, mainAffixId, custo
     }
   });
 
-  let subAffixes = [];
-  if (customSubAffixes && customSubAffixes.length > 0) {
-    subAffixes = customSubAffixes.map(s => ({
-      sub_affix_id: parseInt(s.sub_affix_id, 10),
-      cnt: parseInt(s.count || s.cnt || 1, 10),
-      count: parseInt(s.count || s.cnt || 1, 10),
-      step: 2
-    }));
-  } else {
-    const conflictingSub = getConflictingSubstat(slotNum, mainAffixId);
-    const pool = [...rec.substats, 7, 8, 9, 5, 12, 11, 4, 6];
-    const chosenSubs = [];
-    for (const sId of pool) {
-      if (chosenSubs.length >= 4) break;
-      if (sId !== conflictingSub && !chosenSubs.includes(sId)) {
-        chosenSubs.push(sId);
-      }
-    }
-    const rolls = [4, 3, 1, 1];
-    subAffixes = chosenSubs.map((sid, idx) => ({
-      sub_affix_id: sid,
-      cnt: rolls[idx] || 1,
-      count: rolls[idx] || 1,
-      step: 2
-    }));
-  }
+  const subAffixes = customSubAffixes?.length
+    ? savedSubstats(customSubAffixes)
+    : farmSubstats(rec.substats, getConflictingSubstat(slotNum, mainAffixId));
 
   const nextUid = (state.fullFreesrData.relics.reduce((m, r) => Math.max(m, r.internal_uid || 0), 0)) + 1;
   const newRelic = {
@@ -5362,7 +5096,7 @@ async function equipCustomSlotRelic(avatarId, slotNum, setId, mainAffixId, custo
   loadEquipment();
   document.getElementById('modal-select-relic-slot')?.classList.remove('active');
   const setInfo = getRelicSetInfo(setId);
-  showToast(t('toastRelicsEquipped', { name: getAvatarInfo(aid).name }), 'success');
+  showToast(t('toastRelicEquipped', { name: setInfo.name }), 'success');
 }
 
 // Save edits to existing relic (main stat & substats)
@@ -5373,12 +5107,7 @@ async function saveEditedRelicSubstats(relic, newSetId, newMainAffixId, newSubAf
     relic.relic_id = 60000 + (newSetId * 10) + slotNum;
   }
   relic.main_affix_id = newMainAffixId;
-  relic.sub_affixes = newSubAffixes.map(s => ({
-    sub_affix_id: parseInt(s.sub_affix_id, 10),
-    cnt: parseInt(s.count || s.cnt || 1, 10),
-    count: parseInt(s.count || s.cnt || 1, 10),
-    step: 2
-  }));
+  relic.sub_affixes = savedSubstats(newSubAffixes);
 
   await pushOrCacheFreesr();
   if (relic.equip_avatar) {
@@ -6298,12 +6027,12 @@ async function applyE0S1Build() {
   showToast(t('toastE0S1Applied'), 'info');
 }
 
-// Relic main stats: value at +15, icon and label, by slot and affix ID.
-const PERCENT_MAIN_STATS = {
-  hp: [43.2, 'IconMaxHP', 'statMaxHp'], atk: [43.2, 'IconAttack', 'statAtk'], def: [54, 'IconDefence', 'statDef'],
-  critRate: [32.4, 'IconCriticalChance', 'statCritRate'], critDmg: [64.8, 'IconCriticalDamage', 'statCritDmg'],
-  heal: [34.5, 'IconHealRatio', 'statHealBoost'], ehr: [43.2, 'IconStatusProbability', 'statEhr'],
-  breakEffect: [64.8, 'IconBreakUp', 'statBreakEffect'], energy: [19.4, 'IconEnergyRecovery', 'statEnergyRegen']
+// Icon and label of the percent stats a relic can have as its main stat.
+const PERCENT_STAT_LABELS = {
+  hp: ['IconMaxHP', 'statMaxHp'], atk: ['IconAttack', 'statAtk'], def: ['IconDefence', 'statDef'],
+  critRate: ['IconCriticalChance', 'statCritRate'], critDmg: ['IconCriticalDamage', 'statCritDmg'],
+  heal: ['IconHealRatio', 'statHealBoost'], ehr: ['IconStatusProbability', 'statEhr'],
+  breakEffect: ['IconBreakUp', 'statBreakEffect'], energy: ['IconEnergyRecovery', 'statEnergyRegen']
 };
 const MAIN_STAT_BY_SLOT = {
   3: ['hp', 'atk', 'def', 'critRate', 'critDmg', 'heal', 'ehr'],
@@ -6316,19 +6045,16 @@ const elementStatIcon = (element) =>
   `Icon${element === 'Lightning' ? 'Thunder' : (SPHERE_ELEMENTS.includes(element) ? element : 'Physical')}AddedRatio`;
 
 function relicMainStat(slot, affixId, level) {
-  const ratio = level / 15;
-  if (slot === 1) return { icon: 'IconMaxHP', label: t('statMaxHp'), value: `${Math.round(705.6 * ratio)}` };
-  if (slot === 2) return { icon: 'IconAttack', label: t('statAtk'), value: `${Math.round(352.8 * ratio)}` };
-  if (slot === 4 && affixId === 4) return { icon: 'IconSpeed', label: t('statSpd'), value: (25 * ratio).toFixed(1) };
-  const element = slot === 5 ? SPHERE_ELEMENTS[affixId - 4] : null;
-  if (element) {
-    return {
-      icon: elementStatIcon(element), value: `${(38.8 * ratio).toFixed(1)}%`,
-      label: t('statDmgBoost', { element: translateElement(element) })
-    };
-  }
-  const stat = PERCENT_MAIN_STATS[MAIN_STAT_BY_SLOT[slot]?.[affixId - 1]];
-  return stat ? { icon: stat[1], label: t(stat[2]), value: `${(stat[0] * ratio).toFixed(1)}%` } : null;
+  const [stat, value] = mainStat(slot, affixId, level) || [];
+  if (!stat) return null;
+  if (stat === 'hpFlat') return { icon: 'IconMaxHP', label: t('statMaxHp'), value: `${cut(value)}` };
+  if (stat === 'atkFlat') return { icon: 'IconAttack', label: t('statAtk'), value: `${cut(value)}` };
+  if (stat === 'spdFlat') return { icon: 'IconSpeed', label: t('statSpd'), value: cut(value, 1).toFixed(1) };
+  const [icon, label] = PERCENT_STAT_LABELS[stat] || [];
+  return {
+    icon: icon || elementStatIcon(stat), value: `${cut(value, 1).toFixed(1)}%`,
+    label: icon ? t(label) : t('statDmgBoost', { element: translateElement(stat) })
+  };
 }
 
 const SUBSTAT_LABEL_KEYS = {
@@ -6382,7 +6108,7 @@ function renderShowcaseCard(avatarId) {
   const showRolls = localStorage.getItem('gac_srtool_showcase_rolls') !== 'false';
   const showElementColor = localStorage.getItem('gac_srtool_showcase_aura') !== 'false';
 
-  const s = computeCombatStats(meta, lcInfo, relics);
+  const s = computeCombatStats(aid, { id: lcId, rank: lcRank, level: lcLevel, promotion: equippedLc?.promotion }, relics, level);
   const stats = [
     ['IconMaxHP', t('statMaxHp'), s.totalHp.toLocaleString(), true],
     ['IconAttack', t('statAtk'), s.totalAtk.toLocaleString(), true],
@@ -6411,7 +6137,7 @@ function renderShowcaseCard(avatarId) {
     const subs = (relic.sub_affixes || []).map(sub => {
       const rolls = sub.count || sub.cnt || 1;
       const config = RELIC_SUBSTATS_CONFIG.find(item => item.id === sub.sub_affix_id);
-      return `<span class="showcase-sub">${icon(config?.icon, getRelicSubAffixName(sub.sub_affix_id))}${formatRelicSubstatValue(sub.sub_affix_id, rolls)}${showRolls ? `<small>×${rolls}</small>` : ''}</span>`;
+      return `<span class="showcase-sub">${icon(config?.icon, getRelicSubAffixName(sub.sub_affix_id))}${formatRelicSubstatValue(sub.sub_affix_id, rolls, sub.step)}${showRolls ? `<small>×${rolls}</small>` : ''}</span>`;
     }).join('');
     return `<li class="showcase-relic">
       <span class="showcase-relic-art"><img src="${RELIC_SET_METADATA[setId]?.images?.[slot] || getRelicImage(setId, slot)}" onerror="this.src='./assets/logo.png'" alt="${slotName}"></span>
@@ -6484,7 +6210,8 @@ function setRecommendedRelicsLocal(avatarId) {
 }
 
 // Makes the relics of `build` for the given slots; the other pieces stay.
-// build.cavern is one set ID, or one per slot for a 2+2 build.
+// build.cavern is one set ID, or one per slot for a 2+2 build. Sets and main
+// stats are as asked; substats are rolled like the game's, so luck varies.
 function setBuildRelicsLocal(avatarId, build, slots = [1, 2, 3, 4, 5, 6]) {
   if (!state.fullFreesrData) {
     state.fullFreesrData = { avatars: {}, lightcones: [], relics: [] };
@@ -6497,13 +6224,6 @@ function setBuildRelicsLocal(avatarId, build, slots = [1, 2, 3, 4, 5, 6]) {
     .filter(r => r.equip_avatar !== aid || !slots.includes(r.relic_id % 10));
 
   let nextUid = (state.fullFreesrData.relics.reduce((m, r) => Math.max(m, r.internal_uid || 0), 0)) + 1;
-
-  const mainToSubConflict = {
-    3: { 1: 4, 2: 5, 3: 6, 4: 8, 5: 9, 7: 10 },
-    4: { 1: 4, 2: 5, 3: 6, 4: 7 },
-    5: { 1: 4, 2: 5, 3: 6 },
-    6: { 1: 12, 3: 4, 4: 5, 5: 6 }
-  };
 
   for (const slot of slots) {
     const setId = slot <= 4 ? [rec.cavern].flat()[slot - 1] ?? [rec.cavern].flat()[0] : rec.planar;
@@ -6522,25 +6242,6 @@ function setBuildRelicsLocal(avatarId, build, slots = [1, 2, 3, 4, 5, 6]) {
       mainAffixId = rec.rope;
     }
 
-    // Select 4 non-conflicting god-tier substats
-    const conflictingSub = mainToSubConflict[slot]?.[mainAffixId];
-    const pool = [...rec.substats, 7, 8, 9, 5, 12, 11, 4, 6];
-    const chosenSubs = [];
-    for (const sId of pool) {
-      if (chosenSubs.length >= 4) break;
-      if (sId !== conflictingSub && !chosenSubs.includes(sId)) {
-        chosenSubs.push(sId);
-      }
-    }
-
-    const rolls = [4, 3, 1, 1];
-    const subAffixes = chosenSubs.map((sid, idx) => ({
-      sub_affix_id: sid,
-      cnt: rolls[idx] || 1,
-      count: rolls[idx] || 1,
-      step: 2
-    }));
-
     state.fullFreesrData.relics.push({
       internal_uid: nextUid++,
       relic_id: relicId,
@@ -6548,7 +6249,7 @@ function setBuildRelicsLocal(avatarId, build, slots = [1, 2, 3, 4, 5, 6]) {
       level: 15,
       equip_avatar: aid,
       main_affix_id: mainAffixId,
-      sub_affixes: subAffixes
+      sub_affixes: farmSubstats(rec.substats, getConflictingSubstat(slot, mainAffixId))
     });
   }
 }
@@ -7081,42 +6782,62 @@ async function quickClearLineup({ englishOnly = false } = {}) {
   }
 }
 
-// Max all avatars
+// Every character to Lv.80, E6, S5 and max traces
 async function maxAllAvatars({ englishOnly = false } = {}) {
-  if (!confirm(englishOnly ? 'Set all characters to Level 80, E6, and max Traces?' : t('confirmMaxAll'))) return;
+  if (!confirm(englishOnly ? 'Set all characters to Level 80, E6, S5, and max Traces?' : t('confirmMaxAll'))) return;
+  if (!state.fullFreesrData) state.fullFreesrData = { avatars: {}, lightcones: [], relics: [] };
+  const data = state.fullFreesrData;
+  data.avatars = data.avatars || {};
+  data.lightcones = data.lightcones || [];
+  data.relics = data.relics || [];
+  const geared = new Set(data.relics.map(r => r.equip_avatar));
+  let nextUid = data.lightcones.reduce((max, lc) => Math.max(max, lc.internal_uid ?? 0, lc.unique_id ?? 0), 999) + 1;
+
+  for (const aid of Object.keys(AVATAR_METADATA).map(Number)) {
+    const av = data.avatars[aid] = data.avatars[aid]
+      || { owner_uid: 0, avatar_id: aid, techniques: [], sp_max: 140, sp_value: 70 };
+    av.level = 80;
+    av.promotion = 6;
+    av.data = av.data || { skills: {}, skills_by_anchor_type: {} };
+    av.data.rank = 6;
+    maxAvatarSkills(av.data, aid, avatarPath(aid));
+
+    // Chosen gear stays: a worn Light Cone only goes up to S5, and only empty
+    // hands get the signature cone and the recommended relics.
+    let lc = data.lightcones.find(l => l.equip_avatar === aid);
+    if (!lc) {
+      lc = { unique_id: nextUid, internal_uid: nextUid, item_id: SIGNATURE_LIGHTCONES[aid] || 21001, equip_avatar: aid };
+      nextUid += 1;
+      data.lightcones.push(lc);
+    }
+    Object.assign(lc, { level: 80, promotion: 6, rank: 5 });
+    if (!geared.has(aid)) setRecommendedRelicsLocal(aid);
+  }
+
+  initAvatarsList();
   state.avatarsList.forEach(a => {
     a.level = 80;
     a.promotion = 6;
     a.rank = 6;
   });
-
-  if (state.fullFreesrData?.avatars) {
-    for (const aid in state.fullFreesrData.avatars) {
-      const av = state.fullFreesrData.avatars[aid];
-      av.level = 80;
-      av.promotion = 6;
-      av.data.rank = 6;
-      maxAvatarSkills(av.data, Number(aid), avatarPath(aid));
-    }
-  }
-
+  loadEquipment();
   renderAvatarsGrid();
 
   if (canPushFreesr()) {
     try {
       if (state.serverMode === 'gac') {
-        await apiCall('/api/avatar/max_all', 'POST', {});
-      } else {
-        await saveFreesrChangesToServer();
+        // Unlocks what the server lacks; it does not touch Light Cones or relics.
+        await apiCall('/api/avatar/max_all', 'POST', {}).catch(() => {});
       }
+      await saveFreesrChangesToServer();
       showToast(englishOnly ? 'All characters updated.' : t('maxAllSuccess'), 'success');
       refreshStatus();
     } catch (err) {
-      showToast(englishOnly ? `Updated locally, but could not reach the server: ${err.message}` : `ปรับในเครื่องสำเร็จ แต่ส่งเซิร์ฟเวอร์ไม่ได้: ${err.message}`, 'warning');
+      showToast(englishOnly ? `Updated locally, but could not reach the server: ${err.message}` : t('maxAllLocalOnly', { message: err.message }), 'warning');
     }
   } else {
     await saveFreesrCache(state.fullFreesrData);
-    showToast(englishOnly ? 'All characters set to Level 80, Promotion 6, and E6 (offline mode).' : 'ปรับ Max Lv.80, เลื่อนขั้น 6, E6 ตัวละครทั้งหมดเรียบร้อย (โหมดออฟไลน์)', 'success');
+    showToast(englishOnly ? 'All characters set to Level 80, E6 and S5 (offline mode).' : t('maxAllSuccess'), 'success');
   }
 }
 
@@ -7693,7 +7414,7 @@ function showRelicInspector(relic) {
       ${(relic.sub_affixes && relic.sub_affixes.length > 0) ? relic.sub_affixes.map(s => {
         const sName = getRelicSubAffixName(s.sub_affix_id);
         const rolls = s.count || s.cnt || 1;
-        const val = formatRelicSubstatValue(s.sub_affix_id, rolls);
+        const val = formatRelicSubstatValue(s.sub_affix_id, rolls, s.step);
         return `
           <div class="eq-inspector-stat-row">
             <span>• ${sName}</span>
