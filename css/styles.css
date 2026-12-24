@@ -6363,7 +6363,9 @@ input:checked + .slider:before { background-color: var(--paper); }
   letter-spacing: 0.04em;
 }
 
-#card-enka-import .card-subtitle { max-width: 80ch; margin-bottom: 1rem; }
+#card-fribbels-import { margin-top: 1.25rem; }
+#card-enka-import .card-subtitle,
+#card-fribbels-import .card-subtitle { max-width: 80ch; margin-bottom: 1rem; }
 
 .enka-grid {
   display: grid;
@@ -6381,11 +6383,11 @@ input:checked + .slider:before { background-color: var(--paper); }
 .enka-status,
 #firefly-extra-status { margin-top: 0.6rem; font-size: 0.86rem; line-height: 1.45; color: var(--ink-2); }
 
-[data-tone="success"]#enka-import-status,
+[data-tone="success"].enka-status,
 [data-tone="success"]#firefly-extra-status { color: var(--received); }
-[data-tone="error"]#enka-import-status,
+[data-tone="error"].enka-status,
 [data-tone="error"]#firefly-extra-status { color: var(--danger); }
-[data-tone="warning"]#enka-import-status,
+[data-tone="warning"].enka-status,
 [data-tone="warning"]#firefly-extra-status { color: var(--hl-imaginary); }
 
 @media (max-width: 768px) {

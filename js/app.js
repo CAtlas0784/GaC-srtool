@@ -10,8 +10,9 @@ import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.70';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.71';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
+import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
 import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=11';
@@ -11297,8 +11298,11 @@ function setupFireflyExtrasEvents() {
  * Enka.network import (leftover characters -> freesr-data.json)
  * ------------------------------------------------------------------ */
 
-function setEnkaStatus(messageKey, vars = {}, tone = 'info') {
-  const node = document.getElementById('enka-import-status');
+const setEnkaStatus = (...args) => setImportStatus('enka-import-status', ...args);
+const setFribbelsStatus = (...args) => setImportStatus('fribbels-import-status', ...args);
+
+function setImportStatus(nodeId, messageKey, vars = {}, tone = 'info') {
+  const node = document.getElementById(nodeId);
   if (!node) return;
   if (!messageKey) {
     node.textContent = '';
@@ -11336,6 +11340,15 @@ async function applyEnkaImport(body, { uid = 0 } = {}) {
   }
 
   const mode = document.getElementById('enka-import-mode')?.value === 'replace' ? 'replace' : 'merge';
+  const { counts, error } = await applyImportedBuilds(incoming, mode);
+  if (error) setEnkaStatus('enkaSyncFailed', { message: error.message }, 'warning');
+  else setEnkaStatus('enkaImportDone', counts, 'success');
+  return counts;
+}
+
+// Merge imported characters into the save, redraw, and sync when that is on.
+// `error` is a failed sync; the import itself is kept in the browser.
+async function applyImportedBuilds(incoming, mode) {
   const base = state.fullFreesrData && typeof state.fullFreesrData === 'object' ? state.fullFreesrData : null;
   const merged = mergeFreeSR(base, incoming, mode);
   state.fullFreesrData = merged;
@@ -11356,9 +11369,8 @@ async function applyEnkaImport(body, { uid = 0 } = {}) {
     try {
       await saveFreesrChangesToServer();
       await refreshStatus();
-    } catch (err) {
-      setEnkaStatus('enkaSyncFailed', { message: err.message }, 'warning');
-      return counts;
+    } catch (error) {
+      return { counts, error };
     }
   } else {
     el.statAvatars.textContent = counts.avatars;
@@ -11366,12 +11378,33 @@ async function applyEnkaImport(body, { uid = 0 } = {}) {
     el.statRelics.textContent = counts.relics;
   }
 
-  setEnkaStatus('enkaImportDone', {
-    avatars: counts.avatars,
-    lightcones: counts.lightcones,
-    relics: counts.relics
-  }, 'success');
-  return counts;
+  return { counts };
+}
+
+async function runFribbelsImport(file) {
+  let body;
+  try {
+    body = JSON.parse(await file.text());
+  } catch {
+    setFribbelsStatus('fribbelsInvalid', {}, 'error');
+    return;
+  }
+
+  try {
+    const { freesr, report } = fribbelsToFreeSR(body, {
+      base: state.fullFreesrData, avatars: AVATAR_METADATA, lightcones: LIGHTCONE_METADATA, relicSets: RELIC_SET_METADATA
+    });
+    const mode = document.getElementById('fribbels-import-mode').value === 'replace' ? 'replace' : 'merge';
+    const { error } = await applyImportedBuilds(freesr, mode);
+    const notes = Object.entries(report).filter(([, count]) => count)
+      .map(([key, count]) => t(`fribbelsNote_${key}`, { count }));
+    const result = error ? t('enkaSyncFailed', { message: error.message }) : t('enkaImportDone', countFreeSRContent(freesr));
+    const warn = error || report.unknownAvatars || report.unknownCones || report.badRelics || report.adjusted;
+    setFribbelsStatus('fribbelsResult', { result: [result, ...notes].join(' • ') }, warn ? 'warning' : 'success');
+  } catch (err) {
+    const key = { FRIBBELS_INVALID: 'fribbelsInvalid', FRIBBELS_NO_BUILDS: 'fribbelsNoBuilds' }[err.message];
+    setFribbelsStatus(key || 'enkaFetchFailedDetail', { message: err.message }, 'error');
+  }
 }
 
 async function runEnkaFetch() {
@@ -11419,6 +11452,13 @@ async function runEnkaPaste() {
 }
 
 function setupEnkaImportEvents() {
+  const fribbelsFile = document.getElementById('fribbels-file-input');
+  document.getElementById('btn-fribbels-file')?.addEventListener('click', () => fribbelsFile.click());
+  fribbelsFile?.addEventListener('change', async () => {
+    const [file] = fribbelsFile.files;
+    if (file) await runFribbelsImport(file);
+    fribbelsFile.value = ''; // so the same file can be picked again
+  });
   document.getElementById('btn-enka-fetch')?.addEventListener('click', () => {
     runEnkaFetch();
   });
