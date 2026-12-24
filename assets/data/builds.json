@@ -3401,14 +3401,14 @@
     "source": "manual",
     "ingame": {
       "cavern": [
-        119,
-        111,
-        101
+        136,
+        125,
+        135
       ],
       "planar": [
+        330,
         316,
-        307,
-        302
+        307
       ],
       "body": [
         6
@@ -4823,18 +4823,18 @@
     "source": "manual",
     "ingame": {
       "cavern": [
+        135,
         111,
-        119,
-        102
+        119
       ],
       "planar": [
+        331,
         307,
-        316,
-        301
+        316
       ],
       "body": [
         4,
-        2
+        5
       ],
       "feet": [
         4
@@ -4848,7 +4848,6 @@
       "substats": [
         12,
         7,
-        5,
         8,
         9
       ]
@@ -4909,32 +4908,34 @@
     "source": "manual",
     "ingame": {
       "cavern": [
+        135,
         119,
-        111,
-        118
+        111
       ],
       "planar": [
+        331,
         307,
-        316,
-        301
+        316
       ],
       "body": [
-        2
+        5
       ],
       "feet": [
         4
       ],
       "sphere": [
-        2
+        1,
+        3
       ],
       "rope": [
-        1,
-        2
+        2,
+        1
       ],
       "substats": [
         12,
         7,
-        5
+        8,
+        9
       ]
     },
     "usage": {
@@ -7453,23 +7454,25 @@
     "ingame": {
       "cavern": [
         134,
-        102
+        108,
+        110
       ],
       "planar": [
         317,
-        309,
-        308
+        308,
+        301
       ],
       "body": [
-        5
+        2,
+        4
       ],
       "feet": [
         4,
         2
       ],
       "sphere": [
-        9,
-        2
+        2,
+        9
       ],
       "rope": [
         2,
@@ -7480,6 +7483,118 @@
         9,
         5,
         7
+      ]
+    },
+    "usage": null
+  },
+  "1601": {
+    "signature": 23068,
+    "lightcones": [
+      23068,
+      21067,
+      21063
+    ],
+    "build": {
+      "cavern": 135,
+      "planar": 331,
+      "body": 5,
+      "feet": 4,
+      "sphere": 1,
+      "rope": 1,
+      "substats": [
+        12,
+        7,
+        8,
+        9
+      ]
+    },
+    "source": "ingame",
+    "ingame": {
+      "cavern": [
+        135,
+        119,
+        117
+      ],
+      "planar": [
+        331,
+        316,
+        307
+      ],
+      "body": [
+        5,
+        4
+      ],
+      "feet": [
+        4
+      ],
+      "sphere": [
+        1,
+        3
+      ],
+      "rope": [
+        1
+      ],
+      "substats": [
+        12,
+        7,
+        8,
+        9
+      ]
+    },
+    "usage": null
+  },
+  "1602": {
+    "signature": 23069,
+    "lightcones": [
+      23069,
+      23003,
+      21018
+    ],
+    "build": {
+      "cavern": 121,
+      "planar": 317,
+      "body": 5,
+      "feet": 4,
+      "sphere": 2,
+      "rope": 2,
+      "substats": [
+        8,
+        9,
+        7,
+        5
+      ]
+    },
+    "source": "ingame",
+    "ingame": {
+      "cavern": [
+        121,
+        114,
+        120
+      ],
+      "planar": [
+        317,
+        310,
+        302
+      ],
+      "body": [
+        5
+      ],
+      "feet": [
+        4
+      ],
+      "sphere": [
+        2,
+        4
+      ],
+      "rope": [
+        2,
+        4
+      ],
+      "substats": [
+        8,
+        9,
+        7,
+        5
       ]
     },
     "usage": null
@@ -8255,5 +8370,119 @@
         "usage": 94.1
       }
     }
+  },
+  "8011": {
+    "signature": 23070,
+    "lightcones": [
+      23070,
+      21063,
+      21067
+    ],
+    "build": {
+      "cavern": 136,
+      "planar": 308,
+      "body": 4,
+      "feet": 4,
+      "sphere": 1,
+      "rope": 2,
+      "substats": [
+        8,
+        9,
+        7,
+        12
+      ]
+    },
+    "source": "ingame",
+    "ingame": {
+      "cavern": [
+        136,
+        135,
+        114
+      ],
+      "planar": [
+        308,
+        331,
+        310
+      ],
+      "body": [
+        4,
+        5
+      ],
+      "feet": [
+        4
+      ],
+      "sphere": [
+        1,
+        3
+      ],
+      "rope": [
+        2,
+        1
+      ],
+      "substats": [
+        8,
+        9,
+        7,
+        12
+      ]
+    },
+    "usage": null
+  },
+  "8012": {
+    "signature": 23070,
+    "lightcones": [
+      23070,
+      21063,
+      21067
+    ],
+    "build": {
+      "cavern": 136,
+      "planar": 308,
+      "body": 4,
+      "feet": 4,
+      "sphere": 1,
+      "rope": 2,
+      "substats": [
+        8,
+        9,
+        7,
+        12
+      ]
+    },
+    "source": "ingame",
+    "ingame": {
+      "cavern": [
+        136,
+        135,
+        114
+      ],
+      "planar": [
+        308,
+        331,
+        310
+      ],
+      "body": [
+        4,
+        5
+      ],
+      "feet": [
+        4
+      ],
+      "sphere": [
+        1,
+        3
+      ],
+      "rope": [
+        2,
+        1
+      ],
+      "substats": [
+        8,
+        9,
+        7,
+        12
+      ]
+    },
+    "usage": null
   }
 }

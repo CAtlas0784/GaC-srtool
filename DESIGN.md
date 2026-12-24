@@ -358,6 +358,7 @@ Flat ink and highlighter fills with no glow.
 ### Chips
 - **Style:** Element filter chips are 36px tall pills with a strong rule border and `ink-2` text, holding the game's 22px element icon or the "all elements" label.
 - **State:** Hover moves the border and text to ink. The selected chip (`aria-pressed="true"`) inverts to an ink fill with paper text. On phones the chips scroll in one row.
+- **Favorites filter:** Sits among the roster toolbar's controls, so it takes their shape instead of the pill: 44px tall with 6px corners, like the search field, selects and buttons beside it.
 
 ### Cards / Containers
 - **Corner Style:** 10px.
@@ -396,7 +397,13 @@ Account-wide overwrites sit behind one secondary-button disclosure, so they are 
 
 ### Character Editor
 - **Header:** A secondary "Back to roster" button (a CSS chevron, then the label) and the character name in Chakra Petch 600 `ink-2`.
-- **Strip:** Level, ascension and Eidolon are the edits made most often, so they stay in view above the sub-tabs. They sit in a raised-paper strip (10px radius, 1rem 1.25rem padding) split 2fr / 3fr. Below 900px the strip stacks into one column.
+- **Strip:** Level, ascension, Eidolon and Superimposition are the edits made most often, so they stay in view above the sub-tabs. They sit in a raised-paper strip (10px radius, 1rem 1.25rem padding): level and ascension on top, then Eidolon and Superimposition side by side under a rule. Below 900px everything stacks into one column.
+- **What a step gives:** Under the Eidolon and Superimposition pips, the chosen step shows its icon, name and effect as plain `ink-2` text with its numbers in `ink`. A disclosure lists all six Eidolons; the locked ones are dimmed.
+- **Skill sheet:** Skills and traces are two ruled lists without cards. A level is picked from numbered cells that use the Eidolon pip marks; a hidden range input behind them serves the keyboard and screen readers. Traces use the switch.
+- **Build card:** One sheet, ruled inside, without boxes, glows or gradients. The element shows only in the 7px band. Two layouts share the markup: Poster, the default (the whole splash with the name under it on the left, facts on the right), and Planner (art, facts, relics in three columns). In the Poster the art is never cropped or covered, and sits on the card's own paper. It shows only what is equipped; an empty relic slot is a dashed square. The PNG export always uses the wide layout, so the card avoids CSS that html2canvas cannot paint.
+- **Overview:** The whole splash, name and element band on the left, without a frame. On the right, final stats as ruled rows (base + bonus in `ink-2` before the total), then the light cone and relic sets. Nothing in it is a card.
+- **Relics & Gear:** Six ruled pieces in two columns, with the light cone and the active set effects beside them (stacked below 1280px). A piece is one button: slot and level, set name, main stat with its value in `hl-imaginary`, and all four substats. A separate 32px cross removes it. An empty slot is a dashed square.
+- **Build Guide:** Ranked lists, each under one strong rule: three for gear with 40px art, then one per slot for stats with the game's stat icons. Every row is a pick: a 20px circle that fills with ink and a check, and the picked name in `ink` 600 (the rest `ink-2`). The two sources share one set of picks, equipped together with the one primary button on top, which is off when the picks match what is worn. Usage shares are right-aligned. The source that has data comes first. No cards or pills.
 - **Eidolon pips:** 44 by 38px squared buttons in Chakra Petch 700. Unlocked pips have a 14% Imaginary tint and Imaginary text. The current pip is filled with Imaginary and has paper text, plus `aria-pressed`.
 - **Sub-tabs:** Plain tabs. The open tab has ink text and a 2px ink underline, with no fill. Relic set names wrap instead of truncating.
 - **Action bar:** A sticky bar at the bottom of the page on paper behind a top rule. It holds Save and the other actions, right-aligned. Its buttons fill the width at 480px and below.

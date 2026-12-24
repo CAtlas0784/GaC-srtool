@@ -1,11 +1,13 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.27';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.33';
-import { initializeItemCatalog } from './item-catalog.js?v=17';
-import { initializeUnstuck } from './unstuck.js?v=9';
-import { loadGameData, assetVersion } from './game-data.js?v=1';
+import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.28';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.34';
+import { initializeItemCatalog } from './item-catalog.js?v=18';
+import { initializeUnstuck } from './unstuck.js?v=10';
+import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
+import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
+import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.58';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.59';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=5';
@@ -24,8 +26,10 @@ import {
   monsterInfo,
   resolveEndgameSelection,
   summarizeEndgameSelection,
-  listStagePresets
-} from './endgame.js?v=2';
+  listStagePresets,
+  challengeCatalogFromEndgame,
+  mergeChallengeCatalogs
+} from './endgame.js?v=3';
 import {
   ENDGAME_CATALOG_PATH,
   ENDGAME_PLACEMENTS_URL,
@@ -44,7 +48,7 @@ import {
   handleLcImgError,
   GACHABASE_IMAGE_CACHE,
   KNOWN_GACHABASE_ASSETS
-} from './gachabase.js?v=2';
+} from './gachabase.js?v=3';
 
 // Expose image resolvers & error handlers to window for inline onclick/onerror attributes
 window.handleAvatarImgError = handleAvatarImgError;
@@ -340,14 +344,10 @@ const el = {
   overviewPortraitImg: document.getElementById('overview-portrait-img'),
   overviewCharName: document.getElementById('overview-char-name'),
   overviewCharMeta: document.getElementById('overview-char-meta'),
-  overviewBadgeLvl: document.getElementById('overview-badge-lvl'),
-  overviewBadgeEidolon: document.getElementById('overview-badge-eidolon'),
   overviewStatsGrid: document.getElementById('overview-stats-grid'),
-  overviewLcCard: document.getElementById('overview-lc-card'),
   overviewLcThumb: document.getElementById('overview-lc-thumb'),
   overviewLcName: document.getElementById('overview-lc-name'),
   overviewLcRank: document.getElementById('overview-lc-rank'),
-  overviewRelicsCard: document.getElementById('overview-relics-card'),
   overviewRelicsSummary: document.getElementById('overview-relics-summary'),
 
   // Relics Tab in Modal
@@ -362,38 +362,22 @@ const el = {
   slotPickerInventoryList: document.getElementById('slot-picker-inventory-list'),
 
   // Skills Info Steppers & Rich Descs (Inspired by srtools.punklorde.org/skills-info)
-  valSkillBasic: document.getElementById('val-skill-basic'),
   rangeSkillBasic: document.getElementById('range-skill-basic'),
-  btnStepDecBasic: document.getElementById('btn-step-dec-basic'),
-  btnStepIncBasic: document.getElementById('btn-step-inc-basic'),
-  btnSkillMaxBasic: document.getElementById('btn-skill-max-basic'),
   skillIconBasic: document.getElementById('skill-icon-basic'),
   skillRealNameBasic: document.getElementById('skill-real-name-basic'),
   skillDescBasic: document.getElementById('skill-desc-basic'),
 
-  valSkillSkill: document.getElementById('val-skill-skill'),
   rangeSkillSkill: document.getElementById('range-skill-skill'),
-  btnStepDecSkill: document.getElementById('btn-step-dec-skill'),
-  btnStepIncSkill: document.getElementById('btn-step-inc-skill'),
-  btnSkillMaxSkill: document.getElementById('btn-skill-max-skill'),
   skillIconSkill: document.getElementById('skill-icon-skill'),
   skillRealNameSkill: document.getElementById('skill-real-name-skill'),
   skillDescSkill: document.getElementById('skill-desc-skill'),
 
-  valSkillUltra: document.getElementById('val-skill-ultra'),
   rangeSkillUltra: document.getElementById('range-skill-ultra'),
-  btnStepDecUltra: document.getElementById('btn-step-dec-ultra'),
-  btnStepIncUltra: document.getElementById('btn-step-inc-ultra'),
-  btnSkillMaxUltra: document.getElementById('btn-skill-max-ultra'),
   skillIconUltra: document.getElementById('skill-icon-ultra'),
   skillRealNameUltra: document.getElementById('skill-real-name-ultra'),
   skillDescUltra: document.getElementById('skill-desc-ultra'),
 
-  valSkillTalent: document.getElementById('val-skill-talent'),
   rangeSkillTalent: document.getElementById('range-skill-talent'),
-  btnStepDecTalent: document.getElementById('btn-step-dec-talent'),
-  btnStepIncTalent: document.getElementById('btn-step-inc-talent'),
-  btnSkillMaxTalent: document.getElementById('btn-skill-max-talent'),
   skillIconTalent: document.getElementById('skill-icon-talent'),
   skillRealNameTalent: document.getElementById('skill-real-name-talent'),
   skillDescTalent: document.getElementById('skill-desc-talent'),
@@ -1583,11 +1567,8 @@ function applyTranslations() {
         const equipmentIcons = {
           modalAddLcTitle: './assets/lightcones/22009-icon.webp',
           eqLcTitle: './assets/lightcones/22009-icon.webp',
-          overviewEquippedLc: './assets/lightcones/22009-icon.webp',
           modalAddRelicTitle: './assets/relic-slots/1.png',
-          eqRelicTitle: './assets/relic-slots/1.png',
-          overviewEquippedRelics: './assets/relic-slots/1.png',
-          activeSetEffects: './assets/relic-slots/1.png'
+          eqRelicTitle: './assets/relic-slots/1.png'
         };
         if (equipmentIcons[key]) {
           const icon = document.createElement('img');
@@ -1708,6 +1689,7 @@ function refreshOpenAvatarDetailModal() {
   const activeLcId = equippedLc?.item_id || SIGNATURE_LIGHTCONES[aid] || 21001;
   populateModalChangeLcDropdown(meta.path);
   updateModalLcFullView(activeLcId, selectedLcRank || equippedLc?.rank || 5, equippedLc?.level || 80);
+  renderModalEidolonPips(state.selectedAvatarDetail.rank ?? 6);
 
   // Re-render every sub-tab so hidden tabs never keep strings from the old language.
   renderModalOverviewTab(aid);
@@ -2637,7 +2619,7 @@ async function dispatchGMCommand(rawCmd) {
       for (const aid in state.fullFreesrData.avatars) {
         state.fullFreesrData.avatars[aid].sp_value = 140;
       }
-      saveFreesrChangesToServer();
+      tryPushOrCacheFreesr();
     }
     showToast('Team Energy restored.', 'success');
   } else if (lowerCmd.startsWith('/max')) {
@@ -2657,7 +2639,7 @@ async function dispatchGMCommand(rawCmd) {
       state.fullFreesrData.scene = state.fullFreesrData.scene || {};
       state.fullFreesrData.scene.plane_id = planeId;
       state.fullFreesrData.scene.floor_id = floorId;
-      saveFreesrChangesToServer();
+      tryPushOrCacheFreesr();
       refreshStatus();
     }
     showToast(`Scene changed to Plane ${planeId}.`, 'success');
@@ -2676,7 +2658,7 @@ async function dispatchGMCommand(rawCmd) {
         promotion: lvl > 70 ? 6 : (lvl > 60 ? 5 : 4),
         data: { rank, skills: { 1: 10, 2: 10, 3: 10, 4: 10 } }
       };
-      saveFreesrChangesToServer();
+      tryPushOrCacheFreesr();
       loadAvatars();
       logToConsole(`Local: Avatar ${aid} added or updated (Lv.${lvl}, E${rank}).`, 'OK');
       showToast(`Character ${aid} updated.`, 'success');
@@ -2823,13 +2805,7 @@ async function addLineupSlot() {
     }
   }
 
-  if (canPushFreesr()) {
-    if (state.serverMode === 'gac') {
-      await trackedPush(() => apiCall('/api/persistent', 'POST', { lineups: currentLineup })).catch(() => {});
-    } else {
-      await saveFreesrChangesToServer().catch(() => {});
-    }
-  }
+  await saveLineupToServer(currentLineup);
 
   renderLineup(currentLineup);
   openLineupPicker(nextSlot);
@@ -2868,13 +2844,7 @@ async function removeLineupSlot(slotIndex) {
     }
   }
 
-  if (canPushFreesr()) {
-    if (state.serverMode === 'gac') {
-      await trackedPush(() => apiCall('/api/persistent', 'POST', { lineups: newLineup })).catch(() => {});
-    } else {
-      await saveFreesrChangesToServer().catch(() => {});
-    }
-  }
+  await saveLineupToServer(newLineup);
 
   renderLineup(newLineup);
   const toastMsg = t('toastSlotRemoved', { slot: slotIndex + 1 }) || `ลบ Slot ${slotIndex + 1} เรียบร้อยแล้ว`;
@@ -3755,11 +3725,66 @@ function switchModalSubtab(targetId) {
   }
 }
 
-function renderGuideRankedList(items, emptyText) {
-  if (!items?.length) return `<div class="build-guide-empty">${escapeHtml(emptyText)}</div>`;
-  return `<ol class="build-guide-ranked-list">${items.map(item => `
-    <li><span>${escapeHtml(item.name)}</span><strong>${Number(item.usage).toLocaleString(undefined, { maximumFractionDigits: 2 })}%</strong></li>
-  `).join('')}</ol>`;
+// One ranked list of the build guide. Items: { name, icon?, usage?, value? }.
+// An item with a value can be picked for `group` (a key of the build choice).
+function renderGuideList(title, items, group) {
+  const percent = (usage) => (usage < 0.1 ? '<0.1' : Number(usage).toLocaleString(undefined, { maximumFractionDigits: 1 }));
+  const rows = (items || []).map(item => {
+    const body = `${item.icon || ''}<span class="guide-name">${escapeHtml(item.name)}</span>
+      ${item.usage === undefined ? '' : `<strong>${escapeHtml(percent(item.usage))}%</strong>`}`;
+    return item.value === undefined
+      ? `<li><span class="guide-pick is-fixed">${body}</span></li>`
+      : `<li><button type="button" class="guide-pick" data-guide-group="${group}" data-guide-value="${escapeHtml(JSON.stringify(item.value))}" aria-pressed="false"><span class="guide-mark" aria-hidden="true"></span>${body}</button></li>`;
+  }).join('');
+  return `<div class="guide-list"><h4>${escapeHtml(title)}</h4>${rows ? `<ol>${rows}</ol>` : `<p>${escapeHtml(t('buildGuideNoSample'))}</p>`}</div>`;
+}
+
+const guideArt = (src, kind) => `<img class="guide-art ${kind}" src="${escapeHtml(src)}" alt="" onerror="this.style.visibility='hidden'">`;
+const guideCone = (id) => ({ value: Number(id), name: getLightconeInfo(id).name, icon: guideArt(getLightconeIconSrc(id), 'is-cone') });
+const guideSet = (id) => ({ value: Number(id), name: getRelicSetInfo(id).name, icon: guideArt(getRelicImage(id), 'is-set') });
+
+// Usage data names everything in English; show our own names and art for what
+// we can match and the original text for the rest.
+function guideUsageCone(item) {
+  const id = Object.keys(LIGHTCONE_METADATA).find(key => LIGHTCONE_METADATA[key].names?.en === item.name);
+  return { ...(id ? guideCone(id) : { name: item.name }), usage: item.usage };
+}
+function guideUsageSet(item, recommended, paired = () => []) {
+  // "Set A, Set B" is a 2+2 build and "Set A, Flex" leaves the other two free;
+  // a set name can hold a comma itself.
+  const at = (key) => item.name.indexOf(RELIC_SET_METADATA[key].names.en);
+  const ids = Object.keys(RELIC_SET_METADATA)
+    .filter(key => RELIC_SET_METADATA[key].names?.en && at(key) >= 0)
+    .sort((a, b) => at(a) - at(b));
+  if (!ids.length) return item; // a set we have no data for cannot be picked
+  const names = ids.map(id => getRelicSetInfo(id).name);
+  let value = Number(ids[0]);
+  if (ids.length > 1) value = [ids[0], ids[0], ids[1], ids[1]].map(Number);
+  if (item.name.endsWith(', Flex')) {
+    names.push(t('buildGuideFlex'));
+    // The free pair takes the best recommended set that is not the fixed one and
+    // has no row of its own, so two rows never stand for the same build.
+    const other = recommended.find(id => id !== value && !paired(value).includes(id));
+    value = other ? [value, value, other, other] : value;
+  }
+  return { value, name: names.join(' + '), icon: guideSet(ids[0]).icon, usage: item.usage };
+}
+const GUIDE_STAT_KEYS = {
+  HP: 'hp', ATK: 'atk', DEF: 'def', 'CRIT Rate': 'critRate', 'CRIT DMG': 'critDmg', 'Outgoing Healing Boost': 'heal',
+  'Effect Hit Rate': 'ehr', 'Break Effect': 'breakEffect', 'Energy Regeneration Rate': 'energy'
+};
+function guideUsageStat(item, slot) {
+  const element = SPHERE_ELEMENTS.find(name => item.name === `${name} DMG Boost`);
+  const stat = PERCENT_MAIN_STATS[GUIDE_STAT_KEYS[item.name]];
+  let icon = '';
+  let name = item.name;
+  if (element) [icon, name] = [elementStatIcon(element), t('statDmgBoost', { element: translateElement(element) })];
+  else if (item.name === 'SPD') [icon, name] = ['IconSpeed', t('statSpd')];
+  else if (stat) [icon, name] = [stat[1], t(stat[2])];
+  let value = MAIN_STAT_BY_SLOT[slot].indexOf(GUIDE_STAT_KEYS[item.name]) + 1;
+  if (element) value = SPHERE_ELEMENTS.indexOf(element) + 4;
+  if (item.name === 'SPD') value = 4;
+  return { value: value || undefined, name, icon: getStatIconHtml(icon, 18), usage: item.usage };
 }
 
 const BUILD_GUIDE_MODE_KEYS = {
@@ -3783,86 +3808,155 @@ function renderIngameRecommendation(avatarId) {
   const record = GAME_BUILDS[String(avatarId)];
   const ingame = record?.ingame;
   if (!ingame) return '';
-  const list = (items) => `<ol class="build-guide-ranked-list">${items.map(item => `<li><span>${item}</span></li>`).join('')}</ol>`;
-  const sets = (ids) => list(ids.map(id => `<img class="game-inline-icon" src="${escapeHtml(getRelicImage(id))}" alt=""> ${escapeHtml(getRelicSetInfo(id).name)}`));
-  const stats = (slot, ids) => list(ids.map(id => escapeHtml(getRelicMainAffixName(slot, id))));
-  const lightCones = (record.lightcones || []).map(id => escapeHtml(getLightconeInfo(id).name));
+  const stats = (slot, ids) => ids.map(id => {
+    const main = relicMainStat(slot, id, 15);
+    return { value: id, name: main?.label || getRelicMainAffixName(slot, id), icon: getStatIconHtml(main?.icon, 18) };
+  });
+  const substats = ingame.substats.map(id => {
+    const stat = relicSubstat(id);
+    return { value: id, name: stat.label, icon: getStatIconHtml(stat.icon, 18) };
+  });
   const sourceKey = BUILD_SOURCE_KEYS[record.source] || BUILD_SOURCE_KEYS.path;
   return `
-    <div class="build-guide-topline">
-      <div>
-        <div class="build-guide-title">${escapeHtml(t('buildGuideIngameTitle'))}</div>
-        <div class="build-guide-meta">${escapeHtml(t('buildGuideIngameNote'))}</div>
+    <section class="guide-section">
+      <div class="skill-section-head">
+        <h3>${escapeHtml(t('buildGuideIngameTitle'))}</h3>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-guide-open-equipment">${escapeHtml(t('buildGuideOpenEquipment'))}</button>
       </div>
-    </div>
-    ${AVATAR_METADATA[String(avatarId)]?.beta ? `<div class="build-guide-low-sample">${escapeHtml(t('buildGuideBeta'))}</div>` : ''}
-    <div class="build-guide-grid">
-      <section class="build-guide-card"><h4>${escapeHtml(t('buildGuideIngameLightCones'))}</h4>${list(lightCones)}</section>
-      <section class="build-guide-card"><h4>${escapeHtml(t('buildGuideIngameRelicSets'))}</h4>${sets(ingame.cavern)}</section>
-      <section class="build-guide-card"><h4>${escapeHtml(t('buildGuideIngamePlanarSets'))}</h4>${sets(ingame.planar)}</section>
-      <section class="build-guide-card"><h4>${escapeHtml(t('buildGuideIngameMainStats'))}</h4>
-        <div class="build-guide-stat-grid">
-          <div><span>${escapeHtml(t('buildGuideBody'))}</span>${stats(3, ingame.body)}</div>
-          <div><span>${escapeHtml(t('buildGuideFeet'))}</span>${stats(4, ingame.feet)}</div>
-          <div><span>${escapeHtml(t('buildGuideSphere'))}</span>${stats(5, ingame.sphere)}</div>
-          <div><span>${escapeHtml(t('buildGuideRope'))}</span>${stats(6, ingame.rope)}</div>
-          <div><span>${escapeHtml(t('buildGuideSubstats'))}</span>${list(ingame.substats.map(id => escapeHtml(getRelicSubAffixName(id))))}</div>
-        </div>
-      </section>
-    </div>
-    <div class="build-guide-sample">${escapeHtml(t('buildGuideAutoSource', { source: t(sourceKey) }))}</div>
+      <p class="guide-note">${escapeHtml(t('buildGuideIngameNote'))} ${escapeHtml(t('buildGuideAutoSource', { source: t(sourceKey) }))}</p>
+      ${AVATAR_METADATA[String(avatarId)]?.beta ? `<p class="guide-note is-warning">${escapeHtml(t('buildGuideBeta'))}</p>` : ''}
+      <div class="guide-gear">
+        ${renderGuideList(t('buildGuideIngameLightCones'), (record.lightcones || []).map(guideCone), 'lc')}
+        ${renderGuideList(t('buildGuideIngameRelicSets'), ingame.cavern.map(guideSet), 'cavern')}
+        ${renderGuideList(t('buildGuideIngamePlanarSets'), ingame.planar.map(guideSet), 'planar')}
+      </div>
+      <div class="guide-stats">
+        ${renderGuideList(t('buildGuideBody'), stats(3, ingame.body), 'body')}
+        ${renderGuideList(t('buildGuideFeet'), stats(4, ingame.feet), 'feet')}
+        ${renderGuideList(t('buildGuideSphere'), stats(5, ingame.sphere), 'sphere')}
+        ${renderGuideList(t('buildGuideRope'), stats(6, ingame.rope), 'rope')}
+        ${renderGuideList(t('buildGuideSubstats'), substats, 'sub')}
+      </div>
+    </section>
   `;
+}
+
+function renderUsageGuide(avatarId) {
+  const profile = PRYDWEN_BUILD_GUIDES.profiles[String(avatarId)];
+  const source = PRYDWEN_BUILD_GUIDES.source;
+  const count = Number(profile?.count || profile?.sampleSize || 0);
+  const modeKey = BUILD_GUIDE_MODE_KEYS[profile?.mode];
+  const url = `https://www.prydwen.gg/star-rail/characters/${profile?.slug ? encodeURIComponent(profile.slug) : ''}`;
+  const facts = [
+    count > 0 && t('buildGuideSampleCount', { count: count.toLocaleString(), mode: modeKey ? t(modeKey) : (profile.mode || 'endgame') }),
+    t('buildGuideSnapshot', { version: source.version, date: source.collectedAt })
+  ].filter(Boolean).join(' · ');
+  const stat = (key, slot) => (profile.mainStats[key] || []).map(item => guideUsageStat(item, slot));
+  const recommended = GAME_BUILDS[String(avatarId)]?.ingame?.cavern || [];
+  // Sets that a "Set A, Set B" row already pairs with `id`.
+  const pairs = (profile?.relicSets || []).filter(item => !item.name.endsWith(', Flex'))
+    .map(item => guideUsageSet(item, []).value).filter(Array.isArray);
+  const paired = (id) => pairs.filter(pair => pair.includes(id)).flat();
+  return {
+    hasData: count > 0,
+    html: `
+    <section class="guide-section">
+      <div class="skill-section-head">
+        <h3>${escapeHtml(t('buildGuideTitle'))}</h3>
+        <a class="btn btn-sm btn-secondary" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('buildGuideOpenPrydwen'))}</a>
+      </div>
+      ${count > 0 ? `
+        <p class="guide-note">${escapeHtml(facts)}</p>
+        <p class="guide-note">${escapeHtml(t('buildGuideDescription'))}</p>
+        ${count < 20 ? `<p class="guide-note is-warning">${escapeHtml(t('buildGuideLowSample'))}</p>` : ''}
+        <div class="guide-gear">
+          ${renderGuideList(t('buildGuideLightCones'), profile.lightCones?.map(guideUsageCone), 'lc')}
+          ${renderGuideList(t('buildGuideRelicSets'), profile.relicSets?.map(item => guideUsageSet(item, recommended, paired)), 'cavern')}
+          ${renderGuideList(t('buildGuidePlanarSets'), profile.planarSets?.map(item => guideUsageSet(item, [])), 'planar')}
+        </div>
+        <div class="guide-stats">
+          ${renderGuideList(t('buildGuideBody'), stat('body', 3), 'body')}
+          ${renderGuideList(t('buildGuideFeet'), stat('feet', 4), 'feet')}
+          ${renderGuideList(t('buildGuideSphere'), stat('sphere', 5), 'sphere')}
+          ${renderGuideList(t('buildGuideRope'), stat('rope', 6), 'rope')}
+        </div>
+      ` : `<p class="guide-note">${escapeHtml(t('buildGuideNoData'))}</p>`}
+      <p class="guide-note guide-credit">${escapeHtml(t('buildGuideCredit', { credit: source.credit }))} <a href="https://huggingface.co/datasets/LvlUrArti/MocDataProcessed" target="_blank" rel="noopener noreferrer">${escapeHtml(source.dataset)}</a></p>
+    </section>`
+  };
 }
 
 function renderCharacterBuildGuide(avatarId) {
   const container = document.getElementById('build-guide-content');
   if (!container) return;
-  const profile = PRYDWEN_BUILD_GUIDES.profiles[String(avatarId)];
-  const empty = t('buildGuideNoSample');
-  const source = PRYDWEN_BUILD_GUIDES.source;
-  const sampleCount = Number(profile?.count || profile?.sampleSize || 0);
-  const modeKey = BUILD_GUIDE_MODE_KEYS[profile?.mode];
-  const modeUrl = profile?.slug
-    ? `https://www.prydwen.gg/star-rail/characters/${encodeURIComponent(profile.slug)}`
-    : 'https://www.prydwen.gg/star-rail/characters/';
-  const sampleLabel = sampleCount > 0
-    ? t('buildGuideSampleCount', { count: sampleCount.toLocaleString(), mode: modeKey ? t(modeKey) : (profile.mode || 'endgame') })
-    : t('buildGuideSampleUnavailable');
+  const aid = parseInt(avatarId, 10);
+  const relics = (state.fullFreesrData?.relics || []).filter(r => r.equip_avatar === aid);
+  const worn = (state.fullFreesrData?.lightcones || []).find(lc => lc.equip_avatar === aid);
+  const start = currentChoice(relics, worn?.item_id || SIGNATURE_LIGHTCONES[aid], getOptimalBuildForAvatar(aid));
+  guidePick = { aid, relics, start, hasCone: Boolean(worn), choice: { ...start } };
 
+  // Whichever source has something to say comes first.
+  const usage = renderUsageGuide(avatarId);
+  const ingame = renderIngameRecommendation(avatarId);
   container.innerHTML = `
-    <div class="build-guide-topline">
-      <div>
-        <div class="build-guide-title">${escapeHtml(t('buildGuideTitle'))}</div>
-        <div class="build-guide-meta">${escapeHtml(t('buildGuideSnapshot', { version: source.version, date: source.collectedAt }))}</div>
-      </div>
-      <a class="btn btn-sm btn-secondary" href="${escapeHtml(modeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('buildGuideOpenPrydwen'))} ↗</a>
+    <div class="guide-equip">
+      <p class="guide-note">${escapeHtml(t('buildGuidePickHint'))}</p>
+      <button type="button" class="btn btn-sm btn-primary" id="btn-guide-equip">${escapeHtml(t('buildGuideEquip'))}</button>
     </div>
-    <p class="build-guide-note">${escapeHtml(t('buildGuideDescription'))}</p>
-    <div class="build-guide-sample">${escapeHtml(sampleLabel)}</div>
-    ${profile && sampleCount > 0 && sampleCount < 20 ? `<div class="build-guide-low-sample">${escapeHtml(t('buildGuideLowSample'))}</div>` : ''}
-    ${profile && sampleCount > 0 ? `
-      <div class="build-guide-grid">
-        <section class="build-guide-card"><h4>${escapeHtml(t('buildGuideLightCones'))}</h4>${renderGuideRankedList(profile.lightCones, empty)}</section>
-        <section class="build-guide-card"><h4>${escapeHtml(t('buildGuideRelicSets'))}</h4>${renderGuideRankedList(profile.relicSets, empty)}</section>
-        <section class="build-guide-card"><h4>${escapeHtml(t('buildGuidePlanarSets'))}</h4>${renderGuideRankedList(profile.planarSets, empty)}</section>
-        <section class="build-guide-card"><h4>${escapeHtml(t('buildGuideMainStats'))}</h4>
-          <div class="build-guide-stat-grid">
-            <div><span>${escapeHtml(t('buildGuideBody'))}</span>${renderGuideRankedList(profile.mainStats.body, empty)}</div>
-            <div><span>${escapeHtml(t('buildGuideFeet'))}</span>${renderGuideRankedList(profile.mainStats.feet, empty)}</div>
-            <div><span>${escapeHtml(t('buildGuideSphere'))}</span>${renderGuideRankedList(profile.mainStats.sphere, empty)}</div>
-            <div><span>${escapeHtml(t('buildGuideRope'))}</span>${renderGuideRankedList(profile.mainStats.rope, empty)}</div>
-          </div>
-        </section>
-      </div>
-    ` : `<div class="build-guide-no-data">${escapeHtml(t('buildGuideNoData'))}</div>`}
-    ${renderIngameRecommendation(avatarId)}
-    <div class="build-guide-footer">
-      <span>${escapeHtml(t('buildGuideCredit', { credit: source.credit }))} <a href="https://huggingface.co/datasets/LvlUrArti/MocDataProcessed" target="_blank" rel="noopener noreferrer">${escapeHtml(source.dataset)}</a></span>
-      <button type="button" class="btn btn-sm btn-primary" id="btn-guide-open-equipment">${escapeHtml(t('buildGuideOpenEquipment'))}</button>
-    </div>
-  `;
-
+    ${usage.hasData ? usage.html + ingame : ingame + usage.html}`;
+  updateGuidePicks(container);
+  container.querySelectorAll('.guide-pick[data-guide-group]').forEach(button => button.addEventListener('click', () => {
+    const { guideGroup: group, guideValue } = button.dataset;
+    const value = JSON.parse(guideValue);
+    guidePick.choice[group] = group === 'cavern' ? cavernSlots(value) : value;
+    updateGuidePicks(container);
+  }));
+  document.getElementById('btn-guide-equip')?.addEventListener('click', equipGuidePick);
   document.getElementById('btn-guide-open-equipment')?.addEventListener('click', () => switchModalSubtab('modaltab-relics'));
+}
+
+// The picks of the open Build Guide: `start` is what the character wears.
+let guidePick = null;
+const cavernSlots = (value) => (Array.isArray(value) ? value : [value, value, value, value]);
+
+function guideChanges() {
+  const { relics, start, choice, hasCone } = guidePick;
+  return {
+    cone: Boolean(choice.lc) && (!hasCone || choice.lc !== start.lc),
+    slots: slotsToReplace(relics, choice, start)
+  };
+}
+
+function updateGuidePicks(container) {
+  container.querySelectorAll('.guide-pick[data-guide-group]').forEach(button => {
+    const { guideGroup: group, guideValue } = button.dataset;
+    const value = JSON.parse(guideValue);
+    const picked = guidePick.choice[group];
+    button.setAttribute('aria-pressed', String(group === 'cavern' ? sameCavern(cavernSlots(value), picked) : value === picked));
+  });
+  const { cone, slots } = guideChanges();
+  document.getElementById('btn-guide-equip').disabled = !cone && !slots.length;
+}
+
+async function equipGuidePick() {
+  const { aid, choice } = guidePick;
+  const { cone, slots } = guideChanges();
+  const button = document.getElementById('btn-guide-equip');
+  button.disabled = true;
+  if (slots.length) setBuildRelicsLocal(aid, buildFromChoice(choice, getOptimalBuildForAvatar(aid)), slots);
+  if (cone) {
+    // Saves the relics above too, and reports the result itself.
+    await equipLightconeToAvatar(aid, choice.lc, selectedLcRank || 5, 80);
+  } else {
+    const saved = await tryPushOrCacheFreesr();
+    if (saved) showToast(t('buildGuideEquipped', { name: getAvatarInfo(aid).name }), 'success');
+  }
+  loadEquipment();
+  if (state.selectedAvatarDetail?.avatar_id !== aid) return;
+  renderModalOverviewTab(aid);
+  renderModalRelicsTab(aid);
+  renderShowcaseCard(aid);
+  renderCharacterBuildGuide(aid);
 }
 
 function setupModalSubtabs() {
@@ -3879,11 +3973,9 @@ function updateLcRankPips(rank) {
   selectedLcRank = rank;
   document.querySelectorAll('.lc-super-pip').forEach(btn => {
     const r = parseInt(btn.getAttribute('data-rank'), 10);
-    if (r === rank) {
-      btn.classList.add('active');
-    } else {
-      btn.classList.remove('active');
-    }
+    btn.classList.toggle('active', r <= rank);
+    btn.classList.toggle('is-current', r === rank);
+    btn.setAttribute('aria-pressed', String(r === rank));
   });
 }
 
@@ -3970,6 +4062,14 @@ function updateModalLcFullView(lcId, rank = 5, level = 80) {
 
   if (el.modalLcNameDisplay) {
     el.modalLcNameDisplay.textContent = info.name;
+  }
+  const stripName = document.getElementById('modal-lc-strip-name');
+  if (stripName) stripName.textContent = `S${rank} ${info.name}`;
+  const stripThumb = document.getElementById('modal-lc-strip-thumb');
+  if (stripThumb) {
+    stripThumb.hidden = false;
+    stripThumb.onerror = () => { stripThumb.hidden = true; };
+    stripThumb.src = getLightconeIconSrc(id);
   }
 
   if (el.modalLcMetaDisplay) {
@@ -4129,12 +4229,12 @@ export function getConflictingSubstat(slot, mainAffixId) {
 
 const STAR_RAIL_RES_LANGS = {
   th: 'th', en: 'en', es: 'es', pt: 'pt', ru: 'ru', vi: 'vi',
-  de: 'de', fr: 'fr', id: 'id', ja: 'jp', ko: 'kr', zh: 'cn', zh_tw: 'cht'
+  de: 'de', fr: 'fr', id: 'id', ja: 'jp', ko: 'kr', 'zh-CN': 'cn', 'zh-TW': 'cht'
 };
 
 async function loadCharacterSkillsData(lang = null) {
   const currentLang = lang || getCurrentLanguage() || 'th';
-  const resLang = STAR_RAIL_RES_LANGS[currentLang] || 'th';
+  const resLang = STAR_RAIL_RES_LANGS[currentLang] || 'en';
 
   if (state.skillsData && state.skillsData[resLang] && state.skillTreesData && state.skillTreesData[resLang]) {
     return { skills: state.skillsData[resLang], trees: state.skillTreesData[resLang] };
@@ -4154,6 +4254,42 @@ async function loadCharacterSkillsData(lang = null) {
   } catch (err) {
     console.warn('Failed to fetch StarRailRes skills metadata:', err);
     return { skills: state.skillsData[resLang] || {}, trees: state.skillTreesData[resLang] || {} };
+  }
+}
+
+// Skill texts of one character from nanoka, for characters StarRailRes does not
+// have yet. It covers beta versions; see js/skill-source.js.
+const nanokaSkillCache = new Map();
+async function loadNanokaSkillTexts(avatarId, language) {
+  const lang = nanokaTextLang(language);
+  const key = `${lang}/${avatarId}`;
+  const read = async (path) => {
+    const response = await fetch(`https://static.nanoka.cc/${path}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  };
+  const readRecord = (version) => read(`hsr/${version}/${lang}/character/${avatarId}.json`);
+  if (!nanokaSkillCache.has(key)) {
+    const request = (async () => {
+      const ours = DATA_MANIFEST?.game?.latest;
+      try {
+        if (!ours) throw new Error('no game version');
+        return await readRecord(ours);
+      } catch (err) {
+        // nanoka removes old versions, so our data can name one that is gone.
+        const latest = (await read('manifest.json'))?.hsr?.latest;
+        if (!latest || latest === ours) throw err;
+        return readRecord(latest);
+      }
+    })().then(skillTextsFromNanoka);
+    nanokaSkillCache.set(key, request);
+    request.catch(() => nanokaSkillCache.delete(key));
+  }
+  try {
+    return await nanokaSkillCache.get(key);
+  } catch (err) {
+    console.warn('Failed to fetch nanoka skill texts:', err);
+    return {};
   }
 }
 
@@ -4201,86 +4337,9 @@ function renderModalSwitcher(currentAvatarId) {
   });
 }
 
-// Render Overview & Combat Stats (Neonteam style)
-function renderModalOverviewTab(avatarId) {
-  const aid = parseInt(avatarId, 10);
-  const meta = getAvatarInfo(aid);
-  const av = state.fullFreesrData?.avatars?.[aid];
-  const rank = av?.data?.rank ?? state.selectedAvatarDetail?.rank ?? 6;
-  const level = av?.level ?? state.selectedAvatarDetail?.level ?? 80;
-
-  // Portrait Art
-  if (el.overviewPortraitImg) {
-    el.overviewPortraitImg.removeAttribute('data-err-step');
-    el.overviewPortraitImg.style.display = 'block';
-    el.overviewPortraitImg.style.objectFit = 'cover';
-    el.overviewPortraitImg.src = getAvatarSplashSrc(aid);
-    el.overviewPortraitImg.onerror = function() {
-      handleAvatarPortraitError(this, aid);
-    };
-  }
-
-  if (el.overviewCharName) el.overviewCharName.textContent = meta.name;
-  if (el.overviewCharMeta) {
-    el.overviewCharMeta.innerHTML = `
-      ${getElementIconHtml(meta.element, 20)}
-      ${getPathIconHtml(meta.path, 20)}
-      <span class="avatar-badge-rarity rarity-${meta.rarity}" style="position: static;">★ ${meta.rarity}</span>
-    `;
-  }
-  if (el.overviewBadgeLvl) el.overviewBadgeLvl.textContent = `Lv. ${level} / 80`;
-  if (el.overviewBadgeEidolon) el.overviewBadgeEidolon.textContent = `E${rank}`;
-
-  // Light Cone calculation
-  const lc = (state.fullFreesrData?.lightcones || []).find(l => l.equip_avatar === aid);
-  const lcId = lc?.item_id || SIGNATURE_LIGHTCONES[aid] || 21001;
-  const lcInfo = getLightconeInfo(lcId);
-  const lcRank = lc?.rank || 5;
-  const lcLevel = lc?.level || 80;
-
-  // Equipped LC Card Glance
-  if (el.overviewLcThumb) {
-    el.overviewLcThumb.src = getLightconeIconSrc(lcId);
-    el.overviewLcThumb.onerror = function() {
-      handleLcImgError(this, lcId);
-    };
-  }
-  if (el.overviewLcName) el.overviewLcName.textContent = lcInfo.name || `Light Cone ${lcId}`;
-  if (el.overviewLcRank) el.overviewLcRank.textContent = `S${lcRank} • Lv.${lcLevel}`;
-
-  // Relics calculation & sets
-  const relics = (state.fullFreesrData?.relics || []).filter(r => r.equip_avatar === aid);
-  const setCountMap = {};
-  relics.forEach(r => {
-    const sId = Math.floor((r.relic_id % 10000) / 10);
-    setCountMap[sId] = (setCountMap[sId] || 0) + 1;
-  });
-
-  const activeSetBadges = [];
-  Object.keys(setCountMap).forEach(sId => {
-    const cnt = setCountMap[sId];
-    const sInfo = getRelicSetInfo(sId);
-    if (cnt >= 4) {
-      activeSetBadges.push({ name: sInfo.name, count: 4 });
-    } else if (cnt >= 2) {
-      activeSetBadges.push({ name: sInfo.name, count: 2 });
-    }
-  });
-
-  if (el.overviewRelicsSummary) {
-    if (activeSetBadges.length === 0) {
-      el.overviewRelicsSummary.innerHTML = `<span style="color: var(--text-muted);">${t('overviewRelicCount', { count: relics.length })}</span>`;
-    } else {
-      el.overviewRelicsSummary.innerHTML = activeSetBadges.map(b => 
-        `<div style="display: flex; justify-content: space-between; align-items: center; color: var(--accent-cyan); font-weight: 700;">
-          <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px;">${b.name}</span>
-          <span class="badge-super-tag" style="padding: 0.1rem 0.4rem; font-size: 0.65rem;">(${b.count}-Pc)</span>
-        </div>`
-      ).join('');
-    }
-  }
-
-  // Combat Stats (Authentic Honkai: Star Rail Character Attributes)
+// Combat stats from the equipped relics. The overview and the build card share
+// them, so both always show the same numbers.
+function computeCombatStats(meta, lcInfo, relics) {
   const baseHp = meta.rarity === 5 ? 1241 : 1058;
   const baseAtk = meta.rarity === 5 ? 620 : 529;
   const baseDef = meta.rarity === 5 ? 530 : 441;
@@ -4388,169 +4447,87 @@ function renderModalOverviewTab(avatarId) {
   const totalRes = (10.0 + effectResBonus).toFixed(1);
   const totalElemDmg = elemDmgBonus.toFixed(1);
 
-  const elemIconMap = {
-    Physical: 'PhysicalAddedRatio',
-    Fire: 'FireAddedRatio',
-    Ice: 'IceAddedRatio',
-    Lightning: 'ThunderAddedRatio',
-    Thunder: 'ThunderAddedRatio',
-    Wind: 'WindAddedRatio',
-    Quantum: 'QuantumAddedRatio',
-    Imaginary: 'ImaginaryAddedRatio'
+  return {
+    finalBaseHp, extraHp, totalHp, finalBaseAtk, extraAtk, totalAtk, finalBaseDef, extraDef, totalDef,
+    finalBaseSpd, extraSpd, totalSpd, totalCritRate, totalCritDmg, totalBreakEffect, totalHealBoost,
+    maxEnergy, totalErr, totalEhr, totalRes, totalElemDmg
   };
-  const elemKey = normalizeElement(meta.rawElement || meta.element);
-  const elemIcon = elemIconMap[elemKey] || 'PhysicalAddedRatio';
-  const elemName = translateElement(elemKey);
-  const elemDmgLabel = t('statDmgBoost').replace('{element}', elemName);
-  const cdn = 'https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/icon/property';
+}
 
-  if (el.overviewStatsGrid) {
-    el.overviewStatsGrid.innerHTML = `
-      <div class="hsr-attributes-panel">
-        <!-- Section 1: Basic Attributes -->
-        <div class="hsr-attr-section">
-          <div class="hsr-attr-header">${t('attrBasic')}</div>
-          <div class="hsr-attr-list">
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconMaxHP.png" alt="HP">
-                <span class="hsr-attr-name">${t('statMaxHp')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalHp.toLocaleString()}</span>
-                ${extraHp > 0 ? `<span class="hsr-attr-breakdown"><span class="hsr-attr-base">${finalBaseHp.toLocaleString()}</span><span class="hsr-attr-extra">+${extraHp.toLocaleString()}</span></span>` : ''}
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconAttack.png" alt="ATK">
-                <span class="hsr-attr-name">${t('statAtk')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalAtk.toLocaleString()}</span>
-                ${extraAtk > 0 ? `<span class="hsr-attr-breakdown"><span class="hsr-attr-base">${finalBaseAtk.toLocaleString()}</span><span class="hsr-attr-extra">+${extraAtk.toLocaleString()}</span></span>` : ''}
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconDefence.png" alt="DEF">
-                <span class="hsr-attr-name">${t('statDef')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalDef.toLocaleString()}</span>
-                ${extraDef > 0 ? `<span class="hsr-attr-breakdown"><span class="hsr-attr-base">${finalBaseDef.toLocaleString()}</span><span class="hsr-attr-extra">+${extraDef.toLocaleString()}</span></span>` : ''}
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconSpeed.png" alt="SPD">
-                <span class="hsr-attr-name">${t('statSpd')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalSpd}</span>
-                ${extraSpd > 0 ? `<span class="hsr-attr-breakdown"><span class="hsr-attr-base">${finalBaseSpd}</span><span class="hsr-attr-extra">+${extraSpd}</span></span>` : ''}
-              </div>
-            </div>
-          </div>
-        </div>
+// Overview tab: who this is, the final stats, and what is equipped.
+function renderModalOverviewTab(avatarId) {
+  const aid = parseInt(avatarId, 10);
+  const meta = getAvatarInfo(aid);
+  const element = normalizeElement(meta.rawElement || meta.element);
 
-        <!-- Section 2: Advanced Attributes -->
-        <div class="hsr-attr-section">
-          <div class="hsr-attr-header">${t('attrAdvanced')}</div>
-          <div class="hsr-attr-list">
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconCriticalChance.png" alt="CRIT Rate">
-                <span class="hsr-attr-name">${t('statCritRate')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalCritRate}%</span>
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconCriticalDamage.png" alt="CRIT DMG">
-                <span class="hsr-attr-name">${t('statCritDmg')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalCritDmg}%</span>
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconBreakUp.png" alt="Break">
-                <span class="hsr-attr-name">${t('statBreakEffect')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalBreakEffect}%</span>
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconHealRatio.png" alt="Heal">
-                <span class="hsr-attr-name">${t('statHealBoost')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalHealBoost}%</span>
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconEnergyRecovery.png" alt="Max Energy">
-                <span class="hsr-attr-name">${t('statMaxEnergy')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${maxEnergy}</span>
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconEnergyRecovery.png" alt="ERR">
-                <span class="hsr-attr-name">${t('statEnergyRegen')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalErr}%</span>
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconStatusProbability.png" alt="EHR">
-                <span class="hsr-attr-name">${t('statEhr')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalEhr}%</span>
-              </div>
-            </div>
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/IconStatusResistance.png" alt="RES">
-                <span class="hsr-attr-name">${t('statRes')}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalRes}%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 3: Elemental DMG -->
-        <div class="hsr-attr-section">
-          <div class="hsr-attr-header">${t('attrElemental')}</div>
-          <div class="hsr-attr-list">
-            <div class="hsr-attr-row">
-              <div class="hsr-attr-left">
-                <img class="hsr-attr-icon" src="${cdn}/Icon${elemIcon}.png" alt="${elemName}">
-                <span class="hsr-attr-name">${elemDmgLabel}</span>
-              </div>
-              <div class="hsr-attr-right">
-                <span class="hsr-attr-total">${totalElemDmg}%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
+  if (el.overviewPortraitImg) {
+    el.overviewPortraitImg.removeAttribute('data-err-step');
+    el.overviewPortraitImg.style.display = '';
+    el.overviewPortraitImg.alt = meta.name;
+    el.overviewPortraitImg.onerror = function() {
+      handleAvatarPortraitError(this, aid);
+    };
+    el.overviewPortraitImg.src = getAvatarSplashSrc(aid);
   }
+  if (el.overviewCharName) el.overviewCharName.textContent = meta.name;
+  document.getElementById('overview-char-band')?.style
+    .setProperty('--entry-hl', `var(--hl-${element.toLowerCase()}, var(--hl-physical))`);
+  if (el.overviewCharMeta) {
+    el.overviewCharMeta.innerHTML = `${getElementIconHtml(meta.element, 22)}${getPathIconHtml(meta.path, 22)}<span>${meta.rarity}★</span>`;
+  }
+
+  const lc = (state.fullFreesrData?.lightcones || []).find(l => l.equip_avatar === aid);
+  const lcId = lc?.item_id || SIGNATURE_LIGHTCONES[aid] || 21001;
+  const lcInfo = getLightconeInfo(lcId);
+  if (el.overviewLcThumb) {
+    el.overviewLcThumb.onerror = function() {
+      handleLcImgError(this, lcId);
+    };
+    el.overviewLcThumb.src = getLightconeIconSrc(lcId);
+  }
+  if (el.overviewLcName) el.overviewLcName.textContent = lcInfo.name || `Light Cone ${lcId}`;
+  if (el.overviewLcRank) el.overviewLcRank.textContent = `S${lc?.rank || 5} · LV ${lc?.level || 80}`;
+
+  const relics = (state.fullFreesrData?.relics || []).filter(r => r.equip_avatar === aid);
+  const setCounts = {};
+  relics.forEach(r => {
+    const setId = Math.floor((r.relic_id % 10000) / 10);
+    setCounts[setId] = (setCounts[setId] || 0) + 1;
+  });
+  if (el.overviewRelicsSummary) {
+    const sets = Object.entries(setCounts).filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]);
+    el.overviewRelicsSummary.innerHTML = sets.length
+      ? sets.map(([setId, count]) => `<div><span>${escapeHtml(getRelicSetInfo(setId).name)}</span><strong>${t('showcaseSetPieces', { count: count >= 4 ? 4 : 2 })}</strong></div>`).join('')
+      : `<div class="is-none">${t('overviewRelicCount', { count: relics.length })}</div>`;
+  }
+
+  if (!el.overviewStatsGrid) return;
+  const s = computeCombatStats(meta, lcInfo, relics);
+  // [icon, label, total, base, bonus]; base and bonus only where the game splits them.
+  const table = (title, rows) => `<div><h4>${t(title)}</h4><div class="showcase-stats">${rows.map(([icon, label, total, base, bonus]) => `
+    <div><span>${getStatIconHtml(icon, 18)}${label}</span>${bonus > 0 ? `<small>${base.toLocaleString()} + ${bonus.toLocaleString()}</small>` : ''}<strong>${total.toLocaleString()}</strong></div>`).join('')}</div></div>`;
+  el.overviewStatsGrid.innerHTML = `
+    <div class="overview-stats-column">
+      ${table('attrBasic', [
+        ['IconMaxHP', t('statMaxHp'), s.totalHp, s.finalBaseHp, s.extraHp],
+        ['IconAttack', t('statAtk'), s.totalAtk, s.finalBaseAtk, s.extraAtk],
+        ['IconDefence', t('statDef'), s.totalDef, s.finalBaseDef, s.extraDef],
+        ['IconSpeed', t('statSpd'), s.totalSpd, s.finalBaseSpd, s.extraSpd]
+      ])}
+      ${table('attrElemental', [
+        [elementStatIcon(element), t('statDmgBoost', { element: translateElement(element) }), `${s.totalElemDmg}%`]
+      ])}
+    </div>
+    ${table('attrAdvanced', [
+      ['IconCriticalChance', t('statCritRate'), `${s.totalCritRate}%`],
+      ['IconCriticalDamage', t('statCritDmg'), `${s.totalCritDmg}%`],
+      ['IconBreakUp', t('statBreakEffect'), `${s.totalBreakEffect}%`],
+      ['IconHealRatio', t('statHealBoost'), `${s.totalHealBoost}%`],
+      ['IconEnergyRecovery', t('statMaxEnergy'), s.maxEnergy],
+      ['IconEnergyRecovery', t('statEnergyRegen'), `${s.totalErr}%`],
+      ['IconStatusProbability', t('statEhr'), `${s.totalEhr}%`],
+      ['IconStatusResistance', t('statRes'), `${s.totalRes}%`]
+    ])}`;
 }
 
 // Render Relics & Gear Tab (6 Slots + Equipped Lightcone)
@@ -4567,39 +4544,30 @@ function renderModalRelicsTab(avatarId) {
   const lcRank = lc?.rank || 5;
   const lcLevel = lc?.level || 80;
   const lcMeta = LIGHTCONE_METADATA[lcId] || {};
+  const hp = lcMeta.hp || (lcMeta.rarity === 5 ? 1164 : (lcMeta.rarity === 4 ? 953 : 846));
+  const atk = lcMeta.atk || (lcMeta.rarity === 5 ? 582 : (lcMeta.rarity === 4 ? 423 : 317));
+  const def = lcMeta.def || (lcMeta.rarity === 5 ? 529 : (lcMeta.rarity === 4 ? 396 : 264));
 
   const lcThumbEl = document.getElementById('relics-tab-lc-thumb');
-  const lcNameEl = document.getElementById('relics-tab-lc-name');
-  const lcStarsEl = document.getElementById('relics-tab-lc-stars');
-  const lcRankEl = document.getElementById('relics-tab-lc-rank');
-  const lcLvlEl = document.getElementById('relics-tab-lc-level');
-  const lcStatsEl = document.getElementById('relics-tab-lc-stats');
-  const lcBox = document.getElementById('relics-equipped-lc-box');
-
   if (lcThumbEl) {
     lcThumbEl.src = getLightconeIconSrc(lcId);
     lcThumbEl.onerror = function() {
       handleLcImgError(this, lcId);
     };
   }
-  if (lcNameEl) lcNameEl.textContent = lcInfo.name || `Light Cone ${lcId}`;
-  if (lcStarsEl) lcStarsEl.textContent = '★'.repeat(lcInfo.rarity || 5);
-  if (lcRankEl) lcRankEl.textContent = `S${lcRank}`;
-  if (lcLvlEl) lcLvlEl.textContent = `Lv. ${lcLevel} / 80`;
+  const setText = (id, text) => { const node = document.getElementById(id); if (node) node.textContent = text; };
+  setText('relics-tab-lc-name', lcInfo.name || `Light Cone ${lcId}`);
+  setText('relics-tab-lc-marks', `S${lcRank} · LV ${lcLevel} · ${lcInfo.rarity || 5}★`);
+  const lcStatsEl = document.getElementById('relics-tab-lc-stats');
   if (lcStatsEl) {
-    const hp = lcMeta.hp || (lcMeta.rarity === 5 ? 1164 : (lcMeta.rarity === 4 ? 953 : 846));
-    const atk = lcMeta.atk || (lcMeta.rarity === 5 ? 582 : (lcMeta.rarity === 4 ? 423 : 317));
-    const def = lcMeta.def || (lcMeta.rarity === 5 ? 529 : (lcMeta.rarity === 4 ? 396 : 264));
-    lcStatsEl.textContent = `HP ${hp} / ATK ${atk} / DEF ${def}`;
+    lcStatsEl.innerHTML = [['IconMaxHP', 'statMaxHp', hp], ['IconAttack', 'statAtk', atk], ['IconDefence', 'statDef', def]]
+      .map(([icon, key, value]) => `<span class="showcase-sub" title="${escapeHtml(t(key))}">${getStatIconHtml(icon, 16, escapeHtml(t(key)))}${value.toLocaleString()}</span>`).join('');
   }
-  if (lcBox) {
-    lcBox.onclick = () => openLightconePicker(aid);
-  }
+  const lcButton = document.getElementById('btn-relics-change-lc');
+  if (lcButton) lcButton.onclick = () => openLightconePicker(aid);
 
   // 2. Relic Slots
-  const allRelics = state.fullFreesrData?.relics || [];
-  const equippedRelics = allRelics.filter(r => r.equip_avatar === aid);
-
+  const equippedRelics = (state.fullFreesrData?.relics || []).filter(r => r.equip_avatar === aid);
   const setCountMap = {};
   equippedRelics.forEach(r => {
     const sId = Math.floor((r.relic_id % 10000) / 10);
@@ -4609,95 +4577,65 @@ function renderModalRelicsTab(avatarId) {
   for (let slot = 1; slot <= 6; slot++) {
     const slotInfo = getSlotInfo(slot);
     const equipped = equippedRelics.find(r => (r.relic_id % 10) === slot);
-
-    const box = document.createElement('div');
+    const item = document.createElement('li');
+    item.className = `gear-slot${equipped ? '' : ' is-empty'}`;
 
     if (equipped) {
       const setId = Math.floor((equipped.relic_id % 10000) / 10);
-      const rInfo = getRelicSetInfo(setId);
-      const mainAffixName = getRelicMainAffixName(slot, equipped.main_affix_id);
-
-      const subsSnippetHtml = (equipped.sub_affixes && equipped.sub_affixes.length > 0)
-        ? equipped.sub_affixes.slice(0, 4).map(s => {
-            const sName = getRelicSubAffixName(s.sub_affix_id);
-            const rolls = s.count || s.cnt || 1;
-            return `${sName} (+${rolls})`;
-          }).join(' • ')
-        : t('relicSubstatFallback');
-
-      box.className = 'relic-slot-box equipped';
-      box.innerHTML = `
-        <div class="relic-slot-icon-wrap">
-          <img src="${getRelicImage(setId, slot)}"
-               onerror="this.src='./assets/logo.png'" alt="Relic" style="width: 100%; height: 100%; object-fit: contain;">
-          <span class="relic-slot-badge" aria-label="${t('relicSlotBadgeLabel', { slot: slotInfo.short })}"><img class="relic-slot-type-icon" src="${slotInfo.icon}" alt=""> ${slotInfo.short}</span>
-        </div>
-        <div class="relic-slot-content">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding-right: 1.5rem;">
-            <span class="relic-slot-title" title="${rInfo.name}">${rInfo.name}</span>
-            <span class="relic-slot-lvl">+15</span>
-          </div>
-          <div class="relic-slot-main">${mainAffixName}</div>
-          <div class="relic-slot-subs" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.72rem; color: var(--accent-cyan);" title="${subsSnippetHtml}">
-            ${subsSnippetHtml}
-          </div>
-        </div>
-        <button type="button" class="btn-slot-unequip-corner" title="${t('relicSlotUnequip')}">✕</button>
+      const level = equipped.level ?? 15;
+      const main = relicMainStat(slot, equipped.main_affix_id, level);
+      const subs = (equipped.sub_affixes || []).slice(0, 4).map(sub => {
+        const rolls = sub.count || sub.cnt || 1;
+        const stat = relicSubstat(sub.sub_affix_id);
+        return `<span class="showcase-sub" title="${escapeHtml(stat.label)}">${getStatIconHtml(stat.icon, 16, escapeHtml(stat.label))}${formatRelicSubstatValue(sub.sub_affix_id, rolls)}<small>×${rolls}</small></span>`;
+      }).join('');
+      const unequipLabel = `${t('relicSlotUnequip')}: ${slotInfo.name}`;
+      item.innerHTML = `
+        <button type="button" class="gear-slot-main">
+          <img class="gear-slot-art" src="${escapeHtml(RELIC_SET_METADATA[setId]?.images?.[slot] || getRelicImage(setId, slot))}" onerror="this.onerror=null;this.src='./assets/logo.png'" alt="">
+          <span class="gear-slot-body">
+            <span class="gear-slot-kind" title="${escapeHtml(t('relicSlotBadgeLabel', { slot: slotInfo.short }))}"><img class="relic-slot-type-icon" src="${slotInfo.icon}" alt="">${slotInfo.short} · +${level}</span>
+            <span class="gear-slot-set">${escapeHtml(getRelicSetInfo(setId).name)}</span>
+            ${main ? `<span class="gear-slot-stat">${getStatIconHtml(main.icon, 16)}${main.label}<strong>${main.value}</strong></span>` : ''}
+            <span class="gear-slot-subs">${subs}</span>
+          </span>
+        </button>
+        <button type="button" class="gear-slot-remove" title="${escapeHtml(unequipLabel)}" aria-label="${escapeHtml(unequipLabel)}"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       `;
-
-      box.addEventListener('click', () => {
-        openSlotPicker(aid, slot);
-      });
-
-      box.querySelector('.btn-slot-unequip-corner')?.addEventListener('click', async (e) => {
-        e.stopPropagation();
+      item.querySelector('.gear-slot-remove').addEventListener('click', async () => {
         equipped.equip_avatar = 0;
-        if (canPushFreesr()) await saveFreesrChangesToServer();
+        await pushOrCacheFreesr();
         renderModalRelicsTab(aid);
         renderModalOverviewTab(aid);
         renderShowcaseCard(aid);
-    showToast(t('toastRelicUnequippedSlot', { slot: slotInfo.name }), 'info');
+        showToast(t('toastRelicUnequippedSlot', { slot: slotInfo.name }), 'info');
       });
     } else {
-      box.className = 'relic-slot-box empty';
-      box.innerHTML = `
-        <div class="relic-slot-icon-wrap" style="opacity: 0.4;">
-          <img class="relic-slot-empty-icon" src="${slotInfo.icon}" alt="">
-          <span class="relic-slot-badge" aria-label="${t('relicSlotBadgeLabel', { slot: slotInfo.short })}">${slotInfo.short}</span>
-        </div>
-        <div class="relic-slot-content">
-          <div class="relic-slot-title" style="color: var(--text-muted);">${slotInfo.name}</div>
-          <div class="relic-slot-main" style="color: var(--text-muted); font-size: 0.775rem;">${t('relicSlotNotEquipped')}</div>
-          <div class="relic-slot-subs" style="color: var(--accent-cyan); font-size: 0.725rem;">${t('relicSlotCreateHint', { stat: slotInfo.defaultStat })}</div>
-        </div>
+      item.innerHTML = `
+        <button type="button" class="gear-slot-main">
+          <span class="gear-slot-art"><img class="relic-slot-empty-icon" src="${slotInfo.icon}" alt=""></span>
+          <span class="gear-slot-body">
+            <span class="gear-slot-kind">${slotInfo.short}</span>
+            <span class="gear-slot-set">${t('relicSlotNotEquipped')}</span>
+            <span class="gear-slot-hint">${t('relicSlotCreateHint', { stat: slotInfo.defaultStat })}</span>
+          </span>
+        </button>
       `;
-
-      box.addEventListener('click', () => {
-        openSlotPicker(aid, slot);
-      });
     }
-
-    el.modalRelicsSlotsGrid.appendChild(box);
+    item.querySelector('.gear-slot-main').addEventListener('click', () => openSlotPicker(aid, slot));
+    el.modalRelicsSlotsGrid.appendChild(item);
   }
 
-  // Active Set Bonuses display
+  // 3. Set effects: four pieces also give the two-piece effect.
   if (el.modalRelicsActiveSets) {
-    const activeSets = [];
-    Object.keys(setCountMap).forEach(sId => {
-      const cnt = setCountMap[sId];
-      const sInfo = getRelicSetInfo(sId);
-      if (cnt >= 4) {
-        activeSets.push(`<img class="game-inline-icon" src="${getRelicImage(sId)}" alt=""> <strong>${sInfo.name} (${t('relicSetPieces', { count: 4 })})</strong>: ${sInfo.desc4 || t('relicSet4Fallback')}`);
-      } else if (cnt >= 2) {
-        activeSets.push(`<img class="game-inline-icon" src="${getRelicImage(sId)}" alt=""> <strong>${sInfo.name} (${t('relicSetPieces', { count: 2 })})</strong>: ${sInfo.desc2 || t('relicSet2Fallback')}`);
-      }
-    });
-
-    if (activeSets.length === 0) {
-      el.modalRelicsActiveSets.innerHTML = `<span style="color: var(--text-muted);">${t('relicSetNoBonus')}</span>`;
-    } else {
-      el.modalRelicsActiveSets.innerHTML = activeSets.map(s => `<div>${s}</div>`).join('');
-    }
+    const active = Object.entries(setCountMap).filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]);
+    el.modalRelicsActiveSets.innerHTML = active.length ? active.map(([setId, count]) => {
+      const info = getRelicSetInfo(setId);
+      const effects = [[2, info.desc2 || t('relicSet2Fallback')]];
+      if (count >= 4) effects.push([4, info.desc4 || t('relicSet4Fallback')]);
+      return `<div class="gear-set"><h4>${escapeHtml(info.name)}</h4>${effects.map(([pieces, text]) =>
+        `<p><strong>${t('showcaseSetPieces', { count: pieces })}</strong> ${text}</p>`).join('')}</div>`;
+    }).join('') : `<p class="gear-none">${t('relicSetNoBonus')}</p>`;
   }
 }
 
@@ -4817,7 +4755,7 @@ async function openSlotPicker(avatarId, slotNum, targetRelicToEdit = null) {
 
       document.getElementById('btn-slot-picker-unequip')?.addEventListener('click', async () => {
         currentRelic.equip_avatar = 0;
-        if (canPushFreesr()) await saveFreesrChangesToServer();
+        await pushOrCacheFreesr();
         renderModalRelicsTab(aid);
         renderModalOverviewTab(aid);
         renderShowcaseCard(aid);
@@ -5350,7 +5288,7 @@ function renderSlotPickerInventoryGrid(aid, slot) {
           }
         });
         r.equip_avatar = aid;
-        if (canPushFreesr()) await saveFreesrChangesToServer();
+        await pushOrCacheFreesr();
         renderModalRelicsTab(aid);
         renderModalOverviewTab(aid);
         renderShowcaseCard(aid);
@@ -5417,7 +5355,7 @@ async function equipCustomSlotRelic(avatarId, slotNum, setId, mainAffixId, custo
   };
   state.fullFreesrData.relics.push(newRelic);
 
-  if (canPushFreesr()) await saveFreesrChangesToServer();
+  await pushOrCacheFreesr();
   renderModalRelicsTab(aid);
   renderModalOverviewTab(aid);
   renderShowcaseCard(aid);
@@ -5442,7 +5380,7 @@ async function saveEditedRelicSubstats(relic, newSetId, newMainAffixId, newSubAf
     step: 2
   }));
 
-  if (canPushFreesr()) await saveFreesrChangesToServer();
+  await pushOrCacheFreesr();
   if (relic.equip_avatar) {
     renderModalRelicsTab(relic.equip_avatar);
     renderModalOverviewTab(relic.equip_avatar);
@@ -5645,7 +5583,10 @@ async function equipLightconeToAvatar(avatarId, lcId, rank = 5, level = 80) {
     targetLc.promotion = 6;
   }
 
-  const pushed = canPushFreesr() ? await trySaveFreesr() : true;
+  // The editor saves the Light Cone its strip shows, so keep the strip in step.
+  if (state.selectedAvatarDetail?.avatar_id === aid) updateModalLcFullView(id, rank, level);
+
+  const pushed = await tryPushOrCacheFreesr();
 
   renderModalOverviewTab(aid);
   renderModalRelicsTab(aid);
@@ -5664,7 +5605,7 @@ async function unequipLightconeFromAvatar(avatarId) {
     state.fullFreesrData.lightcones.forEach(lc => {
       if (lc.equip_avatar === aid) lc.equip_avatar = 0;
     });
-    const pushed = canPushFreesr() ? await trySaveFreesr() : true;
+    const pushed = await tryPushOrCacheFreesr();
     renderModalOverviewTab(aid);
     renderModalRelicsTab(aid);
     renderShowcaseCard(aid);
@@ -5752,12 +5693,7 @@ async function quickSetAllAvatarsE0S1() {
       a.rank = 0;
     });
 
-    let pushed = true;
-    if (canPushFreesr()) {
-      pushed = await trySaveFreesr();
-    } else {
-      await saveFreesrCache(state.fullFreesrData);
-    }
+    const pushed = await tryPushOrCacheFreesr();
 
     renderAvatarsGrid();
     loadEquipment();
@@ -5768,82 +5704,123 @@ async function quickSetAllAvatarsE0S1() {
   }
 }
 
-// Render Skills Tab with real StarRailRes descriptions & icons
+// The four skills with a level. `point` is the end of the point ID in the save.
+const SKILL_LEVEL_ROWS = {
+  Basic: { max: 6, type: 'Normal', anchor: '1', point: '001' },
+  Skill: { max: 10, type: 'BPSkill', anchor: '2', point: '002' },
+  Ultra: { max: 10, type: 'Ultra', anchor: '3', point: '003' },
+  Talent: { max: 10, type: 'Talent', anchor: '4', point: '004' }
+};
+const TRACE_LABEL_KEYS = { Technique: 'modalTraceTechnique', A2: 'traceA2', A4: 'traceA4', A6: 'traceA6' };
+let modalSkillTexts = {};
+
+function renderSkillDesc(key) {
+  const box = el[`skillDesc${key}`] || el[`traceDesc${key}`];
+  if (!box) return;
+  const text = modalSkillTexts[key];
+  const level = SKILL_LEVEL_ROWS[key] ? parseInt(el[`rangeSkill${key}`]?.value, 10) || 1 : 1;
+  const html = text ? formatSkillDesc(text.desc, text.params, level) : '';
+  box.classList.toggle('is-missing', !html);
+  if (html) box.innerHTML = html;
+  else box.textContent = t('skillTextMissing');
+}
+
+// Sets one skill level everywhere it shows: the range (keyboard and save), the
+// cells (pointer) and the numbers in the description.
+function setSkillLevel(key, value) {
+  const range = el[`rangeSkill${key}`];
+  if (!range) return;
+  const { max } = SKILL_LEVEL_ROWS[key];
+  const level = Math.min(max, Math.max(1, parseInt(value, 10) || max));
+  range.value = level;
+  document.querySelectorAll(`#skill-cells-${key.toLowerCase()} > button`).forEach((cell, index) => {
+    cell.classList.toggle('is-filled', index + 1 < level);
+    cell.classList.toggle('is-current', index + 1 === level);
+  });
+  if (modalSkillTexts[key]) renderSkillDesc(key);
+}
+
+function setupSkillLevels() {
+  for (const [key, { max }] of Object.entries(SKILL_LEVEL_ROWS)) {
+    const cells = document.getElementById(`skill-cells-${key.toLowerCase()}`);
+    const range = el[`rangeSkill${key}`];
+    if (!cells || !range) continue;
+    for (let level = 1; level <= max; level++) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.tabIndex = -1; // the range input is the keyboard and screen reader control
+      cell.textContent = level;
+      cell.addEventListener('click', () => setSkillLevel(key, level));
+      cells.appendChild(cell);
+    }
+    range.addEventListener('input', () => setSkillLevel(key, range.value));
+    setSkillLevel(key, range.value);
+  }
+}
+
+function skillTextsFromStarRailRes(skills, trees, aid) {
+  const own = Object.values(skills || {}).filter(s => String(s.id).startsWith(aid));
+  const withIcon = (entry) => entry && {
+    name: entry.name, desc: entry.desc, params: entry.params,
+    icon: entry.icon ? `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${entry.icon}` : ''
+  };
+  const out = {};
+  Object.entries(SKILL_LEVEL_ROWS).forEach(([key, { type }], index) => {
+    out[key] = withIcon(own.find(s => s.type === type) || own[index]);
+  });
+  out.Technique = withIcon(own.find(s => s.type === 'Maze')); // MazeNormal is the plain map attack
+  for (const [key, suffix, anchor] of [['A2', '101', 'Point06'], ['A4', '102', 'Point07'], ['A6', '103', 'Point08']]) {
+    out[key] = withIcon(trees?.[`${aid}${suffix}`] ||
+      Object.values(trees || {}).find(node => String(node.id).startsWith(aid) && node.anchor === anchor));
+  }
+  return out;
+}
+
+// Render the Skills tab: names, icons and descriptions of the open character
 async function renderModalSkillsTab(avatarId) {
   const aid = String(avatarId);
   const currentLang = getCurrentLanguage() || 'th';
+  const note = document.getElementById('skill-text-note');
+  // Clear the previous character first, so its texts never sit under this name.
+  modalSkillTexts = {};
+  const keys = [...Object.keys(SKILL_LEVEL_ROWS), ...Object.keys(TRACE_LABEL_KEYS)];
+  const show = (loading) => {
+    for (const key of keys) {
+      const text = modalSkillTexts[key];
+      const icon = el[`skillIcon${key}`] || el[`traceIcon${key}`];
+      const name = el[`skillRealName${key}`] || el[`traceName${key}`];
+      if (name) name.textContent = text?.name || t(TRACE_LABEL_KEYS[key] || `modalSkill${key}`);
+      name?.parentElement.classList.toggle('is-unnamed', !text?.name);
+      if (icon) {
+        icon.hidden = !text?.icon;
+        icon.onerror = () => { icon.hidden = true; };
+        if (text?.icon) icon.src = text.icon;
+      }
+      renderSkillDesc(key);
+      if (loading) (el[`skillDesc${key}`] || el[`traceDesc${key}`]).textContent = t('skillTextLoading');
+    }
+  };
+  if (note) note.hidden = true;
+  show(true);
 
   const { skills, trees } = await loadCharacterSkillsData(currentLang);
+  let texts = skillTextsFromStarRailRes(skills, trees, aid);
+  let otherLanguage = false;
+  if (!texts.Basic) {
+    texts = await loadNanokaSkillTexts(aid, currentLang);
+    otherLanguage = !!texts.Basic && currentLang !== 'en' && nanokaTextLang(currentLang) === 'en';
+  }
 
-  // A newer language switch may have started another render while this one was
-  // still fetching; drop the stale result so the tab never keeps the old language.
+  // A newer language or character may have started another render while this one
+  // was still fetching; drop the stale result.
   if ((getCurrentLanguage() || 'th') !== currentLang) return;
+  if (state.selectedAvatarDetail && String(state.selectedAvatarDetail.avatar_id) !== aid) return;
 
-  const avatarSkills = Object.values(skills || {}).filter(s => String(s.id).startsWith(aid));
-  const basicSkill = avatarSkills.find(s => s.type === 'Normal') || avatarSkills[0];
-  const combatSkill = avatarSkills.find(s => s.type === 'BPSkill') || avatarSkills[1];
-  const ultraSkill = avatarSkills.find(s => s.type === 'Ultra') || avatarSkills[2];
-  const talentSkill = avatarSkills.find(s => s.type === 'Talent') || avatarSkills[3];
-  const techSkill = avatarSkills.find(s => s.type === 'Maze' || s.type === 'MazeNormal');
-
-  const a2Node = trees?.[`${aid}101`] || Object.values(trees || {}).find(t => String(t.id).startsWith(aid) && t.anchor === 'Point06');
-  const a4Node = trees?.[`${aid}102`] || Object.values(trees || {}).find(t => String(t.id).startsWith(aid) && t.anchor === 'Point07');
-  const a6Node = trees?.[`${aid}103`] || Object.values(trees || {}).find(t => String(t.id).startsWith(aid) && t.anchor === 'Point08');
-
-  // 1. Basic Attack
-  if (basicSkill) {
-    if (el.skillIconBasic) el.skillIconBasic.src = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${basicSkill.icon}`;
-    if (el.skillRealNameBasic) el.skillRealNameBasic.textContent = basicSkill.name;
-    const curLvl = parseInt(el.rangeSkillBasic?.value || 6, 10);
-    if (el.skillDescBasic) el.skillDescBasic.innerHTML = formatSkillDesc(basicSkill.desc, basicSkill.params, curLvl);
-  }
-
-  // 2. Skill
-  if (combatSkill) {
-    if (el.skillIconSkill) el.skillIconSkill.src = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${combatSkill.icon}`;
-    if (el.skillRealNameSkill) el.skillRealNameSkill.textContent = combatSkill.name;
-    const curLvl = parseInt(el.rangeSkillSkill?.value || 10, 10);
-    if (el.skillDescSkill) el.skillDescSkill.innerHTML = formatSkillDesc(combatSkill.desc, combatSkill.params, curLvl);
-  }
-
-  // 3. Ultimate
-  if (ultraSkill) {
-    if (el.skillIconUltra) el.skillIconUltra.src = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${ultraSkill.icon}`;
-    if (el.skillRealNameUltra) el.skillRealNameUltra.textContent = ultraSkill.name;
-    const curLvl = parseInt(el.rangeSkillUltra?.value || 10, 10);
-    if (el.skillDescUltra) el.skillDescUltra.innerHTML = formatSkillDesc(ultraSkill.desc, ultraSkill.params, curLvl);
-  }
-
-  // 4. Talent
-  if (talentSkill) {
-    if (el.skillIconTalent) el.skillIconTalent.src = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${talentSkill.icon}`;
-    if (el.skillRealNameTalent) el.skillRealNameTalent.textContent = talentSkill.name;
-    const curLvl = parseInt(el.rangeSkillTalent?.value || 10, 10);
-    if (el.skillDescTalent) el.skillDescTalent.innerHTML = formatSkillDesc(talentSkill.desc, talentSkill.params, curLvl);
-  }
-
-  // Technique
-  if (techSkill) {
-    if (el.skillIconTechnique) el.skillIconTechnique.src = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${techSkill.icon}`;
-    if (el.skillRealNameTechnique) el.skillRealNameTechnique.textContent = techSkill.name;
-    if (el.skillDescTechnique) el.skillDescTechnique.innerHTML = formatSkillDesc(techSkill.desc, techSkill.params, 1);
-  }
-
-  // Traces
-  if (a2Node) {
-    if (el.traceIconA2) el.traceIconA2.src = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${a2Node.icon}`;
-    if (el.traceNameA2) el.traceNameA2.textContent = a2Node.name || t('traceFallbackA2');
-    if (el.traceDescA2) el.traceDescA2.innerHTML = formatSkillDesc(a2Node.desc, a2Node.params, 1);
-  }
-  if (a4Node) {
-    if (el.traceIconA4) el.traceIconA4.src = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${a4Node.icon}`;
-    if (el.traceNameA4) el.traceNameA4.textContent = a4Node.name || t('traceFallbackA4');
-    if (el.traceDescA4) el.traceDescA4.innerHTML = formatSkillDesc(a4Node.desc, a4Node.params, 1);
-  }
-  if (a6Node) {
-    if (el.traceIconA6) el.traceIconA6.src = `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${a6Node.icon}`;
-    if (el.traceNameA6) el.traceNameA6.textContent = a6Node.name || t('traceFallbackA6');
-    if (el.traceDescA6) el.traceDescA6.innerHTML = formatSkillDesc(a6Node.desc, a6Node.params, 1);
+  modalSkillTexts = texts;
+  show(false);
+  if (note) {
+    note.hidden = !otherLanguage;
+    note.textContent = otherLanguage ? t('skillTextOtherLanguage') : '';
   }
 }
 
@@ -5881,32 +5858,8 @@ function openAvatarDetailModal(avatarItem) {
   const skills = av?.data?.skills || {};
   const anchorSkills = av?.data?.skills_by_anchor_type || {};
 
-  // 1. Basic Attack: anchor 1 or aid + '001' (1-6)
-  const basicVal = anchorSkills['1'] ?? skills[`${aid}001`] ?? 6;
-  if (el.rangeSkillBasic && el.valSkillBasic) {
-    el.rangeSkillBasic.value = Math.min(6, Math.max(1, basicVal));
-    el.valSkillBasic.textContent = el.rangeSkillBasic.value;
-  }
-
-  // 2. Skill: anchor 2 or aid + '002' (1-10)
-  const skillVal = anchorSkills['2'] ?? skills[`${aid}002`] ?? 10;
-  if (el.rangeSkillSkill && el.valSkillSkill) {
-    el.rangeSkillSkill.value = Math.min(10, Math.max(1, skillVal));
-    el.valSkillSkill.textContent = el.rangeSkillSkill.value;
-  }
-
-  // 3. Ultimate: anchor 3 or aid + '003' (1-10)
-  const ultraVal = anchorSkills['3'] ?? skills[`${aid}003`] ?? 10;
-  if (el.rangeSkillUltra && el.valSkillUltra) {
-    el.rangeSkillUltra.value = Math.min(10, Math.max(1, ultraVal));
-    el.valSkillUltra.textContent = el.rangeSkillUltra.value;
-  }
-
-  // 4. Talent: anchor 4 or aid + '004' (1-10)
-  const talentVal = anchorSkills['4'] ?? skills[`${aid}004`] ?? 10;
-  if (el.rangeSkillTalent && el.valSkillTalent) {
-    el.rangeSkillTalent.value = Math.min(10, Math.max(1, talentVal));
-    el.valSkillTalent.textContent = el.rangeSkillTalent.value;
+  for (const [key, { max, anchor, point }] of Object.entries(SKILL_LEVEL_ROWS)) {
+    setSkillLevel(key, anchorSkills[anchor] ?? skills[`${aid}${point}`] ?? max);
   }
 
   // Traces & Technique
@@ -5945,7 +5898,82 @@ function openAvatarDetailModal(avatarItem) {
   el.modalAvatarDetail.classList.add('active');
 }
 
+const eidolonTextCache = new Map();
+async function loadEidolonTexts(avatarId, language) {
+  const resLang = STAR_RAIL_RES_LANGS[language] || 'en';
+  if (!eidolonTextCache.has(resLang)) {
+    const request = fetch(`https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/index_min/${resLang}/character_ranks.json`)
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      });
+    eidolonTextCache.set(resLang, request);
+    request.catch(() => eidolonTextCache.delete(resLang));
+  }
+  let ranks = {};
+  try {
+    ranks = await eidolonTextCache.get(resLang);
+  } catch (err) {
+    console.warn('Failed to fetch Eidolon texts:', err);
+  }
+  if (ranks[`${avatarId}01`]) {
+    return [1, 2, 3, 4, 5, 6].map(r => {
+      const rank = ranks[`${avatarId}0${r}`];
+      return rank && { name: rank.name, desc: rank.desc, params: [], icon: `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${rank.icon}` };
+    });
+  }
+  return (await loadNanokaSkillTexts(avatarId, language)).eidolons || [];
+}
+
+// Shows what the chosen Eidolon gives, and all six in the disclosure below it.
+async function renderEidolonEffect(rank) {
+  const box = document.getElementById('modal-eidolon-effect');
+  const all = document.getElementById('modal-eidolon-all');
+  const avatarId = state.selectedAvatarDetail?.avatar_id;
+  if (!box || !all || !avatarId) return;
+  const language = getCurrentLanguage() || 'th';
+  const requestKey = `${avatarId}:${rank}:${language}`;
+  box.dataset.request = requestKey;
+  if (box.dataset.avatar !== `${avatarId}:${language}`) {
+    box.textContent = t('skillTextLoading');
+    all.innerHTML = '';
+  }
+  const texts = await loadEidolonTexts(avatarId, language);
+  if (box.dataset.request !== requestKey) return; // another choice came first
+  box.dataset.avatar = `${avatarId}:${language}`;
+
+  const fill = (host, level) => {
+    const text = texts[level - 1];
+    if (text?.icon) {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.onerror = () => image.remove();
+      image.src = text.icon;
+      host.appendChild(image);
+    }
+    const body = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = text?.name ? `E${level} ${text.name}` : `E${level}`;
+    const desc = document.createElement('p');
+    if (text?.desc) desc.innerHTML = formatSkillDesc(text.desc, text.params, 1);
+    else desc.textContent = t('eidolonTextMissing');
+    body.append(name, desc);
+    host.appendChild(body);
+  };
+  box.textContent = '';
+  if (rank > 0) fill(box, rank);
+  else box.textContent = t('eidolonNone');
+  all.innerHTML = '';
+  for (let level = 1; level <= 6; level++) {
+    const item = document.createElement('li');
+    item.className = level <= rank ? 'build-step-effect' : 'build-step-effect is-locked';
+    fill(item, level);
+    all.appendChild(item);
+  }
+}
+
 function renderModalEidolonPips(currentRank) {
+  renderEidolonEffect(currentRank);
   el.modalCharEidolonBtns.innerHTML = '';
   for (let r = 0; r <= 6; r++) {
     const btn = document.createElement('button');
@@ -5957,6 +5985,7 @@ function renderModalEidolonPips(currentRank) {
     btn.addEventListener('click', () => {
       if (state.selectedAvatarDetail) {
         state.selectedAvatarDetail.rank = r;
+        renderShowcaseCard(state.selectedAvatarDetail.avatar_id);
       }
       renderModalEidolonPips(r);
     });
@@ -5993,28 +6022,14 @@ async function setAvatarRank(avatarId, rank) {
       console.warn('Rank sync to server failed:', err);
     }
   } else {
+    await saveFreesrCache(state.fullFreesrData);
     showToast(t('toastLocalRankUpdated', { name: getAvatarInfo(avatarId).name, rank }), 'info');
   }
 }
 
 // Max Skills & Traces for character
 function maxSkillsForAvatar() {
-  if (el.rangeSkillBasic && el.valSkillBasic) {
-    el.rangeSkillBasic.value = 6;
-    el.valSkillBasic.textContent = 6;
-  }
-  if (el.rangeSkillSkill && el.valSkillSkill) {
-    el.rangeSkillSkill.value = 10;
-    el.valSkillSkill.textContent = 10;
-  }
-  if (el.rangeSkillUltra && el.valSkillUltra) {
-    el.rangeSkillUltra.value = 10;
-    el.valSkillUltra.textContent = 10;
-  }
-  if (el.rangeSkillTalent && el.valSkillTalent) {
-    el.rangeSkillTalent.value = 10;
-    el.valSkillTalent.textContent = 10;
-  }
+  for (const [key, { max }] of Object.entries(SKILL_LEVEL_ROWS)) setSkillLevel(key, max);
   if (el.checkTraceTechnique) el.checkTraceTechnique.checked = true;
   if (el.checkTraceA2) el.checkTraceA2.checked = true;
   if (el.checkTraceA4) el.checkTraceA4.checked = true;
@@ -6204,6 +6219,7 @@ async function saveAvatarDetails(closeModal = true) {
     showToast(t('toastErrorMessage', { message: err.message }), 'error');
     }
   } else {
+    await saveFreesrCache(state.fullFreesrData);
     showToast(t('toastCharSaved', { name: getAvatarInfo(aid).name }), 'success');
   }
 }
@@ -6282,258 +6298,165 @@ async function applyE0S1Build() {
   showToast(t('toastE0S1Applied'), 'info');
 }
 
-// Render Showcase Card (Matching srtools.punklorde.org/showcase-card)
+// Relic main stats: value at +15, icon and label, by slot and affix ID.
+const PERCENT_MAIN_STATS = {
+  hp: [43.2, 'IconMaxHP', 'statMaxHp'], atk: [43.2, 'IconAttack', 'statAtk'], def: [54, 'IconDefence', 'statDef'],
+  critRate: [32.4, 'IconCriticalChance', 'statCritRate'], critDmg: [64.8, 'IconCriticalDamage', 'statCritDmg'],
+  heal: [34.5, 'IconHealRatio', 'statHealBoost'], ehr: [43.2, 'IconStatusProbability', 'statEhr'],
+  breakEffect: [64.8, 'IconBreakUp', 'statBreakEffect'], energy: [19.4, 'IconEnergyRecovery', 'statEnergyRegen']
+};
+const MAIN_STAT_BY_SLOT = {
+  3: ['hp', 'atk', 'def', 'critRate', 'critDmg', 'heal', 'ehr'],
+  4: ['hp', 'atk', 'def'],
+  5: ['hp', 'atk', 'def'],
+  6: ['breakEffect', 'energy', 'hp', 'atk', 'def']
+};
+const SPHERE_ELEMENTS = ['Physical', 'Fire', 'Ice', 'Lightning', 'Wind', 'Quantum', 'Imaginary'];
+const elementStatIcon = (element) =>
+  `Icon${element === 'Lightning' ? 'Thunder' : (SPHERE_ELEMENTS.includes(element) ? element : 'Physical')}AddedRatio`;
+
+function relicMainStat(slot, affixId, level) {
+  const ratio = level / 15;
+  if (slot === 1) return { icon: 'IconMaxHP', label: t('statMaxHp'), value: `${Math.round(705.6 * ratio)}` };
+  if (slot === 2) return { icon: 'IconAttack', label: t('statAtk'), value: `${Math.round(352.8 * ratio)}` };
+  if (slot === 4 && affixId === 4) return { icon: 'IconSpeed', label: t('statSpd'), value: (25 * ratio).toFixed(1) };
+  const element = slot === 5 ? SPHERE_ELEMENTS[affixId - 4] : null;
+  if (element) {
+    return {
+      icon: elementStatIcon(element), value: `${(38.8 * ratio).toFixed(1)}%`,
+      label: t('statDmgBoost', { element: translateElement(element) })
+    };
+  }
+  const stat = PERCENT_MAIN_STATS[MAIN_STAT_BY_SLOT[slot]?.[affixId - 1]];
+  return stat ? { icon: stat[1], label: t(stat[2]), value: `${(stat[0] * ratio).toFixed(1)}%` } : null;
+}
+
+const SUBSTAT_LABEL_KEYS = {
+  1: 'statMaxHp', 2: 'statAtk', 3: 'statDef', 4: 'statMaxHp', 5: 'statAtk', 6: 'statDef', 7: 'statSpd',
+  8: 'statCritRate', 9: 'statCritDmg', 10: 'statEhr', 11: 'statRes', 12: 'statBreakEffect'
+};
+// HP, ATK and DEF exist both flat and in percent, so those labels say which.
+function relicSubstat(affixId) {
+  const id = Number(affixId);
+  const key = SUBSTAT_LABEL_KEYS[id];
+  return {
+    icon: RELIC_SUBSTATS_CONFIG.find(item => item.id === id)?.icon,
+    label: key ? `${t(key)}${id >= 4 && id <= 6 ? ' %' : ''}` : getRelicSubAffixName(id)
+  };
+}
+
+const SHOWCASE_STYLES = ['planner', 'poster'];
+function getShowcaseStyle() {
+  const saved = localStorage.getItem('gac_srtool_showcase_style');
+  return SHOWCASE_STYLES.includes(saved) ? saved : 'poster';
+}
+
+// Render the build card. Both styles share this markup; css/styles.css lays it out.
 function renderShowcaseCard(avatarId) {
-  if (!el.showcaseCardContainer) return;
+  const card = el.showcaseCardContainer;
+  if (!card) return;
   const aid = parseInt(avatarId, 10);
   const meta = getAvatarInfo(aid);
-  const canonPath = normalizePath(meta.rawPath || meta.path);
   const canonElem = normalizeElement(meta.rawElement || meta.element);
   const av = state.fullFreesrData?.avatars?.[aid];
   const level = av?.level || state.selectedAvatarDetail?.level || 80;
-  const rank = av?.data?.rank ?? state.selectedAvatarDetail?.rank ?? 6;
+  // The card follows the Eidolon and Superimposition picked above it, saved or not.
+  const open = state.selectedAvatarDetail?.avatar_id === aid ? state.selectedAvatarDetail : null;
+  const rank = open?.rank ?? av?.data?.rank ?? 6;
 
-  // 1. Equipped Light Cone
   const equippedLc = (state.fullFreesrData?.lightcones || []).find(lc => lc.equip_avatar === aid);
   const lcId = equippedLc?.item_id || SIGNATURE_LIGHTCONES[aid] || 21001;
-  const lcMeta = LIGHTCONE_METADATA[lcId] || {};
   const lcInfo = getLightconeInfo(lcId);
   const lcLevel = equippedLc?.level || 80;
-  const lcRank = equippedLc?.rank || selectedLcRank || 5;
+  const lcRank = (open ? selectedLcRank : equippedLc?.rank) || 5;
 
-  const baseHp = meta.rarity === 5 ? 1200 : 1058;
-  const baseAtk = meta.rarity === 5 ? 640 : 511;
-  const baseDef = meta.rarity === 5 ? 600 : 573;
-  const baseSpd = 100;
-
-  const lcHp = lcMeta.hp || (lcMeta.rarity === 5 ? 1164 : (lcMeta.rarity === 4 ? 953 : 846));
-  const lcAtk = lcMeta.atk || (lcMeta.rarity === 5 ? 582 : (lcMeta.rarity === 4 ? 423 : 317));
-  const lcDef = lcMeta.def || (lcMeta.rarity === 5 ? 529 : (lcMeta.rarity === 4 ? 396 : 264));
-
-  // 2. Relics & Set Bonuses
-  const avatarRelics = (state.fullFreesrData?.relics || []).filter(r => r.equip_avatar === aid);
+  const relics = (state.fullFreesrData?.relics || []).filter(r => r.equip_avatar === aid);
+  const setIdOf = (relic) => Math.floor((relic.relic_id % 10000) / 10);
   const setCounts = {};
-  avatarRelics.forEach(r => {
-    const setId = Math.floor((r.relic_id % 10000) / 10);
-    setCounts[setId] = (setCounts[setId] || 0) + 1;
-  });
+  relics.forEach(r => { setCounts[setIdOf(r)] = (setCounts[setIdOf(r)] || 0) + 1; });
+  const activeSets = Object.entries(setCounts).filter(([, count]) => count >= 2)
+    .map(([setId, count]) => ({ name: getRelicSetInfo(setId).name, count: count >= 4 ? 4 : 2 }))
+    .sort((a, b) => b.count - a.count);
 
-  const activeSetBadges = [];
-  for (const sId in setCounts) {
-    const count = setCounts[sId];
-    const sInfo = getRelicSetInfo(sId);
-    if (count >= 4) {
-      activeSetBadges.push({ name: sInfo.name, count: 4 });
-    } else if (count >= 2) {
-      activeSetBadges.push({ name: sInfo.name, count: 2 });
-    }
-  }
-
-  if (activeSetBadges.length === 0) {
-    const rec = getOptimalBuildForAvatar(aid);
-    activeSetBadges.push({ name: getRelicSetInfo(rec.cavern).name, count: 4 });
-    activeSetBadges.push({ name: getRelicSetInfo(rec.planar).name, count: 2 });
-  }
-
-  // Combat Stats
-  const totalHp = Math.round((baseHp + lcHp) * 1.45 + 706);
-  const totalAtk = Math.round((baseAtk + lcAtk) * 1.35 + 353);
-  const totalDef = Math.round((baseDef + lcDef) * 1.85 + (canonPath === 'Preservation' ? 1200 : 0));
-  const totalSpd = (baseSpd + 25 + 10.5).toFixed(1);
-  const critRate = (5.0 + (canonPath === 'Hunt' || canonPath === 'Destruction' ? 65.4 : 18.8)).toFixed(1);
-  const critDmg = (50.0 + (canonPath === 'Hunt' || canonPath === 'Destruction' ? 132.5 : 26.5)).toFixed(1);
-  const breakEffect = (canonPath === 'Harmony' || canonPath === 'Nihility' ? 142.0 : 10.4).toFixed(1);
-  const effectRes = (10.0).toFixed(1);
-  const err = (19.4).toFixed(1);
-  const ehr = (canonPath === 'Nihility' ? 67.2 : 19.4).toFixed(1);
-  const healing = (canonPath === 'Abundance' ? 34.5 : 0.0).toFixed(1);
-  const elemDmg = (38.8).toFixed(1);
-
-  // Eidolon strip
-  let eidolonStripHtml = '';
-  for (let e = 1; e <= 6; e++) {
-    const isAct = rank >= e;
-    eidolonStripHtml += `<div class="showcase-eidolon-dot ${isAct ? 'active' : ''}">E${e}</div>`;
-  }
-
-  // Sets HTML
-  let setsHtml = '';
-  activeSetBadges.forEach(sb => {
-    setsHtml += `
-      <div class="showcase-set-item">
-        <span style="color: #e2e8f0; flex: 1; min-width: 0; margin-right: 0.5rem; overflow-wrap: anywhere;" title="${sb.name}">${sb.name}</span>
-        <span class="showcase-set-badge">${sb.count}-PC</span>
-      </div>
-    `;
-  });
-
-  // Relic cards (Slots 1 to 6)
-  const slotNames = {
-    1: { name: t('slotHeadShort'), stat: "HP 706" },
-    2: { name: t('slotHandsShort'), stat: "ATK 353" },
-    3: { name: t('slotBodyShort'), stat: canonPath === 'Preservation' ? "DEF 54.0%" : (canonPath === 'Hunt' ? "CRIT Rate 32.4%" : "HP 43.2%") },
-    4: { name: t('slotFeetShort'), stat: "SPD 25.0" },
-    5: { name: t('slotSphereShort'), stat: `${translateElement(canonElem)} 38.8%` },
-    6: { name: t('slotRopeShort'), stat: canonPath === 'Preservation' || canonPath === 'Harmony' ? "ERR 19.4%" : "ATK 43.2%" }
-  };
-
+  const icon = (name, alt = '') => getStatIconHtml(name, 16, alt);
   const showRolls = localStorage.getItem('gac_srtool_showcase_rolls') !== 'false';
-  const showAura = localStorage.getItem('gac_srtool_showcase_aura') !== 'false';
-  const rollBadge = (rolls) => showRolls ? `<span style="display:inline-block; font-size:0.65rem; color:var(--accent-gold); font-weight:800; background:rgba(234,179,8,0.18); border-radius:3px; padding:0 3px; margin-left:3px;">+${rolls}</span>` : '';
+  const showElementColor = localStorage.getItem('gac_srtool_showcase_aura') !== 'false';
 
-  let relicsHtml = '';
-  for (let slot = 1; slot <= 6; slot++) {
-    const equipped = avatarRelics.find(r => (r.relic_id % 10 === slot));
-    const rec = getOptimalBuildForAvatar(aid);
-    const setId = equipped ? Math.floor((equipped.relic_id % 10000) / 10) : (slot <= 4 ? rec.cavern : rec.planar);
-    const rInfo = getRelicSetInfo(setId);
-    const slotInfo = slotNames[slot];
+  const s = computeCombatStats(meta, lcInfo, relics);
+  const stats = [
+    ['IconMaxHP', t('statMaxHp'), s.totalHp.toLocaleString(), true],
+    ['IconAttack', t('statAtk'), s.totalAtk.toLocaleString(), true],
+    ['IconDefence', t('statDef'), s.totalDef.toLocaleString(), true],
+    ['IconSpeed', t('statSpd'), s.totalSpd, true],
+    ['IconCriticalChance', t('statCritRate'), `${s.totalCritRate}%`, true],
+    ['IconCriticalDamage', t('statCritDmg'), `${s.totalCritDmg}%`, true],
+    [elementStatIcon(canonElem), t('statDmgBoost', { element: translateElement(canonElem) }), `${s.totalElemDmg}%`, s.totalElemDmg > 0],
+    ['IconBreakUp', t('statBreakEffect'), `${s.totalBreakEffect}%`, s.totalBreakEffect > 0],
+    ['IconEnergyRecovery', t('statEnergyRegen'), `${s.totalErr}%`, s.totalErr > 100],
+    ['IconStatusProbability', t('statEhr'), `${s.totalEhr}%`, s.totalEhr > 0],
+    ['IconStatusResistance', t('statRes'), `${s.totalRes}%`, s.totalRes > 0],
+    ['IconHealRatio', t('statHealBoost'), `${s.totalHealBoost}%`, s.totalHealBoost > 0]
+  ];
 
-    let mainStatDisplay = slotInfo.stat;
-    if (equipped && equipped.main_affix_id) {
-      mainStatDisplay = getRelicMainAffixName(slot, equipped.main_affix_id);
+  const relicHtml = [1, 2, 3, 4, 5, 6].map(slot => {
+    const relic = relics.find(r => r.relic_id % 10 === slot);
+    const slotName = getSlotInfo(slot).short;
+    if (!relic) {
+      return `<li class="showcase-relic is-empty"><span class="showcase-relic-art"></span>
+        <span class="showcase-relic-set">${slotName}</span><span class="showcase-relic-none">${t('showcaseEmptySlot')}</span></li>`;
     }
+    const setId = setIdOf(relic);
+    const relicLevel = relic.level || 15;
+    const main = relicMainStat(slot, relic.main_affix_id, relicLevel);
+    const subs = (relic.sub_affixes || []).map(sub => {
+      const rolls = sub.count || sub.cnt || 1;
+      const config = RELIC_SUBSTATS_CONFIG.find(item => item.id === sub.sub_affix_id);
+      return `<span class="showcase-sub">${icon(config?.icon, getRelicSubAffixName(sub.sub_affix_id))}${formatRelicSubstatValue(sub.sub_affix_id, rolls)}${showRolls ? `<small>×${rolls}</small>` : ''}</span>`;
+    }).join('');
+    return `<li class="showcase-relic">
+      <span class="showcase-relic-art"><img src="${RELIC_SET_METADATA[setId]?.images?.[slot] || getRelicImage(setId, slot)}" onerror="this.src='./assets/logo.png'" alt="${slotName}"></span>
+      <span class="showcase-relic-set">${getRelicSetInfo(setId).name}<small>+${relicLevel}</small></span>
+      <span class="showcase-relic-main">${main ? `<span class="showcase-relic-stat">${icon(main.icon)}${main.label}</span><strong>${main.value}</strong>` : ''}</span>
+      <span class="showcase-relic-subs">${subs}</span>
+    </li>`;
+  }).join('');
 
-    let subsDisplayHtml = '';
-    if (equipped && equipped.sub_affixes && equipped.sub_affixes.length > 0) {
-      subsDisplayHtml = equipped.sub_affixes.map(sub => {
-        const sName = getRelicSubAffixName(sub.sub_affix_id);
-        const rolls = sub.count || sub.cnt || 1;
-        const val = formatRelicSubstatValue(sub.sub_affix_id, rolls);
-        return `<span>${sName} +${val}${rollBadge(rolls)}</span>`;
-      }).join('');
-    } else {
-      subsDisplayHtml = `
-        <span>CRIT Rate +${(3.2 + slot * 1.5).toFixed(1)}%${rollBadge(slot % 2 === 0 ? 3 : 2)}</span>
-        <span>CRIT DMG +${(5.8 + slot * 2.1).toFixed(1)}%${rollBadge(slot % 3 === 0 ? 4 : 2)}</span>
-        <span>ATK +${(3.8 + slot * 0.8).toFixed(1)}%${rollBadge(1)}</span>
-        <span>DEF +${(4.8 + slot * 1.2).toFixed(1)}%${rollBadge(1)}</span>
-      `;
-    }
+  const style = getShowcaseStyle();
+  card.className = `showcase-card is-${style}`;
+  card.style.setProperty('--entry-hl', showElementColor ? `var(--hl-${canonElem.toLowerCase()}, var(--hl-physical))` : 'var(--rule-strong)');
+  document.querySelectorAll('#showcase-style-switch [data-card-style]').forEach(button => {
+    const active = button.dataset.cardStyle === style;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
 
-    relicsHtml += `
-      <div class="showcase-relic-card">
-        <div class="showcase-relic-icon-wrap">
-          <img class="showcase-relic-img" src="${getRelicImage(setId, slot)}" onerror="this.src='./assets/logo.png'" alt="Relic">
-          <span class="showcase-relic-lvl-tag">+15</span>
-        </div>
-        <div class="showcase-relic-info">
-          <div class="showcase-relic-main-stat">
-            <span style="overflow-wrap: anywhere; flex: 1; min-width: 0; margin-right: 0.5rem;" title="${rInfo.name}">${rInfo.name}</span>
-            <span style="color: var(--accent-cyan); font-weight: 800; flex-shrink: 0;">✦ ${mainStatDisplay}</span>
-          </div>
-          <div class="showcase-relic-subs">
-            ${subsDisplayHtml}
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  const primaryPortrait = getAvatarSplashSrc(aid);
-  const fallbackPortrait = `https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/image/character_portrait/${aid}.png`;
-  const lcArtThumb = getLightconeIconSrc(lcId);
-
-  // Use the same official property icons as the character overview tab.
-  const elemStatIconName = `Icon${canonElem === 'Lightning' ? 'Thunder' : (GAME_ENUMS.elements?.[canonElem] ? 'Physical' : canonElem)}AddedRatio`;
-  const propIcon = (name, alt, size = 15) => getStatIconHtml(name, size, alt);
-  const inlineStat = (iconName, alt, value, size = 13) =>
-    `<span class="showcase-inline-stat">${propIcon(iconName, alt, size)} ${value}</span>`;
-
-  el.showcaseCardContainer.innerHTML = `
-    <!-- 1. Left Splash Art Column -->
-    <div class="showcase-splash-col">
-      <img class="showcase-splash-img" src="${primaryPortrait}" onerror="handleAvatarPortraitError(this, ${aid})" alt="${meta.name}">
-      <div class="showcase-splash-overlay">
-        <div class="showcase-char-name">${meta.name}</div>
-        <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
-          ${getElementIconHtml(meta.element, 22)}
-          ${getPathIconHtml(meta.path, 22)}
-          <span style="font-weight: 800; font-family: monospace; color: var(--accent-cyan); font-size: 0.95rem;">Lv. ${level}/80</span>
-        </div>
-        <div class="showcase-eidolon-strip">
-          ${eidolonStripHtml}
-        </div>
+  card.innerHTML = `
+    <div class="showcase-art">
+      <img class="showcase-splash-img" src="${getAvatarSplashSrc(aid)}" onerror="handleAvatarPortraitError(this, ${aid})" alt="${meta.name}">
+    </div>
+    <div class="showcase-ident">
+      <div class="showcase-name">${meta.name}</div>
+      <span class="entry-hl"></span>
+      <div class="showcase-marks">${getElementIconHtml(meta.element, 22)}${getPathIconHtml(meta.path, 22)}<span>LV ${level}</span></div>
+      <div class="showcase-eidolons">${[1, 2, 3, 4, 5, 6].map(e => `<span class="${rank >= e ? 'is-on' : ''}">E${e}</span>`).join('')}</div>
+    </div>
+    <div class="showcase-lc">
+      <img src="${getLightconeIconSrc(lcId)}" onerror="handleLcImgError(this, ${lcId})" alt="">
+      <div>
+        <div class="showcase-lc-name">${lcInfo.name}</div>
+        <div class="showcase-lc-marks">S${lcRank} · LV ${lcLevel}</div>
       </div>
     </div>
-
-    <!-- 2. Center Column: LC, Set Bonuses, Combat Stats -->
-    <div class="showcase-center-col">
-      <!-- Lightcone Box -->
-      <div class="showcase-lc-box">
-        <img class="showcase-lc-thumb" src="${lcArtThumb}" onerror="handleLcImgError(this, ${lcId})" alt="${lcInfo.name}">
-        <div style="flex: 1; min-width: 0;">
-          <div style="font-weight: 800; font-size: 0.95rem; color: #fff; overflow-wrap: anywhere; line-height: 1.25;">${lcInfo.name}</div>
-          <div style="font-size: 0.775rem; color: var(--text-muted); margin-top: 0.2rem;">
-            <span style="color: var(--accent-gold); font-weight: 800;">S${lcRank}</span> • Lv. ${lcLevel}/80
-          </div>
-          <div style="font-size: 0.725rem; color: var(--text-muted); margin-top: 0.3rem; display: flex; gap: 0.6rem;">
-            ${inlineStat('IconMaxHP', 'HP', lcHp)}
-            ${inlineStat('IconAttack', 'ATK', lcAtk)}
-            ${inlineStat('IconDefence', 'DEF', lcDef)}
-          </div>
-        </div>
-      </div>
-
-      <!-- Set Bonuses -->
-      <div class="showcase-sets-box">
-        <div style="font-size: 0.75rem; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.5px;">${t('showcaseActiveSets')}</div>
-        ${setsHtml}
-      </div>
-
-      <!-- Combat Stats List -->
-      <div class="showcase-stats-list">
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconMaxHP', 'HP')} ${t('statMaxHp')}</span><span class="showcase-stat-val">${totalHp}</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconAttack', 'ATK')} ${t('statAtk')}</span><span class="showcase-stat-val">${totalAtk}</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconDefence', 'DEF')} ${t('statDef')}</span><span class="showcase-stat-val">${totalDef}</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconSpeed', 'SPD')} ${t('statSpd')}</span><span class="showcase-stat-val">${totalSpd}</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconCriticalChance', 'CRIT Rate')} ${t('statCritRate')}</span><span class="showcase-stat-val">${critRate}%</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconCriticalDamage', 'CRIT DMG')} ${t('statCritDmg')}</span><span class="showcase-stat-val">${critDmg}%</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconBreakUp', 'Break Effect')} ${t('statBreakEffect')}</span><span class="showcase-stat-val">${breakEffect}%</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconStatusResistance', 'Effect RES')} ${t('statRes')}</span><span class="showcase-stat-val">${effectRes}%</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconEnergyRecovery', 'Energy Regen')} ${t('statEnergyRegen')}</span><span class="showcase-stat-val">${err}%</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconStatusProbability', 'Effect Hit Rate')} ${t('statEhr')}</span><span class="showcase-stat-val">${ehr}%</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon('IconHealRatio', 'Healing')} ${t('statHealBoost')}</span><span class="showcase-stat-val">${healing}%</span></div>
-        <div class="showcase-stat-row"><span class="showcase-stat-label">${propIcon(elemStatIconName, translateElement(canonElem))} ${t('statDmgBoost', { element: translateElement(canonElem) })}</span><span class="showcase-stat-val">${elemDmg}%</span></div>
-      </div>
+    <div class="showcase-sets">
+      ${activeSets.length
+        ? activeSets.map(set => `<div><span>${set.name}</span><strong>${t('showcaseSetPieces', { count: set.count })}</strong></div>`).join('')
+        : `<div class="is-none">${t('showcaseNoSets')}</div>`}
     </div>
-
-    <!-- 3. Right Column: 6 Equipped Relics -->
-    <div class="showcase-relics-col">
-      <div style="font-size: 0.75rem; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: -0.2rem;">${t('showcaseEquippedRelics')}</div>
-      ${relicsHtml}
+    <div class="showcase-stats">
+      ${stats.map(([name, label, value, used]) => `<div class="${used ? '' : 'is-zero'}"><span>${icon(name)}${label}</span><strong>${value}</strong></div>`).join('')}
     </div>
+    <ul class="showcase-relics">${relicHtml}</ul>
   `;
-
-  // Apply Element Aura Glow
-  const auraGlows = {
-    Physical: 'linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)',
-    Fire: 'linear-gradient(135deg, rgba(79, 15, 15, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)',
-    Ice: 'linear-gradient(135deg, rgba(12, 74, 96, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)',
-    Lightning: 'linear-gradient(135deg, rgba(68, 15, 110, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)',
-    Wind: 'linear-gradient(135deg, rgba(6, 78, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)',
-    Quantum: 'linear-gradient(135deg, rgba(49, 46, 129, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)',
-    Imaginary: 'linear-gradient(135deg, rgba(88, 40, 5, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%)'
-  };
-  const auraBorders = {
-    Physical: 'rgba(203, 213, 225, 0.35)',
-    Fire: 'rgba(239, 68, 68, 0.45)',
-    Ice: 'rgba(56, 189, 248, 0.45)',
-    Lightning: 'rgba(168, 85, 247, 0.45)',
-    Wind: 'rgba(52, 211, 153, 0.45)',
-    Quantum: 'rgba(129, 140, 248, 0.45)',
-    Imaginary: 'rgba(251, 191, 36, 0.45)'
-  };
-
-  if (showAura && auraGlows[canonElem]) {
-    el.showcaseCardContainer.style.background = auraGlows[canonElem];
-    el.showcaseCardContainer.style.borderColor = auraBorders[canonElem] || 'var(--border-color)';
-    el.showcaseCardContainer.style.boxShadow = `0 10px 40px -10px ${auraBorders[canonElem] || 'rgba(0,0,0,0.5)'}`;
-  } else {
-    el.showcaseCardContainer.style.background = 'linear-gradient(135deg, #0d121f 0%, #171f30 100%)';
-    el.showcaseCardContainer.style.borderColor = 'var(--border-color)';
-    el.showcaseCardContainer.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)';
-  }
 }
 
 // Auto-equip recommended 6-piece relics for avatar
@@ -6542,9 +6465,7 @@ async function autoEquipRecommendedRelics(avatarId, notify = true) {
   const meta = getAvatarInfo(aid);
   setRecommendedRelicsLocal(aid);
 
-  if (canPushFreesr()) {
-    await saveFreesrChangesToServer();
-  }
+  await pushOrCacheFreesr();
   loadEquipment();
   renderShowcaseCard(aid);
   if (state.selectedAvatarDetail?.avatar_id === aid) {
@@ -6559,16 +6480,21 @@ async function autoEquipRecommendedRelics(avatarId, notify = true) {
 // Replaces one avatar's relics with its recommended 6-piece set in the local
 // snapshot only. Bulk actions call this per avatar and push once at the end.
 function setRecommendedRelicsLocal(avatarId) {
+  setBuildRelicsLocal(avatarId, getOptimalBuildForAvatar(avatarId));
+}
+
+// Makes the relics of `build` for the given slots; the other pieces stay.
+// build.cavern is one set ID, or one per slot for a 2+2 build.
+function setBuildRelicsLocal(avatarId, build, slots = [1, 2, 3, 4, 5, 6]) {
   if (!state.fullFreesrData) {
     state.fullFreesrData = { avatars: {}, lightcones: [], relics: [] };
   }
   state.fullFreesrData.relics = state.fullFreesrData.relics || [];
   const aid = parseInt(avatarId, 10);
-  const meta = getAvatarInfo(aid);
-  const rec = getOptimalBuildForAvatar(aid);
+  const rec = build;
 
-  // Clear existing relics on this character
-  state.fullFreesrData.relics = state.fullFreesrData.relics.filter(r => r.equip_avatar !== aid);
+  state.fullFreesrData.relics = state.fullFreesrData.relics
+    .filter(r => r.equip_avatar !== aid || !slots.includes(r.relic_id % 10));
 
   let nextUid = (state.fullFreesrData.relics.reduce((m, r) => Math.max(m, r.internal_uid || 0), 0)) + 1;
 
@@ -6579,8 +6505,8 @@ function setRecommendedRelicsLocal(avatarId) {
     6: { 1: 12, 3: 4, 4: 5, 5: 6 }
   };
 
-  for (let slot = 1; slot <= 6; slot++) {
-    const setId = slot <= 4 ? rec.cavern : rec.planar;
+  for (const slot of slots) {
+    const setId = slot <= 4 ? [rec.cavern].flat()[slot - 1] ?? [rec.cavern].flat()[0] : rec.planar;
     const relicId = 60000 + (setId * 10) + slot;
 
     let mainAffixId = 1;
@@ -6648,9 +6574,9 @@ ${t('copyCardGenerated')}`;
   });
 }
 
-// html2canvas ignores object-fit, so pre-render the splash art with the same
-// "cover" crop the card uses on screen. Without this the portrait gets
-// stretched (squeezed) to fill the tall column in the exported PNG.
+// html2canvas ignores object-fit, so pre-render the splash art the way the card
+// shows it: cropped to fill (Planner) or whole (Poster). Without this the
+// portrait gets stretched to fill its box in the exported PNG.
 async function prepareExportSplashCover(clone) {
   const img = clone.querySelector('.showcase-splash-img');
   if (!img || img.tagName !== 'IMG') return;
@@ -6680,11 +6606,13 @@ async function prepareExportSplashCover(clone) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const cover = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
-  const drawW = image.naturalWidth * cover;
-  const drawH = image.naturalHeight * cover;
+  const whole = getComputedStyle(img).objectFit === 'contain';
+  const ratios = [canvas.width / image.naturalWidth, canvas.height / image.naturalHeight];
+  const fit = whole ? Math.min(...ratios) : Math.max(...ratios);
+  const drawW = image.naturalWidth * fit;
+  const drawH = image.naturalHeight * fit;
   const drawX = (canvas.width - drawW) / 2;
-  const drawY = (canvas.height - drawH) * 0.25; // object-position: center 25%
+  const drawY = (canvas.height - drawH) * (whole ? 0.5 : 0.25); // matches object-position
 
   try {
     ctx.drawImage(image, drawX, drawY, drawW, drawH);
@@ -7015,6 +6943,8 @@ async function quickUnlockAllAvatars() {
       } else {
         await saveFreesrChangesToServer();
       }
+    } else {
+      await saveFreesrCache(state.fullFreesrData);
     }
 
     renderAvatarsGrid();
@@ -7057,9 +6987,7 @@ async function quickAddAll5StarLightcones() {
       }
     }
 
-    if (canPushFreesr()) {
-      await saveFreesrChangesToServer();
-    }
+    await pushOrCacheFreesr();
     loadEquipment();
     showToast(t('toastAddedAllLcs') || `เพิ่มกรวยแสง 5 ดาวทั้งหมด (${addedCount} ชิ้น) เข้าคลังแล้ว`, 'success');
   } catch (err) {
@@ -7104,6 +7032,8 @@ async function quickTeleportAstralExpress() {
       } else {
         await saveFreesrChangesToServer();
       }
+    } else {
+      await saveFreesrCache(state.fullFreesrData);
     }
 
     if (el.lblPlaneId) el.lblPlaneId.textContent = trainLoc.plane_id;
@@ -7185,6 +7115,7 @@ async function maxAllAvatars({ englishOnly = false } = {}) {
       showToast(englishOnly ? `Updated locally, but could not reach the server: ${err.message}` : `ปรับในเครื่องสำเร็จ แต่ส่งเซิร์ฟเวอร์ไม่ได้: ${err.message}`, 'warning');
     }
   } else {
+    await saveFreesrCache(state.fullFreesrData);
     showToast(englishOnly ? 'All characters set to Level 80, Promotion 6, and E6 (offline mode).' : 'ปรับ Max Lv.80, เลื่อนขั้น 6, E6 ตัวละครทั้งหมดเรียบร้อย (โหมดออฟไลน์)', 'success');
   }
 }
@@ -7308,6 +7239,20 @@ async function trackedPush(push, retry = push) {
     setSyncStatus('failed', { error: err.message, retry });
     throw err;
   }
+}
+
+// Every gear edit ends here, and character edits do the same. A push caches the data itself; with no server to
+// push to, cache it alone so the edit survives a reload.
+async function pushOrCacheFreesr() {
+  if (canPushFreesr()) await saveFreesrChangesToServer();
+  else await saveFreesrCache(state.fullFreesrData);
+}
+
+// The same for callers that carry on after a failed push: false means it failed.
+async function tryPushOrCacheFreesr() {
+  if (canPushFreesr()) return trySaveFreesr();
+  await saveFreesrCache(state.fullFreesrData);
+  return true;
 }
 
 // For callers that must not stop on a failed push but still need to know
@@ -7681,9 +7626,7 @@ function showLcInspector(lc) {
       });
     }
     lc.equip_avatar = newAvatarId;
-    if (canPushFreesr()) {
-      await saveFreesrChangesToServer();
-    }
+    await pushOrCacheFreesr();
     showToast(t('toastInventoryLightConeUpdated', { lightcone: lcInfo.name }), 'success');
     renderEquipment();
     showLcInspector(lc);
@@ -7693,9 +7636,7 @@ function showLcInspector(lc) {
     if (!confirm(t('confirmDeleteLightCone', { name: lcInfo.name }))) return;
     if (state.fullFreesrData?.lightcones) {
       state.fullFreesrData.lightcones = state.fullFreesrData.lightcones.filter(l => l.internal_uid !== lc.internal_uid);
-      if (canPushFreesr()) {
-        await saveFreesrChangesToServer();
-      }
+      await pushOrCacheFreesr();
       el.eqInspectorCard.style.display = 'none';
       showToast(t('toastItemDeleted'), 'info');
       renderEquipment();
@@ -7809,9 +7750,7 @@ function showRelicInspector(relic) {
       });
     }
     relic.equip_avatar = newAvatarId;
-    if (canPushFreesr()) {
-      await saveFreesrChangesToServer();
-    }
+    await pushOrCacheFreesr();
     showToast(t('toastRelicEquipped', { name: rInfo.name }), 'success');
     renderEquipment();
     showRelicInspector(relic);
@@ -7821,9 +7760,7 @@ function showRelicInspector(relic) {
     if (!confirm(t('confirmDeleteRelic', { name: rInfo.name }))) return;
     if (state.fullFreesrData?.relics) {
       state.fullFreesrData.relics = state.fullFreesrData.relics.filter(r => r.internal_uid !== relic.internal_uid);
-      if (canPushFreesr()) {
-        await saveFreesrChangesToServer();
-      }
+      await pushOrCacheFreesr();
       el.eqInspectorCard.style.display = 'none';
       showToast(t('toastItemDeleted'), 'info');
       renderEquipment();
@@ -8119,7 +8056,7 @@ async function handleAddLcSubmit(e) {
   };
 
   state.fullFreesrData.lightcones.unshift(newLc);
-  await saveFreesrChangesToServer();
+  await pushOrCacheFreesr();
   loadEquipment();
   el.modalAddLc.classList.remove('active');
   showToast(t('toastLcAdded') || 'เพิ่มกรวยแสงลง FreeSR เรียบร้อยแล้ว', 'success');
@@ -8171,7 +8108,7 @@ async function handleAddRelicSubmit(e) {
   }
 
   state.fullFreesrData.relics.unshift(newRelic);
-  await saveFreesrChangesToServer();
+  await pushOrCacheFreesr();
   loadEquipment();
   el.modalAddRelic.classList.remove('active');
   showToast(t('toastRelicAdded'), 'success');
@@ -8299,43 +8236,36 @@ function monsterLocalizedText(names) {
   if (!names || typeof names !== 'object') return '';
   const current = String(getCurrentLanguage() || 'en');
   const locale = current.startsWith('zh') ? 'zh' : ['en', 'ja', 'ko'].includes(current) ? current : 'en';
-  return String(names[locale] || names.en || names.zh || names.ja || names.ko || '')
+  return String(names[current] || names[locale] || names.en || names.zh || names.ja || names.ko || '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-// The server's catalog carries no names or icons when its Nanoka metadata
-// fails to load. The bundled endgame catalog has both for every monster that
-// appears in an endgame wave, so it fills the gaps.
-function bundledMonster(monsterId) {
-  return state.monsterSettings.bundledMonsters?.[String(monsterId)] || null;
-}
-
-function ensureBundledMonsters() {
-  const editor = state.monsterSettings;
-  if (editor.bundledMonsters) return Promise.resolve(editor.bundledMonsters);
-  const known = state.fireflyEndgame.catalog || state.endgameSync.local?.catalog;
-  if (known?.monsters) {
-    editor.bundledMonsters = known.monsters;
-    return Promise.resolve(editor.bundledMonsters);
+// The endgame rooms bundled with the web, in the shape the Monster Setting
+// page uses. Empty (no `version`) when the file cannot be read; tried again on
+// the next visit.
+let webChallengeCatalog = null;
+async function ensureWebChallengeCatalog() {
+  if (webChallengeCatalog) return webChallengeCatalog;
+  let source = state.fireflyEndgame.catalog || state.endgameSync.local?.catalog;
+  if (!source?.monsters) {
+    try {
+      const res = await fetch(`${FIREFLY_ENDGAME_CATALOG_URL}?v=${assetVersion('firefly-endgame.json')}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      source = await res.json();
+    } catch (error) {
+      console.warn('Bundled endgame rooms unavailable:', error);
+      return challengeCatalogFromEndgame(null);
+    }
   }
-  editor.bundledMonstersPromise ||= fetch(`${FIREFLY_ENDGAME_CATALOG_URL}?v=${assetVersion('firefly-endgame.json')}`)
-    .then(res => (res.ok ? res.json() : null))
-    .then(catalog => { editor.bundledMonsters = catalog?.monsters || {}; return editor.bundledMonsters; })
-    .catch(error => {
-      console.warn('Bundled monster names unavailable:', error);
-      editor.bundledMonsters = {};
-      return editor.bundledMonsters;
-    })
-    .finally(() => { editor.bundledMonstersPromise = null; });
-  return editor.bundledMonstersPromise;
+  webChallengeCatalog = { ...challengeCatalogFromEndgame(source), version: source.version || '-' };
+  return webChallengeCatalog;
 }
 
 function monsterName(monsterId) {
   const metadata = state.monsterSettings.catalog?.monsters?.[String(monsterId)];
   return monsterLocalizedText(metadata?.names)
-    || endgameLocalText(bundledMonster(monsterId)?.name)
     || `Monster ${monsterId}`;
 }
 
@@ -8343,7 +8273,7 @@ function makeMonsterIdentity(monsterId, variant = '') {
   const metadata = state.monsterSettings.catalog?.monsters?.[String(monsterId)];
   const item = monsterElement('span', `monster-settings-monster${variant ? ` ${variant}` : ''}`);
   const portrait = monsterElement('span', 'monster-settings-monster-portrait', '');
-  const iconUrl = metadata?.icon_url || bundledMonster(monsterId)?.icon;
+  const iconUrl = metadata?.icon_url;
   if (iconUrl) {
     const image = document.createElement('img');
     image.src = iconUrl;
@@ -8407,7 +8337,7 @@ function renderAARoundSelection(groups) {
   select.id = 'monster-aa-round-picker';
   select.dataset.aaRoundPicker = 'true';
   select.setAttribute('aria-label', t('monsterAaRoundSelectLabel'));
-  select.disabled = editor.aaRoundSelectionBusy || !state.isConnected || state.serverMode !== 'gac' || !editor.catalog;
+  select.disabled = editor.aaRoundSelectionBusy || !state.isConnected || state.serverMode !== 'gac';
   const defaultOption = document.createElement('option');
   defaultOption.value = '';
   defaultOption.textContent = t('monsterAaRoundDefaultOption');
@@ -8847,18 +8777,24 @@ async function loadMonsterSettings() {
   if (!document.getElementById('monster-settings-view')) return;
   editor.ready = false;
   editor.canEdit = false;
-  editor.catalog = null;
   editor.aaRoundSelection = null;
   editor.aaRoundSelectionLoaded = false;
   editor.aaRoundSelectionError = '';
   editor.aaRoundSelectionErrorKey = '';
   setMonsterSettingsStatus('monsterSettingsLoading', 'loading');
-  const bundledMonstersReady = ensureBundledMonsters();
+
+  // The web's own rooms are shown at once; the server only adds to them.
+  const web = await ensureWebChallengeCatalog();
+  editor.catalog = web;
+  if (web.version) {
+    renderMonsterSettings();
+    setMonsterSettingsStatus('monsterSettingsWebLoaded', 'info', { version: web.version });
+  }
 
   let catalogError = null;
   if (state.isConnected && state.serverMode === 'gac') {
     try {
-      editor.catalog = await apiCall('/api/monster-settings/catalog');
+      editor.catalog = mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog'));
     } catch (error) { catalogError = error; }
     try {
       const result = await apiCall('/api/monster-settings/aa-round');
@@ -8913,15 +8849,15 @@ async function loadMonsterSettings() {
   editor.canEdit = loadedFromServer && state.serverMode === 'gac' && state.isConnected;
   editor.ready = Boolean(data);
 
-  await bundledMonstersReady;
   if (editor.activeMode === 'aha' && editor.ahaLoaded) loadAhaHelpSettings();
   renderMonsterSettings();
-  if (catalogError) setMonsterSettingsStatus('monsterSettingsCatalogError', 'error', { error: catalogError.message });
-  else if (!editor.canEdit) setMonsterSettingsStatus('monsterSettingsReadOnly', 'unavailable');
-  else {
-    let sources = (editor.catalog?.sources || []).join(', ') || t('monsterSettingsClientResources');
-    if (editor.catalog?.metadata_error) sources += `, ${t('monsterSettingsMetadataFallback')}`;
-    setMonsterSettingsStatus('monsterSettingsLoaded', 'saved', { source: sources });
+  if (!web.version) {
+    setMonsterSettingsStatus('monsterSettingsWebError', 'error');
+  } else if (catalogError) {
+    setMonsterSettingsStatus('monsterSettingsWebServerError', 'info', { version: web.version, error: catalogError.message });
+  } else {
+    setMonsterSettingsStatus(editor.canEdit ? 'monsterSettingsWebAndServer' : 'monsterSettingsWebLoaded',
+      editor.canEdit ? 'saved' : 'info', { version: web.version });
   }
 }
 
@@ -9043,7 +8979,8 @@ async function refreshMonsterCatalogAfterSync() {
   const editor = state.monsterSettings;
   if (state.serverMode !== 'gac' || !state.isConnected || !(editor.catalog || editor.ready)) return;
   try {
-    editor.catalog = await apiCall('/api/monster-settings/catalog');
+    const web = await ensureWebChallengeCatalog();
+    editor.catalog = mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog'));
   } catch (error) {
     console.warn('Monster settings catalog refresh failed:', error);
     return;
@@ -11494,40 +11431,12 @@ function setupEvents() {
   el.btnModalE6S5?.addEventListener('click', applyE6S5Build);
   el.btnModalE0S1?.addEventListener('click', applyE0S1Build);
 
-  // Steppers for 4 Skills (Basic, Skill, Ultra, Talent)
-  const setupSkillStepper = (rangeEl, valEl, decBtn, incBtn, maxBtn, maxVal) => {
-    if (!rangeEl || !valEl) return;
-    rangeEl.addEventListener('input', () => { valEl.textContent = rangeEl.value; });
-    decBtn?.addEventListener('click', () => {
-      let cur = parseInt(rangeEl.value, 10);
-      if (cur > parseInt(rangeEl.min, 10)) {
-        rangeEl.value = cur - 1;
-        valEl.textContent = rangeEl.value;
-      }
-    });
-    incBtn?.addEventListener('click', () => {
-      let cur = parseInt(rangeEl.value, 10);
-      if (cur < parseInt(rangeEl.max, 10)) {
-        rangeEl.value = cur + 1;
-        valEl.textContent = rangeEl.value;
-      }
-    });
-    maxBtn?.addEventListener('click', () => {
-      rangeEl.value = maxVal;
-      valEl.textContent = maxVal;
-    });
-  };
+  setupSkillLevels();
 
-  setupSkillStepper(el.rangeSkillBasic, el.valSkillBasic, el.btnStepDecBasic, el.btnStepIncBasic, el.btnSkillMaxBasic, 6);
-  setupSkillStepper(el.rangeSkillSkill, el.valSkillSkill, el.btnStepDecSkill, el.btnStepIncSkill, el.btnSkillMaxSkill, 10);
-  setupSkillStepper(el.rangeSkillUltra, el.valSkillUltra, el.btnStepDecUltra, el.btnStepIncUltra, el.btnSkillMaxUltra, 10);
-  setupSkillStepper(el.rangeSkillTalent, el.valSkillTalent, el.btnStepDecTalent, el.btnStepIncTalent, el.btnSkillMaxTalent, 10);
-
-  // Overview Tab Quick Navigation Cards
-  el.overviewLcCard?.addEventListener('click', () => {
+  document.getElementById('btn-overview-lc')?.addEventListener('click', () => {
     if (state.selectedAvatarDetail) openLightconePicker(state.selectedAvatarDetail.avatar_id);
   });
-  el.overviewRelicsCard?.addEventListener('click', () => switchModalSubtab('modaltab-relics'));
+  document.getElementById('btn-overview-relics')?.addEventListener('click', () => switchModalSubtab('modaltab-relics'));
 
   // Lightcone Picker Modal Controls
   document.getElementById('btn-close-lc-picker')?.addEventListener('click', () => {
@@ -11579,7 +11488,7 @@ function setupEvents() {
       }
     });
     if (unequippedCount > 0) {
-      if (canPushFreesr()) await saveFreesrChangesToServer();
+      await pushOrCacheFreesr();
       showToast(t('toastRelicsCleared', { count: unequippedCount }) || `ถอดรีลิกส์เรียบร้อย (${unequippedCount} ชิ้น)`, 'info');
       renderModalRelicsTab(aid);
       renderModalOverviewTab(aid);
@@ -11609,7 +11518,12 @@ function setupEvents() {
       const curLcId = parseInt(el.modalLcId?.value, 10);
       const curLvl = parseInt(el.modalLcLevel?.value, 10) || 80;
       if (curLcId) updateModalLcFullView(curLcId, r, curLvl);
+      if (state.selectedAvatarDetail) renderShowcaseCard(state.selectedAvatarDetail.avatar_id);
     });
+  });
+
+  document.getElementById('btn-modal-pick-lc')?.addEventListener('click', () => {
+    if (state.selectedAvatarDetail) openLightconePicker(state.selectedAvatarDetail.avatar_id);
   });
 
   // Lightcone Level Slider & Input sync
@@ -11643,6 +11557,13 @@ function setupEvents() {
   // Showcase Toolbar Controls
   el.btnShowcaseCopyText?.addEventListener('click', () => {
     if (state.selectedAvatarDetail) copyShowcaseText(state.selectedAvatarDetail.avatar_id);
+  });
+
+  document.getElementById('showcase-style-switch')?.addEventListener('click', (event) => {
+    const style = event.target.closest('[data-card-style]')?.dataset.cardStyle;
+    if (!style) return;
+    localStorage.setItem('gac_srtool_showcase_style', style);
+    if (state.selectedAvatarDetail) renderShowcaseCard(state.selectedAvatarDetail.avatar_id);
   });
 
   el.btnShowcaseExportImg?.addEventListener('click', () => {

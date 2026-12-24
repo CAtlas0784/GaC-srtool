@@ -10,7 +10,10 @@ on:
   push:
     branches: ["main"]
   schedule:
-    - cron: "17 3 * * *"
+    # 9:30, 10:00 and 10:30 in Thailand (UTC+7). GitHub may start them late.
+    - cron: "30 2 * * *"
+    - cron: "0 3 * * *"
+    - cron: "30 3 * * *"
   workflow_dispatch:
 
 permissions:

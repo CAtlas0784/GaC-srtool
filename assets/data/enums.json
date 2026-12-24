@@ -1,4 +1,14 @@
 {
-  "paths": {},
+  "paths": {
+    "Finality": {
+      "names": {
+        "en": "Finality",
+        "zh-CN": "终末",
+        "ja": "終焉",
+        "ko": "종말"
+      },
+      "icon": "data/icons/path-Finality.png"
+    }
+  },
   "elements": {}
 }

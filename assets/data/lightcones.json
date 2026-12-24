@@ -4966,6 +4966,43 @@
       "synced": true
     }
   },
+  "21063": {
+    "names": {
+      "en": "A Borrowed Rest for the Weary",
+      "zh-CN": "浮生半日闲",
+      "ja": "半日の閑",
+      "ko": "덧없는 일상 속 반나절의 여유"
+    },
+    "rarity": 4,
+    "path": "Finality",
+    "beta": true,
+    "passive": {
+      "en": "Increases the wearer's CRIT Rate by {0}%. During Finality Chorus, increases the CRIT DMG of Contra-Time DMG dealt by all allies by {1}%.",
+      "values": [
+        [
+          12,
+          16
+        ],
+        [
+          14,
+          20
+        ],
+        [
+          16,
+          24
+        ],
+        [
+          18,
+          28
+        ],
+        [
+          20,
+          32
+        ]
+      ],
+      "synced": true
+    }
+  },
   "21064": {
     "names": {
       "th": "Mushy Shroomy's Adventures",
@@ -5122,6 +5159,43 @@
       "fr": "Augmente l'Allégresse du porteur de {0}%. Lorsque le porteur utilise une comicompétence, il ignore {1}% de la DÉF des cibles.",
       "de": "Erhöht das Hochgefühl des Trägers um {0}%. Beim Einsatz der Hochgefühl-Fähigkeit ignoriert der Träger {1}% der VTD des Ziels.",
       "pt": "Aumenta a Euforia do usuário em {0}%. Quando o usuário usa uma Perícia da Euforia, ignora {1}% da DEF do alvo.",
+      "values": [
+        [
+          20,
+          8
+        ],
+        [
+          25,
+          10
+        ],
+        [
+          30,
+          12
+        ],
+        [
+          35,
+          14
+        ],
+        [
+          40,
+          16
+        ]
+      ],
+      "synced": true
+    }
+  },
+  "21067": {
+    "names": {
+      "en": "Candy-Colored Scheme",
+      "zh-CN": "糖果色的密谋",
+      "ja": "キャンディーカラーの企み",
+      "ko": "캔디색 모략"
+    },
+    "rarity": 4,
+    "path": "Finality",
+    "beta": true,
+    "passive": {
+      "en": "During Finality Chorus, increases the wearer's CRIT DMG by {0}%. If the wearer is the Finality Leader when this Chorus begins, additionally increases CRIT DMG by {1}%.",
       "values": [
         [
           20,
@@ -10370,13 +10444,13 @@
       "zh-TW": "使裝備者的基礎速度提高{0}點。對我方其他單體施放戰技時，獲得{1}個笑點，該效果每間隔{2}回合最多觸發1次，隨後使我方全體在本場戰鬥中造成傷害時無視敵方目標{3}%的防禦力，該效果無法疊加。",
       "ja": "装備キャラの基礎速度+{0}。自身以外の味方単体に戦闘スキルを発動する時、「爆笑ネタ」を{1}個獲得する。この効果は{2}ターンおきに、最大1回まで発動できる。その後、味方全体が今回の戦闘で敵にダメージを与える時、敵の防御力を{3}%無視する。この効果は累積できない。",
       "ko": "장착한 캐릭터의 기본 속도가 {0}pt 증가한다. 다른 단일 아군에게 전투 스킬 발동 시 웃음 포인트를 {1}pt 획득하고, 해당 효과는 발동 후 {2}턴 동안 다시 발동할 수 없으며, 이후 모든 아군이 이번 전투에서 피해를 가할 시 적의 방어력을 {3}% 무시하게 하고, 해당 효과는 중첩할 수 없다",
-      "ru": "Повышает базовую скорость владельца на {0} ед. При применении навыка к другому союзнику даёт {1} ед. Юмора. Этот эффект срабатывает не чаще 1 раза за {2} ход, после чего все союзники в этом бою при нанесении урона игнорируют {3}% защиты выбранного противника. Этот эффект не складывается.",
+      "ru": "Повышает базовую скорость владельца на {0} ед. При применении навыка к другому союзнику даёт {1} ед. Юмора. Этот эффект срабатывает не чаще 1 раза с интервалом в {2} ход, после чего все союзники в этом бою при нанесении урона игнорируют {3}% защиты выбранного противника. Этот эффект не складывается.",
       "vi": "Tốc Độ cơ bản của người trang bị tăng {0} điểm. Khi thi triển Chiến Kỹ lên một mục tiêu khác của phe ta, nhận {1} Điểm Hài Hước, hiệu ứng này cách {2} hiệp tối đa kích hoạt 1 lần, sau đó khiến toàn bộ phe ta trong trận khi gây sát thương sẽ bỏ qua {3}% Phòng Thủ của mục tiêu phe địch, hiệu ứng này không thể cộng dồn.",
       "id": "Meningkatkan {0} poin SPD dasar pengguna. Saat melancarkan Skill pada 1 rekan tim lainnya, memperoleh {1} Punchline. Efek ini maksimal dipicu 1 kali dengan jeda {2} giliran. Kemudian, DMG yang diakibatkan seluruh rekan tim dalam pertempuran ini mengabaikan {3}% DEF target musuh. Efek ini tidak dapat ditumpuk.",
       "es": "La VEL base del portador aumenta en {0} pts. Al lanzar la habilidad básica sobre otro aliado, el portador obtiene {1} puntos de Chiste. Este efecto se puede activar hasta 1 vez con un intervalo de {2} turno. Tras esto, todos los aliados ignoran un {3}% de la DEF del enemigo al infligir daño en esta batalla. Este efecto no se puede acumular.",
       "fr": "Augmente la VIT de base du porteur de {0}. Lors de l'utilisation de la compétence sur un autre allié, gagne {1} points de Panache. Cet effet peut s'activer une fois avec un intervalle de {2} tour maximum. D'autre part, tous les alliés ignorent {3}% de la DÉF des cibles ennemies lorsqu'ils infligent des DGT pendant ce combat. Cet effet ne peut pas être cumulé.",
       "de": "Erhöht die Basis-GES des Trägers um {0}. Wenn die Fertigkeit auf einen anderen Verbündeten angewendet wird, erhält der Träger {1} Lachpunkte. Dieser Effekt kann in einem Abstand von jeweils {2} Rd. bis zu einmal ausgelöst werden. Danach ignorieren alle Verbündeten in diesem Kampf beim Verursachen von SCH {3}% der VTD des Gegners. Dieser Effekt ist nicht stapelbar.",
-      "pt": "Aumenta a VEL básica do usuário em {0}. Ao usar uma Perícia em outro aliado, ganha {1} Piada. Esse efeito pode ser ativado no máximo uma vez a cada {2} rodada(s). Em seguida, faz com que todos os aliados ignorem {3}% da DEF do inimigo-alvo ao causar Dano durante esta batalha. Esse efeito não pode ser acumulado.",
+      "pt": "Aumenta a VEL base do usuário em {0}. Ao usar uma Perícia em outro aliado, ganha {1} ponto(s) de \"Piada\". Esse efeito pode ser ativado no máximo uma vez a cada {2} rodada(s). Em seguida, faz com que todos os aliados ignorem {3}% da DEF do inimigo-alvo ao causar Dano durante esta batalha. Esse efeito não pode ser acumulado.",
       "values": [
         [
           12,
@@ -10414,10 +10488,19 @@
   },
   "23066": {
     "names": {
+      "th": "No Shifts on Rainy Days",
       "en": "No Shifts on Rainy Days",
       "zh-CN": "雨天请勿排班",
+      "zh-TW": "雨天請勿排班",
       "ja": "雨の日はシフトに入れないで",
-      "ko": "비 오는 날엔 근무 배정 금지"
+      "ko": "비 오는 날엔 근무 배정 금지",
+      "ru": "Никаких смен в дождь",
+      "vi": "Vui Lòng Không Xếp Lịch Vào Ngày Mưa",
+      "id": "No Shifts on Rainy Days",
+      "es": "No trabajo en días de lluvia",
+      "fr": "Pas de service les jours de pluie",
+      "de": "Keine Schichten an Regentagen",
+      "pt": "Sem Escala em Dias de Chuva"
     },
     "rarity": 5,
     "path": "Destruction",
@@ -10430,10 +10513,19 @@
       "thumbnail": "https://cdn.gachabase.net/hsr/assets/f8173c562ac2f427f1c6f073e8130605.png"
     },
     "passive": {
-      "en": "Increases the wearer's CRIT DMG by {0}% and Energy Regeneration Rate by {4}%. When the wearer uses a Basic ATK, they gain \"Snack,\" lasting for 2 turns. While \"Snack\" is active, the wearer's ATK increases by {1}%. When the wearer consumes at least 200 Energy at once to use their Ultimate, they gain \"Iced Drink,\" lasting for 3 turns. While \"Iced Drink\" is active, Basic ATK and Ultimate DMG dealt by the wearer ignores {2}% of the target's DEF. When the wearer has both \"Snack\" and \"Iced Drink\" simultaneously, they additionally gain \"Good Mood,\" and Basic ATK and Ultimate DMG dealt additionally ignores {3}% of the target's DEF.",
-      "zh-CN": "使装备者的暴击伤害提高{0}%，能量恢复效率提高{4}%。装备者施放普攻时，获得【零食】，持续 2 回合；持有【零食】时，装备者的攻击力提高{1}%。装备者单次消耗大于等于200点能量施放终结技时，获得【冰饮】，持续 3 回合；持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标{2}%的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标{3}%的防御力。",
-      "ja": "装備キャラの会心ダメージ+{0}%、EP回復効率+{4}%。装備キャラが通常攻撃を発動した時、「スナック」を獲得する、2ターン継続。「スナック」を持つ時、装備キャラの攻撃力+{1}%。装備キャラが1度にEPを200以上消費して必殺技を発動した時、「ドリンク」を獲得する、3ターン継続。「ドリンク」を持つ時、装備キャラの通常攻撃と必殺技の与ダメージはターゲットの防御力を{2}%無視する。「スナック」と「ドリンク」を同時に持つ時は、追加で「ご機嫌」を獲得し、通常攻撃と必殺技の与ダメージがターゲットの防御力を追加で{3}%無視する。",
-      "ko": "장착한 캐릭터의 치명타 피해가 {0}%, 에너지 회복효율이 {4}% 증가한다. 장착한 캐릭터는 일반 공격 발동 시 [간식]을 획득한다, 지속 시간: 2턴. [간식] 보유 시 장착한 캐릭터의 공격력이 {1}% 증가한다. 장착한 캐릭터는 1회에 에너지를 200pt 이상 소모해 필살기 발동 시 [차가운 음료]를 획득한다, 지속 시간: 3턴. [차가운 음료] 보유 시 장착한 캐릭터가 가하는 일반 공격과 필살기 피해는 목표의 방어력을 {2}% 무시한다. [간식]과 [차가운 음료]를 동시에 보유하면 추가로 [좋은 기분]을 획득하며, 가하는 일반 공격과 필살기 피해는 추가로 목표의 방어력을 {3}% 무시한다",
+      "th": "ทำให้ DMG คริติคอลของผู้สวมใส่ เพิ่มขึ้น {0}% และอัตราการฟื้นฟูพลังงาน เพิ่มขึ้น {4}% เมื่อผู้สวมใส่ปล่อยการโจมตีปกติ จะได้รับ \"ขนม\" เป็นเวลา 2 เทิร์น เมื่อมี \"ขนม\" ATK ของผู้สวมใส่จะเพิ่มขึ้น {1}% เมื่อผู้สวมใส่เริ่มการต่อสู้ หรือปล่อยท่าไม้ตาย จะได้รับ \"เครื่องดื่มเย็นๆ\" เป็นเวลา 3 เทิร์น เมื่อมี \"เครื่องดื่มเย็นๆ\" ผู้สวมใส่จะสร้าง DMG โจมตีปกติและ DMG ท่าไม้ตาย โดยเพิกเฉยต่อ DEF {2}% ของเป้าหมาย เมื่อมี \"ขนม\" และ \"เครื่องดื่มเย็นๆ\" อยู่พร้อมกัน จะได้รับ \"อารมณ์ดี\" เพิ่มเติม ทำให้สร้าง DMG โจมตีปกติและ DMG ท่าไม้ตาย โดยเพิกเฉยต่อ DEF {3}% ของเป้าหมายเพิ่มอีก",
+      "en": "Increases the wearer's CRIT DMG by {0}% and Energy Regeneration Rate by {4}%. When the wearer uses Basic ATK, they gain \"Snack,\" lasting for 2 turns. While \"Snack\" is active, the wearer's ATK increases by {1}%. When combat starts or when the wearer uses their Ultimate, they gain \"Iced Drink,\" lasting for 3 turns. While \"Iced Drink\" is active, Basic ATK DMG and Ultimate DMG dealt by the wearer ignores {2}% of the target's DEF. When the wearer has both \"Snack\" and \"Iced Drink\" simultaneously, they additionally gain \"Good Mood,\" and Basic ATK DMG and Ultimate DMG dealt additionally ignores {3}% of the target's DEF.",
+      "zh-CN": "使装备者的暴击伤害提高{0}%，能量恢复效率提高{4}%。装备者施放普攻时，获得【零食】，持续 2 回合。持有【零食】时，装备者的攻击力提高{1}%。装备者战斗开始时或施放终结技时，获得【冰饮】，持续 3 回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标{2}%的防御力。同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标{3}%的防御力。",
+      "zh-TW": "使裝備者的暴擊傷害提高{0}%，能量恢復效率提高{4}%。裝備者發動普通攻擊時，獲得【零食】，持續 2 回合。持有【零食】時，裝備者的攻擊力提高{1}%。裝備者戰鬥開始時或施放終結技時，獲得【冰飲】，持續 3 回合。持有【冰飲】時，裝備者造成的普通攻擊和終結技傷害無視目標{2}%的防禦力。同時持有【零食】和【冰飲】時，額外獲得【好心情】，造成的普通攻擊和終結技傷害額外無視目標{3}%的防禦力。",
+      "ja": "装備キャラの会心ダメージ+{0}%、EP回復効率+{4}%。装備キャラは通常攻撃を発動する時、「スナック」を獲得する。「スナック」は2ターン継続。「スナック」を持つ時、装備キャラの攻撃力+{1}%。装備キャラは戦闘開始時または必殺技を発動する時、「ドリンク」を獲得する。「ドリンク」は3ターン継続。「ドリンク」を持つ時、装備キャラが与える通常攻撃ダメージと必殺技ダメージはターゲットの防御力を{2}%無視する。「スナック」と「ドリンク」を同時に持つ時、追加で「ご機嫌」を獲得し、与える通常攻撃ダメージと必殺技ダメージはターゲットの防御力を追加で{3}%無視する。",
+      "ko": "장착한 캐릭터의 치명타 피해가 {0}%, 에너지 회복효율이 {4}% 증가한다. 장착한 캐릭터는 일반 공격 발동 시 [간식]을 획득한다, 지속 시간: 2턴. [간식] 보유 시 장착한 캐릭터의 공격력이 {1}% 증가한다. 장착한 캐릭터는 전투 시작 시 또는 필살기 발동 시 [차가운 음료]를 획득한다, 지속 시간: 3턴. [차가운 음료] 보유 시 장착한 캐릭터가 가하는 일반 공격과 필살기 피해는 목표의 방어력을 {2}% 무시한다. [간식]과 [차가운 음료]를 동시에 보유하면 추가로 [좋은 기분]을 획득하며, 가하는 일반 공격과 필살기 피해는 추가로 목표의 방어력을 {3}% 무시한다",
+      "ru": "Повышает крит. урон владельца на {0}%, а скорость восстановления энергии - на {4}%. Когда владелец использует базовую атаку, получает статус Перекус на 2 хода. Пока действует Перекус, сила атаки владельца повышается на {1}%. В начале боя или когда владелец использует сверхспособность, получает статус Напиток со льдом на 3 хода. Пока действует Напиток со льдом, урон базовой атаки и сверхспособности владельца игнорирует {2}% защиты цели. Пока одновременно действуют Перекус и Напиток со льдом, владелец дополнительно получает статус Хорошее настроение, а урон базовой атаки и сверхспособности дополнительно игнорирует {3}% защиты цели.",
+      "vi": "Khiến Sát Thương Bạo Kích của người trang bị tăng {0}%, Hiệu Suất Hồi Năng Lượng tăng {4}%. Khi người trang bị thi triển Tấn Công Thường, sẽ nhận \"Đồ Ăn Vặt\", duy trì 2 hiệp. Khi có \"Đồ Ăn Vặt\", Tấn Công của người trang bị tăng {1}%. Khi người trang bị bắt đầu chiến đấu hoặc thi triển Tuyệt Kỹ, sẽ nhận \"Đồ Uống Lạnh\", duy trì 3 hiệp. Khi có \"Đồ Uống Lạnh\", sát thương Tấn Công Thường và Tuyệt Kỹ do người trang bị gây ra sẽ bỏ qua {2}% Phòng Thủ của mục tiêu. Khi đồng thời có \"Đồ Ăn Vặt\" và \"Đồ Uống Lạnh\", nhận thêm \"Tâm Trạng Tốt\", khiến sát thương Tấn Công Thường và Tuyệt Kỹ gây ra bỏ qua thêm {3}% Phòng Thủ của mục tiêu.",
+      "id": "Meningkatkan {0}% CRIT DMG pengguna dan meningkatkan {4}% Energy Regeneration Rate pengguna. Saat pengguna melancarkan Basic Attack, akan memperoleh \"Snack\" selama 2 giliran. Saat memiliki \"Snack\", ATK pengguna meningkat {1}%. Saat pengguna memulai pertempuran atau melancarkan Ultimate, dia akan memperoleh \"Iced Drink\" selama 3 giliran. Saat memiliki \"Iced Drink\", Basic Attack dan Ultimate DMG yang diakibatkan pengguna akan mengabaikan {2}% DEF target. Saat memiliki \"Snack\" dan \"Iced Drink\" di saat bersamaan, akan memperoleh efek ekstra \"Good Mood\", selain itu Basic Attack dan Ultimate DMG yang diakibatkan akan mengabaikan ekstra {3}% DEF target.",
+      "es": "El Daño CRIT y la recuperación de energía del portador aumentan en un {0}% y {4}% respectivamente. Cuando el portador lanza un ATQ básico, obtiene Tentempié durante 2 turnos. Mientras tiene Tentempié, el ATQ del portador aumenta en un {1}%. Cuando el portador entra en combate o lanza su habilidad definitiva, obtiene Bebida helada durante 3 turnos. Mientras tiene Bebida helada, el daño de ATQ básico y de habilidad definitiva que inflige el portador ignora un {2}% de la DEF del objetivo. Al tener Tentempié y Bebida helada al mismo tiempo, obtiene adicionalmente Buen humor, y el daño de ATQ básico y de habilidad definitiva que inflige ignora adicionalmente un {3}% de la DEF del objetivo.",
+      "fr": "Augmente les DGT critiques du porteur de {0}% et son taux de régénération d'énergie de {4}%. Lorsque le porteur utilise une ATQ normale, il obtient l'effet En-cas pendant 2 tours. Lorsque l'effet En-cas est actif, l'ATQ du porteur augmente de {1}%. Au début du combat ou lorsque le porteur utilise son ultime, il obtient l'effet Boisson glacée pendant 3 tours. Lorsque l'effet Boisson glacée est actif, les DGT d'ATQ normale et d'ultime infligés par le porteur ignorent {2}% de la DÉF des cibles. Lorsque le porteur cumule simultanément les effets En-cas et Boisson glacée, il obtient également l'effet Bonne humeur, et les DGT d'ATQ normale et d'ultime infligés ignorent {3}% supplémentaires de la DÉF des cibles.",
+      "de": "Erhöht den KRIT-SCH des Trägers um {0}% und die Energie-Wiederherstellungsrate um {4}%. Beim Einsatz des Standardangriffs erhält der Träger für 2 Rd. „Snack“. Wenn der Träger Snack besitzt, wird sein ANG um {1}% erhöht. Zu Beginn des Kampfes oder beim Einsatz seines Ultimates erhält der Träger für 3 Rd. „Kaltgetränk“. Wenn der Träger Kaltgetränk besitzt, ignoriert der von ihm verursachte Standardangriffs- und Ultimate-SCH {2}% der VTD des Ziels. Wenn der Träger gleichzeitig Snack und Kaltgetränk besitzt, erhält er zusätzlich „Gute Laune“, wodurch der verursachte Standardangriffs- und Ultimate-SCH zusätzlich {3}% der VTD des Ziels ignoriert.",
+      "pt": "Aumenta o Dano CRIT do usuário em {0}% e a Taxa de Regeneração de Energia em {4}%. Quando o usuário usa um ATQ Básico, ele recebe \"Lanchinho\", que dura por 2 rodadas. Enquanto \"Lanchinho\" estiver ativo, o ATQ do usuário aumenta em {1}%. Quando o combate começa ou quando o usuário usa sua Perícia Suprema, ele recebe \"Bebida Gelada\", que dura por 3 rodadas. Enquanto \"Bebida Gelada\" estiver ativa, o Dano de ATQ Básico e de Perícia Suprema causado pelo usuário ignora {2}% da DEF do alvo. Quando o usuário tem \"Lanchinho\" e \"Bebida Gelada\" ao mesmo tempo, ele também recebe \"Bom Humor\", e o Dano de ATQ Básico e de Perícia Suprema causado passa a ignorar adicionalmente {3}% da DEF do alvo.",
       "values": [
         [
           24,
@@ -10472,15 +10564,23 @@
         ]
       ],
       "synced": true
-    },
-    "beta": true
+    }
   },
   "23067": {
     "names": {
+      "th": "Shine Bright Like Her",
       "en": "Shine Bright Like Her",
       "zh-CN": "闪亮如她",
-      "ja": "彼女のように輝いて",
-      "ko": "밝게 빛나는 그녀처럼"
+      "zh-TW": "閃亮如她",
+      "ja": "彼女のように耀いて",
+      "ko": "밝게 빛나는 그녀처럼",
+      "ru": "Сияй как она",
+      "vi": "Tỏa Sáng Như Cô Ấy",
+      "id": "Shine Bright Like Her",
+      "es": "Como los haces de luz",
+      "fr": "D'une même lueur",
+      "de": "Strahlend wie sie",
+      "pt": "Brilhe Tão Intensamente Quanto Ela"
     },
     "rarity": 5,
     "path": "Harmony",
@@ -10493,55 +10593,199 @@
       "thumbnail": "https://cdn.gachabase.net/hsr/assets/5ea3fa673e1ca2768f1818310aa7fc2e.png"
     },
     "passive": {
-      "en": "Increases the wearer's ATK by {0}% and Energy Regeneration Rate by {1}%. After the wearer uses their Ultimate, if the wearer is not the first character in the team lineup, advances the action of the first character in the team lineup by {5}%. If the Ultimate consumes {4} Energy or more, the wearer gains \"Our Melody,\" increasing the CRIT DMG of all allies by {2}%, lasting for {3} turn(s).",
-      "zh-CN": "使装备者的攻击力提高{0}%，能量恢复效率提高{1}%。装备者施放终结技后，若装备者不是编队中的第一位角色，使编队中的第一位角色行动提前{5}%；若本次终结技消耗的能量大于等于{4}点，装备者获得【你我的旋律】，使我方全体的暴击伤害提高{2}%，持续{3}回合。",
-      "ja": "装備キャラの攻撃力+{0}%、EP回復効率+{1}%。装備キャラが必殺技を発動した後、装備キャラがパーティの1枠目のキャラでない場合、1枠目のキャラの行動順を{5}%早める。今回の必殺技で消費したEPが{4}以上の場合、装備キャラは「貴方と私のメロディー」を獲得し、味方全体の会心ダメージ+{2}%、{3}ターン継続。",
-      "ko": "장착한 캐릭터의 공격력이 {0}% 증가하고, 에너지 회복효율이 {1}% 증가한다. 장착한 캐릭터가 필살기를 발동한 후, 장착한 캐릭터가 파티 편성 내 첫 번째 캐릭터가 아닐 경우, 파티 편성 내 첫 번째 캐릭터의 행동 게이지가 {5}% 증가한다. 이번 필살기에서 소모한 에너지가 {4}pt 이상일 경우, 장착한 캐릭터는 [너와 나의 선율]을 획득하고 모든 아군의 치명타 피해를 {2}% 증가시킨다, 지속 시간: {3}턴",
+      "th": "ทำให้ ATK ของผู้สวมใส่เพิ่มขึ้น {0}% หลังจากผู้สวมใส่ปล่อยท่าไม้ตาย จะทำให้ฝ่ายเราทั้งหมด เร่งแอ็กชัน {1}% ขณะเดียวกัน ผู้สวมใส่จะได้รับ \"ท่วงทำนองของเธอและฉัน\" ซึ่งทำให้ DMG คริติคอลของฝ่ายเราทั้งหมด เพิ่มขึ้น {2}% เป็นเวลา {3} เทิร์น",
+      "en": "Increases the wearer's ATK by {0}%. After the wearer uses their Ultimate, advances all allies' actions by {1}%. At the same time, this unit gains \"Our Melody,\" which increases all allies' CRIT DMG by {2}%, lasting for {3} turn(s).",
+      "zh-CN": "使装备者的攻击力提高{0}%，装备者施放终结技后，使我方全体行动提前{1}%，同时装备者获得【你我的旋律】，使我方全体的暴击伤害提高{2}%，持续{3}回合。",
+      "zh-TW": "使裝備者的攻擊力提高{0}%，裝備者施放終結技後，使我方全體行動提前{1}%，同服裝備者獲得【你我的旋律】，使我方全體的暴擊傷害提高{2}%，持續{3}回合。",
+      "ja": "装備キャラの攻撃力+{0}%。装備キャラが必殺技を発動した後、味方全体の行動順を{1}%早める。同時に装備キャラは「貴方と私のメロディー」を獲得し、味方全体の会心ダメージ+{2}%、{3}ターン継続。",
+      "ko": "장착한 캐릭터의 공격력이 {0}% 증가하고, 장착한 캐릭터가 필살기 발동 후 모든 아군의 행동 게이지가 {1}% 증가하며, 동시에 장착한 캐릭터는 [너와 나의 선율]을 획득하여 모든 아군의 치명타 피해를 {2}% 증가시킨다, 지속 시간: {3}턴",
+      "ru": "Повышает силу атаки владельца на {0}%. После применения сверхспособности владельцем действия всех союзников продвигаются вперёд на {1}%, а владелец получает статус Наша мелодия, повышающий крит. урон всех союзников на {2}% на {3} хода.",
+      "vi": "Khiến Tấn Công của người trang bị tăng {0}%, sau khi người trang bị thi triển Tuyệt Kỹ, khiến toàn bộ phe ta Ưu Tiên Hành Động {1}%, đồng thời người trang bị nhận được \"Giai Điệu Của Bạn Và Tôi\", khiến Sát Thương Bạo Kích của toàn bộ phe ta tăng {2}%, duy trì {3} hiệp.",
+      "id": "Meningkatkan {0}% ATK pengguna. Setelah pengguna melancarkan Ultimate, akan mendahulukan aksi seluruh rekan tim sebesar {1}%. Pada saat ini, pengguna akan memperoleh \"Our Melody\" yang meningkatkan {2}% CRIT DMG seluruh rekan tim selama {3} giliran.",
+      "es": "El ATQ del portador aumenta en un {0}%. Después de que el portador lance su habilidad definitiva, todos los aliados adelantan su acción un {1}% y el portador obtiene Nuestra melodía, lo que aumenta el Daño CRIT de todos los aliados en un {2}% durante {3} turnos.",
+      "fr": "Augmente l'ATQ du porteur de {0}%. Après que le porteur a utilisé son ultime, avance l'action de tous les alliés de {1}%, et le porteur obtient Notre mélodie, ce qui augmente les DGT critiques de tous les alliés de {2}% pendant {3} tours.",
+      "de": "Erhöht den ANG des Trägers um {0}%. Nachdem der Träger den Ultimate eingesetzt hat, wird die Aktion aller Verbündeten um {1}% vorgezogen. Gleichzeitig erhält der Träger „Unsere Melodie“, wodurch der KRIT-SCH aller Verbündeten für {3} Rd. um {2}% erhöht wird.",
+      "pt": "Aumenta o ATQ do usuário em {0}%. Depois que o usuário usa sua Perícia Suprema, Avança Adiante as ações de todos os aliados em {1}%. Ao mesmo tempo, o usuário recebe \"Nossa Melodia\", que aumenta o Dano CRIT de todos os aliados em {2}%, durando por {3} rodada(s).",
       "values": [
         [
-          24,
-          12,
-          48,
-          4,
-          240,
-          25
-        ],
-        [
-          30,
-          13,
-          60,
-          4,
-          240,
-          25
-        ],
-        [
           36,
-          14,
+          24,
+          40,
+          4
+        ],
+        [
+          45,
+          24,
+          50,
+          4
+        ],
+        [
+          54,
+          24,
+          60,
+          4
+        ],
+        [
+          63,
+          24,
+          70,
+          4
+        ],
+        [
           72,
-          4,
-          240,
-          25
-        ],
-        [
-          42,
-          15,
-          84,
-          4,
-          240,
-          25
-        ],
-        [
-          48,
-          16,
-          96,
-          4,
-          240,
-          25
+          24,
+          80,
+          4
         ]
       ],
       "synced": true
+    }
+  },
+  "23068": {
+    "names": {
+      "en": "Thus Does Life Shine",
+      "zh-CN": "生命是这般发光",
+      "ja": "生はいかに輝くか",
+      "ko": "이토록 빛나는 생명"
     },
-    "beta": true
+    "rarity": 5,
+    "path": "Finality",
+    "beta": true,
+    "passive": {
+      "en": "Increases the wearer's CRIT DMG by {0}%. When the wearer is the Finality Leader, increases their Weakness Break Efficiency by {1}%. Finality: Contra-Break: When the wearer is the Finality Leader, the Weakness Break Efficiency Boost effect applies to all allies. After an ally target deals Contra-Break DMG, the wearer gains \"Dawnlight.\" While in possession of \"Dawnlight,\" the wearer ignores {2}% of the target's DEF when dealing DMG. \"Dawnlight\" is removed when the Finality: Contra-Break state ends.",
+      "values": [
+        [
+          30,
+          50,
+          12
+        ],
+        [
+          35,
+          63,
+          14
+        ],
+        [
+          40,
+          75,
+          16
+        ],
+        [
+          45,
+          88,
+          18
+        ],
+        [
+          50,
+          100,
+          20
+        ]
+      ],
+      "synced": true
+    }
+  },
+  "23069": {
+    "names": {
+      "en": "Into the Next Storm",
+      "zh-CN": "航向下一场风暴",
+      "ja": "次の嵐へ向かって",
+      "ko": "다음 폭풍을 향해"
+    },
+    "rarity": 5,
+    "path": "Harmony",
+    "beta": true,
+    "passive": {
+      "en": "Increases the wearer's CRIT DMG by {0}%. When the wearer uses their Skill to attack enemy targets, inflicts \"Vortex\" on all enemies. Targets with \"Vortex\" take {1}% increased DMG for {2} turn(s). This effect is not stackable. If there are no Finality characters on the team, increases the Skill DMG dealt by all allies by {3}%. If there are Finality characters on the team, increases the Finality Energy Acquisition Rate of all allies by {4}%.",
+      "values": [
+        [
+          30,
+          20,
+          2,
+          30,
+          20
+        ],
+        [
+          35,
+          23,
+          2,
+          35,
+          23
+        ],
+        [
+          40,
+          26,
+          2,
+          40,
+          26
+        ],
+        [
+          45,
+          29,
+          2,
+          45,
+          29
+        ],
+        [
+          50,
+          32,
+          2,
+          50,
+          32
+        ]
+      ],
+      "synced": true
+    }
+  },
+  "23070": {
+    "names": {
+      "en": "Voyage Begins Where Roads End",
+      "zh-CN": "始于末路的启程",
+      "ja": "末路から始まる旅立ち",
+      "ko": "말로에서 시작되는 여정"
+    },
+    "rarity": 5,
+    "path": "Finality",
+    "beta": true,
+    "passive": {
+      "en": "The wearer's Break Effect increases by {0}%. When equipped by Trailblazer: Finality, gains the following effects: The Trailblazer and the Finality Leader gain a {4}% Contra-Break DMG Boost. Upon entering combat and when Finality Chorus begins, the Trailblazer regenerates a fixed {2} Energy. Finality: Contra-Break: The Trailblazer and Firefly: Final Light additionally gain \"Crosslume\": Break DMG dealt increases by {1}%, and Break DMG dealt by Joint Follow-Up ATKs additionally increases by {3}%. The amount of Joint Follow-Up ATK Charge gained by Firefly • Afterflare in the team is doubled.",
+      "values": [
+        [
+          40,
+          20,
+          20,
+          30,
+          15
+        ],
+        [
+          50,
+          30,
+          20,
+          40,
+          22.5
+        ],
+        [
+          60,
+          40,
+          20,
+          50,
+          30
+        ],
+        [
+          70,
+          50,
+          20,
+          60,
+          37.5
+        ],
+        [
+          80,
+          60,
+          20,
+          70,
+          45
+        ]
+      ],
+      "synced": true
+    }
   },
   "24000": {
     "names": {

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.62">
+  <link rel="stylesheet" href="css/styles.css?v=2.64">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -484,7 +484,7 @@
       </div>
       <div id="monster-settings-gac">
         <div class="monster-settings-intro">
-          <p class="card-subtitle" data-i18n="monsterSettingsDescription">ตรวจสอบข้อมูลด่านและคลื่นมอนจาก resource ของ Client ตามเวอร์ชัน ปรับ custom monster ได้เฉพาะ Golden / Crimson Calyx เท่านั้น</p>
+          <p class="card-subtitle" data-i18n="monsterSettingsWebDescription">ดูด่านและคลื่นมอนล่าสุดจากข้อมูลของเว็บ ใช้ได้แม้ไม่ได้เชื่อมต่อเซิร์ฟเวอร์ Custom Enemy ใช้ได้เฉพาะ Golden / Crimson Calyx</p>
           <div class="monster-settings-rule" role="note">
             <span data-i18n="monsterSettingsRule">Weekly Boss, Stagnant Shadow, Cavern of Corrosion และ Endgame ใช้ข้อมูลด่านจาก Client และแก้คลื่นมอนผ่าน Srtool ไม่ได้</span>
           </div>
@@ -1176,8 +1176,8 @@
               <!-- Dynamic Element Aura Glow -->
               <div class="settings-row">
                 <div>
-                  <div class="settings-row-title" data-i18n="lblElementAura">เอฟเฟกต์แสงเรืองตามธาตุ (Element Aura Glow)</div>
-                  <div class="settings-row-desc" data-i18n="descElementAura">เปลี่ยนสีพื้นหลังและการเรืองแสงของการ์ดตามธาตุของตัวละครนั้นๆ</div>
+                  <div class="settings-row-title" data-i18n="lblCardElementColor">แถบสีธาตุบนการ์ด</div>
+                  <div class="settings-row-desc" data-i18n="descCardElementColor">ใช้สีไฮไลต์ตามธาตุของตัวละครที่แถบใต้ชื่อ</div>
                 </div>
                 <label class="switch">
                   <input type="checkbox" id="setting-showcase-aura" checked>
@@ -1271,18 +1271,43 @@
           </div>
         </div>
 
-        <!-- Eidolon Section -->
-        <div class="form-group">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-            <label class="form-label" style="margin: 0;" data-i18n="lblEidolonLevel">ระดับ Eidolon</label>
-            <div style="display: flex; gap: 0.4rem;">
+        <div class="build-steps">
+          <!-- Eidolon: the level and what it gives -->
+          <section class="build-step">
+            <div class="build-step-head">
+              <h3 data-i18n="lblEidolonLevel">ระดับ Eidolon</h3>
               <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-quick-e0" data-i18n="btnResetE0">รีเซ็ต E0</button>
-              <button type="button" class="btn btn-sm btn-gold" id="btn-modal-quick-e6" data-i18n="btnMaxE6">ปลดเต็ม E6</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-quick-e6" data-i18n="btnMaxE6">ปลดเต็ม E6</button>
             </div>
-          </div>
-          <div class="eidolon-buttons" id="modal-char-eidolon-btns" style="margin-top: 0.5rem; gap: 0.5rem;">
-            <!-- Injected pips -->
-          </div>
+            <div class="eidolon-buttons" id="modal-char-eidolon-btns"></div>
+            <div class="build-step-effect" id="modal-eidolon-effect" aria-live="polite"></div>
+            <details class="build-step-all">
+              <summary data-i18n="eidolonShowAll">ดู E1–E6 ทั้งหมด</summary>
+              <ol id="modal-eidolon-all"></ol>
+            </details>
+          </section>
+
+          <!-- Superimposition: the rank and the ability at that rank -->
+          <section class="build-step">
+            <div class="build-step-head">
+              <h3 data-i18n="lblLcRank">ระดับการขัดเกลา</h3>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-pick-lc" data-i18n="btnChangeLc">เปลี่ยน Light Cone</button>
+            </div>
+            <div class="eidolon-buttons" id="modal-lc-rank-btns">
+              <button type="button" class="eidolon-pip modal-eidolon-pip lc-super-pip" data-rank="1">S1</button>
+              <button type="button" class="eidolon-pip modal-eidolon-pip lc-super-pip" data-rank="2">S2</button>
+              <button type="button" class="eidolon-pip modal-eidolon-pip lc-super-pip" data-rank="3">S3</button>
+              <button type="button" class="eidolon-pip modal-eidolon-pip lc-super-pip" data-rank="4">S4</button>
+              <button type="button" class="eidolon-pip modal-eidolon-pip lc-super-pip" data-rank="5">S5</button>
+            </div>
+            <div class="build-step-effect" aria-live="polite">
+              <img id="modal-lc-strip-thumb" src="data:," alt="" hidden>
+              <div>
+                <strong id="modal-lc-strip-name"></strong>
+                <p id="modal-lc-passive-desc"></p>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -1307,60 +1332,44 @@
 
       <!-- Sub Tab 0: Overview & Combat Stats (Neonteam style https://srtools.neonteam.dev/1001/detail) -->
       <div id="modaltab-overview" class="modal-subtab-content active">
-        <div class="overview-layout">
-          <!-- Left: Big portrait art & character identity -->
-          <div class="overview-portrait-box">
-            <img id="overview-portrait-img" class="overview-portrait-img" src="" alt="Character Art" data-i18n-alt="characterArtwork">
-            <div class="overview-portrait-info">
-              <div id="overview-char-name" style="font-size: 1.35rem; font-weight: 800; color: #fff;">-</div>
-              <div id="overview-char-meta" style="display: flex; gap: 0.4rem; align-items: center; margin-top: 0.35rem; flex-wrap: wrap;"></div>
-              <div style="display: flex; gap: 0.4rem; margin-top: 0.75rem;">
-                <span id="overview-badge-lvl" class="badge-super-tag">Lv. 80 / 80</span>
-                <span id="overview-badge-eidolon" class="badge-super-tag" style="background: rgba(251, 191, 36, 0.2); border-color: #fbbf24; color: #fbbf24;">E6</span>
-              </div>
-            </div>
+        <div class="overview-sheet">
+          <div class="overview-identity">
+            <img id="overview-portrait-img" class="overview-art" src="data:," alt="">
+            <div class="showcase-name" id="overview-char-name"></div>
+            <span class="entry-hl" id="overview-char-band"></span>
+            <div class="showcase-marks" id="overview-char-meta"></div>
           </div>
 
-          <!-- Right: Combat Stats, Equipped LC & Relic Summaries -->
-          <div style="display: flex; flex-direction: column; gap: 1rem;">
-            <!-- Combat Stats Panel -->
-            <div class="card" style="background: rgba(18, 24, 38, 0.7); border: 1px solid var(--border-color); padding: 1rem;">
-              <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-highlight); margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
-                <span data-i18n="overviewStatsTitle">ค่าพลังการต่อสู้ (Combat Stats)</span>
-                <span style="font-size: 0.75rem; color: var(--text-muted);" data-i18n="overviewStatsNote">รวมโบนัสกรวยแสงและรีลิกส์</span>
+          <div class="overview-facts">
+            <section>
+              <div class="skill-section-head">
+                <h3 data-i18n="overviewStatsTitle">ค่าพลังการต่อสู้ (Combat Stats)</h3>
+                <span class="overview-note" data-i18n="overviewStatsNote">รวมโบนัสกรวยแสงและรีลิกส์</span>
               </div>
-              <div class="overview-stats-grid" id="overview-stats-grid">
-                <!-- Dynamically populated stats -->
-              </div>
-            </div>
+              <div class="overview-stats" id="overview-stats-grid"></div>
+            </section>
 
-            <!-- Quick Equipped Equipment Glance -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
-              <!-- LC Glance -->
-              <div class="card" id="overview-lc-card" style="background: rgba(18, 24, 38, 0.7); border: 1px solid var(--border-color); padding: 0.85rem; cursor: pointer; transition: all 0.2s;" title="คลิกเพื่อจัดการ Light Cone" data-i18n-title="overviewEquippedLc">
-                <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
-                  <span data-i18n="overviewEquippedLc">กรวยแสงที่สวมใส่</span>
-                  <span style="color: var(--accent-cyan); font-size: 0.7rem;" data-i18n="btnManage">จัดการ ➔</span>
+            <div class="overview-gear">
+              <section>
+                <div class="skill-section-head">
+                  <h3 data-i18n="overviewEquippedLc">กรวยแสงที่สวมใส่</h3>
+                  <button type="button" class="btn btn-sm btn-secondary" id="btn-overview-lc" data-i18n="btnChangeLc">เปลี่ยน Light Cone</button>
                 </div>
-                <div style="display: flex; gap: 0.65rem; align-items: center;">
-                  <img id="overview-lc-thumb" src="" alt="" style="width: 44px; height: 60px; border-radius: 4px; object-fit: contain; border: 1px solid var(--border-color);">
-                  <div style="min-width: 0; flex: 1;">
-                    <div id="overview-lc-name" style="font-weight: 700; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</div>
-                    <div id="overview-lc-rank" style="font-size: 0.75rem; color: var(--accent-gold); margin-top: 0.2rem;">S5 • Lv.80</div>
+                <div class="gear-lc">
+                  <img id="overview-lc-thumb" src="data:," alt="">
+                  <div>
+                    <div class="showcase-lc-name" id="overview-lc-name"></div>
+                    <div class="showcase-lc-marks" id="overview-lc-rank"></div>
                   </div>
                 </div>
-              </div>
-
-              <!-- Relics Glance -->
-              <div class="card" id="overview-relics-card" style="background: rgba(18, 24, 38, 0.7); border: 1px solid var(--border-color); padding: 0.85rem; cursor: pointer; transition: all 0.2s;" title="คลิกเพื่อจัดการรีลิกส์" data-i18n-title="overviewEquippedRelics">
-                <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
-                  <span data-i18n="overviewEquippedRelics">รีลิกส์และเซ็ต</span>
-                  <span style="color: var(--accent-cyan); font-size: 0.7rem;" data-i18n="btnManage">จัดการ ➔</span>
+              </section>
+              <section>
+                <div class="skill-section-head">
+                  <h3 data-i18n="overviewEquippedRelics">รีลิกส์และเซ็ต</h3>
+                  <button type="button" class="btn btn-sm btn-secondary" id="btn-overview-relics" data-i18n="btnManage">จัดการ</button>
                 </div>
-                <div id="overview-relics-summary" style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem;">
-                  <!-- Set bonuses active -->
-                </div>
-              </div>
+                <div class="showcase-sets overview-sets" id="overview-relics-summary"></div>
+              </section>
             </div>
           </div>
         </div>
@@ -1368,247 +1377,165 @@
 
       <!-- Sub Tab: Relics Inspection & Selection (6 Slots) -->
       <div id="modaltab-relics" class="modal-subtab-content" style="display: none;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-          <div>
-            <div style="font-weight: 800; font-size: 1rem; color: var(--text-highlight);" data-i18n="modalRelicsTitle">
-              สวมใส่รีลิกส์ (Relics 6 ชิ้น)
-            </div>
-            <div style="font-size: 0.75rem; color: var(--text-muted);" data-i18n="modalRelicsSubtitle">
-              เลือกเปลี่ยน ปรับสเตตัส หรือสวมใส่รีลิกส์แนะนำสำหรับตัวละครนี้
-            </div>
-          </div>
-          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-            <button type="button" class="btn btn-sm btn-gold" id="btn-modal-relics-auto" data-i18n="btnAutoEquipRelics">
-              ติดตั้งเซ็ตแนะนำครบชุด
-            </button>
-            <button type="button" class="btn btn-sm btn-danger" id="btn-modal-relics-clear" data-i18n="btnClearAllRelics">
-              ถอดทั้งหมด
-            </button>
-          </div>
-        </div>
-
-        <!-- Equipped Lightcone Slot in Equipment Tab -->
-        <div class="card" id="relics-equipped-lc-box" style="background: rgba(18, 24, 38, 0.75); border: 1px solid var(--border-color); padding: 0.85rem 1rem; margin-bottom: 1rem; cursor: pointer; transition: all 0.2s;" title="คลิกเพื่อเลือกเปลี่ยน Light Cone" data-i18n-title="overviewEquippedLc">
-          <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
-            <span style="color: var(--accent-cyan); font-weight: 800;" data-i18n="overviewEquippedLc">กรวยแสงที่สวมใส่ (คลิกเพื่อเลือกเปลี่ยน)</span>
-            <span style="color: var(--accent-gold); font-size: 0.75rem; font-weight: 700;" data-i18n="btnChangeLc">เปลี่ยนกรวยแสง ➔</span>
-          </div>
-          <div style="display: flex; gap: 0.85rem; align-items: center;">
-            <img id="relics-tab-lc-thumb" src="" alt="" style="width: 46px; height: 64px; border-radius: 6px; object-fit: cover; border: 1px solid var(--accent-gold);">
-            <div style="min-width: 0; flex: 1;">
-              <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                <span id="relics-tab-lc-name" style="font-weight: 800; font-size: 0.95rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</span>
-                <span id="relics-tab-lc-stars" style="color: var(--accent-gold); font-size: 0.8rem; letter-spacing: 1px;">★★★★★</span>
-              </div>
-              <div style="display: flex; gap: 0.6rem; align-items: center; margin-top: 0.25rem; font-size: 0.775rem; color: var(--text-muted); flex-wrap: wrap;">
-                <span id="relics-tab-lc-rank" style="color: var(--accent-gold); font-weight: 800;">S5</span>
-                <span>•</span>
-                <span id="relics-tab-lc-level" style="font-weight: 700; color: #fff;">Lv. 80 / 80</span>
-                <span>•</span>
-                <span id="relics-tab-lc-stats" style="color: var(--accent-cyan); font-family: monospace;">HP 952 / ATK 582 / DEF 529</span>
+        <div class="gear-sheet">
+          <section class="gear-pieces">
+            <div class="skill-section-head">
+              <h3 data-i18n="modalRelicsTitle">สวมใส่รีลิกส์ (Relics 6 ชิ้น)</h3>
+              <div class="gear-actions">
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-relics-auto" data-i18n="btnAutoEquipRelics">สวมใส่เซ็ตแนะนำครบชุด</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btn-modal-relics-clear" data-i18n="btnClearAllRelics">ถอดทั้งหมด</button>
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-primary" style="pointer-events: none;" data-i18n="btnChangeLc">เลือกเปลี่ยน</button>
-          </div>
-        </div>
+            <ul class="gear-slots" id="modal-relics-slots-grid"></ul>
+          </section>
 
-        <!-- 6 Relic Slots Grid -->
-        <div class="relics-slots-grid" id="modal-relics-slots-grid">
-          <!-- Dynamically generated 6 slot boxes -->
-        </div>
-
-        <!-- Active Set Bonuses -->
-        <div class="card" style="background: rgba(11, 15, 25, 0.75); border: 1px solid var(--border-color); padding: 0.85rem 1rem; margin-top: 1rem;">
-          <div style="font-weight: 700; font-size: 0.85rem; color: var(--accent-gold); margin-bottom: 0.5rem;" data-i18n="activeSetEffects">
-            เอฟเฟกต์เซ็ตที่เปิดใช้งาน
-          </div>
-          <div id="modal-relics-active-sets" style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.8rem; color: #cbd5e1;">
-            <!-- Injected by JS -->
+          <div class="gear-side">
+            <section>
+              <div class="skill-section-head">
+                <h3 data-i18n="gearLightCone">Light Cone</h3>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-relics-change-lc" data-i18n="btnChangeLc">เปลี่ยน Light Cone</button>
+              </div>
+              <div class="gear-lc">
+                <img id="relics-tab-lc-thumb" src="data:," alt="">
+                <div>
+                  <div class="showcase-lc-name" id="relics-tab-lc-name"></div>
+                  <div class="showcase-lc-marks" id="relics-tab-lc-marks"></div>
+                  <div class="gear-lc-stats" id="relics-tab-lc-stats"></div>
+                </div>
+              </div>
+            </section>
+            <section>
+              <div class="skill-section-head"><h3 data-i18n="activeSetEffects">เอฟเฟกต์เซ็ตที่เปิดใช้งาน</h3></div>
+              <div id="modal-relics-active-sets"></div>
+            </section>
           </div>
         </div>
       </div>
 
-      <!-- Sub Tab 1: Skills & Traces (Like https://srtools.punklorde.org/skills-info) -->
+      <!-- Sub Tab 1: Skills & Traces -->
       <div id="modaltab-skills" class="modal-subtab-content" style="display: none;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-          <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-highlight);" data-i18n="modalSkillCombatTitle">
-            ระดับสกิลต่อสู้
-          </div>
-          <button type="button" class="btn btn-sm btn-gold" id="btn-modal-max-skills" data-i18n="modalBtnMaxSkills">
-            ปรับสกิลเต็ม 10/10
-          </button>
-        </div>
-
-        <!-- 4 Core Skills -->
-        <div class="skills-grid" style="display: flex; flex-direction: column; gap: 0.85rem;">
-          <!-- 1. Basic Attack -->
-          <div class="skill-row-card">
-            <div class="skill-row-header">
-              <div style="display: flex; align-items: center; gap: 0.65rem;">
-            <img id="skill-icon-basic" class="skill-row-icon" src="" alt="Basic ATK" data-i18n-alt="modalSkillBasic">
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.4rem;">
-                    <span class="skill-type-tag" data-i18n="modalSkillBasic">โจมตีปกติ</span>
-                    <span id="skill-real-name-basic" class="skill-name">-</span>
-                  </div>
-                </div>
+        <p class="skill-note" id="skill-text-note" role="status" hidden></p>
+        <div class="skill-sheet">
+          <section class="skill-section">
+            <div class="skill-section-head">
+              <h3 data-i18n="modalSkillCombatTitle">ระดับสกิลต่อสู้</h3>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-modal-max-skills" data-i18n="modalBtnMaxSkills">ปรับสกิลและร่องรอยเต็ม</button>
+            </div>
+            <ul class="skill-list">
+            <li class="skill-entry">
+              <span class="skill-art"><img id="skill-icon-basic" src="data:," alt="" hidden></span>
+              <div class="skill-head">
+                <span class="skill-title" id="skill-real-name-basic"></span>
+                <span class="skill-kind" data-i18n="modalSkillBasic">โจมตีปกติ</span>
               </div>
-              <span class="skill-lvl-badge">Lv. <strong id="val-skill-basic">6</strong> / 6</span>
-            </div>
-            <div class="skill-stepper">
-              <button type="button" class="btn-step" id="btn-step-dec-basic">-</button>
-              <input type="range" min="1" max="6" value="6" id="range-skill-basic" class="skill-range">
-              <button type="button" class="btn-step" id="btn-step-inc-basic">+</button>
-              <button type="button" class="btn-max-pill" id="btn-skill-max-basic">MAX</button>
-            </div>
-            <div id="skill-desc-basic" class="skill-desc-box"></div>
-          </div>
-
-          <!-- 2. Skill -->
-          <div class="skill-row-card">
-            <div class="skill-row-header">
-              <div style="display: flex; align-items: center; gap: 0.65rem;">
-                  <img id="skill-icon-skill" class="skill-row-icon" src="" alt="Skill" data-i18n-alt="modalSkillSkill">
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.4rem;">
-                    <span class="skill-type-tag" data-i18n="modalSkillSkill">สกิลต่อสู้</span>
-                    <span id="skill-real-name-skill" class="skill-name">-</span>
-                  </div>
-                </div>
+              <div class="skill-level">
+                <input type="range" min="1" max="6" value="6" id="range-skill-basic" class="skill-level-input" data-i18n-aria-label="modalSkillBasic" aria-label="Basic">
+                <div class="skill-cells" id="skill-cells-basic" aria-hidden="true"></div>
               </div>
-              <span class="skill-lvl-badge">Lv. <strong id="val-skill-skill">10</strong> / 10</span>
-            </div>
-            <div class="skill-stepper">
-              <button type="button" class="btn-step" id="btn-step-dec-skill">-</button>
-              <input type="range" min="1" max="10" value="10" id="range-skill-skill" class="skill-range">
-              <button type="button" class="btn-step" id="btn-step-inc-skill">+</button>
-              <button type="button" class="btn-max-pill" id="btn-skill-max-skill">MAX</button>
-            </div>
-            <div id="skill-desc-skill" class="skill-desc-box"></div>
-          </div>
-
-          <!-- 3. Ultimate -->
-          <div class="skill-row-card">
-            <div class="skill-row-header">
-              <div style="display: flex; align-items: center; gap: 0.65rem;">
-                  <img id="skill-icon-ultra" class="skill-row-icon" src="" alt="Ultimate" data-i18n-alt="modalSkillUltra">
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.4rem;">
-                    <span class="skill-type-tag" data-i18n="modalSkillUltra">ท่าไม้ตาย</span>
-                    <span id="skill-real-name-ultra" class="skill-name">-</span>
-                  </div>
-                </div>
+              <div class="skill-desc" id="skill-desc-basic"></div>
+            </li>
+            <li class="skill-entry">
+              <span class="skill-art"><img id="skill-icon-skill" src="data:," alt="" hidden></span>
+              <div class="skill-head">
+                <span class="skill-title" id="skill-real-name-skill"></span>
+                <span class="skill-kind" data-i18n="modalSkillSkill">สกิลต่อสู้</span>
               </div>
-              <span class="skill-lvl-badge">Lv. <strong id="val-skill-ultra">10</strong> / 10</span>
-            </div>
-            <div class="skill-stepper">
-              <button type="button" class="btn-step" id="btn-step-dec-ultra">-</button>
-              <input type="range" min="1" max="10" value="10" id="range-skill-ultra" class="skill-range">
-              <button type="button" class="btn-step" id="btn-step-inc-ultra">+</button>
-              <button type="button" class="btn-max-pill" id="btn-skill-max-ultra">MAX</button>
-            </div>
-            <div id="skill-desc-ultra" class="skill-desc-box"></div>
-          </div>
-
-          <!-- 4. Talent -->
-          <div class="skill-row-card">
-            <div class="skill-row-header">
-              <div style="display: flex; align-items: center; gap: 0.65rem;">
-                  <img id="skill-icon-talent" class="skill-row-icon" src="" alt="Talent" data-i18n-alt="modalSkillTalent">
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.4rem;">
-                    <span class="skill-type-tag" data-i18n="modalSkillTalent">พรสวรรค์</span>
-                    <span id="skill-real-name-talent" class="skill-name">-</span>
-                  </div>
-                </div>
+              <div class="skill-level">
+                <input type="range" min="1" max="10" value="10" id="range-skill-skill" class="skill-level-input" data-i18n-aria-label="modalSkillSkill" aria-label="Skill">
+                <div class="skill-cells" id="skill-cells-skill" aria-hidden="true"></div>
               </div>
-              <span class="skill-lvl-badge">Lv. <strong id="val-skill-talent">10</strong> / 10</span>
-            </div>
-            <div class="skill-stepper">
-              <button type="button" class="btn-step" id="btn-step-dec-talent">-</button>
-              <input type="range" min="1" max="10" value="10" id="range-skill-talent" class="skill-range">
-              <button type="button" class="btn-step" id="btn-step-inc-talent">+</button>
-              <button type="button" class="btn-max-pill" id="btn-skill-max-talent">MAX</button>
-            </div>
-            <div id="skill-desc-talent" class="skill-desc-box"></div>
-          </div>
-        </div>
-
-        <!-- Traces & Technique Section -->
-        <div style="margin-top: 1.25rem;">
-          <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-highlight); margin-bottom: 0.75rem;" data-i18n="modalTracesTitle">
-            ร่องรอยและเทคนิค
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-            <!-- Technique -->
-            <div class="skill-row-card" style="padding: 0.75rem 1rem;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div style="display: flex; align-items: center; gap: 0.65rem;">
-                  <img id="skill-icon-technique" class="skill-row-icon" src="" alt="Technique" data-i18n-alt="modalTraceTechnique">
-                  <div>
-                    <span class="skill-type-tag" data-i18n="modalTraceTechnique">เทคนิค</span>
-                    <span id="skill-real-name-technique" class="skill-name">-</span>
-                  </div>
-                </div>
-                <label class="switch">
-                  <input type="checkbox" id="check-trace-technique" checked>
-                  <span class="slider"></span>
-                </label>
+              <div class="skill-desc" id="skill-desc-skill"></div>
+            </li>
+            <li class="skill-entry">
+              <span class="skill-art"><img id="skill-icon-ultra" src="data:," alt="" hidden></span>
+              <div class="skill-head">
+                <span class="skill-title" id="skill-real-name-ultra"></span>
+                <span class="skill-kind" data-i18n="modalSkillUltra">ท่าไม้ตาย</span>
               </div>
-              <div id="skill-desc-technique" class="skill-desc-box" style="margin-top: 0.35rem;"></div>
+              <div class="skill-level">
+                <input type="range" min="1" max="10" value="10" id="range-skill-ultra" class="skill-level-input" data-i18n-aria-label="modalSkillUltra" aria-label="Ultra">
+                <div class="skill-cells" id="skill-cells-ultra" aria-hidden="true"></div>
+              </div>
+              <div class="skill-desc" id="skill-desc-ultra"></div>
+            </li>
+            <li class="skill-entry">
+              <span class="skill-art"><img id="skill-icon-talent" src="data:," alt="" hidden></span>
+              <div class="skill-head">
+                <span class="skill-title" id="skill-real-name-talent"></span>
+                <span class="skill-kind" data-i18n="modalSkillTalent">พรสวรรค์</span>
+              </div>
+              <div class="skill-level">
+                <input type="range" min="1" max="10" value="10" id="range-skill-talent" class="skill-level-input" data-i18n-aria-label="modalSkillTalent" aria-label="Talent">
+                <div class="skill-cells" id="skill-cells-talent" aria-hidden="true"></div>
+              </div>
+              <div class="skill-desc" id="skill-desc-talent"></div>
+            </li>
+            </ul>
+          </section>
+          <section class="skill-section">
+            <div class="skill-section-head">
+              <h3 data-i18n="modalTracesTitle">ร่องรอยและเทคนิค</h3>
             </div>
-
-            <!-- Major Traces A2, A4, A6 -->
-            <div style="display: flex; flex-direction: column; gap: 0.6rem;">
-              <div class="trace-card-item">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <img id="trace-icon-a2" class="trace-icon-small" src="" alt="A2" data-i18n-alt="traceA2">
-                    <span id="trace-name-a2" style="font-weight: 700; font-size: 0.875rem;" data-i18n="traceA2">ร่องรอยพิเศษ A2</span>
-                  </div>
-                  <label class="switch">
-                    <input type="checkbox" id="check-trace-a2" checked>
-                    <span class="slider"></span>
-                  </label>
-                </div>
-                <div id="trace-desc-a2" class="skill-desc-box" style="margin-top: 0.35rem;"></div>
+            <ul class="skill-list">
+            <li class="skill-entry">
+              <span class="skill-art"><img id="skill-icon-technique" src="data:," alt="" hidden></span>
+              <div class="skill-head">
+                <span class="skill-title" id="skill-real-name-technique"></span>
+                <span class="skill-kind" data-i18n="modalTraceTechnique">เทคนิค</span>
               </div>
-
-              <div class="trace-card-item">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <img id="trace-icon-a4" class="trace-icon-small" src="" alt="A4" data-i18n-alt="traceA4">
-                    <span id="trace-name-a4" style="font-weight: 700; font-size: 0.875rem;" data-i18n="traceA4">ร่องรอยพิเศษ A4</span>
-                  </div>
-                  <label class="switch">
-                    <input type="checkbox" id="check-trace-a4" checked>
-                    <span class="slider"></span>
-                  </label>
-                </div>
-                <div id="trace-desc-a4" class="skill-desc-box" style="margin-top: 0.35rem;"></div>
+              <label class="switch">
+                <input type="checkbox" id="check-trace-technique" checked data-i18n-aria-label="modalTraceTechnique" aria-label="check-trace-technique">
+                <span class="slider"></span>
+              </label>
+              <div class="skill-desc" id="skill-desc-technique"></div>
+            </li>
+            <li class="skill-entry">
+              <span class="skill-art"><img id="trace-icon-a2" src="data:," alt="" hidden></span>
+              <div class="skill-head">
+                <span class="skill-title" id="trace-name-a2"></span>
+                <span class="skill-kind" data-i18n="traceA2">ร่องรอยพิเศษ A2</span>
               </div>
-
-              <div class="trace-card-item">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <img id="trace-icon-a6" class="trace-icon-small" src="" alt="A6" data-i18n-alt="traceA6">
-                    <span id="trace-name-a6" style="font-weight: 700; font-size: 0.875rem;" data-i18n="traceA6">ร่องรอยพิเศษ A6</span>
-                  </div>
-                  <label class="switch">
-                    <input type="checkbox" id="check-trace-a6" checked>
-                    <span class="slider"></span>
-                  </label>
-                </div>
-                <div id="trace-desc-a6" class="skill-desc-box" style="margin-top: 0.35rem;"></div>
+              <label class="switch">
+                <input type="checkbox" id="check-trace-a2" checked data-i18n-aria-label="traceA2" aria-label="check-trace-a2">
+                <span class="slider"></span>
+              </label>
+              <div class="skill-desc" id="trace-desc-a2"></div>
+            </li>
+            <li class="skill-entry">
+              <span class="skill-art"><img id="trace-icon-a4" src="data:," alt="" hidden></span>
+              <div class="skill-head">
+                <span class="skill-title" id="trace-name-a4"></span>
+                <span class="skill-kind" data-i18n="traceA4">ร่องรอยพิเศษ A4</span>
               </div>
-            </div>
-
-            <!-- 10 Stat Nodes -->
-            <label class="trace-toggle-label" style="margin-top: 0.25rem;">
-              <input type="checkbox" id="check-trace-stats" checked class="trace-checkbox">
-              <span data-i18n="traceStatNodes">โหนดสเตตัสเสริมทั้งหมด (10 โหนด)</span>
-            </label>
-          </div>
+              <label class="switch">
+                <input type="checkbox" id="check-trace-a4" checked data-i18n-aria-label="traceA4" aria-label="check-trace-a4">
+                <span class="slider"></span>
+              </label>
+              <div class="skill-desc" id="trace-desc-a4"></div>
+            </li>
+            <li class="skill-entry">
+              <span class="skill-art"><img id="trace-icon-a6" src="data:," alt="" hidden></span>
+              <div class="skill-head">
+                <span class="skill-title" id="trace-name-a6"></span>
+                <span class="skill-kind" data-i18n="traceA6">ร่องรอยพิเศษ A6</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="check-trace-a6" checked data-i18n-aria-label="traceA6" aria-label="check-trace-a6">
+                <span class="slider"></span>
+              </label>
+              <div class="skill-desc" id="trace-desc-a6"></div>
+            </li>
+            <li class="skill-entry skill-entry-plain">
+              <div class="skill-head">
+                <span class="skill-title" data-i18n="traceStatNodes">โหนดสเตตัสเสริมทั้งหมด (10 โหนด)</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="check-trace-stats" checked data-i18n-aria-label="traceStatNodes" aria-label="check-trace-stats">
+                <span class="slider"></span>
+              </label>
+            </li>
+            </ul>
+          </section>
         </div>
       </div>
 
@@ -1646,24 +1573,6 @@
               </div>
             </div>
 
-            <!-- Superimposition Row S1 - S5 -->
-            <div class="form-group">
-              <label class="form-label" style="margin-bottom: 0.4rem;" data-i18n="lblLcRank">ระดับการขัดเกลา</label>
-              <div class="eidolon-buttons" id="modal-lc-rank-btns" style="gap: 0.5rem;">
-                <button type="button" class="eidolon-pip lc-super-pip" data-rank="1">S1</button>
-                <button type="button" class="eidolon-pip lc-super-pip" data-rank="2">S2</button>
-                <button type="button" class="eidolon-pip lc-super-pip" data-rank="3">S3</button>
-                <button type="button" class="eidolon-pip lc-super-pip" data-rank="4">S4</button>
-                <button type="button" class="eidolon-pip lc-super-pip active" data-rank="5">S5</button>
-              </div>
-            </div>
-
-            <!-- Passive Ability Description Card -->
-            <div class="lc-passive-card">
-              <div class="lc-passive-title" data-i18n="lcPassiveTitle">เอฟเฟกต์สกิลพิเศษ</div>
-              <div id="modal-lc-passive-desc" class="lc-passive-body">...</div>
-            </div>
-
             <!-- Change Lightcone Section -->
             <div style="margin-top: 1rem; display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap;">
               <div style="flex: 1; min-width: 220px;">
@@ -1681,22 +1590,15 @@
 
       <!-- Sub Tab 4: Showcase Card (Matching srtools.punklorde.org/showcase-card) -->
       <div id="modaltab-showcase" class="modal-subtab-content" style="display: none;">
-        <!-- Action Toolbar -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-          <div style="font-weight: 800; font-size: 1rem; color: var(--text-highlight); display: flex; align-items: center; gap: 0.5rem;">
-            <span data-i18n="modalTabShowcase">การ์ดแสดงผล</span>
-            <span class="btn-sm btn-secondary" id="showcase-build-tag" data-i18n="showcaseBuildTag">Build Overview</span>
+        <div class="showcase-toolbar">
+          <div class="eq-switch" id="showcase-style-switch" role="group" data-i18n-aria-label="showcaseStyleLabel" aria-label="รูปแบบการ์ด">
+            <button type="button" class="btn btn-sm eq-subtab-btn" data-card-style="planner" data-i18n="showcaseStylePlanner">สมุดแพลนเนอร์</button>
+            <button type="button" class="btn btn-sm eq-subtab-btn" data-card-style="poster" data-i18n="showcaseStylePoster">โปสเตอร์</button>
           </div>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            <button type="button" class="btn btn-sm btn-gold" id="btn-showcase-auto-relics" data-i18n="showcaseAutoRelics">
-              ติดตั้งรีลิกส์แนะนำ
-            </button>
-            <button type="button" class="btn btn-sm btn-secondary" id="btn-showcase-copy-text" data-i18n="showcaseCopy">
-              คัดลอกข้อความ
-            </button>
-            <button type="button" class="btn btn-sm btn-primary" id="btn-showcase-export-img" data-i18n="showcaseExport">
-              ส่งออกรูปภาพ
-            </button>
+          <div class="showcase-toolbar-actions">
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-showcase-auto-relics" data-i18n="showcaseAutoRelics">ติดตั้งรีลิกส์แนะนำ</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-showcase-copy-text" data-i18n="showcaseCopy">คัดลอกข้อความ</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-showcase-export-img" data-i18n="showcaseExport">ส่งออกรูปภาพ</button>
           </div>
         </div>
 
@@ -1710,7 +1612,7 @@
 
       <!-- Sub Tab 5: Per-character build data and Prydwen guide -->
       <div id="modaltab-build-guide" class="modal-subtab-content" style="display: none;">
-        <div id="build-guide-content" class="build-guide-content"></div>
+        <div id="build-guide-content"></div>
       </div>
 
       <!-- Modal Footer -->
@@ -2142,6 +2044,6 @@
   <div class="toast-container" id="toast-container" role="status" aria-live="polite"></div>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=3.86"></script>
+  <script type="module" src="js/app.js?v=3.87"></script>
 </body>
 </html>

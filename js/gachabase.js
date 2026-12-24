@@ -103,7 +103,8 @@ export function handleAvatarPortraitError(img, avatarId) {
 
   if (step === 0) {
     img.setAttribute('data-err-step', '1');
-    const portraitUrl = `https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/image/character_portrait/${id}.png`;
+    // nanoka has every character, new ones included; StarRailRes comes later.
+    const portraitUrl = `https://static.nanoka.cc/assets/hsr/avatardrawcard/${id}.webp`;
     if (img.src !== portraitUrl) {
       img.src = portraitUrl;
       return;

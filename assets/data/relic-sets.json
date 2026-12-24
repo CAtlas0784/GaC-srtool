@@ -1733,6 +1733,66 @@
       }
     }
   },
+  "135": {
+    "names": {
+      "th": "Loyal Dreamward Empressguard",
+      "en": "Loyal Dreamward Empressguard",
+      "zh-CN": "赤心护梦的女皇卫队",
+      "zh-TW": "赤心護夢的女皇衛隊",
+      "ja": "夢守る忠誠の女皇親衛隊",
+      "ko": "충심으로 꿈을 지키는 여황제 근위대",
+      "ru": "Преданная гвардия снов императрицы",
+      "vi": "Đội Cận Vệ Nữ Hoàng Trung Thành Bảo Vệ Giấc Mơ",
+      "id": "Loyal Dreamward Empressguard",
+      "es": "Guardia devota de la emperatriz",
+      "fr": "Garde loyale de l'impératrice",
+      "de": "Garde der Kaiserin, Hüter ihrer Träume",
+      "pt": "Guarda Onírica Leal da Imperatriz"
+    },
+    "desc2": "Increases SPD by 6%.",
+    "desc4": "The wearer's Contra-Break DMG ignores 15% of the enemy target's DEF. After the wearer deals Contra-Break DMG, Break Effect increases by 45% for 2 turn(s). This effect can trigger at most once per turn.",
+    "descI18n": {
+      "2": {
+        "en": "Increases SPD by 6%.",
+        "zh-CN": "速度提高6%。",
+        "ja": "速度+6%。",
+        "ko": "속도 6% 증가"
+      },
+      "4": {
+        "en": "The wearer's Contra-Break DMG ignores 15% of the enemy target's DEF. After the wearer deals Contra-Break DMG, Break Effect increases by 45% for 2 turn(s). This effect can trigger at most once per turn.",
+        "zh-CN": "装备者造成的逆击破伤害无视敌方目标15%的防御力。装备者造成逆击破伤害后，击破特攻提高45%，持续2回合。该效果每回合最多触发1次。",
+        "ja": "装備キャラが与える逆撃破ダメージは、敵の防御力を15%無視する。装備キャラが逆撃破ダメージを与えた後、撃破特効+45%、2ターン継続。この効果はターンが回ってくるたびに1回まで発動できる。",
+        "ko": "장착한 캐릭터가 가하는 역격파 피해가 적의 방어력을 15% 무시한다. 장착한 캐릭터가 역격파 피해를 가하면 격파 특수효과가 45% 증가한다, 지속 시간: 2턴. 해당 효과는 턴마다 최대 1회 발동한다"
+      }
+    },
+    "setIcon": "https://static.nanoka.cc/assets/hsr/itemfigures/71064.webp"
+  },
+  "136": {
+    "names": {
+      "en": "Devil Hunter Who Kisses Sin",
+      "zh-CN": "垂吻罪愆的恶魔猎人",
+      "ja": "罪に口づけるデーモンハンター",
+      "ko": "죄업에 입 맞추는 데빌 헌터"
+    },
+    "beta": true,
+    "desc2": "Increases CRIT Rate by 8%.",
+    "desc4": "When entering combat, if the wearer has any Finality-type Innate Trace, the wearer's SPD increases by 8%, and all allies' CRIT DMG increases by 10%. During Finality Chorus, the CRIT DMG Boost provided by this effect to all allies increases to 18%.",
+    "descI18n": {
+      "2": {
+        "en": "Increases CRIT Rate by 8%.",
+        "zh-CN": "暴击率提高8%。",
+        "ja": "会心率+8%。",
+        "ko": "치명타 확률 8% 증가"
+      },
+      "4": {
+        "en": "When entering combat, if the wearer has any Finality-type Innate Trace, the wearer's SPD increases by 8%, and all allies' CRIT DMG increases by 10%. During Finality Chorus, the CRIT DMG Boost provided by this effect to all allies increases to 18%.",
+        "zh-CN": "进入战斗时，若装备者拥有任意终末类型固有行迹，装备者的速度提高8%，我方全体的暴击伤害提高10%。终末巡唱期间，该效果为我方全体提供的暴击伤害加成提高至18%。",
+        "ja": "戦闘開始時、装備キャラが任意の終焉タイプの固有軌跡を持っている場合、装備キャラの速度+8%、味方全体の会心ダメージ+10%。終焉の巡唱の期間中、この効果が味方全体に提供する会心ダメージ増幅が18%にまでアップする。",
+        "ko": "전투 진입 시, 장착한 캐릭터가 임의의 종말 유형 고유 행적을 보유한 경우, 장착한 캐릭터의 속도가 8% 증가하고, 모든 아군의 치명타 피해가 10% 증가한다. 종말의 순회가 동안 해당 효과가 모든 아군에게 제공하는 치명타 피해 보너스가 18%로 증가한다"
+      }
+    },
+    "setIcon": "https://static.nanoka.cc/assets/hsr/itemfigures/71065.webp"
+  },
   "301": {
     "names": {
       "th": "Space Sealing Station",
@@ -2794,5 +2854,43 @@
         "pt": "Aumenta a VEL do usuário em 6%. Quando a VEL do usuário atingir 145 ou mais, aumenta o Efeito de Quebra de todos os aliados em 18% após entrar em combate. Este efeito não pode acumular."
       }
     }
+  },
+  "331": {
+    "names": {
+      "en": "Test Planar Ornament 1",
+      "zh-CN": "测试位面饰品·1",
+      "ja": "テスト次元界オーナメント・1",
+      "ko": "테스트 차원 장신구•1"
+    },
+    "beta": true,
+    "desc2": "Increases the wearer's Break Effect by 40%. When the wearer's Break Effect is greater than or equal to 100%/160%, increases CRIT Rate by 8%/12%.",
+    "descI18n": {
+      "2": {
+        "en": "Increases the wearer's Break Effect by 40%. When the wearer's Break Effect is greater than or equal to 100%/160%, increases CRIT Rate by 8%/12%.",
+        "zh-CN": "使装备者的击破特攻提高40%。当装备者的击破特攻大于等于100%/160%时，暴击率提高8%/12%。",
+        "ja": "装備キャラの撃破特効+40%。装備キャラの撃破特効が100%/160%以上の時、会心率+8%/12%。",
+        "ko": "장착한 캐릭터의 격파 특수효과가 40% 증가한다. 장착한 캐릭터의 격파 특수효과가 100%/160% 이상일 시 치명타 확률이 8%/12% 증가한다"
+      }
+    },
+    "setIcon": "https://static.nanoka.cc/assets/hsr/itemfigures/71062.webp"
+  },
+  "332": {
+    "names": {
+      "en": "Test Planar Ornament 2",
+      "zh-CN": "测试位面饰品·2",
+      "ja": "テスト次元界オーナメント・2",
+      "ko": "테스트 차원 장신구•2"
+    },
+    "beta": true,
+    "desc2": "Increases the wearer's ATK by 12%. When the wearer's ATK is equal to or higher than 2000/3000, increases the CRIT DMG dealt by the wearer's Contra-Time DMG by 24%/40%.",
+    "descI18n": {
+      "2": {
+        "en": "Increases the wearer's ATK by 12%. When the wearer's ATK is equal to or higher than 2000/3000, increases the CRIT DMG dealt by the wearer's Contra-Time DMG by 24%/40%.",
+        "zh-CN": "使装备者的攻击力提高12%。当装备者的攻击力大于等于2000/3000时，装备者造成的逆时伤害的暴击伤害提高24%/40%。",
+        "ja": "装備キャラの攻撃力+12%。装備キャラの攻撃力が2000/3000以上の時、装備キャラが与える遡時ダメージの会心ダメージ+24%/40%。",
+        "ko": "장착한 캐릭터의 공격력이 12% 증가한다. 장착한 캐릭터의 공격력이 2000/3000 이상일 시, 장착한 캐릭터가 가하는 시간 역행 피해의 치명타 피해가 24%/40% 증가한다"
+      }
+    },
+    "setIcon": "https://static.nanoka.cc/assets/hsr/itemfigures/71063.webp"
   }
 }

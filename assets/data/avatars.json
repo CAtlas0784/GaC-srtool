@@ -1341,7 +1341,17 @@
     "path": "Remembrance",
     "element": "Lightning",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "301": [
+        19,
+        6
+      ],
+      "302": [
+        20,
+        6
+      ]
+    }
   },
   "1403": {
     "names": {
@@ -1446,7 +1456,17 @@
     "path": "Remembrance",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "301": [
+        19,
+        6
+      ],
+      "302": [
+        20,
+        6
+      ]
+    }
   },
   "1408": {
     "names": {
@@ -1488,7 +1508,17 @@
     "path": "Remembrance",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "301": [
+        19,
+        6
+      ],
+      "302": [
+        20,
+        6
+      ]
+    }
   },
   "1410": {
     "names": {
@@ -1551,7 +1581,17 @@
     "path": "Remembrance",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "301": [
+        19,
+        6
+      ],
+      "302": [
+        20,
+        6
+      ]
+    }
   },
   "1414": {
     "names": {
@@ -1593,7 +1633,17 @@
     "path": "Remembrance",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "301": [
+        19,
+        6
+      ],
+      "302": [
+        20,
+        6
+      ]
+    }
   },
   "1501": {
     "names": {
@@ -1614,7 +1664,13 @@
     "path": "Elation",
     "element": "Fire",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "420": [
+        22,
+        10
+      ]
+    }
   },
   "1502": {
     "names": {
@@ -1635,7 +1691,13 @@
     "path": "Elation",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "420": [
+        22,
+        10
+      ]
+    }
   },
   "1503": {
     "names": {
@@ -1656,7 +1718,13 @@
     "path": "Elation",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "420": [
+        22,
+        10
+      ]
+    }
   },
   "1504": {
     "names": {
@@ -1698,7 +1766,13 @@
     "path": "Elation",
     "element": "Physical",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "420": [
+        22,
+        10
+      ]
+    }
   },
   "1506": {
     "names": {
@@ -1719,7 +1793,13 @@
     "path": "Elation",
     "element": "Imaginary",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "420": [
+        22,
+        10
+      ]
+    }
   },
   "1507": {
     "names": {
@@ -1824,7 +1904,17 @@
     "path": "Elation",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "420": [
+        22,
+        10
+      ],
+      "601": [
+        23,
+        1
+      ]
+    }
   },
   "1512": {
     "names": {
@@ -1845,7 +1935,17 @@
     "path": "Remembrance",
     "element": "Wind",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "301": [
+        19,
+        6
+      ],
+      "302": [
+        20,
+        6
+      ]
+    }
   },
   "1513": {
     "names": {
@@ -1866,33 +1966,95 @@
     "path": "Elation",
     "element": "Quantum",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "420": [
+        22,
+        10
+      ]
+    }
   },
   "1514": {
     "names": {
+      "th": "Ellen",
       "en": "Ellen",
       "zh-CN": "艾莲",
+      "zh-TW": "艾蓮",
       "ja": "エレン",
-      "ko": "엘렌"
+      "ko": "엘렌",
+      "ru": "Эллен",
+      "vi": "Ellen",
+      "id": "Ellen",
+      "es": "Ellen",
+      "fr": "Ellen",
+      "de": "Ellen",
+      "pt": "Ellen"
     },
     "path": "Destruction",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false,
-    "beta": true
+    "hasExRank": false
   },
   "1515": {
     "names": {
+      "th": "Astra Yao",
       "en": "Astra Yao",
       "zh-CN": "耀嘉音",
+      "zh-TW": "耀嘉音",
       "ja": "アストラ・ヤオ",
-      "ko": "아스트라 야오"
+      "ko": "아스트라 야오",
+      "ru": "Астра Яо",
+      "vi": "Astra Yao",
+      "id": "Astra Yao",
+      "es": "Astra Yao",
+      "fr": "Astra Yao",
+      "de": "Astra Yao",
+      "pt": "Astra Yao"
     },
     "path": "Harmony",
     "element": "Quantum",
     "rarity": 5,
+    "hasExRank": false
+  },
+  "1601": {
+    "names": {
+      "en": "Firefly • Afterflare",
+      "zh-CN": "流萤•末光",
+      "ja": "ホタル・燐光",
+      "ko": "반디•끝빛"
+    },
+    "path": "Finality",
+    "element": "Fire",
+    "rarity": 5,
     "hasExRank": false,
-    "beta": true
+    "points": {
+      "428": [
+        24,
+        10
+      ]
+    },
+    "beta": true,
+    "images": {
+      "icon": "https://static.nanoka.cc/assets/hsr/avatarroundicon/1601.webp",
+      "splash": "https://static.nanoka.cc/assets/hsr/avatardrawcard/1601.webp"
+    }
+  },
+  "1602": {
+    "names": {
+      "en": "Hearthlorn",
+      "zh-CN": "失乡客",
+      "ja": "ナクシビト",
+      "ko": "실향객"
+    },
+    "path": "Harmony",
+    "element": "Physical",
+    "rarity": 5,
+    "hasExRank": false,
+    "beta": true,
+    "images": {
+      "icon": "https://static.nanoka.cc/assets/hsr/avatarroundicon/1602.webp",
+      "splash": "https://static.nanoka.cc/assets/hsr/avatardrawcard/1602.webp"
+    }
   },
   "8001": {
     "names": {
@@ -2039,7 +2201,21 @@
     "path": "Remembrance",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "301": [
+        19,
+        6
+      ],
+      "302": [
+        20,
+        6
+      ],
+      "501": [
+        21,
+        1
+      ]
+    }
   },
   "8008": {
     "names": {
@@ -2060,7 +2236,21 @@
     "path": "Remembrance",
     "element": "Ice",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "301": [
+        19,
+        6
+      ],
+      "302": [
+        20,
+        6
+      ],
+      "501": [
+        21,
+        1
+      ]
+    }
   },
   "8009": {
     "names": {
@@ -2081,7 +2271,13 @@
     "path": "Elation",
     "element": "Lightning",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "420": [
+        22,
+        10
+      ]
+    }
   },
   "8010": {
     "names": {
@@ -2102,6 +2298,58 @@
     "path": "Elation",
     "element": "Lightning",
     "rarity": 5,
-    "hasExRank": false
+    "hasExRank": false,
+    "points": {
+      "420": [
+        22,
+        10
+      ]
+    }
+  },
+  "8011": {
+    "names": {
+      "en": "{NICKNAME}",
+      "zh-CN": "{NICKNAME}",
+      "ja": "{NICKNAME}",
+      "ko": "{NICKNAME}"
+    },
+    "path": "Finality",
+    "element": "Wind",
+    "rarity": 5,
+    "hasExRank": false,
+    "points": {
+      "428": [
+        24,
+        10
+      ]
+    },
+    "beta": true,
+    "images": {
+      "icon": "https://static.nanoka.cc/assets/hsr/avatarroundicon/8011.webp",
+      "splash": "https://static.nanoka.cc/assets/hsr/avatardrawcard/8011.webp"
+    }
+  },
+  "8012": {
+    "names": {
+      "en": "{NICKNAME}",
+      "zh-CN": "{NICKNAME}",
+      "ja": "{NICKNAME}",
+      "ko": "{NICKNAME}"
+    },
+    "path": "Finality",
+    "element": "Wind",
+    "rarity": 5,
+    "hasExRank": false,
+    "points": {
+      "428": [
+        24,
+        10
+      ]
+    },
+    "beta": true,
+    "images": {
+      "icon": "https://static.nanoka.cc/assets/hsr/avatarroundicon/8012.webp",
+      "splash": "https://static.nanoka.cc/assets/hsr/avatardrawcard/8012.webp"
+    }
   }
 }

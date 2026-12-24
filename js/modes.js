@@ -21,8 +21,8 @@ export const MODE_CAPABILITIES = {
     exranks: true,
     inventory: true,
     monsterSettings: true,
-    // FireflyGo ships its own endgame room picker; GaCy GO reads the Client
-    // catalog from /api/monster-settings instead.
+    // FireflyGo ships its own endgame room picker; GaCy GO keeps its own
+    // Monster Setting page, filled from the web's rooms plus the server's.
     fireflyEndgame: false,
     damageAnalyst: true,
     sceneCard: true,

@@ -337,3 +337,77 @@ export function summarizeEndgameSelection(catalog, selection) {
     side: stage.side || ''
   };
 }
+
+const mainMonsterId = (catalog, battle, name) => {
+  const last = battle.waves[battle.waves.length - 1] || [];
+  // A side is named after its main enemy; show that one, not its escorts.
+  const named = last.find((id) => name && catalog.monsters?.[String(id)]?.name?.en === name);
+  return named || last[0];
+};
+
+/**
+ * The bundled endgame rooms in the shape of GaCy GO's
+ * /api/monster-settings/catalog, so its pages can show the newest rooms
+ * without asking the server. Newest groups come first.
+ */
+export function challengeCatalogFromEndgame(catalog) {
+  const modes = {};
+  const monsterIds = new Set();
+  const levels = new Set();
+  for (const [mode, key] of [['moc', 'moc'], ['pf', 'pf'], ['as', 'as'], ['aa', 'peak']]) {
+    modes[mode] = (catalog?.modes?.[key]?.groups || []).map((group) => {
+      const stages = new Map();
+      const add = (id, source, boss) => {
+        const waves = (source.waves || []).map((wave) => wave.filter(Boolean));
+        const battle = { stage_id: source.stageId, level: source.level, waves };
+        const stage = stages.get(id) || { id, is_boss: false, monster_ids: [], battles: [] };
+        const main = mainMonsterId(catalog, battle, source.name?.en);
+        if (main && !stage.monster_ids.includes(main)) stage.monster_ids.push(main);
+        if (boss) stage.is_boss = true;
+        stage.battles.push(battle);
+        stages.set(id, stage);
+        levels.add(source.level);
+        waves.flat().forEach((monster) => monsterIds.add(monster));
+      };
+      // An AA boss and its hard form share one ID: one stage, two battles.
+      for (const stage of group.stages || []) add(stage.id, stage, stage.kind !== 'pre');
+      for (const level of group.levels || []) {
+        for (const side of level.sides || []) add(level.id, side, false);
+      }
+      return { id: group.id, names: group.name || {}, stages: [...stages.values()] };
+    }).filter((group) => group.stages.length).sort((a, b) => b.id - a.id);
+  }
+  const monsters = {};
+  for (const [id, monster] of Object.entries(catalog?.monsters || {})) {
+    monsterIds.add(Number(id));
+    monsters[id] = { names: monster.name || {}, icon_url: monster.icon || '' };
+  }
+  return { modes, monsters, monster_ids: [...monsterIds].sort((a, b) => a - b), levels: [...levels].filter(Boolean).sort((a, b) => a - b) };
+}
+
+/**
+ * Adds what only the server knows (its extra rooms, monsters and levels) to
+ * the web catalog. Where both have a room, the web one is used: a resource
+ * export on the server can be old or incomplete.
+ */
+export function mergeChallengeCatalogs(web, server) {
+  if (!server) return web;
+  const modes = {};
+  for (const mode of new Set([...Object.keys(web.modes), ...Object.keys(server.modes || {})])) {
+    const groups = new Map((server.modes?.[mode] || []).map((group) => [Number(group.id), group]));
+    for (const group of web.modes[mode] || []) {
+      const known = groups.get(Number(group.id));
+      groups.set(Number(group.id), { ...known, ...group, names: { ...known?.names, ...group.names } });
+    }
+    modes[mode] = [...groups.values()].sort((a, b) => b.id - a.id);
+  }
+  const monsters = { ...web.monsters };
+  for (const [id, monster] of Object.entries(server.monsters || {})) {
+    monsters[id] = {
+      names: { ...web.monsters[id]?.names, ...monster.names },
+      icon_url: monster.icon_url || web.monsters[id]?.icon_url || ''
+    };
+  }
+  const union = (key) => [...new Set([...(web[key] || []), ...(server[key] || [])])].sort((a, b) => a - b);
+  return { ...server, modes, monsters, monster_ids: union('monster_ids'), levels: union('levels') };
+}
