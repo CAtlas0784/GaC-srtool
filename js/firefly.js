@@ -335,9 +335,8 @@ export function buildSyncPayload(freesr) {
       level: num(avatar.level),
       promotion: num(avatar.promotion),
       techniques: Array.isArray(avatar.techniques) ? avatar.techniques : [],
-      // Half full, the game's own start, when the save has no energy values.
-      sp_value: num(avatar.sp_value ?? undefined, Math.floor(num(avatar.sp_max || undefined, 140) * 0.5)),
-      sp_max: num(avatar.sp_max || undefined, 140),
+      sp_value: num(avatar.sp_value),
+      sp_max: num(avatar.sp_max),
       ...(num(avatar.enhanced_id) > 0 ? { enhanced_id: num(avatar.enhanced_id) } : {})
     };
   });

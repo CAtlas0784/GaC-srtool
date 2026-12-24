@@ -15,15 +15,16 @@ import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
 import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.77';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
-import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=6';
+import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=13';
 import { watchForUpdate } from './update-check.js?v=1';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=13';
-import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=4';
+import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=12';
+import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
+import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
 import {
   ENDGAME_MODES,
@@ -704,9 +705,13 @@ async function probeRobin({ silent = false, auto = false } = {}) {
   }
 }
 
+const maxEnergyOf = (avatarId) => AVATAR_METADATA[avatarId]?.stats?.energy;
+
 // What leaves the app (sync and download) carries every character.
-const outgoingFreesr = (freesr = state.fullFreesrData) =>
-  withAllAvatars(repairTechniques(freesr), Object.keys(AVATAR_METADATA), avatarPath);
+const outgoingFreesr = (freesr = state.fullFreesrData) => {
+  const all = withAllAvatars(repairTechniques(freesr), Object.keys(AVATAR_METADATA), avatarPath);
+  return { ...all, freesr: withRealEnergy(all.freesr, maxEnergyOf) };
+};
 
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
 async function pushRobinSync({ silent = false } = {}) {
@@ -2699,9 +2704,7 @@ async function dispatchGMCommand(rawCmd) {
   if (lowerCmd.startsWith('/heal')) {
     logToConsole('Local fallback: restoring team Energy to 100%.', 'OK');
     if (state.fullFreesrData?.avatars) {
-      for (const aid in state.fullFreesrData.avatars) {
-        state.fullFreesrData.avatars[aid].sp_value = 140;
-      }
+      for (const av of Object.values(state.fullFreesrData.avatars)) av.sp_value = av.sp_max ??= 140;
       tryPushOrCacheFreesr();
     }
     showToast('Team Energy restored.', 'success');
@@ -5543,7 +5546,6 @@ async function quickSetAllAvatarsE0S1() {
         av.promotion = 6;
         av.data = av.data || {};
         av.data.rank = 0;
-        av.sp_value ??= Math.floor((av.sp_max || 140) * 0.5);
       }
       // Points added to the game later are filled in without touching levels already set.
       maxAvatarSkills(state.fullFreesrData.avatars[aid].data, aid, avatarPath(aid), { keepExisting: true });
@@ -5958,8 +5960,8 @@ function openAvatarDetailModal(avatarItem) {
   renderExtraSkillRows(aid, Object.fromEntries(Object.entries(skills).map(([point, level]) => [point.slice(-3), level])));
 
   // Ultimate Energy: what the save holds, or half full for a new character
-  const maxEnergy = Number(av?.sp_max) || 140;
-  setCharEnergy(av?.sp_value ?? Math.floor(maxEnergy * 0.5), maxEnergy);
+  const energy = realEnergy(av, maxEnergyOf(aid));
+  setCharEnergy(energy.sp_value, energy.sp_max);
 
   // Traces & Technique
   if (el.checkTraceTechnique) {
@@ -6265,7 +6267,7 @@ function setCharEnergy(value, max = Number(el.rangeCharEnergy.max)) {
 }
 
 function setCharEnergyRatio(ratio) {
-  setCharEnergy(Math.floor(Number(el.rangeCharEnergy.max) * ratio));
+  setCharEnergy(energyAt(Number(el.rangeCharEnergy.max), ratio));
 }
 
 // Max All Build For Current Avatar (Lv.80, Prom 6, E6, Max Skills, Max Traces, 100% Energy, LC Lv.80 S5)
@@ -7122,7 +7124,6 @@ async function quickUnlockAllAvatars() {
         av.promotion = 6;
         av.data = av.data || {};
         av.data.rank = 6;
-        av.sp_value ??= Math.floor((av.sp_max || 140) * 0.5);
       }
       maxAvatarSkills(state.fullFreesrData.avatars[aid].data, aid, avatarPath(aid), { keepExisting: true });
     });
@@ -7513,7 +7514,7 @@ function reportGacPushFailure(err) {
 // Push local freesr changes to server and save to local browser cache
 async function saveFreesrChangesToServer() {
   if (!state.fullFreesrData) return;
-  state.fullFreesrData = repairTechniques(state.fullFreesrData);
+  state.fullFreesrData = withRealEnergy(repairTechniques(state.fullFreesrData), maxEnergyOf);
   await saveFreesrCache(state.fullFreesrData);
   const retry = () => saveFreesrChangesToServer().catch(() => {});
 

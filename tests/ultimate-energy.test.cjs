@@ -16,20 +16,28 @@ test('the character editor has every energy control app.js reads', () => {
   }
 });
 
-test('a character without energy values starts half full on every push-only server', async () => {
-  const { pathToFileURL } = require('node:url');
-  const load = name => import(pathToFileURL(path.join(__dirname, '../js', name)).href);
-  const { buildSyncPayload } = await load('firefly.js');
-  const { buildRobinPayload } = await load('robin.js');
-  const avatar = (id, energy) => ({ avatar_id: id, level: 80, promotion: 6, data: { rank: 0, skills: {} }, ...energy });
-  const save = {
-    avatars: { 1001: avatar(1001, {}), 1002: avatar(1002, { sp_max: 200 }), 1003: avatar(1003, { sp_max: 140, sp_value: 0 }) },
-    lightcones: [], relics: []
-  };
+const energy = () => import(require('node:url').pathToFileURL(path.join(__dirname, '../js/energy.js')).href);
 
-  for (const { avatars } of [buildSyncPayload(save), buildRobinPayload(save)]) {
-    assert.deepEqual([avatars[1001].sp_value, avatars[1001].sp_max], [70, 140]);
-    assert.deepEqual([avatars[1002].sp_value, avatars[1002].sp_max], [100, 200]);
-    assert.equal(avatars[1003].sp_value, 0, 'an energy the user set stays');
-  }
+test('a character starts half full of its own maximum', async () => {
+  const { realEnergy } = await energy();
+  const avatars = JSON.parse(read('assets/data/avatars.json'));
+  assert.deepEqual(realEnergy(undefined, avatars[1515].stats.energy), { sp_value: 120, sp_max: 240 });
+  assert.deepEqual(realEnergy({ sp_max: 140 }, 100), { sp_value: 50, sp_max: 100 });
+  // Castorice has no energy, and a new character may not be in the data yet.
+  assert.equal(avatars[1407].stats.energy, 0);
+  for (const max of [0, undefined]) assert.deepEqual(realEnergy(undefined, max), { sp_value: 70, sp_max: 140 });
+});
+
+test('a saved energy keeps its share on the real maximum', async () => {
+  const { withRealEnergy } = await energy();
+  const save = { relics: [], avatars: {
+    1: { sp_value: 70, sp_max: 140 }, 2: { sp_value: 100, sp_max: 100 }, 3: { sp_value: 0, sp_max: 140 }, 4: { sp_value: 140 }, 5: { level: 80 }
+  } };
+  const { avatars } = withRealEnergy(save, () => 240);
+  assert.deepEqual(Object.values(avatars).map(a => a.sp_value), [120, 240, 0, 240, 120]);
+  assert.ok(Object.values(avatars).every(a => a.sp_max === 240));
+  assert.equal(avatars[5].level, 80);
+  assert.deepEqual(withRealEnergy({ avatars }, () => 240).avatars, avatars, 'a second pass changes nothing');
+  assert.equal(save.avatars[1].sp_max, 140);
+  assert.equal(withRealEnergy(null, () => 240), null);
 });

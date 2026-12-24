@@ -95,8 +95,8 @@ function robinAvatar(avatar, original) {
   if (avatar.data?.ex_rank_id_list?.length) out.data.ex_rank_id_list = avatar.data.ex_rank_id_list.map((id) => u32(id));
   // ppSR refuses the whole save when one character has no energy values, so a
   // missing one gets the app's usual half-full bar.
+  out.sp_value = hasNumber(original?.sp_value) ? u32(original.sp_value) : 70;
   out.sp_max = hasNumber(original?.sp_max) ? u32(original.sp_max) : 140;
-  out.sp_value = hasNumber(original?.sp_value) ? u32(original.sp_value) : Math.floor(out.sp_max * 0.5);
   if (u32(avatar.enhanced_id) > 0) out.enhanced_id = u32(avatar.enhanced_id);
   return out;
 }

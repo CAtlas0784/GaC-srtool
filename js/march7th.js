@@ -7,7 +7,7 @@
 // reference client produces. There is no extra_data block and no read endpoint.
 // Spec: docs/MARCH7TH_HONEY_API.md
 
-import { buildSyncPayload } from './firefly.js?v=6';
+import { buildSyncPayload } from './firefly.js?v=5';
 
 export const MARCH7TH_PATH = '/sr-tools';
 export const MARCH7TH_DEFAULT_BASE_URL = 'http://localhost:21000';
