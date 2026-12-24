@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.32';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.38';
-import { initializeItemCatalog } from './item-catalog.js?v=22';
-import { initializeUnstuck } from './unstuck.js?v=14';
+import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.33';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.39';
+import { initializeItemCatalog } from './item-catalog.js?v=23';
+import { initializeUnstuck } from './unstuck.js?v=15';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats } from './relic-roller.js?v=1';
@@ -10,14 +10,14 @@ import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.68';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.69';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
 import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=11';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=2';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
-import { unbuiltAvatar, withMultipathAvatars } from './multipath.js?v=2';
+import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
 import {
   ENDGAME_MODES,
@@ -36,6 +36,7 @@ import {
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
 } from './endgame.js?v=4';
+import { techniqueBuffIds, techniquesFor } from './techniques.js?v=1';
 import {
   ENDGAME_CATALOG_PATH,
   ENDGAME_PLACEMENTS_URL,
@@ -687,9 +688,9 @@ async function probeRobin({ silent = false, auto = false } = {}) {
   }
 }
 
-// What leaves the app (sync and download) carries every multipath form.
+// What leaves the app (sync and download) carries every character.
 const outgoingFreesr = (freesr = state.fullFreesrData) =>
-  withMultipathAvatars(freesr, Object.keys(AVATAR_METADATA), avatarPath);
+  withAllAvatars(freesr, Object.keys(AVATAR_METADATA), avatarPath);
 
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
 async function pushRobinSync({ silent = false } = {}) {
@@ -5651,7 +5652,11 @@ function openAvatarDetailModal(avatarItem) {
 
   // Traces & Technique
   if (el.checkTraceTechnique) {
-    el.checkTraceTechnique.checked = (anchorSkills['5'] ?? skills[`${aid}007`] ?? 1) > 0;
+    // On means the save lists the buffs; a character not saved yet starts on.
+    const usable = techniqueBuffIds(aid).length > 0;
+    el.checkTraceTechnique.disabled = !usable;
+    el.checkTraceTechnique.title = usable ? '' : t('titleNoBattleTechnique');
+    el.checkTraceTechnique.checked = usable && (!av || av.techniques?.length > 0);
   }
   if (el.checkTraceA2) {
     el.checkTraceA2.checked = (anchorSkills['6'] ?? skills[`${aid}101`] ?? 1) > 0;
@@ -5979,7 +5984,7 @@ async function saveAvatarDetails(closeModal = true) {
   const skillVal = parseInt(el.rangeSkillSkill?.value, 10) || 10;
   const ultraVal = parseInt(el.rangeSkillUltra?.value, 10) || 10;
   const talentVal = parseInt(el.rangeSkillTalent?.value, 10) || 10;
-  const techVal = el.checkTraceTechnique?.checked ? 1 : 0;
+  av.techniques = techniquesFor(av, aid, !!el.checkTraceTechnique?.checked);
   const a2Val = el.checkTraceA2?.checked ? 1 : 0;
   const a4Val = el.checkTraceA4?.checked ? 1 : 0;
   const a6Val = el.checkTraceA6?.checked ? 1 : 0;
@@ -5995,7 +6000,7 @@ async function saveAvatarDetails(closeModal = true) {
   av.data.skills[`${prefix}002`] = skillVal;
   av.data.skills[`${prefix}003`] = ultraVal;
   av.data.skills[`${prefix}004`] = talentVal;
-  av.data.skills[`${prefix}007`] = techVal;
+  av.data.skills[`${prefix}007`] = 1;
   av.data.skills[`${prefix}101`] = a2Val;
   av.data.skills[`${prefix}102`] = a4Val;
   av.data.skills[`${prefix}103`] = a6Val;
@@ -6970,6 +6975,24 @@ async function maxAllAvatars({ englishOnly = false } = {}) {
   } else {
     await saveFreesrCache(state.fullFreesrData);
     showToast(englishOnly ? 'All characters set to Level 80, E6 and S5 (offline mode).' : t('maxAllSuccess'), 'success');
+  }
+}
+
+// Turns every saved character's technique on, so battles start with it.
+async function enableAllTechniques() {
+  const avatars = Object.entries(state.fullFreesrData?.avatars || {});
+  if (!avatars.length || !confirm(t('confirmAllTechniques', { count: avatars.length }))) return;
+  for (const [aid, av] of avatars) av.techniques = techniquesFor(av, aid, true);
+  if (canPushFreesr()) {
+    try {
+      await saveFreesrChangesToServer();
+      showToast(t('toastAllTechniques'), 'success');
+    } catch (err) {
+      showToast(t('maxAllLocalOnly', { message: err.message }), 'warning');
+    }
+  } else {
+    await saveFreesrCache(state.fullFreesrData);
+    showToast(t('toastAllTechniques'), 'success');
   }
 }
 
@@ -11655,6 +11678,7 @@ function setupEvents() {
   el.btnQuickTeleportTrain?.addEventListener('click', quickTeleportAstralExpress);
   el.btnQuickClearLineup?.addEventListener('click', quickClearLineup);
   el.btnMaxAllAvatars?.addEventListener('click', maxAllAvatars);
+  document.getElementById('btn-all-techniques')?.addEventListener('click', enableAllTechniques);
 
   // Persistent / Character Path Form Submit
   el.formPersistentChars.addEventListener('submit', async (e) => {
@@ -11969,7 +11993,7 @@ function setupEvents() {
     const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
     a.download = `${base}-${stamp}.json`;
     a.click();
-    showToast(t(added ? 'toastFileDownloadedMultipath' : 'toastFileDownloaded', { file: a.download, count: added }), 'success');
+    showToast(t(added ? 'toastFileDownloadedFilled' : 'toastFileDownloaded', { file: a.download, count: added }), 'success');
   });
 
   el.jsonFileInput.addEventListener('change', (e) => {
