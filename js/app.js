@@ -36,7 +36,7 @@ import {
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
 } from './endgame.js?v=4';
-import { techniqueBuffIds, techniquesFor } from './techniques.js?v=1';
+import { repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=2';
 import {
   ENDGAME_CATALOG_PATH,
   ENDGAME_PLACEMENTS_URL,
@@ -690,7 +690,7 @@ async function probeRobin({ silent = false, auto = false } = {}) {
 
 // What leaves the app (sync and download) carries every character.
 const outgoingFreesr = (freesr = state.fullFreesrData) =>
-  withAllAvatars(freesr, Object.keys(AVATAR_METADATA), avatarPath);
+  withAllAvatars(repairTechniques(freesr), Object.keys(AVATAR_METADATA), avatarPath);
 
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
 async function pushRobinSync({ silent = false } = {}) {
@@ -7151,6 +7151,7 @@ function reportGacPushFailure(err) {
 // Push local freesr changes to server and save to local browser cache
 async function saveFreesrChangesToServer() {
   if (!state.fullFreesrData) return;
+  state.fullFreesrData = repairTechniques(state.fullFreesrData);
   await saveFreesrCache(state.fullFreesrData);
   const retry = () => saveFreesrChangesToServer().catch(() => {});
 

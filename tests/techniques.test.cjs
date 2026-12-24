@@ -3,15 +3,28 @@ const assert = require('node:assert');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-test('technique buffs follow the character ID, with the known exceptions', async () => {
-  const { techniqueBuffIds, techniquesFor } = await import(pathToFileURL(path.join(__dirname, '../js/techniques.js')).href);
+const load = () => import(pathToFileURL(path.join(__dirname, '../js/techniques.js')).href);
+
+test('technique buffs come from the game table', async () => {
+  const { techniqueBuffIds, techniquesFor } = await load();
+  assert.deepStrictEqual(techniqueBuffIds(1308), [130803]);
+  assert.deepStrictEqual(techniqueBuffIds(1407), [140703]);
   assert.deepStrictEqual(techniqueBuffIds(1601), [160101]);
-  assert.deepStrictEqual(techniqueBuffIds(8012), [801101]);
-  assert.deepStrictEqual(techniqueBuffIds(1310), [131001, 131002]);
   assert.deepStrictEqual(techniqueBuffIds(1602), []);
-  assert.deepStrictEqual(techniquesFor({ techniques: [] }, 1001, true), [100101]);
-  assert.deepStrictEqual(techniquesFor({ techniques: [7] }, 1001, true), [7]);
-  assert.deepStrictEqual(techniquesFor({ techniques: [7] }, 1001, false), []);
+  assert.deepStrictEqual(techniqueBuffIds(99999), []);
+  assert.deepStrictEqual(techniquesFor({ techniques: [130801] }, 1308, true), [130803]);
+  assert.deepStrictEqual(techniquesFor({ techniques: [7] }, 99999, true), [7]);
+  assert.deepStrictEqual(techniquesFor({ techniques: [130803] }, 1308, false), []);
+});
+
+test('guessed IDs are repaired and other lists are left alone', async () => {
+  const { repairTechniques } = await load();
+  const save = { avatars: { 1308: { techniques: [130801] }, 1003: { techniques: [100301] }, 1310: { techniques: [131002, 131001] }, 1001: { techniques: [] } } };
+  const { avatars } = repairTechniques(save);
+  assert.deepStrictEqual(avatars[1308].techniques, [130803]);
+  assert.deepStrictEqual(avatars[1003].techniques, []);
+  assert.deepStrictEqual(avatars[1310].techniques, [131002, 131001]);
+  assert.deepStrictEqual(save.avatars[1308].techniques, [130801]);
 });
 
 // Save Character once threw on a variable that had been removed.

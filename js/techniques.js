@@ -1,22 +1,37 @@
 // A server only applies a technique in battle when the save lists its maze
-// buffs under `techniques`. The IDs follow the character ID (1310 -> 131001),
-// so new characters work without a data update; these are the exceptions.
-const EXCEPTIONS = {
-  1310: [131001, 131002],
-  1602: [], // the technique has no battle buff
-  8010: [800901, 800902]
-};
+// buffs under `techniques`.
+import { TECHNIQUE_BUFFS } from './technique-table.js?v=1';
 
+/** The buffs a character's technique gives a battle; none for an unknown one. */
 export function techniqueBuffIds(avatarId) {
-  const id = Number(avatarId);
-  if (EXCEPTIONS[id]) return [...EXCEPTIONS[id]];
-  // Both Trailblazers of a path share the odd ID's buff.
-  const base = id >= 8001 && id % 2 === 0 ? id - 1 : id;
-  return [base * 100 + 1];
+  return [...(TECHNIQUE_BUFFS[Number(avatarId)] || [])];
 }
 
-/** The list to save: what the save already names wins over the default. */
+/** The list to save. The game table wins; an unknown character keeps its own. */
 export function techniquesFor(avatar, avatarId, on) {
   if (!on) return [];
-  return avatar?.techniques?.length ? avatar.techniques : techniqueBuffIds(avatarId);
+  return TECHNIQUE_BUFFS[Number(avatarId)] ? techniqueBuffIds(avatarId) : (avatar?.techniques || []);
+}
+
+// Version 1.2.x built the ID from the character ID, which names the wrong buff
+// for many of them. A save still holding such a guess is put right on the way out.
+function guessed(id) {
+  if (id === 1310) return '131001,131002';
+  if (id === 8010) return '800901,800902';
+  return String((id >= 8001 && id % 2 === 0 ? id - 1 : id) * 100 + 1);
+}
+
+/** The save with old guesses replaced; the input is not changed. */
+export function repairTechniques(freesr) {
+  const avatars = {};
+  let repaired = 0;
+  for (const [key, avatar] of Object.entries(freesr?.avatars || {})) {
+    const id = Number(key);
+    const table = TECHNIQUE_BUFFS[id];
+    const saved = (avatar.techniques || []).join();
+    const wrong = table && saved === guessed(id) && saved !== table.join();
+    avatars[key] = wrong ? { ...avatar, techniques: [...table] } : avatar;
+    if (wrong) repaired += 1;
+  }
+  return repaired ? { ...freesr, avatars } : freesr;
 }
