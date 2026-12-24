@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.30';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.36';
-import { initializeItemCatalog } from './item-catalog.js?v=20';
-import { initializeUnstuck } from './unstuck.js?v=12';
+import { AVATAR_METADATA, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.31';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.37';
+import { initializeItemCatalog } from './item-catalog.js?v=21';
+import { initializeUnstuck } from './unstuck.js?v=13';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats } from './relic-roller.js?v=1';
@@ -10,13 +10,14 @@ import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.66';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.67';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=5';
 import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=10';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=2';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
+import { withMultipathAvatars } from './multipath.js?v=1';
 import {
   ENDGAME_MODES,
   FIREFLY_ENDGAME_CATALOG_URL,
@@ -685,10 +686,14 @@ async function probeRobin({ silent = false, auto = false } = {}) {
   }
 }
 
+// What leaves the app (sync and download) carries every multipath form.
+const outgoingFreesr = (freesr = state.fullFreesrData) =>
+  withMultipathAvatars(freesr, Object.keys(AVATAR_METADATA), avatarPath);
+
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
 async function pushRobinSync({ silent = false } = {}) {
   try {
-    const result = await robinRequest({ data: buildRobinPayload(state.fullFreesrData) });
+    const result = await robinRequest({ data: buildRobinPayload(outgoingFreesr().freesr) });
     setRobinConnected(true);
     if (!silent) showToast(t('robinSyncSuccess'), 'success');
     return result;
@@ -785,7 +790,7 @@ async function probeMarch7th({ silent = false, auto = false } = {}) {
 // Push the local FreeSR snapshot to March7thHoney (POST /sr-tools).
 async function pushMarch7thSync({ silent = false } = {}) {
   try {
-    const result = await march7thRequest((login) => buildMarch7thBody(login, state.fullFreesrData));
+    const result = await march7thRequest((login) => buildMarch7thBody(login, outgoingFreesr().freesr));
     setMarch7thConnected(true);
     if (!silent) showToast(t('march7thSyncSuccess'), 'success');
     return result;
@@ -6974,7 +6979,7 @@ async function pushFireflySync({ silent = false } = {}) {
     password: ''
   };
   if (state.fullFreesrData) {
-    payload.data = buildSyncPayload(state.fullFreesrData);
+    payload.data = buildSyncPayload(outgoingFreesr().freesr);
   }
 
   // Creative Mode *is* FireflyGo's theory_craft.mode, so the flag is always
@@ -11915,7 +11920,17 @@ function setupEvents() {
   });
 
   el.btnJsonDownload.addEventListener('click', () => {
-    const text = el.jsonEditor.value;
+    let text = el.jsonEditor.value;
+    let added = 0;
+    if (state.currentJsonMode === 'freesr') {
+      try {
+        const result = outgoingFreesr(JSON.parse(text));
+        added = result.added;
+        if (added) text = JSON.stringify(result.freesr, null, 2);
+      } catch {
+        // Unfinished edits are downloaded as typed.
+      }
+    }
     const blob = new Blob([text], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -11926,7 +11941,7 @@ function setupEvents() {
     const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
     a.download = `${base}-${stamp}.json`;
     a.click();
-    showToast(t('toastFileDownloaded', { file: a.download }), 'success');
+    showToast(t(added ? 'toastFileDownloadedMultipath' : 'toastFileDownloaded', { file: a.download, count: added }), 'success');
   });
 
   el.jsonFileInput.addEventListener('change', (e) => {

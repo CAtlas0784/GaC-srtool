@@ -7063,6 +7063,7 @@ for (const [language, description] of Object.entries(ITEM_CATALOG_INTERACTION_DE
 const MODAL_AND_TOOL_TRANSLATIONS = {
   th: {
     appVersion: "เวอร์ชัน {version} · {build}",
+    toastFileDownloadedMultipath: 'ดาวน์โหลด {file} แล้ว เติมร่าง Trailblazer / March 7th ที่ขาด {count} ร่าง',
     titleAppVersion: "กดเพื่อคัดลอกข้อมูลเวอร์ชันสำหรับแจ้งบั๊ก",
     toastVersionCopied: "คัดลอกข้อมูลเวอร์ชันแล้ว",
     novaFlareAbout: "Novaflare เปลี่ยนอะไรบ้าง",
@@ -7519,6 +7520,7 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
   },
   en: {
     appVersion: "Version {version} · {build}",
+    toastFileDownloadedMultipath: 'Downloaded {file} with {count} missing Trailblazer / March 7th forms added',
     titleAppVersion: "Copy the version details for a bug report",
     toastVersionCopied: "Version details copied",
     novaFlareAbout: "What Novaflare changes",
