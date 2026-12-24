@@ -7062,6 +7062,9 @@ for (const [language, description] of Object.entries(ITEM_CATALOG_INTERACTION_DE
 // language falls back to en through t(), so no Thai leaks into other locales.
 const MODAL_AND_TOOL_TRANSLATIONS = {
   th: {
+    appVersion: "เวอร์ชัน {version} · {build}",
+    titleAppVersion: "กดเพื่อคัดลอกข้อมูลเวอร์ชันสำหรับแจ้งบั๊ก",
+    toastVersionCopied: "คัดลอกข้อมูลเวอร์ชันแล้ว",
     novaFlareAbout: "Novaflare เปลี่ยนอะไรบ้าง",
     btnNovaFlare: "Novaflare",
     titleNovaFlare: "ร่างอัปเกรดของตัวละคร กดเพื่อเปิดหรือปิด มีผลเมื่อบันทึก",
@@ -7513,6 +7516,9 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
     monsterSettingsWebError: 'โหลดข้อมูลด่านของเว็บไม่ได้ ลองรีเฟรชหน้านี้'
   },
   en: {
+    appVersion: "Version {version} · {build}",
+    titleAppVersion: "Copy the version details for a bug report",
+    toastVersionCopied: "Version details copied",
     novaFlareAbout: "What Novaflare changes",
     btnNovaFlare: "Novaflare",
     titleNovaFlare: "Enhanced form of this character. Press to turn it on or off; applied on Save",

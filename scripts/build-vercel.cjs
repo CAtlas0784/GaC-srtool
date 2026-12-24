@@ -14,6 +14,9 @@ if (vercelBranch && fs.existsSync(versionFile)) {
     const data = JSON.parse(fs.readFileSync(versionFile, 'utf8'));
     data.branch = vercelBranch;
     data.updatedAt = new Date().toISOString();
+    // Shown in the menu so a bug report names the exact build.
+    const commit = process.env.VERCEL_GIT_COMMIT_SHA;
+    if (commit) data.commit = commit.slice(0, 7);
     fs.writeFileSync(versionFile, JSON.stringify(data, null, 2) + '\n');
     console.log(`[build-vercel] Synced branch to: ${vercelBranch}`);
   } catch (err) {

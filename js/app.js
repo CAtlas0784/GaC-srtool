@@ -10,7 +10,7 @@ import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { nanokaTextLang, skillTextsFromNanoka } from './skill-source.js?v=2';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.64';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.65';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=4';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=5';
@@ -1555,7 +1555,48 @@ async function loadCachedStorageData() {
 }
 
 // Apply multi-language translations across UI
+// The build a bug report came from, at the foot of the menu. version.json gets
+// the commit when the site is deployed; the script number is always there.
+let appVersion = null;
+function renderAppVersion() {
+  const button = document.getElementById('app-version');
+  if (!button || !appVersion) return;
+  const build = appVersion.commit || `app ${new URL(import.meta.url).searchParams.get('v')}`;
+  button.textContent = t('appVersion', { version: appVersion.version, build });
+  button.hidden = false;
+}
+
+async function initAppVersion() {
+  try {
+    const response = await fetch('./version.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    appVersion = await response.json();
+  } catch (error) {
+    console.warn('Could not read version.json:', error);
+    return;
+  }
+  renderAppVersion();
+  document.getElementById('app-version')?.addEventListener('click', async () => {
+    // Everything someone needs to paste into a bug report.
+    const report = [
+      document.getElementById('app-version').textContent,
+      `app ${new URL(import.meta.url).searchParams.get('v')}`,
+      `game data ${DATA_MANIFEST?.game?.latest || '?'}`,
+      `server ${MODE_LABELS[state.serverMode]}`,
+      navigator.userAgent
+    ].join(' | ');
+    try {
+      await navigator.clipboard.writeText(report);
+      showToast(t('toastVersionCopied'), 'success');
+    } catch {
+      // Clipboard access needs https or localhost; show the text to copy by hand.
+      window.prompt(t('titleAppVersion'), report);
+    }
+  });
+}
+
 function applyTranslations() {
+  renderAppVersion();
   setCommandLanguage(getCurrentLanguage());
   document.querySelectorAll('[data-i18n]').forEach(elem => {
     const key = elem.getAttribute('data-i18n');
@@ -13027,6 +13068,7 @@ async function init() {
   setupDamageAnalystEvents();
   setupGMConsoleEvents();
   applyTranslations();
+  initAppVersion();
   renderLineup(state.statusData?.lineups || DEFAULT_LINEUP);
   renderAvatarsGrid();
   loadEquipment();

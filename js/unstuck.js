@@ -1,4 +1,4 @@
-import { getCurrentLanguage } from './i18n.js?v=2.64';
+import { getCurrentLanguage } from './i18n.js?v=2.65';
 
 const strings = {
   en: {
