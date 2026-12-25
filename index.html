@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.00">
+  <link rel="stylesheet" href="css/styles.css?v=3.01">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1075,20 +1075,9 @@
       <div class="page-head">
         <h1 class="page-title" data-i18n="tabSettings">Settings</h1>
       </div>
-      <div class="settings-grid">
-          <!-- Theme (js/app.js setupTheme) -->
-          <div class="card settings-section">
-            <div class="card-title" data-i18n="themeTitle">Theme</div>
-            <div class="theme-options" role="group" aria-label="Theme" data-i18n-aria-label="themeTitle">
-              <button type="button" class="theme-option" data-theme-option="ink" data-theme="ink"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeInk">Ink (default)</span></button>
-              <button type="button" class="theme-option" data-theme-option="black" data-theme="black"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeBlack">Pure black</span></button>
-              <button type="button" class="theme-option" data-theme-option="blue" data-theme="blue"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeBlue">Night blue</span></button>
-              <button type="button" class="theme-option" data-theme-option="violet" data-theme="violet"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeViolet">Violet</span></button>
-              <button type="button" class="theme-option" data-theme-option="green" data-theme="green"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeGreen">Deep green</span></button>
-              <button type="button" class="theme-option" data-theme-option="wine" data-theme="wine"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeWine">Wine</span></button>
-            </div>
-          </div>
-
+      <!-- Cards differ in height, so each column stacks its own. -->
+      <div class="settings-columns">
+        <div class="settings-column">
           <!-- Card 1: Server & Gateway Connection -->
           <div class="card settings-section">
             <div class="card-title" data-i18n="settingsConnTitle">API Gateway Connection</div>
@@ -1145,7 +1134,13 @@
               <ul id="api-check-results" class="api-check-results"></ul>
             </div>
           </div>
-
+          <div class="card settings-section">
+            <div class="card-title" data-i18n="tourReplayTitle">Tutorial</div>
+            <p class="card-subtitle" data-i18n="tourReplayText">See each step again, from connecting your server to opening the game.</p>
+            <button type="button" class="btn btn-secondary" id="btn-tour-replay" data-i18n="tourReplay">Play again</button>
+          </div>
+        </div>
+        <div class="settings-column">
           <!-- Card 2: Battle & Gameplay Preferences -->
           <div class="card settings-section">
             <div class="card-title" data-i18n="settingsBattleTitle">Battle &amp; FreeSR Defaults</div>
@@ -1198,6 +1193,20 @@
               </div>
             </div>
           </div>
+          <!-- Theme (js/app.js setupTheme) -->
+          <div class="card settings-section">
+            <div class="card-title" data-i18n="themeTitle">Theme</div>
+            <div class="theme-options" role="group" aria-label="Theme" data-i18n-aria-label="themeTitle">
+              <button type="button" class="theme-option" data-theme-option="ink" data-theme="ink"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeInk">Ink (default)</span></button>
+              <button type="button" class="theme-option" data-theme-option="black" data-theme="black"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeBlack">Pure black</span></button>
+              <button type="button" class="theme-option" data-theme-option="blue" data-theme="blue"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeBlue">Night blue</span></button>
+              <button type="button" class="theme-option" data-theme-option="violet" data-theme="violet"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeViolet">Violet</span></button>
+              <button type="button" class="theme-option" data-theme-option="green" data-theme="green"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeGreen">Deep green</span></button>
+              <button type="button" class="theme-option" data-theme-option="wine" data-theme="wine"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeWine">Wine</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="settings-column">
           <!-- Card 3: Showcase Card Display Settings -->
           <div class="card settings-section">
             <div class="card-title" data-i18n="settingsShowcaseTitle">Showcase Card Display</div>
@@ -1229,7 +1238,6 @@
               </div>
             </div>
           </div>
-
           <!-- Card 4: Diagnostics & Cache Reset -->
           <div class="card settings-section">
             <div class="card-title" data-i18n="settingsCacheTitle">Cache Management &amp; Reset</div>
@@ -1248,15 +1256,11 @@
             </div>
           </div>
           <div class="card settings-section">
-            <div class="card-title" data-i18n="tourReplayTitle">Tutorial</div>
-            <p class="card-subtitle" data-i18n="tourReplayText">See each step again, from connecting your server to opening the game.</p>
-            <button type="button" class="btn btn-secondary" id="btn-tour-replay" data-i18n="tourReplay">Play again</button>
-          </div>
-          <div class="card settings-section">
             <div class="card-title" data-i18n="updateLogTitle">Update log</div>
             <p class="card-subtitle" data-i18n="updateLogSubtitle">What changed in each version</p>
             <div id="update-log" class="update-log"></div>
           </div>
+        </div>
       </div>
     </section>
 
@@ -2110,6 +2114,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.39"></script>
+  <script type="module" src="js/app.js?v=4.40"></script>
 </body>
 </html>
