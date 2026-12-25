@@ -42,7 +42,10 @@ test('no edit is gated on the connection indicator alone before pushing', () => 
   const app = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
   const gated = app.match(/if \(state\.isConnected\)\s*(\{\s*)?(try\s*\{\s*)?await saveFreesrChangesToServer/g) || [];
   assert.deepEqual(gated, []);
-  assert.match(app, /function canPushFreesr\(\) \{\s*return state\.isConnected \|\| modeSupports\('pushOnly', state\.serverMode\);/);
+  const gate = app.split('function canPushFreesr()')[1].split(/\r?\n}\r?\n/)[0];
+  assert.match(gate, /return state\.isConnected \|\| modeSupports\('pushOnly', state\.serverMode\);/);
+  // Auto-Sync off has to stop every automatic push.
+  assert.match(gate, /if \(!state\.autoSync\)[\s\S]*return false;/);
 });
 
 test('push-only servers are probed automatically while not connected', () => {

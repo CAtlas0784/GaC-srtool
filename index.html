@@ -2059,16 +2059,22 @@
         <button type="button" class="btn btn-sm btn-secondary" id="btn-notice-later" data-i18n="btnUpdateLater">Later</button>
       </span>
     </div>
+    <div class="toast info update-notice" id="auto-sync-notice" hidden>
+      <span class="toast-message" data-i18n="autoSyncAsk">If you only edit builds, stop sending automatically?</span>
+      <span class="update-notice-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-auto-sync-off" data-i18n="btnAutoSyncOff">Stop sending</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-auto-sync-keep" data-i18n="btnAutoSyncKeep">Keep it on</button>
+      </span>
+    </div>
     <div class="toast info update-notice" id="update-notice" hidden>
       <span class="toast-message" data-i18n="updateNotice">A new version of this site is out. Refresh to use it.</span>
       <span class="update-notice-actions">
         <button type="button" class="btn btn-sm btn-primary" id="btn-update-reload" data-i18n="btnUpdateReload">Refresh</button>
-        <button type="button" class="btn btn-sm btn-secondary" id="btn-update-later" data-i18n="btnUpdateLater">Later</button>
       </span>
     </div>
   </div>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.29"></script>
+  <script type="module" src="js/app.js?v=4.30"></script>
 </body>
 </html>

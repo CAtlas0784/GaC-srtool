@@ -13,3 +13,13 @@ test('only a different, readable build counts as an update', async () => {
   assert.equal(isNewBuild({ version: '1.3.1' }, {}), false);
   assert.equal(isNewBuild(null, { version: '1.4.0' }), false);
 });
+
+test('a build is reloaded for only once', async () => {
+  const { markReloadedFor, mayReloadFor } = await load();
+  const kept = {};
+  const storage = { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; } };
+  assert.equal(mayReloadFor({ commit: 'bbb' }, storage), true);
+  markReloadedFor({ commit: 'bbb' }, storage);
+  assert.equal(mayReloadFor({ commit: 'bbb' }, storage), false);
+  assert.equal(mayReloadFor({ commit: 'ccc' }, storage), true);
+});

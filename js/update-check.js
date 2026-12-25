@@ -8,16 +8,22 @@ const buildOf = (info) => info?.commit || info?.version || '';
 export const isNewBuild = (loaded, latest) =>
   !!buildOf(loaded) && !!buildOf(latest) && buildOf(loaded) !== buildOf(latest);
 
+// One reload for each build: if the old page comes back anyway, it must not loop.
+const RELOADED = 'gacy.reloadedFor';
+export const mayReloadFor = (latest, storage) => storage.getItem(RELOADED) !== buildOf(latest);
+export const markReloadedFor = (latest, storage) => storage.setItem(RELOADED, buildOf(latest));
+
 /**
  * Compares `loaded` with the live version.json every few minutes and whenever
- * the tab is opened again, and calls `onUpdate` while they differ.
+ * the tab is opened again, and calls `onUpdate` with the live one while they differ.
  */
 export function watchForUpdate(loaded, readLatest, onUpdate) {
   let last = Date.now();
   const check = async () => {
     last = Date.now();
     try {
-      if (isNewBuild(loaded, await readLatest())) onUpdate();
+      const latest = await readLatest();
+      if (isNewBuild(loaded, latest)) onUpdate(latest);
     } catch {
       // Offline or mid-deploy: the next check tries again.
     }

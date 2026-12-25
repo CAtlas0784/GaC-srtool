@@ -12,13 +12,13 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.81';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.82';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=14';
-import { watchForUpdate } from './update-check.js?v=1';
+import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=2';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
 import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=12';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
@@ -488,6 +488,11 @@ function showToast(message, type = 'info') {
   }, 4000);
 }
 
+// An error a failed push already explained is not shown a second time.
+function showError(err) {
+  if (!err.reported) showToast(t('toastErrorMessage', { message: err.message }), 'error');
+}
+
 // Low-level API caller
 // Set while the browser would ask the visitor first and nobody pressed connect.
 let psWaitsForVisitor = false;
@@ -511,7 +516,7 @@ function showConnectionHelp(text = '', tone = 'error') {
 let connectNoticePutOff = false;
 function showConnectNotice(code) {
   const notice = document.getElementById('connect-notice');
-  const wanted = (code === 'ask' || code === 'denied') && !connectNoticePutOff;
+  const wanted = (code === 'ask' || code === 'denied') && !connectNoticePutOff && state.autoSync;
   notice.hidden = !wanted;
   if (wanted) setI18nText(document.getElementById('connect-notice-text'), code === 'ask' ? 'connectNotice' : 'connectNoticeDenied');
   document.getElementById('btn-notice-connect').hidden = code === 'denied';
@@ -1005,7 +1010,7 @@ window.addEventListener('pagehide', () => {
 // failed push stays visible (with Retry) after its toast has faded. Declared
 // before setConnectionStatus, which runs during startup.
 const syncStatus = { state: 'idle', at: null, error: '', retry: null };
-el.btnSyncRetry?.addEventListener('click', () => syncStatus.retry?.());
+el.btnSyncRetry?.addEventListener('click', () => (syncStatus.retry || sendBuildsNow)());
 // Edits made in the character editor show on the roster as soon as it closes.
 const characterEditor = el.modalCharTitle?.closest('.modal-overlay');
 if (characterEditor) {
@@ -1045,7 +1050,7 @@ function setConnectionStatus(connected, extraText = '') {
   } else {
     el.statusDot.classList.remove('connected');
     el.connectionStatusText.textContent = psWaitsForVisitor ? t('psTapToConnect') : extraText || t('offline');
-    el.connectionStatusText.style.color = 'var(--accent-red)';
+    el.connectionStatusText.style.color = 'var(--ink-2)';
     if (el.lblConsoleConnStatus) {
       setI18nText(el.lblConsoleConnStatus, 'consoleConnOffline');
       el.lblConsoleConnStatus.style.color = 'var(--text-muted)';
@@ -1058,7 +1063,7 @@ function setConnectionStatus(connected, extraText = '') {
   }
   if (el.badgeAnalystStatus?.dataset.idle === '1') renderAnalystIdleBadge();
   // Push-only servers never "connect"; only GaCy edits made offline stay local.
-  const editsStayLocal = !connected && !modeSupports('pushOnly', state.serverMode);
+  const editsStayLocal = !state.autoSync || (!connected && !modeSupports('pushOnly', state.serverMode));
   if (editsStayLocal && syncStatus.state !== 'failed') {
     setSyncStatus('local');
   } else if (!editsStayLocal && syncStatus.state === 'local') {
@@ -1635,6 +1640,40 @@ async function readLiveVersion() {
   return response.json();
 }
 
+// Edits that only live in a form of this page and would be lost with it.
+function hasUnsentForms() {
+  const { savedFingerprint } = state.monsterSettings;
+  return (savedFingerprint && monsterWavesFingerprint() !== savedFingerprint)
+    || cameraSettingsCache.dirty || timeSettingsCache.dirty || fireflyExtrasDirty
+    || inventoryDirtyIds().length > 0
+    || !!document.activeElement?.matches('textarea, input[type="text"], input[type="number"]');
+}
+
+async function reloadForUpdate() {
+  // An open character is saved first; a server that hangs must not hold the update.
+  if (el.modalAvatarDetail.classList.contains('active') && avatarFormState() !== savedAvatarForm) {
+    await Promise.race([saveAvatarDetails(false).catch(() => {}), new Promise((resolve) => setTimeout(resolve, 3000))]);
+  }
+  location.reload();
+}
+
+// Everyone moves to the newest version: at once in a hidden tab, otherwise after a
+// short notice, but never over a half-filled form.
+let updateTimer = null;
+function takeUpdate(latest) {
+  document.getElementById('update-notice').hidden = false;
+  if (updateTimer || !mayReloadFor(latest, sessionStorage)) return;
+  const attempt = () => {
+    if (hasUnsentForms()) {
+      updateTimer = setTimeout(attempt, 15000);
+      return;
+    }
+    markReloadedFor(latest, sessionStorage);
+    reloadForUpdate();
+  };
+  updateTimer = setTimeout(attempt, document.hidden ? 0 : 10000);
+}
+
 async function initAppVersion() {
   try {
     appVersion = await readLiveVersion();
@@ -1643,11 +1682,8 @@ async function initAppVersion() {
     return;
   }
   renderAppVersion();
-  // "Later" only hides the notice: the next check shows it again.
-  const notice = document.getElementById('update-notice');
-  document.getElementById('btn-update-reload').addEventListener('click', () => location.reload());
-  document.getElementById('btn-update-later').addEventListener('click', () => { notice.hidden = true; });
-  watchForUpdate(appVersion, readLiveVersion, () => { notice.hidden = false; });
+  document.getElementById('btn-update-reload').addEventListener('click', reloadForUpdate);
+  watchForUpdate(appVersion, readLiveVersion, takeUpdate);
   document.getElementById('app-version')?.addEventListener('click', async () => {
     // Everything someone needs to paste into a bug report.
     const report = [
@@ -3292,7 +3328,7 @@ async function assignAvatarToLineup(slot, avatarId) {
     const name = avatarId ? getAvatarInfo(avatarId).name : t('slotEmpty');
     showToast(t('toastSlotUpdated', { slot: slot + 1, name }), 'success');
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -5574,7 +5610,7 @@ async function quickSetFourStarsE6() {
     if (el.statAvatars) el.statAvatars.textContent = Object.keys(avatars).length;
     if (pushed) showToast(t('toastFourStarsE6', { count: ids.length }), 'success');
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -5657,7 +5693,7 @@ async function quickSetAllAvatarsE0S1() {
     if (el.statAvatars) el.statAvatars.textContent = Object.keys(state.fullFreesrData.avatars).length;
     if (pushed) showToast(t('toastAllCharactersE0S1'), 'success');
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -6516,7 +6552,7 @@ async function saveAvatarDetails(closeModal = true) {
       await saveFreesrChangesToServer();
       showToast(t('toastCharSaved', { name: getAvatarInfo(aid).name }), 'success');
     } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
     }
   } else {
     await saveFreesrCache(state.fullFreesrData);
@@ -7138,7 +7174,7 @@ async function quickSetLineupE0S1() {
     }
     showToast(t('toastTeamE0S1'), 'success');
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -7158,7 +7194,7 @@ async function quickEquipLineupRelics() {
     }
     showToast(t('toastTeamRecommendedRelics'), 'success');
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -7220,7 +7256,7 @@ async function quickUnlockAllAvatars() {
     if (el.statAvatars) el.statAvatars.textContent = Object.keys(state.fullFreesrData.avatars).length;
     if (pushed) showToast(t('toastUnlockedAll') || 'ปลดล็อกตัวละครครบทุกตัว (70+ ตัว E6) เรียบร้อยแล้ว', 'success');
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -7260,7 +7296,7 @@ async function quickAddAll5StarLightcones() {
     loadEquipment();
     showToast(t('toastAddedAllLcs') || `เพิ่มกรวยแสง 5 ดาวทั้งหมด (${addedCount} ชิ้น) เข้าคลังแล้ว`, 'success');
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -7310,7 +7346,7 @@ async function quickTeleportAstralExpress() {
     if (el.lblCoordinates) el.lblCoordinates.textContent = `X: ${trainLoc.x}, Y: ${trainLoc.y}, Z: ${trainLoc.z}`;
     showToast(t('toastTeleportedTrain') || 'วาร์ปกลับสู่ Astral Express Parlor Car เรียบร้อยแล้ว', 'success');
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -7471,6 +7507,11 @@ async function pushFireflySync({ silent = false } = {}) {
 // tried: the indicator can be stale (the page may have loaded before the server)
 // and a failed push is reported by the transport layer anyway.
 function canPushFreesr() {
+  // With Auto-Sync off, edits wait in the browser for the Send now button.
+  if (!state.autoSync) {
+    setSyncStatus('local');
+    return false;
+  }
   return state.isConnected || modeSupports('pushOnly', state.serverMode);
 }
 
@@ -7532,7 +7573,9 @@ function renderSyncStatus() {
   };
   el.syncStatusText.textContent = labels[current] || '';
   el.syncStatus.title = current === 'failed' ? error : '';
-  el.btnSyncRetry.hidden = current !== 'failed' || !syncStatus.retry;
+  const waits = current === 'local' && !state.autoSync;
+  el.btnSyncRetry.hidden = !waits && (current !== 'failed' || !syncStatus.retry);
+  setI18nText(el.btnSyncRetry, waits ? 'syncSendNow' : 'syncRetry');
 }
 
 // Run one push and record its outcome. `retry` is what the Retry button runs;
@@ -7542,6 +7585,8 @@ async function trackedPush(push, retry = push) {
   try {
     const result = await push();
     setSyncStatus('saved');
+    failedPushes = 0;
+    document.getElementById('auto-sync-notice').hidden = true;
     return result;
   } catch (err) {
     setSyncStatus('failed', { error: err.message, retry });
@@ -7576,16 +7621,45 @@ async function trySaveFreesr() {
 
 // Decide what a failed GaCy GO push tells the player. Runs once per failure,
 // after the header chip has already switched to "Push failed".
-function reportGacPushFailure(err) {
-  // TODO(human)
+let failedPushes = 0;
+let keepsAutoSync = false; // the visitor answered the question below with "keep"
+
+// Someone who only edits builds has no server to reach: say once that nothing is
+// lost, then ask whether to stop trying instead of repeating it on every save.
+function reportPushFailure(err) {
+  err.reported = true;
+  const server = MODE_LABELS[state.serverMode];
+  if (!(err instanceof PsError)) {
+    showToast(t('syncPushFailed', { server, message: err.message }), 'error');
+    return;
+  }
+  failedPushes += 1;
+  if (state.autoSync && failedPushes > 1) {
+    document.getElementById('auto-sync-notice').hidden = keepsAutoSync;
+  } else {
+    showToast(t('syncNotReached', { server }), 'warning');
+  }
 }
+
+function setAutoSync(on) {
+  state.autoSync = on;
+  localStorage.setItem('gac_srtool_auto_sync', on);
+  if (el.settingAutoSync) el.settingAutoSync.checked = on;
+  failedPushes = 0;
+  document.getElementById('auto-sync-notice').hidden = true;
+  showConnectNotice();
+  if (!on) setSyncStatus('local');
+  setConnectionStatus(state.isConnected);
+}
+
+const sendBuildsNow = () => saveFreesrChangesToServer().catch(() => {});
 
 // Push local freesr changes to server and save to local browser cache
 async function saveFreesrChangesToServer() {
   if (!state.fullFreesrData) return;
   state.fullFreesrData = withRealEnergy(repairTechniques(state.fullFreesrData), maxEnergyOf);
   await saveFreesrCache(state.fullFreesrData);
-  const retry = () => saveFreesrChangesToServer().catch(() => {});
+  const retry = sendBuildsNow;
 
   // FireflyGo only understands POST /sync; there is no freesr/persistent API.
   // Both push-only modes report a failed push here: most callers swallow the
@@ -7595,7 +7669,7 @@ async function saveFreesrChangesToServer() {
       await trackedPush(() => pushFireflySync(), retry);
       markBuildsReceived();
     } catch (err) {
-      showToast(t('syncPushFailed', { server: MODE_LABELS.firefly, message: err.message }), 'error');
+      reportPushFailure(err);
       throw err;
     }
     return;
@@ -7607,7 +7681,7 @@ async function saveFreesrChangesToServer() {
       await trackedPush(() => pushRobinSync({ silent: true }), retry);
       markBuildsReceived();
     } catch (err) {
-      showToast(t('syncPushFailed', { server: MODE_LABELS.robin, message: err.message }), 'error');
+      reportPushFailure(err);
       throw err;
     }
     return;
@@ -7619,7 +7693,7 @@ async function saveFreesrChangesToServer() {
       await trackedPush(() => pushMarch7thSync({ silent: true }), retry);
       markBuildsReceived();
     } catch (err) {
-      showToast(t('syncPushFailed', { server: MODE_LABELS.march7th, message: err.message }), 'error');
+      reportPushFailure(err);
       throw err;
     }
     return;
@@ -7639,7 +7713,7 @@ async function saveFreesrChangesToServer() {
     state.isConnected = true;
     markBuildsReceived();
   } catch (err) {
-    reportGacPushFailure(err);
+    reportPushFailure(err);
     throw err;
   }
 }
@@ -10898,7 +10972,7 @@ async function toggleAllExRanks(unlocked) {
     showToast(t('exrankAllSuccess', { status }), 'success');
     refreshStatus();
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -10918,7 +10992,7 @@ async function toggleSingleExRank(avatarId, unlock) {
     refreshStatus();
     return true;
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
     return false;
   }
 }
@@ -11176,7 +11250,7 @@ async function saveJsonData() {
     updateCacheUsageDisplay();
     refreshStatus();
   } catch (err) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
   }
 }
 
@@ -11874,6 +11948,14 @@ function setupEvents() {
     document.getElementById('connect-notice').hidden = true;
     document.querySelector('.tab-btn[data-tab="tab-guide"]').click();
   });
+  document.getElementById('btn-auto-sync-off').addEventListener('click', () => {
+    setAutoSync(false);
+    showToast(t('autoSyncOff'), 'success');
+  });
+  document.getElementById('btn-auto-sync-keep').addEventListener('click', () => {
+    keepsAutoSync = true;
+    document.getElementById('auto-sync-notice').hidden = true;
+  });
   document.getElementById('btn-notice-later').addEventListener('click', () => {
     connectNoticePutOff = true;
     showConnectNotice();
@@ -12183,7 +12265,7 @@ function setupEvents() {
       showToast(t('toastCharacterSettingsSaved'), 'success');
       refreshStatus();
     } catch (err) {
-      showToast(t('toastErrorMessage', { message: err.message }), 'error');
+      showError(err);
     }
   });
 
@@ -12224,7 +12306,7 @@ function setupEvents() {
     } catch (err) {
       cameraSettingsCache.dirty = true;
       cameraSettingsCache.error = true;
-      showToast(t('toastErrorMessage', { message: err.message }), 'error');
+      showError(err);
     } finally {
       cameraSettingsCache.busy = false;
       button.textContent = t('cameraSave');
@@ -12264,7 +12346,7 @@ function setupEvents() {
     } catch (err) {
       timeSettingsCache.dirty = true;
       timeSettingsCache.error = true;
-      showToast(t('toastErrorMessage', { message: err.message }), 'error');
+      showError(err);
     } finally {
       timeSettingsCache.busy = false;
       button.textContent = t('timeSave');
@@ -12294,7 +12376,7 @@ function setupEvents() {
       const statusText = document.getElementById('aha-help-status-text');
       if (status?.dataset) status.dataset.state = 'error';
       if (statusText) statusText.textContent = t('ahaHelpStatusSaveError', { error: err.message });
-      showToast(t('toastErrorMessage', { message: err.message }), 'error');
+      showError(err);
     } finally { button.disabled = select.disabled; }
   });
   setupMonsterSettingsEvents();
@@ -12312,7 +12394,7 @@ function setupEvents() {
       showToast(t('toastGlobalSwitchSaved'), 'success');
       refreshStatus();
     } catch (err) {
-      showToast(t('toastErrorMessage', { message: err.message }), 'error');
+      showError(err);
     }
   });
 
@@ -12665,7 +12747,7 @@ function setupEvents() {
           el.pingLatencyBadge.style.color = '#ef4444';
         }
         // The line above the button already explains a failed connection.
-        if (!(err instanceof PsError)) showToast(t('toastErrorMessage', { message: err.message }), 'error');
+        if (!(err instanceof PsError)) showError(err);
         if (isFirefly) {
           state.fireflyConnected = false;
           setFireflyExtraStatus('fireflyRequestFailedDetail', { message: err.message }, 'error');
@@ -12714,8 +12796,7 @@ function setupEvents() {
   if (el.settingAutoSync) {
     el.settingAutoSync.checked = localStorage.getItem('gac_srtool_auto_sync') !== 'false';
     el.settingAutoSync.addEventListener('change', (e) => {
-      localStorage.setItem('gac_srtool_auto_sync', e.target.checked);
-      state.autoSync = e.target.checked;
+      setAutoSync(e.target.checked);
     });
   }
 
@@ -12759,6 +12840,7 @@ function setupEvents() {
   // Clear Browser Cache Button
   if (el.btnClearBrowserCache) {
     el.btnClearBrowserCache.addEventListener('click', async () => {
+      if (!window.confirm(t('confirmDeleteBuilds'))) return;
       const keepUrl = localStorage.getItem('gac_srtool_api_url');
       const keepMode = localStorage.getItem('gac_srtool_mode');
       const keepLang = localStorage.getItem('gac_srtool_lang');
@@ -12780,6 +12862,7 @@ function setupEvents() {
   // Factory Reset Button
   if (el.btnResetSettings) {
     el.btnResetSettings.addEventListener('click', async () => {
+      if (!window.confirm(t('confirmFactoryReset'))) return;
       localStorage.clear();
       await idbClear();
       state.fullFreesrData = null;
@@ -13030,7 +13113,7 @@ async function fetchLatestBattleReport(silent = false) {
     }
   } catch (err) {
     if (!silent) {
-    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+    showError(err);
     }
   } finally {
     analystState.isFetching = false;
