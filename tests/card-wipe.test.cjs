@@ -59,3 +59,10 @@ test('every drawing of the clock is well formed', async () => {
     assert.equal((markup.match(/<g\b/g) || []).length, (markup.match(/<\/g>/g) || []).length, name);
   }
 });
+
+test('touch screens and narrow pages get the light clock', async () => {
+  const { isLight } = await load();
+  assert.equal(isLight(true, 1200), true);
+  assert.equal(isLight(false, 390), true);
+  assert.equal(isLight(false, 1200), false);
+});

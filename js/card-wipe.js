@@ -13,6 +13,10 @@
 // flower of butterfly wings opens around her before the editor appears.
 //
 // Only transforms, opacity and clip paths change; every drawing is made once.
+//
+// Phones get a light clock. The full one holds a dozen large pictures at once and
+// cuts them anew on every frame; a phone drops some of them, and that flickers.
+// The light one has six, no larger than they are seen, and only moves and fades.
 
 import { DIAL, ERASER, FRAME, GOLDEN, KEEPER, SHATTER, WINDOW } from './finality-clock.js?v=1';
 import { BONE_HAND, GROVE, PETALS, WING, flightPath } from './afterflare-scene.js?v=2';
@@ -26,6 +30,9 @@ const EASE = 'cubic-bezier(0.45, 0, 0.15, 1)';
 const STEPS = 48; // keyframes of a sweep; the hand and its cut share them
 const CORNERS = 16; // points along the rim of a cut
 const DRAWN = 1000; // the size round pictures are drawn at
+
+/** Whether to play the light clock: a touch screen, or a page as narrow as one. */
+export const isLight = (coarse, width) => coarse || width < 700;
 
 /** Radius of the circle around (x, y) that covers a box from its top left. */
 export const coverRadius = (x, y, width, height) =>
@@ -148,31 +155,38 @@ function ring({ card, page, art, icon, full, start, area, layer, closing }) {
 // --- The Finality ---------------------------------------------------------
 
 // The golden hand with its fan of light and embers, sweeping the whole area.
-function goldenHand({ area, layer, before, x, y, reach, timing, closing }) {
+function goldenHand({ layer, before, x, y, reach, timing, closing, light }) {
   const [fan, sparks, hand] = [part('fan'), part('sparks'), part('hand', GOLDEN)];
   Object.assign(hand.style, { width: `${reach * 0.24}px`, height: `${reach * 1.02}px`, left: `${x - reach * 0.12}px`, top: `${y - reach * 1.02}px` });
-  for (const node of [fan, sparks, hand]) layer.insertBefore(node, before);
+  for (const node of light ? [hand] : [fan, sparks, hand]) layer.insertBefore(node, before);
   // The light always trails: when the hand winds back, on its other side.
   const mirrored = closing ? ' scaleX(-1)' : '';
   const spin = late => each(t => ({ transform: `translate(${x}px, ${y}px) scale(${reach * 2 / DRAWN}) rotate(${-360 * handTurn(Math.max(0, t - late))}deg)${mirrored}` }));
   const shine = (held, delay = 0) => [{ opacity: 0 }, { opacity: 1, offset: 0.08 + delay }, { opacity: 1, offset: held }, { opacity: 0 }];
-  return [
+  const swing = [
     hand.animate(each(t => ({ transform: `rotate(${-360 * handTurn(t)}deg)` })), timing),
+    hand.animate(shine(0.985), timing)
+  ];
+  return light ? swing : [
+    ...swing,
     fan.animate(spin(0), timing),
     sparks.animate(spin(0.05), timing),
-    hand.animate(shine(0.985), timing),
     fan.animate(shine(0.86), timing),
     sparks.animate(shine(0.9, 0.05), timing)
   ];
 }
 
-function finality({ card, page, icon, full, start, area, layer, isAfterflare }) {
+function finality({ card, page, icon, full, start, area, layer, isAfterflare, light }) {
   const x = area.width / 2;
   const y = area.height / 2;
   const reach = coverRadius(x, y, area.width, area.height);
   const from = { x: start.left + start.width / 2 - area.left, y: start.top + start.height / 2 - area.top };
   const open = coverRadius(from.x, from.y, area.width, area.height);
   const big = Math.min(area.height * 1.04, area.width * 1.2) / DRAWN;
+  // The part of DRAWN the pictures really take: on a phone, what is seen of them.
+  const drawn = light ? Math.min(1, big) : 1;
+  layer.style.setProperty('--drawn', drawn);
+  layer.classList.toggle('is-light', light);
   const target = seenShare(icon, area) > 0 ? icon : null;
   const end = target?.getBoundingClientRect();
   const home = end
@@ -187,16 +201,19 @@ function finality({ card, page, icon, full, start, area, layer, isAfterflare }) 
 
   const night = part('night');
   const sky = part('sky');
+  // The picture is a layer of its own inside the cut, so a new cut does not redraw it.
+  sky.append(part('stars'));
   night.append(sky);
   const vortex = part('vortex');
   const [smoke, frame, view, dial, eraser, keeper, shatter, glow] = [part('smoke'), part('round', FRAME), part('view'), part('round', DIAL),
     part('round is-eraser', ERASER), part('round is-keeper', KEEPER), part('round', SHATTER), part('glow')];
   const portrait = picture('', card);
   view.append(portrait, full);
-  view.style.setProperty('--size', `${WINDOW * 2}px`);
-  layer.append(night, vortex, shatter, smoke, glow, frame, view, dial, eraser, keeper);
+  view.style.setProperty('--size', `${WINDOW * 2 * drawn}px`);
+  if (light) layer.append(night, glow, frame, view, dial, eraser, keeper);
+  else layer.append(night, vortex, shatter, smoke, glow, frame, view, dial, eraser, keeper);
 
-  const at = (px, py, scale, turn = 0) => `translate(${px}px, ${py}px) scale(${scale}) rotate(${turn}deg)`;
+  const at = (px, py, scale, turn = 0) => `translate(${px}px, ${py}px) scale(${scale / drawn}) rotate(${turn}deg)`;
   // The clock grows out of the card, stands, and draws back from the golden hand.
   const small = start.width / (WINDOW * 2);
   const stand = (turn = 0) => [
@@ -215,7 +232,14 @@ function finality({ card, page, icon, full, start, area, layer, isAfterflare }) 
   const erase = during(T.erase, T.golden);
   const cut = turn => slice(DRAWN / 2, DRAWN / 2, WINDOW + 4, 0, turn);
 
-  const animations = [
+  // Night comes, the numerals appear and night leaves: by fading on a phone, and
+  // otherwise by a cut that follows the ring and the hands.
+  const changes = light ? [
+    page.animate([{ opacity: 0 }, { opacity: 0 }], { ...during(0, T.night), fill: 'backwards' }),
+    night.animate([{ opacity: 0 }, { opacity: 1 }], during(0, T.night - 0.04)),
+    sky.animate([{ opacity: 1 }, { opacity: 0 }], { ...golden, fill: 'forwards' }),
+    dial.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], erase)
+  ] : [
     page.animate([{ clipPath: `circle(${start.width / 2}px at ${from.x}px ${from.y}px)` }, { clipPath: `circle(${open}px at ${from.x}px ${from.y}px)` }], { ...during(0, T.night), easing: EASE, fill: 'backwards' }),
     night.animate([{ clipPath: `circle(${start.width / 2}px at ${from.x}px ${from.y}px)` }, { clipPath: `circle(${open}px at ${from.x}px ${from.y}px)` }], { ...during(0, T.night), easing: EASE }),
     vortex.animate([
@@ -225,11 +249,21 @@ function finality({ card, page, icon, full, start, area, layer, isAfterflare }) 
     ], { ...during(0, T.night + 0.02), easing: EASE }),
     // The golden hand takes the night off the editor.
     sky.animate(each(t => ({ clipPath: slice(x, y, reach, handTurn(t), 1) })), { ...golden, fill: 'forwards' }),
-    frame.animate(clock(70, 0), whole),
-    smoke.animate(clock(200, 0), whole),
-    turning(smoke.appendChild(part('fumes')).parentNode, t => ({ transform: `rotate(${-300 * t}deg)` }), whole),
-    dial.animate(clock(0), whole),
+    smoke.animate(clock(40, 0), whole),
+    // Slow and even: bright patches racing round the clock looked like flicker.
+    turning(smoke.appendChild(part('fumes')).parentNode, t => ({ transform: `rotate(${-50 * t}deg)` }), whole),
     dial.firstElementChild.animate(each(t => ({ clipPath: cut(eraseTurn(t)) })), erase),
+    shatter.animate([
+      { opacity: 0, transform: at(x, y, reach * 0.9 / DRAWN, 20) },
+      { opacity: 1, transform: at(x, y, reach * 1.7 / DRAWN, 4), offset: 0.3 },
+      { opacity: 1, transform: at(x, y, reach * 2 / DRAWN, -4), offset: 0.75 },
+      { opacity: 0, transform: at(x, y, reach * 2.5 / DRAWN, -10) }
+    ], { ...golden, easing: 'ease-out' })
+  ];
+  const animations = [
+    ...changes,
+    frame.animate(clock(70, 0), whole),
+    dial.animate(clock(0), whole),
     eraser.animate(clock(0, 0), whole),
     turning(eraser, t => ({ transform: `rotate(${-360 * eraseTurn(t)}deg)` }), erase),
     keeper.animate(clock(0, 0), whole),
@@ -237,12 +271,6 @@ function finality({ card, page, icon, full, start, area, layer, isAfterflare }) 
     view.animate(isAfterflare ? clock(0) : [...stand(), { transform: at(x, y, big * 0.66), offset: T.strike + 0.03, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }, { transform: at(home.x, home.y, home.scale) }], whole),
     portrait.animate([{ opacity: 1 }, { opacity: 1, offset: 0.05 }, { opacity: 0, offset: 0.17 }, { opacity: 0, offset: 0.9 }, { opacity: 1, offset: 0.98 }, { opacity: 1 }], whole),
     full.animate([{ opacity: 0 }, { opacity: 0, offset: 0.03 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.9 }, { opacity: 0, offset: 0.99 }, { opacity: 0 }], whole),
-    shatter.animate([
-      { opacity: 0, transform: at(x, y, reach * 0.9 / DRAWN, 20) },
-      { opacity: 1, transform: at(x, y, reach * 1.7 / DRAWN, 4), offset: 0.3 },
-      { opacity: 1, transform: at(x, y, reach * 2 / DRAWN, -4), offset: 0.75 },
-      { opacity: 0, transform: at(x, y, reach * 2.5 / DRAWN, -10) }
-    ], { ...golden, easing: 'ease-out' }),
     // The burst stays around the clock: a flash over the whole page would hurt.
     glow.animate([
       { opacity: 0, transform: at(x, y, big * 0.6) },
@@ -252,7 +280,7 @@ function finality({ card, page, icon, full, start, area, layer, isAfterflare }) 
       { opacity: 0, transform: at(x, y, big * 1.7), offset: 0.97 },
       { opacity: 0, transform: at(x, y, big * 1.7) }
     ], whole),
-    ...goldenHand({ layer, before: smoke, x, y, reach, timing: golden })
+    ...goldenHand({ layer, before: light ? frame : smoke, x, y, reach, timing: golden, light })
   ];
   if (isAfterflare) {
     animations.push(...afterflare({ card, full, night, layer, before: smoke, x, y, reach, big, home, area, T }));
@@ -430,8 +458,11 @@ export async function playCardWipe({ card, page, art, icon, artSrc, isFinality =
   const start = card.getBoundingClientRect();
   const area = page.getBoundingClientRect();
   Object.assign(layer.style, { left: `${area.left}px`, top: `${area.top}px`, width: `${area.width}px`, height: `${area.height}px` });
-  const play = isFinality ? (closing ? finalityBack : finality) : ring;
-  const { animations, target, length = closing ? CLOSE_MS : RING_MS } = play({ card, page, art, icon, full, start, area, layer, isAfterflare, closing });
+  const light = isLight(matchMedia('(pointer: coarse)').matches, area.width);
+  // The way back cuts the whole page 48 times, so a phone closes with the ring;
+  // the grove after the clock is only for screens that can hold it.
+  const play = !isFinality || (light && closing) ? ring : closing ? finalityBack : finality;
+  const { animations, target, length = closing ? CLOSE_MS : RING_MS } = play({ card, page, art, icon, full, start, area, layer, isAfterflare: isAfterflare && !light, closing, light });
   if (target) target.style.visibility = 'hidden';
   card.style.visibility = 'hidden';
   document.body.append(layer);

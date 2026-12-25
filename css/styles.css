@@ -7138,7 +7138,7 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .card-wipe-layer svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* Round pictures are drawn at 1000px about the top left corner of the layer and
    put in place with one transform. */
-.card-wipe-ring, .card-wipe-round, .card-wipe-vortex, .card-wipe-smoke, .card-wipe-fumes, .card-wipe-glow, .card-wipe-fan, .card-wipe-sparks { position: absolute; top: -500px; left: -500px; width: 1000px; height: 1000px; will-change: transform, opacity; }
+.card-wipe-ring, .card-wipe-round, .card-wipe-vortex, .card-wipe-smoke, .card-wipe-fumes, .card-wipe-glow, .card-wipe-fan, .card-wipe-sparks { position: absolute; top: calc(-500px * var(--drawn, 1)); left: calc(-500px * var(--drawn, 1)); width: calc(1000px * var(--drawn, 1)); height: calc(1000px * var(--drawn, 1)); will-change: transform, opacity; }
 .card-wipe-ring, .card-wipe-vortex, .card-wipe-fumes, .card-wipe-glow, .card-wipe-fan, .card-wipe-sparks { border-radius: 50%; }
 .card-wipe-ring {
   background: repeating-conic-gradient(var(--hl-imaginary) 0 27deg, var(--ink) 27deg 40deg);
@@ -7150,8 +7150,9 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .card-wipe-art > .avatar-img { border-radius: 50%; object-fit: cover; }
 
 /* The Finality entrance. */
-.card-wipe-night, .card-wipe-sky { position: absolute; inset: 0; }
-.card-wipe-sky {
+.card-wipe-night, .card-wipe-sky, .card-wipe-stars { position: absolute; inset: 0; }
+.card-wipe-stars {
+  will-change: transform;
   background:
     radial-gradient(circle at 12% 22%, #cfc8ff 0 1px, transparent 2px), radial-gradient(circle at 23% 71%, #8fb4ff 0 1.5px, transparent 2.5px),
     radial-gradient(circle at 34% 12%, #fff 0 1px, transparent 2px), radial-gradient(circle at 8% 88%, #ff9bf0 0 2px, transparent 3px),
@@ -7168,7 +7169,7 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
   mask: radial-gradient(closest-side, transparent 84%, #000 91%, #000 98%, transparent);
 }
 .card-wipe-fumes {
-  background: conic-gradient(rgba(255, 130, 245, 0.95), rgba(120, 60, 255, 0.35) 40deg, rgba(150, 90, 255, 0.85) 95deg, rgba(90, 50, 230, 0.2) 140deg, rgba(255, 150, 250, 0.9) 178deg, rgba(110, 60, 255, 0.5) 230deg, rgba(200, 120, 255, 0.95) 285deg, rgba(80, 50, 220, 0.25) 330deg, rgba(255, 130, 245, 0.95));
+  background: conic-gradient(rgba(210, 120, 255, 0.8), rgba(150, 90, 255, 0.62) 90deg, rgba(205, 115, 250, 0.78) 180deg, rgba(140, 85, 255, 0.6) 270deg, rgba(210, 120, 255, 0.8));
   -webkit-mask: radial-gradient(closest-side, transparent 68%, #000 84%, transparent);
   mask: radial-gradient(closest-side, transparent 68%, #000 84%, transparent);
   top: 0;
@@ -7181,6 +7182,10 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .card-wipe-round > svg { will-change: transform; }
 .is-keeper > svg { filter: drop-shadow(0 0 16px #b48cff) drop-shadow(0 0 5px #fff); }
 .is-eraser > svg { filter: drop-shadow(0 0 9px rgba(150, 130, 255, 0.9)); }
+/* A phone's light clock: soft shadows are drawn anew for every size, so none. */
+.card-wipe-layer.is-light svg { filter: none; will-change: auto; }
+.card-wipe-layer.is-light .is-eraser > svg { will-change: transform; }
+.card-wipe-layer.is-light .card-wipe-night { will-change: opacity; }
 .card-wipe-glow { background: radial-gradient(closest-side, rgba(255, 246, 210, 0.95), rgba(255, 200, 90, 0.6) 40%, rgba(170, 90, 255, 0.35) 70%, transparent); }
 /* Behind the hand: hot at the blade, amber further back, gone past a quarter turn. */
 .card-wipe-fan {

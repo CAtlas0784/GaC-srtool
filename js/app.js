@@ -17,7 +17,7 @@ import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from 
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
-import { playCardWipe } from './card-wipe.js?v=13';
+import { playCardWipe } from './card-wipe.js?v=14';
 import { watchForUpdate } from './update-check.js?v=1';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
 import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=12';
