@@ -4467,13 +4467,25 @@ function avatarFormState() {
 }
 let savedAvatarForm = '';
 
+// The save reads the form before it first waits, so the editor can move on at once.
+function saveAvatarEdits() {
+  if (avatarFormState() !== savedAvatarForm) saveAvatarDetails(false);
+}
+
+// The editor covers the page, so another page in the menu has to close it.
+// No closing animation: the new page should show right away.
+function leaveAvatarDetail() {
+  if (!el.modalAvatarDetail.classList.contains('active')) return;
+  saveAvatarEdits();
+  el.modalAvatarDetail.classList.remove('active');
+}
+
 // Opens another character from the strip on the same tab, at the same scroll.
 // Edits are saved first: one tap on a face must not throw them away.
 function switchAvatarDetail(avatarId) {
   const next = state.avatarsList.find(av => av.avatar_id === avatarId);
   if (!next || avatarId === state.selectedAvatarDetail?.avatar_id) return;
-  // The save reads the form before it first waits, so the next character can open now.
-  if (avatarFormState() !== savedAvatarForm) saveAvatarDetails(false);
+  saveAvatarEdits();
 
   const page = el.modalAvatarDetail.querySelector('.modal-content');
   const scroll = page.scrollTop;
@@ -11142,6 +11154,7 @@ function setupTabs() {
   const tabs = document.querySelectorAll('.tab-btn');
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
+      leaveAvatarDetail();
       tabs.forEach(tBtn => tBtn.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
 
