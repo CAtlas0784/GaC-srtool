@@ -12,9 +12,10 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.84';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.85';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
-import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
+import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
+import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=14';
@@ -11849,7 +11850,6 @@ function setupFireflyExtrasEvents() {
  * ------------------------------------------------------------------ */
 
 const setEnkaStatus = (...args) => setImportStatus('enka-import-status', ...args);
-const setFribbelsStatus = (...args) => setImportStatus('fribbels-import-status', ...args);
 
 function setImportStatus(nodeId, messageKey, vars = {}, tone = 'info') {
   const node = document.getElementById(nodeId);
@@ -11931,29 +11931,31 @@ async function applyImportedBuilds(incoming, mode) {
   return { counts };
 }
 
-async function runFribbelsImport(file) {
+// One JSON import: `source` names its card and texts, `convert` reads the file.
+async function runBuildImport(source, convert, content) {
+  const setStatus = (...args) => setImportStatus(`${source}-import-status`, ...args);
   let body;
   try {
-    body = JSON.parse(await file.text());
+    body = JSON.parse(content);
   } catch {
-    setFribbelsStatus('fribbelsInvalid', {}, 'error');
+    setStatus(`${source}Invalid`, {}, 'error');
     return;
   }
 
   try {
-    const { freesr, report } = fribbelsToFreeSR(body, {
+    const { freesr, report } = convert(body, {
       base: state.fullFreesrData, avatars: AVATAR_METADATA, lightcones: LIGHTCONE_METADATA, relicSets: RELIC_SET_METADATA
     });
-    const mode = document.getElementById('fribbels-import-mode').value === 'replace' ? 'replace' : 'merge';
+    const mode = document.getElementById(`${source}-import-mode`).value === 'replace' ? 'replace' : 'merge';
     const { error } = await applyImportedBuilds(freesr, mode);
     const notes = Object.entries(report).filter(([, count]) => count)
       .map(([key, count]) => t(`fribbelsNote_${key}`, { count }));
     const result = error ? t('enkaSyncFailed', { message: error.message }) : t('enkaImportDone', countFreeSRContent(freesr));
     const warn = error || report.unknownAvatars || report.unknownCones || report.badRelics || report.adjusted;
-    setFribbelsStatus('fribbelsResult', { result: [result, ...notes].join(' • ') }, warn ? 'warning' : 'success');
+    setStatus('fribbelsResult', { result: [result, ...notes].join(' • ') }, warn ? 'warning' : 'success');
   } catch (err) {
-    const key = { FRIBBELS_INVALID: 'fribbelsInvalid', FRIBBELS_NO_BUILDS: 'fribbelsNoBuilds' }[err.message];
-    setFribbelsStatus(key || 'enkaFetchFailedDetail', { message: err.message }, 'error');
+    const key = { FRIBBELS_INVALID: 'fribbelsInvalid', FRIBBELS_NO_BUILDS: 'fribbelsNoBuilds', HOYOLAB_INVALID: 'hoyolabInvalid' }[err.message];
+    setStatus(key || 'enkaFetchFailedDetail', { message: err.message }, 'error');
   }
 }
 
@@ -12002,11 +12004,14 @@ async function runEnkaPaste() {
 }
 
 function setupEnkaImportEvents() {
+  document.getElementById('btn-hoyolab-paste').addEventListener('click', () => {
+    runBuildImport('hoyolab', hoyolabToFreeSR, document.getElementById('hoyolab-paste-input').value);
+  });
   const fribbelsFile = document.getElementById('fribbels-file-input');
   document.getElementById('btn-fribbels-file')?.addEventListener('click', () => fribbelsFile.click());
   fribbelsFile?.addEventListener('change', async () => {
     const [file] = fribbelsFile.files;
-    if (file) await runFribbelsImport(file);
+    if (file) await runBuildImport('fribbels', fribbelsToFreeSR, await file.text());
     fribbelsFile.value = ''; // so the same file can be picked again
   });
   document.getElementById('btn-enka-fetch')?.addEventListener('click', () => {

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.95">
+  <link rel="stylesheet" href="css/styles.css?v=2.96">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -875,6 +875,30 @@
             <button type="button" class="btn btn-secondary enka-paste-btn" id="btn-enka-paste" data-i18n="btnEnkaParsePaste">Use the pasted JSON</button>
           </div>
         </div>
+      </div>
+
+      <!-- HoYoLAB import: the visitor pastes the reply of their own Battle Chronicle -->
+      <div class="card" id="card-hoyolab-import">
+        <div class="enka-head">
+          <h2 class="enka-title" data-i18n="hoyolabTitle">Import your real builds from HoYoLAB</h2>
+          <span class="enka-source">hoyolab.com</span>
+        </div>
+        <p class="card-subtitle" data-i18n="hoyolabSubtitle">Brings in every character of your real account.</p>
+        <ol class="import-steps">
+          <li data-i18n="hoyolabStep1">Log in to hoyolab.com and open your Battle Chronicle</li>
+          <li data-i18n="hoyolabStep2">Press F12, open the Network tab and filter for avatar/info</li>
+          <li data-i18n="hoyolabStep3">Copy everything in the Response tab</li>
+          <li data-i18n="hoyolabStep4">Paste it below and press Import</li>
+        </ol>
+        <textarea id="hoyolab-paste-input" class="json-textarea enka-paste" spellcheck="false" data-i18n-placeholder="hoyolabPaste" data-i18n-aria-label="hoyolabPaste"></textarea>
+        <div class="enka-actions">
+          <select id="hoyolab-import-mode" class="form-select" data-i18n-aria-label="fribbelsModeLabel" aria-label="How to import">
+            <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
+            <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="btn-hoyolab-paste" data-i18n="btnHoyolabImport">Import</button>
+        </div>
+        <div id="hoyolab-import-status" class="enka-status" role="status" aria-live="polite"></div>
       </div>
 
       <!-- Fribbels import: worn builds from an HSR Optimizer save file -->
@@ -2042,6 +2066,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.32"></script>
+  <script type="module" src="js/app.js?v=4.33"></script>
 </body>
 </html>

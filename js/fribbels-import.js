@@ -9,7 +9,7 @@ import { isEnhancedForm, setEnhancedForm } from './skills.js?v=3';
 
 // The position in each list is the relic slot, or the affix ID, minus one.
 const PARTS = ['Head', 'Hands', 'Body', 'Feet', 'PlanarSphere', 'LinkRope'];
-const MAIN_STATS = [
+export const MAIN_STATS = [
   ['HP'],
   ['ATK'],
   ['HP%', 'ATK%', 'DEF%', 'CRIT Rate', 'CRIT DMG', 'Outgoing Healing Boost', 'Effect Hit Rate'],
@@ -18,7 +18,7 @@ const MAIN_STATS = [
     'Wind DMG Boost', 'Quantum DMG Boost', 'Imaginary DMG Boost'],
   ['Break Effect', 'Energy Regeneration Rate', 'HP%', 'ATK%', 'DEF%']
 ];
-const SUBSTATS = ['HP', 'ATK', 'DEF', 'HP%', 'ATK%', 'DEF%', 'SPD', 'CRIT Rate', 'CRIT DMG', 'Effect Hit Rate',
+export const SUBSTATS = ['HP', 'ATK', 'DEF', 'HP%', 'ATK%', 'DEF%', 'SPD', 'CRIT Rate', 'CRIT DMG', 'Effect Hit Rate',
   'Effect RES', 'Break Effect'];
 
 // RelicSubAffixConfig: [lowest roll, one quality step] per rarity, in the order
@@ -84,9 +84,9 @@ export function relicFromFribbels(relic, setIds) {
   };
 }
 
-const levelOf = (value) => Math.min(80, Math.max(1, Math.trunc(Number(value) || 80)));
+export const levelOf = (value) => Math.min(80, Math.max(1, Math.trunc(Number(value) || 80)));
 /** The lowest ascension that allows a level. */
-const promotionFor = (level) => Math.max(0, Math.ceil((level - 20) / 10));
+export const promotionFor = (level) => Math.max(0, Math.ceil((level - 20) / 10));
 
 export const isFribbelsSave = (body) => Array.isArray(body?.relics) && Array.isArray(body?.characters);
 
