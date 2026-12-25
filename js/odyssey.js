@@ -32,25 +32,52 @@ export function effectsOn(group, team, id) {
     .map((tier) => ({ from: member.id, tier })));
 }
 
+/**
+ * The most levels a team can have on entering a stage: 3 at the start of a run,
+ * as players report, and 1 for every stage cleared before it that is not a Final
+ * Trial, as the game's own text says.
+ */
+export function enhancementLimit(group, level) {
+  const difficulty = Math.floor(level.floor / 100);
+  return 3 + group.levels.filter((other) => Math.floor(other.floor / 100) === difficulty
+    && other.floor < level.floor && !/^Final Trial/.test(other.name?.en || '')).length;
+}
+
 /** What a sync needs later without the endgame tables: { team, buffs, stages, all }. */
-export function packOdyssey(group, team) {
+export function packOdyssey(group, team, free = false) {
   const ids = (table) => Object.values(table || {}).flat().map((tier) => tier.id);
   return {
     team,
+    free,
     buffs: Object.fromEntries(team.map((member) => [member.id, Object.values(memberTiers(group, member)).filter(Boolean).map((tier) => tier.id)])),
     stages: group.levels.flatMap((level) => level.sides.map((side) => side.stageId)),
     all: [...ids(group.roleBuffs), ...ids(group.luckyBuffs)]
   };
 }
 
-/** The save with the enhancements on their characters, if its battle is an Odyssey room. The input is not changed. */
-export function withOdyssey(freesr, pack) {
+// GaCy GO replaces the listed buffs of these characters with its own technique
+// rules (technique_buffs in its BattleRules.json), so an enhancement is lost.
+export const GAC_FIXED = [1208, 1224, 1304, 1306, 1308, 1309, 1310, 1412, 1414, 1503, 1510];
+
+/**
+ * The save with the enhancements on their characters, if its battle is an Odyssey
+ * room. `skip` lists characters to leave alone. The input is not changed.
+ */
+export function withOdyssey(freesr, pack, skip = []) {
   const config = freesr?.battle_config;
   if (!config || !pack?.stages?.includes(Number(config.stage_id))) return freesr;
   const avatars = { ...freesr.avatars };
   for (const [id, buffs] of Object.entries(pack.buffs)) {
-    if (avatars[id]) avatars[id] = { ...avatars[id], techniques: [...(avatars[id].techniques || []), ...buffs] };
+    if (avatars[id] && !skip.includes(Number(id))) avatars[id] = { ...avatars[id], techniques: [...(avatars[id].techniques || []), ...buffs] };
   }
   const blessings = (config.blessings || []).filter((buff) => !pack.all.includes(Number(buff?.id)));
   return { ...freesr, avatars, battle_config: { ...config, blessings } };
+}
+
+/** A save read back from a server, without the enhancements that were sent with it. */
+export function withoutOdyssey(freesr) {
+  const own = (id) => !(id > 3035000 && id < 3036000);
+  const avatars = Object.fromEntries(Object.entries(freesr.avatars || {}).map(([id, avatar]) =>
+    [id, avatar?.techniques?.every?.(own) === false ? { ...avatar, techniques: avatar.techniques.filter(own) } : avatar]));
+  return { ...freesr, avatars };
 }

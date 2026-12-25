@@ -17,7 +17,7 @@ test('own effects stay with their character, team effects reach everyone', async
 });
 
 test('RobinSR gets the enhancements on the characters, only in an Odyssey room', async () => {
-  const { packOdyssey } = await load();
+  const { packOdyssey, withOdyssey } = await load();
   const { buildRobinPayload } = await import('../js/robin.js');
   const odyssey = packOdyssey(group, team);
   const avatar = (id) => ({ avatar_id: id, level: 80, promotion: 6, techniques: [id * 100 + 1], data: { rank: 0, skills: {} } });
@@ -27,11 +27,35 @@ test('RobinSR gets the enhancements on the characters, only in an Odyssey room',
   });
   const room = save(group.levels[0].sides[0].stageId);
   const before = JSON.stringify(room);
-  const sent = buildRobinPayload(room, { odyssey });
+  const sent = buildRobinPayload(withOdyssey(room, odyssey));
   assert.deepEqual(sent.avatars[1510].techniques, [151001, 3035132, 3035120]);
   assert.deepEqual(sent.avatars[1602].techniques, [160201, 3035145]);
   assert.deepEqual(sent.avatars[1005].techniques, [100501]);
   assert.deepEqual(sent.battle_config.blessings.map((buff) => buff.id), [3035017]);
   assert.equal(JSON.stringify(room), before);
-  assert.deepEqual(buildRobinPayload(save(30129121), { odyssey }).avatars[1510].techniques, [151001]);
+  assert.deepEqual(buildRobinPayload(withOdyssey(save(30129121), odyssey)).avatars[1510].techniques, [151001]);
+});
+
+test('a stage has as many levels as the run could have given', async () => {
+  const { enhancementLimit } = await load();
+  const limit = (floor) => enhancementLimit(group, group.levels.find((level) => level.floor === floor));
+  const last = group.levels.filter((level) => level.floor > 400);
+  assert.equal(limit(101), 3);
+  assert.equal(limit(103), 5);
+  assert.equal(limit(last.at(-1).floor), 3 + last.filter((level) => !/^Final Trial/.test(level.name.en)).length);
+});
+
+test('characters a server overrides are left alone, and what comes back is clean', async () => {
+  const { GAC_FIXED, packOdyssey, withOdyssey, withoutOdyssey } = await load();
+  const save = { avatars: { 1602: { techniques: [160201] }, 1510: { techniques: [] } }, battle_config: { stage_id: group.levels[0].sides[0].stageId, blessings: [] } };
+  const sent = withOdyssey(save, packOdyssey(group, team), GAC_FIXED);
+  assert.deepEqual(sent.avatars[1602].techniques, [160201, 3035145]);
+  assert.deepEqual(sent.avatars[1510].techniques, []);
+  assert.deepEqual(withoutOdyssey(sent), { ...sent, avatars: save.avatars });
+});
+
+test('an enhancement does not count as a technique that needs an opener', async () => {
+  const { withOpener } = await import('../js/techniques.js');
+  const avatars = { 1602: { techniques: [3035145] }, 1005: { techniques: [] } };
+  assert.equal(withOpener(avatars, 1005), avatars);
 });

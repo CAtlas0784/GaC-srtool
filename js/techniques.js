@@ -22,7 +22,7 @@ const OPENER_BUFF = 1000120;
 export function withOpener(avatars, opener) {
   const chosen = avatars[opener];
   const wanted = Object.entries(avatars).some(([id, avatar]) =>
-    needsOpener(id) && Number(id) !== Number(opener) && avatar.techniques?.length);
+    needsOpener(id) && Number(id) !== Number(opener) && techniqueBuffIds(id).some((buff) => avatar.techniques?.includes(buff)));
   if (!chosen || !wanted) return avatars;
   return { ...avatars, [opener]: { ...chosen, techniques: [...(chosen.techniques || []), OPENER_BUFF] } };
 }

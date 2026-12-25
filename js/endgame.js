@@ -251,23 +251,6 @@ export function selectedBuffId(stage, selection) {
   return (picked || options[0]).id;
 }
 
-/**
- * The party buffs chosen for Isee's Odyssey, as blessing IDs. The selection has
- * `roleLevels` and `luckyLevels`: a level for each role, where 0 is off.
- */
-export function journeyBuffIds(group, selection) {
-  const ids = (table, levels) => Object.entries(table || {}).map(([role, tiers]) =>
-    tiers.find((tier) => tier.level === Number(levels?.[role]))?.id);
-  return [...ids(group?.roleBuffs, selection?.roleLevels), ...ids(group?.luckyBuffs, selection?.luckyLevels)].filter(Boolean);
-}
-
-/** The levels a saved list of blessings stands for: the reverse of journeyBuffIds. */
-export function journeyLevels(group, blessingIds) {
-  const levels = (table) => Object.fromEntries(Object.entries(table || {}).map(([role, tiers]) =>
-    [role, tiers.find((tier) => blessingIds.includes(tier.id))?.level || 0]));
-  return { roleLevels: levels(group?.roleBuffs), luckyLevels: levels(group?.luckyBuffs) };
-}
-
 export function buildFireflyBattleConfig(catalog, selection) {
   const resolved = resolveEndgameSelection(catalog, selection);
   if (!resolved) return null;
@@ -305,9 +288,6 @@ export function buildFireflyBattleConfig(catalog, selection) {
   }
   const buffId = selectedBuffId(stage, selection);
   if (buffId && !blessings.some((buff) => buff.id === buffId)) blessings.push({ id: buffId, level: 1 });
-  for (const id of selection.mode === 'horiz' ? journeyBuffIds(resolved.group, selection) : []) {
-    if (!blessings.some((buff) => buff.id === id)) blessings.push({ id, level: 1 });
-  }
   if (stage.invasionBuffId) {
     blessings.push({ id: Number(stage.invasionBuffId), level: 1 });
   }
@@ -370,8 +350,7 @@ export function summarizeEndgameSelection(catalog, selection) {
     stageLevel: num(stage.level),
     waveCount: waves.length,
     monsterCount: waves.reduce((sum, wave) => sum + (wave?.length || 0), 0),
-    blessings: (Array.isArray(buffs) ? buffs.length : 0) + (stage.invasionBuffId ? 1 : 0) + (selectedBuffId(stage, selection) ? 1 : 0)
-      + (selection.mode === 'horiz' ? journeyBuffIds(resolved.group, selection).length : 0),
+    blessings: (Array.isArray(buffs) ? buffs.length : 0) + (stage.invasionBuffId ? 1 : 0) + (selectedBuffId(stage, selection) ? 1 : 0),
     cycleCount: selection.useCycle ? (num(stage.turnLimit) || num(resolved.level?.turnLimit)) : 0,
     groupId: num(resolved.group?.id),
     groupName: resolved.group?.name || null,

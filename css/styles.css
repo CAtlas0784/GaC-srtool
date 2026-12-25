@@ -7412,3 +7412,6 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .whats-new-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 @media (min-width: 760px) { .odyssey-team:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1500px) { .odyssey-team:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.odyssey-modes { display: flex; gap: 0.5rem; margin: 0.4rem 0 0.6rem; }
+.odyssey-modes [aria-pressed="true"] { border-color: var(--hl-imaginary); color: var(--hl-imaginary); }
+.odyssey-over { color: var(--danger); }

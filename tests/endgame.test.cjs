@@ -249,26 +249,25 @@ test('listStagePresets offers every peak stage and the newest seasons, without r
   assert.deepEqual(listStagePresets(null), []);
 });
 
-test("Isee's Odyssey sends the room, its rules and the chosen party buffs", async () => {
-  const { buildFireflyBattleConfig, defaultEndgameSelection, findSelectionByStageId, journeyLevels, listStagePresets } = await import('../js/endgame.js');
+test("Isee's Odyssey sends the room and its rules", async () => {
+  const { buildFireflyBattleConfig, defaultEndgameSelection, findSelectionByStageId, listStagePresets } = await import('../js/endgame.js');
   const catalog = require('../assets/firefly-endgame.json');
   const [group] = catalog.modes.horiz.groups;
   assert.deepEqual(Object.keys(group.roleBuffs).sort(), ['Assist', 'DPS', 'Healer']);
   const level = group.levels[2];
-  const selection = { ...defaultEndgameSelection(catalog, 'horiz'), levelId: level.id, roleLevels: { DPS: 15, Assist: 0 }, luckyLevels: { Healer: 3 } };
+  const selection = { ...defaultEndgameSelection(catalog, 'horiz'), levelId: level.id };
   const config = buildFireflyBattleConfig(catalog, selection);
   assert.equal(config.battle_type, 'HORIZ');
   assert.equal(config.stage_id, level.sides[0].stageId);
   assert.equal(config.cycle_count, level.turnLimit);
   const ids = config.blessings.map(({ id }) => id);
-  assert.deepEqual(ids, [...level.buffs.map(({ id }) => id), group.roleBuffs.DPS[14].id, group.luckyBuffs.Healer[2].id]);
+  assert.deepEqual(ids, [...level.buffs.map(({ id }) => id)]);
   assert.deepEqual([group.paths, group.elements, level.party.length, level.goals.length > 0], [['Hunt'], ['Imaginary'], 2, true]);
   const { battleTypeForServer } = await import('../js/endgame.js');
   assert.deepEqual(['firefly', 'gac', 'robin', 'march7th'].map((mode) => battleTypeForServer('horiz', mode)), ['HORIZ', 'DEFAULT', 'DEFAULT', 'DEFAULT']);
   assert.equal(battleTypeForServer('peak', 'robin'), 'PEAK');
   // A saved room opens again as it was picked.
   assert.equal(findSelectionByStageId(catalog, 'horiz', config.stage_id).levelId, level.id);
-  assert.deepEqual(journeyLevels(group, ids), { roleLevels: { DPS: 15, Assist: 0, Healer: 0 }, luckyLevels: { DPS: 0, Assist: 0, Healer: 3 } });
   assert.ok(listStagePresets(catalog).every(({ mode }) => mode !== 'horiz'));
   assert.doesNotMatch(JSON.stringify([group.roleBuffs, group.luckyBuffs, group.levels.map(({ goals }) => goals)]), /#\d|\{C|undefined/);
 });
