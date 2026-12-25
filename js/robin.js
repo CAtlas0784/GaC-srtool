@@ -23,10 +23,10 @@ const ROBIN_BATTLE_TYPE_ALIASES = { PEAK: 'AA', CE: 'DEFAULT' };
 
 // RobinSR copies battle_config.stage_id straight into the battle it sends to
 // the game and never checks it, so a 0 (what the custom-wave editor stores)
-// leaves the client stuck on the battle transition. These are the values of
-// RobinSR's own BattleConfig::default().
+// leaves the client stuck on the battle transition. The default is an ordinary
+// one-wave battle: this stage with the enemies the game's own StageConfig gives it.
 export const ROBIN_DEFAULT_STAGE_ID = 201012311;
-const ROBIN_DEFAULT_WAVES = [[{ level: 60, monster_id: 3014022 }]];
+const ROBIN_DEFAULT_WAVES = [[8001020, 8003010, 8001020].map((monster_id) => ({ level: 80, monster_id }))];
 
 const U32_MAX = 4294967295;
 
@@ -203,8 +203,14 @@ export function buildRobinPayload(freesr, { opener = 0 } = {}) {
     path_resonance_id: u32(config.path_resonance_id),
     monsters: robinWaves(config.monsters)
   };
-  // A battle with no monsters cannot start either.
-  if (battleConfig.monsters.length === 0) battleConfig.monsters = ROBIN_DEFAULT_WAVES.map((wave) => wave.map((m) => ({ ...m })));
+  // A battle with no monsters cannot start either. The whole room is replaced then:
+  // what is left of another one can ask for more waves than there are.
+  if (battleConfig.monsters.length === 0) {
+    Object.assign(battleConfig, {
+      battle_type: 'DEFAULT', blessings: [], cycle_count: 0, stage_id: ROBIN_DEFAULT_STAGE_ID, path_resonance_id: 0,
+      monsters: ROBIN_DEFAULT_WAVES.map((wave) => wave.map((monster) => ({ ...monster })))
+    });
+  }
   const lineup = robinLineup(sourceConfig.custom_battle_lineup ?? source.custom_battle_lineup);
   if (lineup) battleConfig.custom_battle_lineup = lineup;
   if (Array.isArray(sourceConfig.scepters) && sourceConfig.scepters.length > 0) {

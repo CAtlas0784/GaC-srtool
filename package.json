@@ -1,6 +1,6 @@
 {
   "name": "gac-srtool",
-  "version": "1.6.6",
+  "version": "1.6.7",
   "description": "Companion Web Management Dashboard & FreeSR Tool for GaCy GO",
   "main": "index.html",
   "scripts": {

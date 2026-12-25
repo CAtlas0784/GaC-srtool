@@ -100,7 +100,7 @@ test('relic set id is derived from the relic id when the save has none', async (
 
 test('endgame picker battle types map to names RobinSR accepts', async () => {
   const { buildRobinPayload } = await load();
-  const type = (battle_type) => buildRobinPayload({ battle_config: { battle_type } }).battle_config.battle_type;
+  const type = (battle_type) => buildRobinPayload({ battle_config: { battle_type, monsters: [[1002030]] } }).battle_config.battle_type;
   assert.equal(type('PEAK'), 'AA');
   assert.equal(type('CE'), 'DEFAULT');
   assert.equal(type('PF'), 'PF');
@@ -119,7 +119,7 @@ test('custom waves get a real stage id so the client can load the battle', async
   assert.equal(config.battle_type, 'DEFAULT');
   assert.deepEqual(config.monsters, [[{ level: 80, monster_id: 1002030 }, { level: 80, monster_id: 4044010 }]]);
   // A stage picked from the endgame catalog is kept as is.
-  assert.equal(buildRobinPayload({ battle_config: { stage_id: 30101 } }).battle_config.stage_id, 30101);
+  assert.equal(buildRobinPayload({ battle_config: { stage_id: 30101, monsters: [[1002030]] } }).battle_config.stage_id, 30101);
 });
 
 test('skill levels are capped per point so the battle can start', async () => {
@@ -198,9 +198,12 @@ test('unknown battle types and empty saves fall back to safe defaults', async ()
     battle_config: {
       battle_type: 'DEFAULT', blessings: [], custom_stats: [],
       cycle_count: 0, stage_id: 201012311, path_resonance_id: 0,
-      monsters: [[{ level: 60, monster_id: 3014022 }]]
+      monsters: [[{ level: 80, monster_id: 8001020 }, { level: 80, monster_id: 8003010 }, { level: 80, monster_id: 8001020 }]]
     }
   });
+  // Nothing of a room whose enemies are gone stays behind.
+  const leftover = { battle_type: 'MOC', stage_id: 30129121, cycle_count: 30, blessings: [{ id: 3034003, level: 1 }], monsters: [[{ monster_id: 0, level: 95 }], []] };
+  assert.deepEqual(buildRobinPayload({ battle_config: leftover }).battle_config, empty.battle_config);
 });
 
 test('classifyRobinReply tells RobinSR replies from other servers', async () => {
