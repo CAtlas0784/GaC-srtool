@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.79';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.80';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
@@ -24,7 +24,8 @@ import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
-import { UPDATE_LOG, updateLogKey } from './update-log.js?v=1';
+import { UPDATE_LOG, updateLogKey } from './update-log.js?v=2';
+import { PsError, failureReasons, psFetch, readBrowser } from './ps-connection.js?v=2';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
 import {
@@ -488,7 +489,49 @@ function showToast(message, type = 'info') {
 }
 
 // Low-level API caller
-async function apiCall(endpoint, method = 'GET', data = null) {
+// Set while the browser would ask the visitor first and nobody pressed connect.
+let psWaitsForVisitor = false;
+
+function psErrorText(error) {
+  const { certain, reasons } = failureReasons({ code: error.code, url: error.url, pageUrl: location.href, browser: readBrowser() });
+  const texts = reasons.map((key) => t(key, { url: error.url }));
+  return certain ? texts[0] : [t('psMaybe', { url: error.url }), ...texts].join('\n• ');
+}
+
+// The line under the address in both connection forms.
+function showConnectionHelp(text = '', tone = 'error') {
+  document.querySelectorAll('.connection-help').forEach((node) => {
+    node.textContent = text;
+    node.dataset.tone = tone;
+    node.hidden = !text;
+  });
+}
+
+// psFetch with errors a player can act on.
+async function psRequest(url, options, settings) {
+  try {
+    const res = await psFetch(url, options, {
+      ...settings,
+      onPrompt: () => {
+        showConnectionHelp(t('psPromptNow'), 'info');
+        showToast(t('psPromptNow'), 'info');
+      }
+    });
+    psWaitsForVisitor = false;
+    showConnectionHelp();
+    return res;
+  } catch (error) {
+    if (!(error instanceof PsError)) throw error;
+    psWaitsForVisitor = error.code === 'ask';
+    error.message = psErrorText(error);
+    showConnectionHelp(error.message, psWaitsForVisitor ? 'info' : 'error');
+    throw error;
+  }
+}
+
+// `ask`: the visitor did this, so the browser may ask for permission. Reads run
+// by themselves too, so the ones behind a button have to say so.
+async function apiCall(endpoint, method = 'GET', data = null, { ask = method !== 'GET' } = {}) {
   const cleanBase = state.apiUrl.replace(/\/+$/, '');
   const url = `${cleanBase}${endpoint}`;
 
@@ -505,41 +548,23 @@ async function apiCall(endpoint, method = 'GET', data = null) {
     options.body = JSON.stringify(data);
   }
 
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
-    options.signal = controller.signal;
-
-    const res = await fetch(url, options);
-    clearTimeout(timeoutId);
-
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-    }
-    return await res.json();
-  } catch (err) {
-    if (err.name === 'AbortError') {
-      throw new Error('Connection timed out');
-    }
-    throw err;
-  }
+  const res = await psRequest(url, options, { timeoutMs: 6000, ask });
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+  return JSON.parse(res.text);
 }
 
 // FireflyGo transport. Firefly_Srtools exposes a single POST /sync endpoint and
 // has no CORS preflight handling, so no custom headers are sent here.
-async function fireflyRequest(body, { timeoutMs = 8000 } = {}) {
+async function fireflyRequest(body, { timeoutMs = 8000, ask = true } = {}) {
   const url = fireflySyncUrl(state.apiUrl);
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, {
+    const res = await psRequest(url, {
       method: 'POST',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body ?? {}),
-      signal: controller.signal
-    });
-    const text = await res.text();
+      body: JSON.stringify(body ?? {})
+    }, { timeoutMs, ask });
+    const { text } = res;
     let parsed = null;
     if (text) {
       try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
@@ -554,16 +579,8 @@ async function fireflyRequest(body, { timeoutMs = 8000 } = {}) {
     if (problem) throw new Error(problem);
     return parsed || {};
   } catch (err) {
-    if (err.name === 'AbortError') throw new Error(t('fireflyTimeout'));
-    if (err instanceof TypeError) {
-      // fetch only says "Failed to fetch": name the address so a wrong host or
-      // port is obvious, and keep the https -> http hint where it applies.
-      const mixed = typeof window !== 'undefined' && window.location?.protocol === 'https:' && /^http:\/\/(localhost|127\.0\.0\.1)/i.test(url);
-      throw new Error(`${err.message} (${url})${mixed ? ` (${t('fireflyMixedContentHint')})` : ''}`);
-    }
+    if (err.code === 'timeout') err.message = `${t('fireflyTimeout')} ${err.message}`;
     throw err;
-  } finally {
-    clearTimeout(timeoutId);
   }
 }
 
@@ -594,10 +611,10 @@ function setFireflyConnected(connected) {
 
 // The connect probe: no `data` key, so FireflyGo only reports its state and
 // returns the current extra_data without overwriting the save file.
-async function probeFirefly({ silent = false, auto = false } = {}) {
+async function probeFirefly({ silent = false, auto = false, ask = !auto } = {}) {
   let result;
   try {
-    result = await fireflyRequest({ username: '', password: '' }, { timeoutMs: auto ? 2500 : 8000 });
+    result = await fireflyRequest({ username: '', password: '' }, { timeoutMs: auto ? 2500 : 8000, ask });
   } catch (err) {
     setFireflyConnected(false);
     throw err;
@@ -644,19 +661,16 @@ function robinReplyProblem(parsed) {
   return t('robinNotSrtoolsServer', { kind: robinReplyKindLabel(kind) });
 }
 
-async function robinRequest(body, { timeoutMs = 8000 } = {}) {
+async function robinRequest(body, { timeoutMs = 8000, ask = true } = {}) {
   const url = robinSrtoolsUrl(state.apiUrl);
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, {
+    const res = await psRequest(url, {
       method: 'POST',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body ?? {}),
-      signal: controller.signal
-    });
-    const text = await res.text();
+      body: JSON.stringify(body ?? {})
+    }, { timeoutMs, ask });
+    const { text } = res;
     let parsed = null;
     if (text) {
       try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
@@ -669,21 +683,13 @@ async function robinRequest(body, { timeoutMs = 8000 } = {}) {
     if (problem) throw new Error(problem);
     return parsed;
   } catch (err) {
-    if (err.name === 'AbortError') throw new Error(t('robinTimeout'));
-    if (err instanceof TypeError) {
-      // fetch only says "Failed to fetch": name the address so a wrong host or
-      // port is obvious, and keep the https -> http hint where it applies.
-      // A server that crashes on the save answers without CORS headers, which
-      // looks the same as no answer. One that still takes an empty request is up.
-      if (body?.data && await robinRequest({}, { timeoutMs: 2500 }).then(() => true, () => false)) {
-        throw new Error(t('robinSaveRejected'));
-      }
-      const mixed = typeof window !== 'undefined' && window.location?.protocol === 'https:' && /^http:\/\/(localhost|127\.0\.0\.1)/i.test(url);
-      throw new Error(`${err.message} (${url})${mixed ? ` (${t('fireflyMixedContentHint')})` : ''}`);
+    if (err.code === 'timeout') err.message = `${t('robinTimeout')} ${err.message}`;
+    // A server that crashes on the save answers without CORS headers, which
+    // looks the same as no answer. One that still takes an empty request is up.
+    if (err.code === 'network' && body?.data && await robinRequest({}, { timeoutMs: 2500, ask: false }).then(() => true, () => false)) {
+      throw new Error(t('robinSaveRejected'));
     }
     throw err;
-  } finally {
-    clearTimeout(timeoutId);
   }
 }
 
@@ -694,9 +700,9 @@ function setRobinConnected(connected) {
 
 // The connect probe: no `data` key, so RobinSR answers OK without touching
 // freesr-data.json.
-async function probeRobin({ silent = false, auto = false } = {}) {
+async function probeRobin({ silent = false, auto = false, ask = !auto } = {}) {
   try {
-    const result = await robinRequest({}, { timeoutMs: auto ? 2500 : 8000 });
+    const result = await robinRequest({}, { timeoutMs: auto ? 2500 : 8000, ask });
     setRobinConnected(true);
     if (!silent) showToast(t('robinProbeSuccess'), 'success');
     return result;
@@ -755,20 +761,17 @@ function march7thReplyProblem(parsed, text) {
   return t('march7thNotServer');
 }
 
-async function march7thRequest(buildBody, { timeoutMs = 8000 } = {}) {
+async function march7thRequest(buildBody, { timeoutMs = 8000, ask = true } = {}) {
   if (!state.march7thUser.trim() || !state.march7thPass) throw new Error(t('march7thNeedLogin'));
   const url = march7thUrl(state.apiUrl);
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, {
+    const res = await psRequest(url, {
       method: 'POST',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(buildBody({ username: state.march7thUser.trim(), password: state.march7thPass })),
-      signal: controller.signal
-    });
-    const text = await res.text();
+      body: JSON.stringify(buildBody({ username: state.march7thUser.trim(), password: state.march7thPass }))
+    }, { timeoutMs, ask });
+    const { text } = res;
     let parsed = null;
     if (text) {
       try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
@@ -782,14 +785,8 @@ async function march7thRequest(buildBody, { timeoutMs = 8000 } = {}) {
     if (problem) throw new Error(problem);
     return parsed || {};
   } catch (err) {
-    if (err.name === 'AbortError') throw new Error(t('march7thTimeout'));
-    if (err instanceof TypeError) {
-      const mixed = typeof window !== 'undefined' && window.location?.protocol === 'https:' && /^http:\/\/(localhost|127\.0\.0\.1)/i.test(url);
-      throw new Error(`${err.message} (${url})${mixed ? ` (${t('fireflyMixedContentHint')})` : ''}`);
-    }
+    if (err.code === 'timeout') err.message = `${t('march7thTimeout')} ${err.message}`;
     throw err;
-  } finally {
-    clearTimeout(timeoutId);
   }
 }
 
@@ -799,9 +796,9 @@ function setMarch7thConnected(connected) {
 }
 
 // The connect probe: no `data`, so the server only checks the account.
-async function probeMarch7th({ silent = false, auto = false } = {}) {
+async function probeMarch7th({ silent = false, auto = false, ask = !auto } = {}) {
   try {
-    const result = await march7thRequest((login) => buildMarch7thBody(login), { timeoutMs: auto ? 2500 : 8000 });
+    const result = await march7thRequest((login) => buildMarch7thBody(login), { timeoutMs: auto ? 2500 : 8000, ask });
     setMarch7thConnected(true);
     if (!silent) showToast(t('march7thProbeSuccess'), 'success');
     return result;
@@ -829,15 +826,17 @@ async function pushMarch7thSync({ silent = false } = {}) {
 // indicator corrects itself without pressing Test connection, for example when
 // the server starts after the page loaded.
 let pushServerProbe = null;
-function autoProbePushServer() {
+function autoProbePushServer({ ask = false } = {}) {
   if (pushServerProbe) return pushServerProbe;
   let probe = null;
-  if (state.serverMode === 'firefly' && !state.fireflyConnected) probe = probeFirefly({ silent: true, auto: true });
-  else if (state.serverMode === 'robin' && !state.robinConnected) probe = probeRobin({ silent: true, auto: true });
+  if (state.serverMode === 'firefly' && !state.fireflyConnected) probe = probeFirefly({ silent: true, auto: true, ask });
+  else if (state.serverMode === 'robin' && !state.robinConnected) probe = probeRobin({ silent: true, auto: true, ask });
   // Only probe with a login on file: an empty one would just be refused.
-  else if (state.serverMode === 'march7th' && !state.march7thConnected && state.march7thUser && state.march7thPass) probe = probeMarch7th({ silent: true, auto: true });
+  else if (state.serverMode === 'march7th' && !state.march7thConnected && state.march7thUser && state.march7thPass) probe = probeMarch7th({ silent: true, auto: true, ask });
   if (!probe) return null;
-  pushServerProbe = probe.catch(() => {}).finally(() => { pushServerProbe = null; });
+  pushServerProbe = probe.catch((error) => {
+    if (ask) showToast(error.message, 'error');
+  }).finally(() => { pushServerProbe = null; });
   return pushServerProbe;
 }
 
@@ -886,17 +885,16 @@ async function runOneApiCheck(base, check) {
   const url = check.firefly ? fireflySyncUrl(base) : check.robin ? robinSrtoolsUrl(base) : check.march7th ? march7thUrl(base) : `${base}${check.path}`;
   const t0 = performance.now();
   try {
-    const res = await fetch(url, {
+    const res = await psRequest(url, {
       method: check.method,
       cache: 'no-store',
       headers: (check.firefly || check.robin || check.march7th) ? { 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json', 'X-GaC-Srtool': '1' },
       body: check.march7th
         ? JSON.stringify(buildMarch7thBody({ username: state.march7thUser.trim(), password: state.march7thPass }))
-        : check.body ? JSON.stringify(check.body) : undefined,
-      signal: AbortSignal.timeout(6000)
-    });
+        : check.body ? JSON.stringify(check.body) : undefined
+    }, { timeoutMs: 6000, ask: true });
     const ms = Math.round(performance.now() - t0);
-    const text = await res.text();
+    const { text } = res;
     let parsed = null;
     try { parsed = text ? JSON.parse(text) : null; } catch (e) { parsed = null; }
     let problem = '';
@@ -960,7 +958,7 @@ async function syncToolSession(connected, { renew = false } = {}) {
   if (toolSessionTimer) { clearTimeout(toolSessionTimer); toolSessionTimer = null; }
   toolSessionConnected = connected;
   try {
-    const result = await apiCall('/api/tool-session', 'POST', { connected, client: 'GaC-Srtool' });
+    const result = await apiCall('/api/tool-session', 'POST', { connected, client: 'GaC-Srtool' }, { ask: false });
     if (generation === toolSessionGeneration && connected && toolSessionConnected && Number(result.lease_seconds) > 0) {
       toolSessionTimer = setTimeout(() => syncToolSession(true, { renew: true }), Number(result.lease_seconds) * 1000 / 3);
     }
@@ -1023,7 +1021,7 @@ function setConnectionStatus(connected, extraText = '') {
     }
   } else {
     el.statusDot.classList.remove('connected');
-    el.connectionStatusText.textContent = extraText || t('offline');
+    el.connectionStatusText.textContent = psWaitsForVisitor ? t('psTapToConnect') : extraText || t('offline');
     el.connectionStatusText.style.color = 'var(--accent-red)';
     if (el.lblConsoleConnStatus) {
       setI18nText(el.lblConsoleConnStatus, 'consoleConnOffline');
@@ -1958,7 +1956,7 @@ function setupServerModes() {
     const changed = next !== state.serverMode;
     applyModeDisplay(next);
     if (!changed) {
-      refreshStatus();
+      refreshStatus({ ask: true });
       return;
     }
     // FireflyGo is push-only, so its connection state must never carry over.
@@ -1966,7 +1964,7 @@ function setupServerModes() {
     state.robinConnected = false;
     state.march7thConnected = false;
     showToast(t('toastServerSwitched', { mode: MODE_LABELS[next] }), 'info');
-    refreshStatus();
+    refreshStatus({ ask: true });
   };
 
   if (!serverModesBound) {
@@ -2024,13 +2022,13 @@ function initAvatarsList(force = false) {
 const DEFAULT_LINEUP = { 0: 1511, 1: 1506, 2: 1502, 3: 1503 };
 
 // Refresh status from server
-async function refreshStatus() {
+async function refreshStatus({ ask = false } = {}) {
   try {
     let data;
     if (state.serverMode === 'gac') {
       const [status, freesr] = await Promise.all([
-        apiCall('/api/status'),
-        apiCall('/api/freesr').catch(() => null)
+        apiCall('/api/status', 'GET', null, { ask }),
+        apiCall('/api/freesr', 'GET', null, { ask }).catch(() => null)
       ]);
       data = status;
       // GAC status contains persistent settings and lineup only. Refresh the
@@ -2048,7 +2046,7 @@ async function refreshStatus() {
       // `state.fireflyConnected` / `state.robinConnected` track the last
       // explicit push result instead.
       // Not awaited: the dashboard must not wait for a slow or missing server.
-      autoProbePushServer();
+      autoProbePushServer({ ask });
       const freesr = state.fullFreesrData;
       if (freesr) {
         data = {
@@ -2133,6 +2131,7 @@ async function refreshStatus() {
     } else {
       setConnectionStatus(false, t('offline'));
     }
+    if (ask) showToast(err.message, 'error');
     el.lblApiUrl.textContent = state.apiUrl;
 
     if (state.fullFreesrData) {
@@ -9201,19 +9200,18 @@ function resetEndgameSync() {
 // Returns { network:false, status, ok, body, text } or { network:true, timeout, message }.
 async function endgameCatalogRequest(method, body, timeoutMs) {
   try {
-    const res = await fetch(`${endgameApiBase()}${ENDGAME_CATALOG_PATH}`, {
+    const res = await psRequest(`${endgameApiBase()}${ENDGAME_CATALOG_PATH}`, {
       method,
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json', 'X-GaC-Srtool': '1' },
-      body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(timeoutMs)
-    });
-    const text = await res.text();
+      body: body ? JSON.stringify(body) : undefined
+    }, { timeoutMs });
+    const { text } = res;
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch (_) { json = null; }
     return { network: false, status: res.status, ok: res.ok, body: json, text };
   } catch (error) {
-    const timeout = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+    const timeout = error?.code === 'timeout';
     return { network: true, timeout, message: timeout ? t('endgameSyncTimeout') : String(error?.message || error) };
   }
 }
@@ -9224,11 +9222,10 @@ async function endgameCatalogRequest(method, body, timeoutMs) {
 async function classifyEndgameNetworkFailure(reply) {
   if (reply.timeout) return { phase: 'offline', error: reply.message };
   try {
-    const res = await fetch(`${endgameApiBase()}/api/monster-settings/aa-round`, {
+    const res = await psRequest(`${endgameApiBase()}/api/monster-settings/aa-round`, {
       cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'X-GaC-Srtool': '1' },
-      signal: AbortSignal.timeout(4000)
-    });
+      headers: { 'Content-Type': 'application/json', 'X-GaC-Srtool': '1' }
+    }, { timeoutMs: 4000 });
     if (res.ok) return { phase: 'unsupported', error: '' };
   } catch (_) { /* Unreachable: offline. */ }
   return { phase: 'offline', error: reply.message };
@@ -11850,7 +11847,7 @@ function setupEvents() {
   el.btnQuickPing.addEventListener('click', () => {
     showToast(t('checking'), 'info');
     resetPushServerState();
-    refreshStatus();
+    refreshStatus({ ask: true });
   });
 
   // Settings Modal
@@ -11870,7 +11867,7 @@ function setupEvents() {
       el.modalSettings.classList.remove('active');
       showToast(t('settingsSaved'), 'success');
       resetPushServerState();
-      refreshStatus();
+      refreshStatus({ ask: true });
     }
   });
 
@@ -12613,7 +12610,7 @@ function setupEvents() {
         } else if (isMarch7th) {
           await probeMarch7th({ silent: true });
         } else {
-          const res = await fetch(`${state.apiUrl}/api/status`, { signal: AbortSignal.timeout(3500) });
+          const res = await psRequest(`${state.apiUrl}/api/status`, {}, { timeoutMs: 3500, ask: true });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           setConnectionStatus(true);
         }
@@ -12631,7 +12628,8 @@ function setupEvents() {
           el.pingLatencyBadge.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
           el.pingLatencyBadge.style.color = '#ef4444';
         }
-        showToast(isRobin || isMarch7th ? t('toastErrorMessage', { message: err.message }) : t('toastPingFailed'), 'error');
+        // The line above the button already explains a failed connection.
+        if (!(err instanceof PsError)) showToast(t('toastErrorMessage', { message: err.message }), 'error');
         if (isFirefly) {
           state.fireflyConnected = false;
           setFireflyExtraStatus('fireflyRequestFailedDetail', { message: err.message }, 'error');
@@ -12649,7 +12647,7 @@ function setupEvents() {
       localStorage.setItem('gac_srtool_api_url', state.apiUrl);
       showToast(t('settingsSaved'), 'success');
       resetPushServerState();
-      refreshStatus();
+      refreshStatus({ ask: true });
     });
   }
 

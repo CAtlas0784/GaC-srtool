@@ -47,12 +47,12 @@ test('no edit is gated on the connection indicator alone before pushing', () => 
 
 test('push-only servers are probed automatically while not connected', () => {
   const app = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
-  assert.match(app, /function autoProbePushServer\(\)/);
+  assert.match(app, /function autoProbePushServer\(\{ ask = false \} = \{\}\)/);
   assert.match(app, /state\.serverMode === 'firefly' && !state\.fireflyConnected/);
   assert.match(app, /state\.serverMode === 'robin' && !state\.robinConnected/);
   // refreshStatus starts the probe without waiting for it.
   // \r?: a Windows checkout writes CRLF line endings.
-  assert.match(app, /\n\s*autoProbePushServer\(\);\r?\n/);
+  assert.match(app, /\n\s*autoProbePushServer\(\{ ask \}\);\r?\n/);
   assert.equal(app.includes('robinProbed'), false);
 });
 

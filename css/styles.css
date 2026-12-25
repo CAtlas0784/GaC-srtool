@@ -7245,3 +7245,8 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .update-log summary { padding: 0.7rem 0; color: var(--ink); cursor: pointer; }
 .update-log time { margin-left: 0.5rem; color: var(--ink-2); font-size: 0.82rem; }
 .update-log ul { margin: 0 0 0.8rem; padding-left: 1.4rem; color: var(--ink-2); font-size: 0.9rem; line-height: 1.6; }
+
+/* What to do about a connection that does not work, under the server address. */
+.connection-help { margin: 0.75rem 0; padding: 0.7rem 0.85rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); color: var(--ink); font-size: 0.88rem; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+.connection-help[hidden] { display: none; }
+.connection-help[data-tone="error"] { border-color: var(--danger); }
