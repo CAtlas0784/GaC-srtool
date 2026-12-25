@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.78';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.79';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
@@ -5533,6 +5533,29 @@ function avatarPath(avatarId) {
 }
 
 // Quick Set All Avatars to E0S1 Standard (Lv.80, Prom 6, E0, S1 Signature LC)
+// Only the Eidolon changes: levels, Light Cones and relics stay as they are.
+async function quickSetFourStarsE6() {
+  try {
+    state.fullFreesrData ||= { avatars: {}, lightcones: [], relics: [] };
+    const avatars = state.fullFreesrData.avatars ||= {};
+    const ids = Object.keys(AVATAR_METADATA).filter(id => AVATAR_METADATA[id].rarity === 4);
+    for (const id of ids) {
+      const avatar = avatars[id] ||= unbuiltAvatar(id, avatarPath(id));
+      (avatar.data ||= {}).rank = 6;
+    }
+    initAvatarsList();
+    for (const item of state.avatarsList) {
+      if (ids.includes(String(item.avatar_id))) item.rank = 6;
+    }
+    const pushed = await tryPushOrCacheFreesr();
+    renderAvatarsGrid();
+    if (el.statAvatars) el.statAvatars.textContent = Object.keys(avatars).length;
+    if (pushed) showToast(t('toastFourStarsE6', { count: ids.length }), 'success');
+  } catch (err) {
+    showToast(t('toastErrorMessage', { message: err.message }), 'error');
+  }
+}
+
 async function quickSetAllAvatarsE0S1() {
   try {
     if (!state.fullFreesrData) {
@@ -11907,6 +11930,7 @@ function setupEvents() {
 
   // Top Bar Characters Tab Quick Actions
   document.getElementById('btn-all-avatars-e0s1')?.addEventListener('click', quickSetAllAvatarsE0S1);
+  document.getElementById('btn-four-stars-e6').addEventListener('click', quickSetFourStarsE6);
 
   // Relic Tab Controls in Modal
   el.btnModalRelicsAuto?.addEventListener('click', async () => {
