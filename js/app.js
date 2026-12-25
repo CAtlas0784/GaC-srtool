@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.90';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.91';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -4421,7 +4421,9 @@ export function formatRelicSubstatValue(affixId, rolls = 1, step = 0) {
   const id = parseInt(affixId, 10);
   const value = substatValue(id, parseInt(rolls, 10) || 1, step);
   if (id <= 3) return `${cut(value)}`;
-  return id === 7 ? cut(value, 1).toFixed(1) : `${cut(value, 1).toFixed(1)}%`;
+  // The game shows one decimal, but players add rolls up: six max CRIT DMG
+  // rolls of 6.48% are 38.88%, not 38.8%.
+  return id === 7 ? cut(value, 1).toFixed(1) : `${cut(value, 2).toFixed(2)}%`;
 }
 
 export function getConflictingSubstat(slot, mainAffixId) {
@@ -10500,7 +10502,8 @@ function renderOdysseyRules(group, level) {
     group.guests.length && t('odysseyGuests', { names: names(group.guests) }),
     level.weak.length && t('odysseyWeak', { elements: level.weak.map(translateElement).join(', ') }),
     ...level.goals.map((goal) => t('odysseyGoal', { goal: fireflyLocalizedText(goal) })),
-    level.buffs.length && t('odysseyStageBuffs', { names: level.buffs.map((buff) => fireflyLocalizedText(buff.name)).join(', ') })
+    level.buffs.length && t('odysseyStageBuffs', { names: level.buffs.map((buff) => fireflyLocalizedText(buff.name)).join(', ') }),
+    t('odysseyCycleNote')
   ].filter(Boolean);
   list.append(...lines.map((line) => monsterElement('li', '', line)));
   section.append(list);

@@ -4,8 +4,8 @@ export const PRYDWEN_BUILD_GUIDES = {
     "dataset": "LvlUrArti/MocDataProcessed",
     "license": "MIT",
     "credit": "LvlUrArti",
-    "version": "4.6.4",
-    "collectedAt": "05/11/2026",
+    "version": "4.7.1",
+    "collectedAt": "18/11/2026",
     "note": "Prydwen endgame build usage sample; not a curated or official ranking."
   },
   "profiles": {
@@ -15,43 +15,43 @@ export const PRYDWEN_BUILD_GUIDES = {
       "mode": "Memory of Chaos",
       "lightCones": [
         {
-          "name": "Though Worlds Apart",
-          "usage": 71.43
+          "name": "Moment of Victory",
+          "usage": 83.33
         },
         {
-          "name": "In the Night",
-          "usage": 28.57
+          "name": "Day One of My New Life",
+          "usage": 16.67
         }
       ],
       "relicSets": [
         {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 71.43
+          "name": "Self-Enshrouded Recluse",
+          "usage": 83.33
         },
         {
-          "name": "The Edacious Heretic",
-          "usage": 28.57
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 16.67
         }
       ],
       "planarSets": [
         {
-          "name": "Giant Tree of Rapt Brooding",
-          "usage": 71.43
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 83.33
         },
         {
-          "name": "Rutilant Arena",
-          "usage": 28.57
+          "name": "Giant Tree of Rapt Brooding",
+          "usage": 16.67
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "DEF",
-            "usage": 64.29
+            "usage": 72.67
           },
           {
             "name": "Outgoing Healing Boost",
-            "usage": 35.71
+            "usage": 27.33
           }
         ],
         "feet": [
@@ -69,11 +69,11 @@ export const PRYDWEN_BUILD_GUIDES = {
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 64.29
+            "usage": 72.67
           },
           {
             "name": "ATK",
-            "usage": 35.71
+            "usage": 27.33
           }
         ]
       }
@@ -104,13 +104,21 @@ export const PRYDWEN_BUILD_GUIDES = {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 100
+            "usage": 91.67
+          },
+          {
+            "name": "CRIT DMG",
+            "usage": 8.33
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 100
+            "usage": 75
+          },
+          {
+            "name": "ATK",
+            "usage": 25
           }
         ],
         "sphere": [
@@ -122,487 +130,479 @@ export const PRYDWEN_BUILD_GUIDES = {
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 100
+            "usage": 75
+          },
+          {
+            "name": "ATK",
+            "usage": 16.67
           }
         ]
       }
     },
     "1003": {
       "slug": "himeko",
-      "count": 9,
+      "count": 7,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "After the Charmony Fall",
-          "usage": 47.37
+          "usage": 78.6
         },
         {
           "name": "Night on the Milky Way",
-          "usage": 31.58
-        },
-        {
-          "name": "Into the Unreachable Veil",
-          "usage": 21.06
+          "usage": 21.4
         }
       ],
       "relicSets": [
         {
           "name": "Iron Cavalry Against the Scourge",
-          "usage": 47.37
+          "usage": 78.6
         },
         {
           "name": "The Ashblazing Grand Duke",
-          "usage": 31.58
-        },
-        {
-          "name": "Scholar Lost in Erudition, Wavestrider Captain",
-          "usage": 21.06
+          "usage": 21.4
         }
       ],
       "planarSets": [
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 31.58
-        },
-        {
-          "name": "Fallen Star Anchorage",
-          "usage": 21.06
-        },
-        {
-          "name": "Sigonia, the Unclaimed Desolation",
-          "usage": 15.79
+          "usage": 59.53
         },
         {
           "name": "City of Converging Stars",
-          "usage": 15.79
+          "usage": 19.07
+        },
+        {
+          "name": "Inert Salsotto",
+          "usage": 2.33
         }
       ],
       "mainStats": {
         "body": [
           {
-            "name": "HP",
-            "usage": 31.58
-          },
-          {
             "name": "CRIT Rate",
-            "usage": 31.58
+            "usage": 59.53
           },
           {
-            "name": "CRIT DMG",
-            "usage": 21.06
+            "name": "HP",
+            "usage": 40.47
           }
         ],
         "feet": [
           {
-            "name": "ATK",
-            "usage": 52.63
+            "name": "SPD",
+            "usage": 59.53
           },
           {
-            "name": "SPD",
-            "usage": 47.37
+            "name": "ATK",
+            "usage": 40.47
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 52.63
+            "usage": 38.14
           },
           {
             "name": "Imaginary DMG Boost",
-            "usage": 15.79
+            "usage": 19.07
           },
           {
-            "name": "DEF",
-            "usage": 15.79
+            "name": "HP",
+            "usage": 19.07
           }
         ],
         "rope": [
           {
-            "name": "ATK",
-            "usage": 52.63
+            "name": "Break Effect",
+            "usage": 40.47
           },
           {
-            "name": "Break Effect",
-            "usage": 31.58
+            "name": "ATK",
+            "usage": 40.47
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 15.79
+            "usage": 19.07
           }
         ]
       }
     },
     "1004": {
       "slug": "welt",
-      "count": 249,
+      "count": 292,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Resolution Shines As Pearls of Sweat",
-          "usage": 34.87
+          "usage": 32.12
         },
         {
           "name": "Before the Tutorial Mission Starts",
-          "usage": 26.31
+          "usage": 24.84
         },
         {
           "name": "In the Name of the World",
-          "usage": 17.58
+          "usage": 17.33
         },
         {
           "name": "Lies Dance on the Breeze",
-          "usage": 9.36
+          "usage": 9.73
         },
         {
           "name": "Holiday Thermae Escapade",
-          "usage": 5.25
+          "usage": 6.04
         }
       ],
       "relicSets": [
         {
           "name": "Eagle of Twilight Line",
-          "usage": 79.73
+          "usage": 79.91
         },
         {
           "name": "Pioneer Diver of Dead Waters",
-          "usage": 7.94
+          "usage": 9.06
         },
         {
           "name": "Wastelander of Banditry Desert",
-          "usage": 2.81
+          "usage": 2.03
         },
         {
-          "name": "Divine-Querying Master Smith",
-          "usage": 2.72
+          "name": "Eagle of Twilight Line, Flex",
+          "usage": 1.86
         },
         {
-          "name": "Diviner of Distant Reach, Messenger Traversing Hackerspace",
-          "usage": 1.24
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 1.15
         }
       ],
       "planarSets": [
         {
           "name": "Sprightly Vonwacq",
-          "usage": 63.49
+          "usage": 63.42
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 17.62
+          "usage": 15.66
         },
         {
           "name": "Rutilant Arena",
-          "usage": 7.42
+          "usage": 6.08
         },
         {
           "name": "Pan-Cosmic Commercial Enterprise",
-          "usage": 4.28
+          "usage": 4.89
         },
         {
-          "name": "Fallen Star Anchorage",
-          "usage": 1.5
+          "name": "Broken Keel",
+          "usage": 0.44
         }
       ],
       "mainStats": {
         "body": [
           {
-            "name": "Effect Hit Rate",
-            "usage": 36.44
+            "name": "CRIT Rate",
+            "usage": 38.63
           },
           {
-            "name": "CRIT Rate",
-            "usage": 34.94
+            "name": "Effect Hit Rate",
+            "usage": 35.88
           },
           {
             "name": "CRIT DMG",
-            "usage": 10.07
+            "usage": 7.38
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 95.8
+            "usage": 93.96
           },
           {
             "name": "ATK",
-            "usage": 3.8
+            "usage": 5.14
+          },
+          {
+            "name": "HP",
+            "usage": 0.25
           }
         ],
         "sphere": [
           {
             "name": "Imaginary DMG Boost",
-            "usage": 32.1
+            "usage": 38.68
           },
           {
             "name": "HP",
-            "usage": 26.43
+            "usage": 23.5
           },
           {
             "name": "ATK",
-            "usage": 24.18
+            "usage": 22.34
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 82.46
+            "usage": 81.44
           },
           {
             "name": "ATK",
-            "usage": 15.82
+            "usage": 17.06
           },
           {
             "name": "HP",
-            "usage": 0.71
+            "usage": 0.96
           }
         ]
       }
     },
     "1005": {
       "slug": "kafka",
-      "count": 1717,
+      "count": 1876,
       "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Before the Tutorial Mission Starts",
-          "usage": 75.85
+          "usage": 61.81
         },
         {
           "name": "Patience Is All You Need",
-          "usage": 15.64
+          "usage": 27.02
         },
         {
           "name": "Resolution Shines As Pearls of Sweat",
-          "usage": 2.01
+          "usage": 2.9
         },
         {
           "name": "Lies Dance on the Breeze",
-          "usage": 1.8
+          "usage": 1.68
         },
         {
           "name": "Good Night and Sleep Well",
-          "usage": 1.38
+          "usage": 1.4
         }
       ],
       "relicSets": [
         {
           "name": "Eagle of Twilight Line",
-          "usage": 86.48
+          "usage": 81.82
         },
         {
           "name": "Prisoner in Deep Confinement",
-          "usage": 10.6
+          "usage": 14.97
         },
         {
           "name": "Eagle of Twilight Line, Flex",
-          "usage": 0.86
-        },
-        {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 0.58
+          "usage": 1.1
         },
         {
           "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 0.51
+          "usage": 0.49
+        },
+        {
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 0.36
         }
       ],
       "planarSets": [
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 75.52
+          "usage": 70.57
         },
         {
           "name": "Revelry by the Sea",
-          "usage": 16.07
+          "usage": 19.49
         },
         {
           "name": "Firmament Frontline: Glamoth",
-          "usage": 3.47
+          "usage": 4.28
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 2.85
+          "usage": 2.94
         },
         {
-          "name": "Giant Tree of Rapt Brooding",
-          "usage": 0.3
+          "name": "Space Sealing Station",
+          "usage": 0.39
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "ATK",
-            "usage": 66.43
+            "usage": 65.95
           },
           {
             "name": "Effect Hit Rate",
-            "usage": 28.71
+            "usage": 29.68
           },
           {
             "name": "HP",
-            "usage": 1.86
+            "usage": 1.66
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 98.71
+            "usage": 98.09
           },
           {
             "name": "ATK",
-            "usage": 1.04
-          },
-          {
-            "name": "HP",
-            "usage": 0.04
+            "usage": 1.53
           }
         ],
         "sphere": [
           {
             "name": "Lightning DMG Boost",
-            "usage": 72.47
+            "usage": 71.56
           },
           {
             "name": "ATK",
-            "usage": 20.77
+            "usage": 22.54
           },
           {
             "name": "HP",
-            "usage": 3.17
+            "usage": 2.98
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 87.23
+            "usage": 84.49
           },
           {
             "name": "ATK",
-            "usage": 12.3
+            "usage": 14.79
           },
           {
             "name": "DEF",
-            "usage": 0.15
+            "usage": 0.08
           }
         ]
       }
     },
     "1006": {
       "slug": "silver-wolf",
-      "count": 78,
+      "count": 92,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Before the Tutorial Mission Starts",
-          "usage": 31.13
-        },
-        {
-          "name": "Lies Dance on the Breeze",
-          "usage": 23.44
-        },
-        {
-          "name": "Resolution Shines As Pearls of Sweat",
-          "usage": 22.4
+          "usage": 30.7
         },
         {
           "name": "Incessant Rain",
-          "usage": 11.45
+          "usage": 24.47
         },
         {
-          "name": "Holiday Thermae Escapade",
-          "usage": 5.66
+          "name": "Resolution Shines As Pearls of Sweat",
+          "usage": 20.72
+        },
+        {
+          "name": "Lies Dance on the Breeze",
+          "usage": 16.99
+        },
+        {
+          "name": "Boundless Choreo",
+          "usage": 1.8
         }
       ],
       "relicSets": [
         {
           "name": "Eagle of Twilight Line",
-          "usage": 50.04
-        },
-        {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 14.15
-        },
-        {
-          "name": "Eagle of Twilight Line, Flex",
-          "usage": 9.44
-        },
-        {
-          "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 8.04
+          "usage": 57.54
         },
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 5.65
+          "usage": 17.16
+        },
+        {
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 9.88
+        },
+        {
+          "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
+          "usage": 2.7
+        },
+        {
+          "name": "Eagle of Twilight Line, Flex",
+          "usage": 2.7
         }
       ],
       "planarSets": [
         {
           "name": "Sprightly Vonwacq",
-          "usage": 32.28
+          "usage": 39.53
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 26.55
+          "usage": 26.08
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 12.41
+          "usage": 9.84
         },
         {
           "name": "Broken Keel",
-          "usage": 3.47
+          "usage": 3.36
         },
         {
-          "name": "Pan-Cosmic Commercial Enterprise",
-          "usage": 2.77
+          "name": "Inert Salsotto",
+          "usage": 3.22
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 46.36
+            "usage": 41.47
           },
           {
             "name": "Effect Hit Rate",
-            "usage": 32.43
+            "usage": 35.72
           },
           {
             "name": "HP",
-            "usage": 5.74
+            "usage": 7.09
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 90.28
+            "usage": 95.64
           },
           {
             "name": "ATK",
-            "usage": 8.48
+            "usage": 4.16
           }
         ],
         "sphere": [
           {
             "name": "Quantum DMG Boost",
-            "usage": 44.59
-          },
-          {
-            "name": "HP",
-            "usage": 19.15
+            "usage": 44.2
           },
           {
             "name": "ATK",
-            "usage": 15.75
+            "usage": 20.04
+          },
+          {
+            "name": "HP",
+            "usage": 18.69
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 88.42
+            "usage": 87.93
           },
           {
             "name": "ATK",
-            "usage": 9.73
+            "usage": 11.1
+          },
+          {
+            "name": "Break Effect",
+            "usage": 0.56
           }
         ]
       }
@@ -623,259 +623,294 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1009": {
       "slug": "asta",
-      "count": 2,
-      "mode": "Pure Fiction",
-      "lightCones": [],
-      "relicSets": [],
-      "planarSets": [],
+      "count": 1,
+      "mode": "Memory of Chaos",
+      "lightCones": [
+        {
+          "name": "Dance! Dance! Dance!",
+          "usage": 100
+        }
+      ],
+      "relicSets": [
+        {
+          "name": "Messenger Traversing Hackerspace",
+          "usage": 100
+        }
+      ],
+      "planarSets": [
+        {
+          "name": "Sprightly Vonwacq",
+          "usage": 100
+        }
+      ],
       "mainStats": {
-        "body": [],
-        "feet": [],
-        "sphere": [],
-        "rope": []
+        "body": [
+          {
+            "name": "HP",
+            "usage": 100
+          }
+        ],
+        "feet": [
+          {
+            "name": "SPD",
+            "usage": 100
+          }
+        ],
+        "sphere": [
+          {
+            "name": "Fire DMG Boost",
+            "usage": 100
+          }
+        ],
+        "rope": [
+          {
+            "name": "Energy Regeneration Rate",
+            "usage": 100
+          }
+        ]
       }
     },
     "1013": {
       "slug": "herta",
-      "count": 23,
+      "count": 19,
       "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Night on the Milky Way",
-          "usage": 28.86
+          "usage": 34.88
         },
         {
           "name": "Eternal Calculus",
-          "usage": 28.52
+          "usage": 15.7
         },
         {
           "name": "The Birth of the Self",
-          "usage": 28.18
-        },
-        {
-          "name": "Passkey",
-          "usage": 7.38
+          "usage": 14.83
         },
         {
           "name": "Before Dawn",
-          "usage": 7.04
+          "usage": 14.83
+        },
+        {
+          "name": "The Great Cosmic Enterprise",
+          "usage": 4.94
         }
       ],
       "relicSets": [
         {
           "name": "The Ashblazing Grand Duke",
-          "usage": 42.62
-        },
-        {
-          "name": "Eagle of Twilight Line",
-          "usage": 22.16
+          "usage": 40.41
         },
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 14.1
-        },
-        {
-          "name": "Hunter of Glacial Forest",
-          "usage": 14.1
+          "usage": 14.25
         },
         {
           "name": "Musketeer of Wild Wheat, Scholar Lost in Erudition",
-          "usage": 7.04
+          "usage": 9.89
+        },
+        {
+          "name": "Hunter of Glacial Forest",
+          "usage": 9.89
+        },
+        {
+          "name": "Eagle of Twilight Line",
+          "usage": 9.89
         }
       ],
       "planarSets": [
         {
           "name": "Inert Salsotto",
-          "usage": 49.32
-        },
-        {
-          "name": "Sigonia, the Unclaimed Desolation",
-          "usage": 14.1
-        },
-        {
-          "name": "Lushaka, the Sunken Seas",
-          "usage": 7.38
+          "usage": 40.41
         },
         {
           "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 7.38
+          "usage": 20.06
         },
         {
-          "name": "Space Sealing Station",
-          "usage": 7.04
+          "name": "Sigonia, the Unclaimed Desolation",
+          "usage": 9.89
+        },
+        {
+          "name": "Duran, Dynasty of Running Wolves",
+          "usage": 9.89
+        },
+        {
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 4.94
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 69.84
+            "usage": 63.18
           },
           {
             "name": "CRIT DMG",
-            "usage": 25.88
+            "usage": 31.88
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 48
+            "usage": 48.84
           },
           {
             "name": "ATK",
-            "usage": 43.42
+            "usage": 41.28
           },
           {
             "name": "HP",
-            "usage": 4.29
+            "usage": 4.94
           }
         ],
         "sphere": [
           {
             "name": "Ice DMG Boost",
-            "usage": 82.75
+            "usage": 80.24
           },
           {
             "name": "ATK",
-            "usage": 12.96
+            "usage": 14.83
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 69.19
+            "usage": 82.56
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 26.53
+            "usage": 12.5
           }
         ]
       }
     },
     "1014": {
       "slug": "saber",
-      "count": 988,
+      "count": 1004,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "A Thankless Coronation",
-          "usage": 89.44
+          "usage": 93.99
         },
         {
           "name": "On the Fall of an Aeon",
-          "usage": 5.09
+          "usage": 3.08
         },
         {
           "name": "I Am As You Behold",
-          "usage": 2.58
+          "usage": 1.6
         },
         {
-          "name": "Brighter Than the Sun",
-          "usage": 1.14
+          "name": "A Trail of Bygone Blood",
+          "usage": 0.4
         },
         {
           "name": "Thus Burns the Dawn",
-          "usage": 0.7
+          "usage": 0.39
         }
       ],
       "relicSets": [
         {
           "name": "Wavestrider Captain",
-          "usage": 41.87
+          "usage": 38.57
         },
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 32.67
+          "usage": 35.35
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 19.02
+          "usage": 18.04
         },
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 3.4
+          "usage": 5.41
         },
         {
-          "name": "Wavestrider Captain, Flex",
-          "usage": 0.44
+          "name": "Scholar Lost in Erudition, Flex",
+          "usage": 0.3
         }
       ],
       "planarSets": [
         {
           "name": "Cosmic Life Sciences Institute",
-          "usage": 47.79
+          "usage": 52.34
         },
         {
           "name": "Inert Salsotto",
-          "usage": 36.62
+          "usage": 35.6
         },
         {
           "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 6.49
+          "usage": 4.48
         },
         {
           "name": "Rutilant Arena",
-          "usage": 3.85
+          "usage": 3
         },
         {
           "name": "Firmament Frontline: Glamoth",
-          "usage": 2.91
+          "usage": 2.35
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 56.69
+            "usage": 55.01
           },
           {
             "name": "CRIT Rate",
-            "usage": 42.79
+            "usage": 44.39
           },
           {
             "name": "ATK",
-            "usage": 0.1
+            "usage": 0.16
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 62.34
+            "usage": 60.85
           },
           {
             "name": "ATK",
-            "usage": 37.43
+            "usage": 38.77
           },
           {
-            "name": "DEF",
-            "usage": 0.01
+            "name": "HP",
+            "usage": 0.02
           }
         ],
         "sphere": [
           {
             "name": "Wind DMG Boost",
-            "usage": 87.18
+            "usage": 86.83
           },
           {
             "name": "ATK",
-            "usage": 12.65
+            "usage": 12.76
           },
           {
-            "name": "Ice DMG Boost",
-            "usage": 0.03
+            "name": "Lightning DMG Boost",
+            "usage": 0.1
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 94.71
+            "usage": 94
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 5.1
+            "usage": 5.57
           },
           {
-            "name": "Break Effect",
+            "name": "HP",
             "usage": 0.03
           }
         ]
@@ -883,24 +918,24 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1015": {
       "slug": "archer",
-      "count": 1256,
-      "mode": "Apocalyptic Shadow",
+      "count": 1195,
+      "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "The Hell Where Ideals Burn",
-          "usage": 89.29
+          "usage": 89.54
         },
         {
           "name": "Cruising in the Stellar Sea",
-          "usage": 6.51
+          "usage": 5.3
         },
         {
           "name": "The Finale of a Lie",
-          "usage": 1.85
+          "usage": 3.04
         },
         {
           "name": "Worrisome, Blissful",
-          "usage": 0.67
+          "usage": 0.77
         },
         {
           "name": "Baptism of Pure Thought",
@@ -910,205 +945,213 @@ export const PRYDWEN_BUILD_GUIDES = {
       "relicSets": [
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 78.13
+          "usage": 79.37
         },
         {
           "name": "As Navigator Isee Sees It",
-          "usage": 9.99
+          "usage": 9.91
         },
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 8.84
+          "usage": 7.13
         },
         {
           "name": "Poet of Mourning Collapse",
-          "usage": 1.53
+          "usage": 1.78
         },
         {
           "name": "Wavestrider Captain",
-          "usage": 0.58
+          "usage": 0.36
         }
       ],
       "planarSets": [
         {
-          "name": "Tengoku@Livestream",
-          "usage": 49.65
+          "name": "Rutilant Arena",
+          "usage": 48.72
         },
         {
-          "name": "Rutilant Arena",
-          "usage": 47.36
+          "name": "Tengoku@Livestream",
+          "usage": 47.98
         },
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 1.3
+          "usage": 1.58
         },
         {
-          "name": "Inert Salsotto",
-          "usage": 0.45
+          "name": "Duran, Dynasty of Running Wolves",
+          "usage": 0.22
         },
         {
-          "name": "Bone Collection's Serene Demesne",
-          "usage": 0.23
+          "name": "Izumo Gensei and Takama Divine Realm",
+          "usage": 0.06
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 77.76
+            "usage": 78.7
           },
           {
             "name": "CRIT DMG",
-            "usage": 21.79
+            "usage": 20.37
           },
           {
-            "name": "HP",
-            "usage": 0.13
+            "name": "ATK",
+            "usage": 0.09
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 97.76
+            "usage": 96.52
           },
           {
             "name": "SPD",
-            "usage": 1.79
+            "usage": 2.72
           },
           {
             "name": "HP",
-            "usage": 0.08
+            "usage": 0.18
           }
         ],
         "sphere": [
           {
             "name": "Quantum DMG Boost",
-            "usage": 88.91
+            "usage": 89.03
           },
           {
             "name": "ATK",
-            "usage": 10.56
+            "usage": 10.55
           },
           {
-            "name": "HP",
-            "usage": 0.35
+            "name": "Lightning DMG Boost",
+            "usage": 0.06
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 85.38
+            "usage": 84.46
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 14.13
+            "usage": 15.16
           },
           {
             "name": "HP",
-            "usage": 0.28
+            "usage": 0.13
           }
         ]
       }
     },
     "1101": {
       "slug": "bronya",
-      "count": 12,
+      "count": 17,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "But the Battle Isn't Over",
-          "usage": 71.56
-        },
-        {
-          "name": "Past and Future",
-          "usage": 12.21
+          "usage": 72.84
         },
         {
           "name": "Dance! Dance! Dance!",
-          "usage": 5.96
+          "usage": 17.15
         },
         {
-          "name": "Memories of the Past",
-          "usage": 3.42
+          "name": "Past and Future",
+          "usage": 7.66
         },
         {
-          "name": "Carve the Moon, Weave the Clouds",
-          "usage": 3.42
+          "name": "A Grounded Ascent",
+          "usage": 2.35
         }
       ],
       "relicSets": [
         {
-          "name": "Messenger Traversing Hackerspace",
-          "usage": 31.87
-        },
-        {
           "name": "Sacerdos' Relived Ordeal",
-          "usage": 28.73
+          "usage": 36.79
         },
         {
-          "name": "Guard of Wuthering Snow, Messenger Traversing Hackerspace",
-          "usage": 16.92
+          "name": "Messenger Traversing Hackerspace",
+          "usage": 29.24
         },
         {
           "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 9.38
+          "usage": 15.69
         },
         {
-          "name": "Messenger Traversing Hackerspace, Flex",
-          "usage": 6.25
+          "name": "Eagle of Twilight Line",
+          "usage": 8.57
+        },
+        {
+          "name": "Messenger Traversing Hackerspace, Longevous Disciple",
+          "usage": 3.54
         }
       ],
       "planarSets": [
         {
           "name": "Broken Keel",
-          "usage": 51.21
-        },
-        {
-          "name": "Sprightly Vonwacq",
-          "usage": 32.56
+          "usage": 39.44
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 12.81
+          "usage": 32.81
+        },
+        {
+          "name": "Sprightly Vonwacq",
+          "usage": 10.66
+        },
+        {
+          "name": "Giant Tree of Rapt Brooding",
+          "usage": 8.57
+        },
+        {
+          "name": "Fleet of the Ageless",
+          "usage": 8.52
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 90.53
+            "usage": 79.49
           },
           {
             "name": "ATK",
-            "usage": 9.47
+            "usage": 15.17
+          },
+          {
+            "name": "Effect Hit Rate",
+            "usage": 2.94
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 80.94
+            "usage": 87.78
           },
           {
             "name": "DEF",
-            "usage": 15.49
+            "usage": 7.88
           },
           {
             "name": "HP",
-            "usage": 3.57
+            "usage": 3.21
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 45.33
-          },
-          {
-            "name": "Quantum DMG Boost",
-            "usage": 15.3
+            "usage": 55.18
           },
           {
             "name": "DEF",
-            "usage": 8.46
+            "usage": 21.05
+          },
+          {
+            "name": "ATK",
+            "usage": 3.4
           }
         ],
         "rope": [
@@ -1125,125 +1168,121 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1102": {
       "slug": "seele",
-      "count": 79,
-      "mode": "Apocalyptic Shadow",
+      "count": 69,
+      "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "In the Night",
-          "usage": 59.45
+          "usage": 80.04
         },
         {
           "name": "The Hell Where Ideals Burn",
-          "usage": 19.64
+          "usage": 13.25
         },
         {
           "name": "Cruising in the Stellar Sea",
-          "usage": 13.05
+          "usage": 3
         },
         {
-          "name": "Swordplay",
-          "usage": 2.58
-        },
-        {
-          "name": "Sleep Like the Dead",
-          "usage": 1.28
+          "name": "Only Silence Remains",
+          "usage": 1.24
         }
       ],
       "relicSets": [
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 70.08
-        },
-        {
-          "name": "Scholar Lost in Erudition",
-          "usage": 6.46
+          "usage": 71.11
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 5.3
+          "usage": 9.71
+        },
+        {
+          "name": "Scholar Lost in Erudition",
+          "usage": 4.05
         },
         {
           "name": "Genius of Brilliant Stars, Flex",
-          "usage": 2.72
+          "usage": 3.71
         },
         {
-          "name": "Genius of Brilliant Stars, Scholar Lost in Erudition",
-          "usage": 1.28
+          "name": "Scholar Lost in Erudition, Flex",
+          "usage": 1.24
         }
       ],
       "planarSets": [
         {
           "name": "Rutilant Arena",
-          "usage": 51.26
+          "usage": 43.42
         },
         {
           "name": "Firmament Frontline: Glamoth",
-          "usage": 21.49
-        },
-        {
-          "name": "The Wondrous BananAmusement Park",
-          "usage": 5.17
+          "usage": 39.34
         },
         {
           "name": "Inert Salsotto",
-          "usage": 3.88
+          "usage": 4.76
         },
         {
-          "name": "Space Sealing Station",
-          "usage": 2.6
+          "name": "Tengoku@Livestream",
+          "usage": 1.54
+        },
+        {
+          "name": "Izumo Gensei and Takama Divine Realm",
+          "usage": 0.76
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 51.14
+            "usage": 61.33
           },
           {
             "name": "CRIT Rate",
-            "usage": 35.45
+            "usage": 28.72
           },
           {
             "name": "ATK",
-            "usage": 0.34
+            "usage": 0.96
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 81.39
+            "usage": 84.25
           },
           {
             "name": "SPD",
-            "usage": 9.98
-          },
-          {
-            "name": "HP",
-            "usage": 0.75
+            "usage": 7.97
           }
         ],
         "sphere": [
           {
             "name": "Quantum DMG Boost",
-            "usage": 70.13
+            "usage": 73.88
           },
           {
             "name": "ATK",
-            "usage": 17.42
+            "usage": 21.35
           },
           {
             "name": "Wind DMG Boost",
-            "usage": 1.31
+            "usage": 1.27
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 83.89
+            "usage": 90.03
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 5.52
+            "usage": 3.02
+          },
+          {
+            "name": "Break Effect",
+            "usage": 0.44
           }
         ]
       }
@@ -1252,23 +1291,58 @@ export const PRYDWEN_BUILD_GUIDES = {
       "slug": "serval",
       "count": 1,
       "mode": "Pure Fiction",
-      "lightCones": [],
-      "relicSets": [],
-      "planarSets": [],
+      "lightCones": [
+        {
+          "name": "An Instant Before A Gaze",
+          "usage": 100
+        }
+      ],
+      "relicSets": [
+        {
+          "name": "Pioneer Diver of Dead Waters",
+          "usage": 100
+        }
+      ],
+      "planarSets": [
+        {
+          "name": "Rutilant Arena",
+          "usage": 100
+        }
+      ],
       "mainStats": {
-        "body": [],
-        "feet": [],
-        "sphere": [],
-        "rope": []
+        "body": [
+          {
+            "name": "CRIT Rate",
+            "usage": 100
+          }
+        ],
+        "feet": [
+          {
+            "name": "SPD",
+            "usage": 100
+          }
+        ],
+        "sphere": [
+          {
+            "name": "Lightning DMG Boost",
+            "usage": 100
+          }
+        ],
+        "rope": [
+          {
+            "name": "ATK",
+            "usage": 100
+          }
+        ]
       }
     },
     "1104": {
       "slug": "gepard",
-      "count": 2,
+      "count": 1,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
-          "name": "Moment of Victory",
+          "name": "Journey, Forever Peaceful",
           "usage": 100
         }
       ],
@@ -1280,7 +1354,7 @@ export const PRYDWEN_BUILD_GUIDES = {
       ],
       "planarSets": [
         {
-          "name": "Belobog of the Architects",
+          "name": "Lushaka, the Sunken Seas",
           "usage": 100
         }
       ],
@@ -1314,22 +1388,22 @@ export const PRYDWEN_BUILD_GUIDES = {
     "1105": {
       "slug": "natasha",
       "count": 1,
-      "mode": "Memory of Chaos",
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
-          "name": "Quid Pro Quo",
+          "name": "Post-Op Conversation",
           "usage": 100
         }
       ],
       "relicSets": [
         {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "name": "Passerby of Wandering Cloud",
           "usage": 100
         }
       ],
       "planarSets": [
         {
-          "name": "Fleet of the Ageless",
+          "name": "Forge of the Kalpagni Lantern",
           "usage": 100
         }
       ],
@@ -1396,50 +1470,38 @@ export const PRYDWEN_BUILD_GUIDES = {
       "lightCones": [
         {
           "name": "Dance at Sunset",
-          "usage": 36.61
-        },
-        {
-          "name": "Thus Burns the Dawn",
-          "usage": 22.32
-        },
-        {
-          "name": "Something Irreplaceable",
-          "usage": 18.75
+          "usage": 83.93
         },
         {
           "name": "The Unreachable Side",
-          "usage": 9.82
+          "usage": 5.36
         },
         {
           "name": "On the Fall of an Aeon",
-          "usage": 6.25
+          "usage": 5.36
         }
       ],
       "relicSets": [
         {
           "name": "Poet of Mourning Collapse",
-          "usage": 93.75
+          "usage": 94.64
         }
       ],
       "planarSets": [
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 90.18
-        },
-        {
-          "name": "Inert Salsotto",
-          "usage": 3.57
+          "usage": 94.64
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 70.36
+            "usage": 68.81
           },
           {
             "name": "CRIT DMG",
-            "usage": 29.64
+            "usage": 31.19
           }
         ],
         "feet": [
@@ -1451,7 +1513,11 @@ export const PRYDWEN_BUILD_GUIDES = {
         "sphere": [
           {
             "name": "Physical DMG Boost",
-            "usage": 100
+            "usage": 94.64
+          },
+          {
+            "name": "ATK",
+            "usage": 5.36
           }
         ],
         "rope": [
@@ -1464,6 +1530,95 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1108": {
       "slug": "sampo",
+      "count": 2,
+      "mode": "Memory of Chaos",
+      "lightCones": [],
+      "relicSets": [],
+      "planarSets": [],
+      "mainStats": {
+        "body": [],
+        "feet": [],
+        "sphere": [],
+        "rope": []
+      }
+    },
+    "1109": {
+      "slug": "hook",
+      "count": 3,
+      "mode": "Memory of Chaos",
+      "lightCones": [
+        {
+          "name": "Thus Burns the Dawn",
+          "usage": 50
+        },
+        {
+          "name": "The Moles Welcome You",
+          "usage": 50
+        }
+      ],
+      "relicSets": [
+        {
+          "name": "Scholar Lost in Erudition",
+          "usage": 50
+        },
+        {
+          "name": "Firesmith of Lava-Forging",
+          "usage": 50
+        }
+      ],
+      "planarSets": [
+        {
+          "name": "Space Sealing Station",
+          "usage": 50
+        },
+        {
+          "name": "Rutilant Arena",
+          "usage": 50
+        }
+      ],
+      "mainStats": {
+        "body": [
+          {
+            "name": "CRIT Rate",
+            "usage": 35.72
+          }
+        ],
+        "feet": [
+          {
+            "name": "SPD",
+            "usage": 35.72
+          }
+        ],
+        "sphere": [
+          {
+            "name": "Fire DMG Boost",
+            "usage": 50
+          }
+        ],
+        "rope": [
+          {
+            "name": "ATK",
+            "usage": 35.72
+          }
+        ]
+      }
+    },
+    "1110": {
+      "slug": "lynx",
+      "count": 1,
+      "mode": "Pure Fiction",
+      "lightCones": [],
+      "relicSets": [],
+      "planarSets": [],
+      "mainStats": {
+        "body": [],
+        "feet": [],
+        "sphere": [],
+        "rope": []
+      }
+    },
+    "1111": {
+      "slug": "luka",
       "count": 3,
       "mode": "Memory of Chaos",
       "lightCones": [
@@ -1488,514 +1643,587 @@ export const PRYDWEN_BUILD_GUIDES = {
         "body": [
           {
             "name": "ATK",
-            "usage": 100
+            "usage": 66.66
+          },
+          {
+            "name": "HP",
+            "usage": 33.34
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 100
+            "usage": 83.34
           }
         ],
         "sphere": [
           {
-            "name": "Wind DMG Boost",
-            "usage": 100
+            "name": "Physical DMG Boost",
+            "usage": 83.34
+          },
+          {
+            "name": "HP",
+            "usage": 16.66
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 100
+            "usage": 66.66
+          },
+          {
+            "name": "Break Effect",
+            "usage": 16.66
           }
         ]
       }
     },
-    "1109": {
-      "slug": "hook",
-      "count": 2,
-      "mode": "Memory of Chaos",
-      "lightCones": [],
-      "relicSets": [],
-      "planarSets": [],
-      "mainStats": {
-        "body": [],
-        "feet": [],
-        "sphere": [],
-        "rope": []
-      }
-    },
-    "1110": {
-      "slug": "lynx",
-      "count": 0,
-      "mode": "",
-      "lightCones": [],
-      "relicSets": [],
-      "planarSets": [],
-      "mainStats": {
-        "body": [],
-        "feet": [],
-        "sphere": [],
-        "rope": []
-      }
-    },
-    "1111": {
-      "slug": "luka",
-      "count": 2,
-      "mode": "Memory of Chaos",
-      "lightCones": [],
-      "relicSets": [],
-      "planarSets": [],
-      "mainStats": {
-        "body": [],
-        "feet": [],
-        "sphere": [],
-        "rope": []
-      }
-    },
     "1112": {
       "slug": "topaz",
-      "count": 23,
+      "count": 20,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Worrisome, Blissful",
-          "usage": 100
+          "usage": 96.48
+        },
+        {
+          "name": "Cruising in the Stellar Sea",
+          "usage": 3.52
         }
       ],
       "relicSets": [
         {
           "name": "The Ashblazing Grand Duke",
-          "usage": 100
+          "usage": 74.2
+        },
+        {
+          "name": "Eagle of Twilight Line",
+          "usage": 14.11
+        },
+        {
+          "name": "Pioneer Diver of Dead Waters",
+          "usage": 11.69
         }
       ],
       "planarSets": [
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 100
+          "usage": 51.71
+        },
+        {
+          "name": "The Wondrous BananAmusement Park",
+          "usage": 18.98
+        },
+        {
+          "name": "City of Converging Stars",
+          "usage": 18.74
+        },
+        {
+          "name": "Inert Salsotto",
+          "usage": 10.58
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 65.97
+            "usage": 55.42
           },
           {
             "name": "CRIT Rate",
-            "usage": 34.03
+            "usage": 44.58
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 70.84
+            "usage": 61.67
           },
           {
             "name": "ATK",
-            "usage": 29.16
+            "usage": 38.33
           }
         ],
         "sphere": [
           {
             "name": "Fire DMG Boost",
-            "usage": 95.14
+            "usage": 96.94
           },
           {
             "name": "ATK",
-            "usage": 4.87
+            "usage": 3.06
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 86.11
+            "usage": 88.61
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 13.89
+            "usage": 11.39
           }
         ]
       }
     },
     "1201": {
       "slug": "qingque",
-      "count": 8,
+      "count": 9,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
+          "name": "Flickering Stars",
+          "usage": 44.44
+        },
+        {
           "name": "Today Is Another Peaceful Day",
-          "usage": 100
+          "usage": 36.11
+        },
+        {
+          "name": "A Star That Lights the Night",
+          "usage": 11.11
+        },
+        {
+          "name": "Yet Hope Is Priceless",
+          "usage": 8.33
         }
       ],
       "relicSets": [
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 100
+          "usage": 72.22
+        },
+        {
+          "name": "Poet of Mourning Collapse",
+          "usage": 27.78
         }
       ],
       "planarSets": [
         {
           "name": "Tengoku@Livestream",
-          "usage": 100
+          "usage": 83.33
+        },
+        {
+          "name": "Rutilant Arena",
+          "usage": 16.67
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 52.22
+            "usage": 80.56
           },
           {
             "name": "CRIT Rate",
-            "usage": 47.78
+            "usage": 19.44
           }
         ],
         "feet": [
           {
-            "name": "SPD",
-            "usage": 64.45
-          },
-          {
             "name": "ATK",
-            "usage": 35.55
+            "usage": 100
           }
         ],
         "sphere": [
           {
-            "name": "ATK",
-            "usage": 52.22
+            "name": "Quantum DMG Boost",
+            "usage": 86.46
           },
           {
-            "name": "Quantum DMG Boost",
-            "usage": 43.33
+            "name": "ATK",
+            "usage": 11.46
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 95.56
+            "usage": 97.92
           }
         ]
       }
     },
     "1202": {
       "slug": "tingyun",
-      "count": 2,
-      "mode": "Apocalyptic Shadow",
-      "lightCones": [],
-      "relicSets": [],
-      "planarSets": [],
+      "count": 1,
+      "mode": "Memory of Chaos",
+      "lightCones": [
+        {
+          "name": "Poised to Bloom",
+          "usage": 100
+        }
+      ],
+      "relicSets": [
+        {
+          "name": "Dreamlit Actor",
+          "usage": 100
+        }
+      ],
+      "planarSets": [
+        {
+          "name": "Broken Keel",
+          "usage": 100
+        }
+      ],
       "mainStats": {
-        "body": [],
-        "feet": [],
-        "sphere": [],
-        "rope": []
+        "body": [
+          {
+            "name": "CRIT DMG",
+            "usage": 100
+          }
+        ],
+        "feet": [
+          {
+            "name": "SPD",
+            "usage": 100
+          }
+        ],
+        "sphere": [
+          {
+            "name": "DEF",
+            "usage": 100
+          }
+        ],
+        "rope": [
+          {
+            "name": "Energy Regeneration Rate",
+            "usage": 100
+          }
+        ]
       }
     },
     "1203": {
       "slug": "luocha",
-      "count": 38,
-      "mode": "Anomaly Arbitration",
+      "count": 46,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
-          "name": "Perfect Timing",
-          "usage": 34.55
+          "name": "Echoes of the Coffin",
+          "usage": 45.41
         },
         {
-          "name": "Echoes of the Coffin",
-          "usage": 30.16
+          "name": "Perfect Timing",
+          "usage": 20.83
         },
         {
           "name": "Quid Pro Quo",
-          "usage": 14.97
+          "usage": 11.21
         },
         {
           "name": "Time Waits for No One",
-          "usage": 6.1
+          "usage": 6.32
         },
         {
-          "name": "Shared Feeling",
-          "usage": 3.53
+          "name": "Night of Fright",
+          "usage": 4.35
         }
       ],
       "relicSets": [
         {
           "name": "Warrior Goddess of Sun and Thunder",
-          "usage": 35.35
+          "usage": 38.3
         },
         {
           "name": "Passerby of Wandering Cloud, Musketeer of Wild Wheat",
           "usage": 16.9
         },
         {
-          "name": "Passerby of Wandering Cloud",
-          "usage": 11.44
+          "name": "Eagle of Twilight Line",
+          "usage": 8.28
         },
         {
-          "name": "Musketeer of Wild Wheat, Messenger Traversing Hackerspace",
-          "usage": 6.1
+          "name": "Musketeer of Wild Wheat",
+          "usage": 5.9
         },
         {
           "name": "Passerby of Wandering Cloud, Messenger Traversing Hackerspace",
-          "usage": 5.4
+          "usage": 5.75
         }
       ],
       "planarSets": [
         {
           "name": "Broken Keel",
-          "usage": 40.11
+          "usage": 43.94
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 18.45
-        },
-        {
-          "name": "Fleet of the Ageless",
-          "usage": 11.5
+          "usage": 28.74
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 11.5
+          "usage": 7.64
         },
         {
           "name": "Space Sealing Station",
-          "usage": 8.87
+          "usage": 6.26
+        },
+        {
+          "name": "Sprightly Vonwacq",
+          "usage": 4.4
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Outgoing Healing Boost",
-            "usage": 75.94
+            "usage": 76.12
           },
           {
             "name": "ATK",
-            "usage": 21.01
+            "usage": 21.35
           },
           {
-            "name": "DEF",
-            "usage": 1.93
+            "name": "CRIT DMG",
+            "usage": 0.9
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 87.9
+            "usage": 88.57
           },
           {
             "name": "ATK",
-            "usage": 12.1
+            "usage": 10.53
+          },
+          {
+            "name": "HP",
+            "usage": 0.9
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 83.15
+            "usage": 84.33
           },
           {
-            "name": "HP",
-            "usage": 9.15
+            "name": "Imaginary DMG Boost",
+            "usage": 6.08
           },
           {
             "name": "Wind DMG Boost",
-            "usage": 3.35
+            "usage": 4.61
           }
         ],
         "rope": [
           {
-            "name": "ATK",
-            "usage": 47.88
+            "name": "Energy Regeneration Rate",
+            "usage": 55.37
           },
           {
-            "name": "Energy Regeneration Rate",
-            "usage": 44.41
+            "name": "ATK",
+            "usage": 41.61
           },
           {
             "name": "HP",
-            "usage": 5.77
+            "usage": 3.03
           }
         ]
       }
     },
     "1204": {
       "slug": "jing-yuan",
-      "count": 63,
-      "mode": "Memory of Chaos",
+      "count": 137,
+      "mode": "Anomaly Arbitration",
       "lightCones": [
         {
           "name": "Before Dawn",
-          "usage": 94.45
+          "usage": 85.91
         },
         {
           "name": "A Dream Scented in Wheat",
-          "usage": 5.55
+          "usage": 2.78
+        },
+        {
+          "name": "A Star That Lights the Night",
+          "usage": 2.29
+        },
+        {
+          "name": "Life Should Be Cast to Flames",
+          "usage": 2.12
+        },
+        {
+          "name": "Geniuses' Repose",
+          "usage": 1.37
         }
       ],
       "relicSets": [
         {
           "name": "The Ashblazing Grand Duke",
-          "usage": 100
+          "usage": 94.68
+        },
+        {
+          "name": "The Ashblazing Grand Duke, Flex",
+          "usage": 1.26
+        },
+        {
+          "name": "Eagle of Twilight Line",
+          "usage": 1.26
+        },
+        {
+          "name": "Musketeer of Wild Wheat, Scholar Lost in Erudition",
+          "usage": 0.74
+        },
+        {
+          "name": "Diviner of Distant Reach, The Ashblazing Grand Duke",
+          "usage": 0.7
         }
       ],
       "planarSets": [
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 94.45
+          "usage": 89.46
         },
         {
           "name": "Inert Salsotto",
-          "usage": 5.55
+          "usage": 8.1
+        },
+        {
+          "name": "Duran, Dynasty of Running Wolves",
+          "usage": 1.16
+        },
+        {
+          "name": "City of Converging Stars",
+          "usage": 0.43
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 51
+            "usage": 54.55
           },
           {
             "name": "CRIT DMG",
-            "usage": 44.46
+            "usage": 43.41
           },
           {
             "name": "ATK",
-            "usage": 4.54
+            "usage": 1.59
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 73.55
+            "usage": 68.08
           },
           {
             "name": "ATK",
-            "usage": 26.45
+            "usage": 30.52
           }
         ],
         "sphere": [
           {
             "name": "Lightning DMG Boost",
-            "usage": 70.16
+            "usage": 69.04
           },
           {
             "name": "ATK",
-            "usage": 29.84
+            "usage": 30.96
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 96.6
+            "usage": 94.98
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 3.4
+            "usage": 5.02
           }
         ]
       }
     },
     "1205": {
       "slug": "blade",
-      "count": 33,
+      "count": 26,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "The Unreachable Side",
-          "usage": 88.36
+          "usage": 96.88
         },
         {
           "name": "Ninja Record: Sound Hunt",
-          "usage": 5.82
-        },
-        {
-          "name": "A Secret Vow",
-          "usage": 5.82
+          "usage": 3.12
         }
       ],
       "relicSets": [
         {
           "name": "Longevous Disciple",
-          "usage": 49.21
+          "usage": 61.24
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 31.75
+          "usage": 17.16
+        },
+        {
+          "name": "Scholar Lost in Erudition, Longevous Disciple",
+          "usage": 6.92
         },
         {
           "name": "Eagle of Twilight Line, Scholar Lost in Erudition",
-          "usage": 13.23
+          "usage": 4.64
         },
         {
-          "name": "Eagle of Twilight Line, Flex",
-          "usage": 5.82
+          "name": "Eagle of Twilight Line, Longevous Disciple",
+          "usage": 4.64
         }
       ],
       "planarSets": [
         {
           "name": "Bone Collection's Serene Demesne",
-          "usage": 69.84
-        },
-        {
-          "name": "Rutilant Arena",
-          "usage": 13.23
+          "usage": 85.02
         },
         {
           "name": "Inert Salsotto",
-          "usage": 11.11
+          "usage": 8.63
         },
         {
-          "name": "Duran, Dynasty of Running Wolves",
-          "usage": 5.82
+          "name": "Rutilant Arena",
+          "usage": 4.64
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 91.62
+            "usage": 97.82
           },
           {
             "name": "CRIT Rate",
-            "usage": 6.82
-          },
-          {
-            "name": "HP",
-            "usage": 1.56
+            "usage": 2.18
           }
         ],
         "feet": [
           {
-            "name": "SPD",
-            "usage": 53.14
+            "name": "HP",
+            "usage": 59.25
           },
           {
-            "name": "HP",
-            "usage": 46.86
+            "name": "SPD",
+            "usage": 39.3
           }
         ],
         "sphere": [
           {
             "name": "Wind DMG Boost",
-            "usage": 88.13
+            "usage": 83.39
           },
           {
             "name": "HP",
-            "usage": 11.87
+            "usage": 15.89
           }
         ],
         "rope": [
           {
             "name": "HP",
-            "usage": 97.96
-          },
-          {
-            "name": "ATK",
-            "usage": 1.62
+            "usage": 95.31
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 0.42
+            "usage": 3.97
           }
         ]
       }
@@ -2004,49 +2232,14 @@ export const PRYDWEN_BUILD_GUIDES = {
       "slug": "sushang",
       "count": 1,
       "mode": "Memory of Chaos",
-      "lightCones": [
-        {
-          "name": "Sailing Towards A Second Life",
-          "usage": 100
-        }
-      ],
-      "relicSets": [
-        {
-          "name": "Iron Cavalry Against the Scourge",
-          "usage": 100
-        }
-      ],
-      "planarSets": [
-        {
-          "name": "Forge of the Kalpagni Lantern",
-          "usage": 100
-        }
-      ],
+      "lightCones": [],
+      "relicSets": [],
+      "planarSets": [],
       "mainStats": {
-        "body": [
-          {
-            "name": "HP",
-            "usage": 100
-          }
-        ],
-        "feet": [
-          {
-            "name": "SPD",
-            "usage": 100
-          }
-        ],
-        "sphere": [
-          {
-            "name": "Imaginary DMG Boost",
-            "usage": 100
-          }
-        ],
-        "rope": [
-          {
-            "name": "Break Effect",
-            "usage": 100
-          }
-        ]
+        "body": [],
+        "feet": [],
+        "sphere": [],
+        "rope": []
       }
     },
     "1207": {
@@ -2065,125 +2258,129 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1208": {
       "slug": "fu-xuan",
-      "count": 51,
+      "count": 59,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "She Already Shut Her Eyes",
-          "usage": 64.89
+          "usage": 83.49
         },
         {
           "name": "Texture of Memories",
-          "usage": 18.81
+          "usage": 8.58
         },
         {
           "name": "Day One of My New Life",
-          "usage": 8.72
+          "usage": 2.45
         },
         {
-          "name": "Moment of Victory",
-          "usage": 4.52
+          "name": "Sleep Like the Dead",
+          "usage": 1.64
         },
         {
-          "name": "Trend of the Universal Market",
-          "usage": 1.52
+          "name": "We Are Wildfire",
+          "usage": 1.39
         }
       ],
       "relicSets": [
         {
           "name": "Guard of Wuthering Snow, Longevous Disciple",
-          "usage": 50.54
+          "usage": 38.1
         },
         {
           "name": "Warrior Goddess of Sun and Thunder",
-          "usage": 23.89
+          "usage": 26.16
         },
         {
           "name": "Messenger Traversing Hackerspace, Longevous Disciple",
-          "usage": 14.4
+          "usage": 7.68
         },
         {
-          "name": "Diviner of Distant Reach, Warrior Goddess of Sun and Thunder",
-          "usage": 3.36
+          "name": "Longevous Disciple",
+          "usage": 3.69
         },
         {
-          "name": "Guard of Wuthering Snow, Messenger Traversing Hackerspace",
-          "usage": 3.28
+          "name": "Poet of Mourning Collapse",
+          "usage": 3.51
         }
       ],
       "planarSets": [
         {
           "name": "Broken Keel",
-          "usage": 47.02
-        },
-        {
-          "name": "Lushaka, the Sunken Seas",
-          "usage": 19.69
+          "usage": 50.86
         },
         {
           "name": "Fleet of the Ageless",
-          "usage": 15.98
-        },
-        {
-          "name": "Sprightly Vonwacq",
-          "usage": 4.52
+          "usage": 13.73
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 4.16
+          "usage": 9.74
+        },
+        {
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 6.69
+        },
+        {
+          "name": "Bone Collection's Serene Demesne",
+          "usage": 6.21
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "HP",
-            "usage": 77.67
+            "usage": 74.87
+          },
+          {
+            "name": "Outgoing Healing Boost",
+            "usage": 12.05
           },
           {
             "name": "DEF",
-            "usage": 8.6
-          },
-          {
-            "name": "CRIT DMG",
-            "usage": 4.03
+            "usage": 7.22
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 69.91
+            "usage": 72.98
           },
           {
             "name": "HP",
-            "usage": 30.09
+            "usage": 25.1
+          },
+          {
+            "name": "DEF",
+            "usage": 1.92
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 86.71
+            "usage": 84.43
           },
           {
             "name": "DEF",
-            "usage": 5.83
+            "usage": 7.78
           },
           {
             "name": "Quantum DMG Boost",
-            "usage": 5.73
+            "usage": 3.92
           }
         ],
         "rope": [
           {
-            "name": "HP",
-            "usage": 53.14
+            "name": "Energy Regeneration Rate",
+            "usage": 53.58
           },
           {
-            "name": "Energy Regeneration Rate",
-            "usage": 44.93
+            "name": "HP",
+            "usage": 45.33
           },
           {
             "name": "DEF",
-            "usage": 0.94
+            "usage": 1.09
           }
         ]
       }
@@ -2192,14 +2389,53 @@ export const PRYDWEN_BUILD_GUIDES = {
       "slug": "yanqing",
       "count": 3,
       "mode": "Memory of Chaos",
-      "lightCones": [],
-      "relicSets": [],
-      "planarSets": [],
+      "lightCones": [
+        {
+          "name": "Baptism of Pure Thought",
+          "usage": 100
+        }
+      ],
+      "relicSets": [
+        {
+          "name": "Scholar Lost in Erudition",
+          "usage": 100
+        }
+      ],
+      "planarSets": [
+        {
+          "name": "Rutilant Arena",
+          "usage": 100
+        }
+      ],
       "mainStats": {
-        "body": [],
-        "feet": [],
-        "sphere": [],
-        "rope": []
+        "body": [
+          {
+            "name": "CRIT DMG",
+            "usage": 100
+          }
+        ],
+        "feet": [
+          {
+            "name": "ATK",
+            "usage": 75
+          },
+          {
+            "name": "SPD",
+            "usage": 25
+          }
+        ],
+        "sphere": [
+          {
+            "name": "Ice DMG Boost",
+            "usage": 100
+          }
+        ],
+        "rope": [
+          {
+            "name": "ATK",
+            "usage": 100
+          }
+        ]
       }
     },
     "1210": {
@@ -2219,47 +2455,35 @@ export const PRYDWEN_BUILD_GUIDES = {
     "1211": {
       "slug": "bailu",
       "count": 2,
-      "mode": "Anomaly Arbitration",
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
-          "name": "Quid Pro Quo",
-          "usage": 42.31
+          "name": "Dream's Montage",
+          "usage": 70.27
         },
         {
           "name": "Time Waits for No One",
-          "usage": 19.23
-        },
-        {
-          "name": "Post-Op Conversation",
-          "usage": 19.23
-        },
-        {
-          "name": "Multiplication",
-          "usage": 19.23
+          "usage": 29.73
         }
       ],
       "relicSets": [
         {
-          "name": "Passerby of Wandering Cloud, Messenger Traversing Hackerspace",
-          "usage": 42.31
+          "name": "Eagle of Twilight Line",
+          "usage": 70.27
         },
         {
-          "name": "Warrior Goddess of Sun and Thunder",
-          "usage": 38.46
-        },
-        {
-          "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 19.23
+          "name": "Sacerdos' Relived Ordeal",
+          "usage": 29.73
         }
       ],
       "planarSets": [
         {
-          "name": "Broken Keel",
-          "usage": 61.54
+          "name": "Sprightly Vonwacq",
+          "usage": 70.27
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 38.46
+          "usage": 29.73
         }
       ],
       "mainStats": {
@@ -2284,74 +2508,78 @@ export const PRYDWEN_BUILD_GUIDES = {
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 61.54
-          },
-          {
-            "name": "HP",
-            "usage": 38.46
+            "usage": 100
           }
         ]
       }
     },
     "1212": {
       "slug": "jingliu",
-      "count": 41,
+      "count": 44,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "I Shall Be My Own Sword",
-          "usage": 100
+          "usage": 87.1
+        },
+        {
+          "name": "Flame of Blood, Blaze My Path",
+          "usage": 12.9
         }
       ],
       "relicSets": [
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 100
+          "usage": 90.08
+        },
+        {
+          "name": "Genius of Brilliant Stars",
+          "usage": 9.92
         }
       ],
       "planarSets": [
         {
           "name": "Bone Collection's Serene Demesne",
-          "usage": 83.33
+          "usage": 80.16
         },
         {
           "name": "Rutilant Arena",
-          "usage": 16.67
+          "usage": 17.06
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "HP",
-            "usage": 88.44
-          },
-          {
-            "name": "CRIT Rate",
-            "usage": 7.33
+            "usage": 84.81
           },
           {
             "name": "CRIT DMG",
-            "usage": 4.23
+            "usage": 9.47
+          },
+          {
+            "name": "CRIT Rate",
+            "usage": 5.72
           }
         ],
         "feet": [
           {
             "name": "HP",
-            "usage": 54.5
+            "usage": 61.36
           },
           {
             "name": "SPD",
-            "usage": 45.5
+            "usage": 38.64
           }
         ],
         "sphere": [
           {
             "name": "Ice DMG Boost",
-            "usage": 66.69
+            "usage": 65.97
           },
           {
             "name": "HP",
-            "usage": 33.31
+            "usage": 34.03
           }
         ],
         "rope": [
@@ -2364,93 +2592,125 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1213": {
       "slug": "imbibitor-lunae",
-      "count": 50,
-      "mode": "Memory of Chaos",
+      "count": 259,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Brighter Than the Sun",
-          "usage": 85.42
+          "usage": 85.2
+        },
+        {
+          "name": "On the Fall of an Aeon",
+          "usage": 8.82
         },
         {
           "name": "Thus Burns the Dawn",
-          "usage": 14.58
+          "usage": 2.03
+        },
+        {
+          "name": "I Am As You Behold",
+          "usage": 1.42
+        },
+        {
+          "name": "Something Irreplaceable",
+          "usage": 0.94
         }
       ],
       "relicSets": [
         {
-          "name": "Poet of Mourning Collapse",
-          "usage": 33.33
-        },
-        {
-          "name": "Genius of Brilliant Stars",
-          "usage": 25
-        },
-        {
           "name": "The Edacious Heretic",
-          "usage": 14.58
+          "usage": 72.66
         },
         {
           "name": "Musketeer of Wild Wheat",
-          "usage": 14.58
+          "usage": 10.8
+        },
+        {
+          "name": "Poet of Mourning Collapse",
+          "usage": 5.23
+        },
+        {
+          "name": "Musketeer of Wild Wheat, Scholar Lost in Erudition",
+          "usage": 1.54
         },
         {
           "name": "Musketeer of Wild Wheat, Wavestrider Captain",
-          "usage": 12.5
+          "usage": 1.37
         }
       ],
       "planarSets": [
         {
           "name": "Tengoku@Livestream",
-          "usage": 47.92
+          "usage": 54.22
         },
         {
           "name": "Rutilant Arena",
-          "usage": 39.58
+          "usage": 42.84
         },
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 12.5
+          "usage": 1.26
+        },
+        {
+          "name": "Fallen Star Anchorage",
+          "usage": 0.67
+        },
+        {
+          "name": "City of Converging Stars",
+          "usage": 0.29
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 89.36
+            "usage": 62.57
           },
           {
             "name": "CRIT Rate",
-            "usage": 10.64
+            "usage": 37.07
+          },
+          {
+            "name": "ATK",
+            "usage": 0.35
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 90.73
+            "usage": 94.25
           },
           {
             "name": "SPD",
-            "usage": 9.27
+            "usage": 5.75
           }
         ],
         "sphere": [
           {
             "name": "Imaginary DMG Boost",
-            "usage": 77.08
+            "usage": 76.32
           },
           {
             "name": "ATK",
-            "usage": 22.92
+            "usage": 23.54
+          },
+          {
+            "name": "DEF",
+            "usage": 0.14
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 88.62
+            "usage": 84.7
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 11.04
+            "usage": 14.38
+          },
+          {
+            "name": "HP",
+            "usage": 0.49
           }
         ]
       }
@@ -2474,44 +2734,56 @@ export const PRYDWEN_BUILD_GUIDES = {
       "planarSets": [
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 100
+          "usage": 85.71
+        },
+        {
+          "name": "Talia: Kingdom of Banditry",
+          "usage": 14.29
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 71.67
+            "usage": 80
           },
           {
-            "name": "HP",
-            "usage": 28.33
+            "name": "ATK",
+            "usage": 20
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 90
+            "usage": 68.57
           },
           {
             "name": "ATK",
-            "usage": 6.67
+            "usage": 31.43
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 68.33
+            "usage": 74.29
           },
           {
-            "name": "HP",
-            "usage": 28.33
+            "name": "DEF",
+            "usage": 14.29
+          },
+          {
+            "name": "Quantum DMG Boost",
+            "usage": 5.71
           }
         ],
         "rope": [
           {
             "name": "Break Effect",
-            "usage": 96.67
+            "usage": 94.29
+          },
+          {
+            "name": "ATK",
+            "usage": 5.71
           }
         ]
       }
@@ -2532,605 +2804,592 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1217": {
       "slug": "huohuo",
-      "count": 479,
-      "mode": "Memory of Chaos",
+      "count": 546,
+      "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Night of Fright",
-          "usage": 43.1
+          "usage": 48.01
         },
         {
           "name": "Post-Op Conversation",
-          "usage": 21.22
+          "usage": 20.88
         },
         {
           "name": "Shared Feeling",
-          "usage": 18.05
+          "usage": 16.13
         },
         {
           "name": "Quid Pro Quo",
-          "usage": 10.48
+          "usage": 8.58
         },
         {
           "name": "Time Waits for No One",
-          "usage": 3.1
+          "usage": 3.16
         }
       ],
       "relicSets": [
         {
           "name": "Warrior Goddess of Sun and Thunder",
-          "usage": 60.39
+          "usage": 59.24
         },
         {
           "name": "Messenger Traversing Hackerspace",
-          "usage": 13.27
+          "usage": 13.45
         },
         {
           "name": "Passerby of Wandering Cloud",
-          "usage": 8
+          "usage": 8.84
         },
         {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 2.92
+          "name": "Passerby of Wandering Cloud, Messenger Traversing Hackerspace",
+          "usage": 2.98
         },
         {
           "name": "Messenger Traversing Hackerspace, Longevous Disciple",
-          "usage": 2.85
+          "usage": 2.89
         }
       ],
       "planarSets": [
         {
-          "name": "Fleet of the Ageless",
-          "usage": 24.82
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 26.96
         },
         {
           "name": "Broken Keel",
-          "usage": 24.41
+          "usage": 23.89
         },
         {
-          "name": "Lushaka, the Sunken Seas",
-          "usage": 24.19
+          "name": "Fleet of the Ageless",
+          "usage": 23.45
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 12.92
+          "usage": 12.86
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 9.78
+          "usage": 8.93
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Outgoing Healing Boost",
-            "usage": 86.39
+            "usage": 87.34
           },
           {
             "name": "HP",
-            "usage": 11.29
+            "usage": 11.78
           },
           {
-            "name": "ATK",
-            "usage": 0.93
+            "name": "CRIT DMG",
+            "usage": 0.21
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 95.84
+            "usage": 96.71
           },
           {
             "name": "HP",
-            "usage": 3.4
+            "usage": 3.18
           },
           {
             "name": "ATK",
-            "usage": 0.29
+            "usage": 0.05
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 93.96
+            "usage": 95.26
           },
           {
             "name": "DEF",
-            "usage": 1.84
+            "usage": 1.32
           },
           {
-            "name": "Wind DMG Boost",
-            "usage": 0.97
+            "name": "ATK",
+            "usage": 1.15
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 93.99
+            "usage": 94.29
           },
           {
             "name": "HP",
-            "usage": 4.97
+            "usage": 5.4
           },
           {
             "name": "Break Effect",
-            "usage": 0.12
+            "usage": 0.15
           }
         ]
       }
     },
     "1218": {
       "slug": "jiaoqiu",
-      "count": 42,
+      "count": 55,
       "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Those Many Springs",
-          "usage": 86.34
-        },
-        {
-          "name": "Solitary Healing",
-          "usage": 4.33
-        },
-        {
-          "name": "Resolution Shines As Pearls of Sweat",
-          "usage": 3.87
+          "usage": 89.58
         },
         {
           "name": "Before the Tutorial Mission Starts",
-          "usage": 3.3
+          "usage": 4.24
         },
         {
           "name": "Eyes of the Prey",
-          "usage": 2.17
+          "usage": 3.56
+        },
+        {
+          "name": "Resolution Shines As Pearls of Sweat",
+          "usage": 2.61
         }
       ],
       "relicSets": [
         {
           "name": "Prisoner in Deep Confinement",
-          "usage": 58.09
+          "usage": 45.24
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 19.58
-        },
-        {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 5.47
+          "usage": 31.87
         },
         {
           "name": "Musketeer of Wild Wheat, Messenger Traversing Hackerspace",
-          "usage": 4.33
+          "usage": 5.3
         },
         {
-          "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 2.17
+          "name": "Pioneer Diver of Dead Waters, Messenger Traversing Hackerspace",
+          "usage": 4.75
+        },
+        {
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 3.56
         }
       ],
       "planarSets": [
         {
-          "name": "Revelry by the Sea",
-          "usage": 36.32
-        },
-        {
           "name": "Sprightly Vonwacq",
-          "usage": 28.27
+          "usage": 48.11
         },
         {
-          "name": "Firmament Frontline: Glamoth",
-          "usage": 16.28
+          "name": "Revelry by the Sea",
+          "usage": 19.57
+        },
+        {
+          "name": "Pan-Cosmic Commercial Enterprise",
+          "usage": 13.37
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 11.5
+          "usage": 6.25
         },
         {
-          "name": "Forge of the Kalpagni Lantern",
-          "usage": 3.3
+          "name": "Firmament Frontline: Glamoth",
+          "usage": 5.77
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Effect Hit Rate",
-            "usage": 89.33
+            "usage": 77.7
           },
           {
             "name": "ATK",
-            "usage": 10.67
+            "usage": 19.56
+          },
+          {
+            "name": "HP",
+            "usage": 1.27
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 96.35
+            "usage": 92.56
           },
           {
             "name": "ATK",
-            "usage": 3.43
+            "usage": 6.7
           }
         ],
         "sphere": [
           {
             "name": "Fire DMG Boost",
-            "usage": 73.92
+            "usage": 82.43
           },
           {
             "name": "ATK",
-            "usage": 12.33
+            "usage": 10.44
           },
           {
             "name": "HP",
-            "usage": 7.18
+            "usage": 5.65
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 81.27
+            "usage": 83.79
           },
           {
             "name": "ATK",
-            "usage": 18.5
+            "usage": 14.74
+          },
+          {
+            "name": "HP",
+            "usage": 0.74
           }
         ]
       }
     },
     "1220": {
       "slug": "feixiao",
-      "count": 147,
+      "count": 134,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "I Venture Forth to Hunt",
-          "usage": 81.08
-        },
-        {
-          "name": "Worrisome, Blissful",
-          "usage": 7.15
+          "usage": 91.73
         },
         {
           "name": "Baptism of Pure Thought",
-          "usage": 3.11
+          "usage": 2.44
         },
         {
-          "name": "In the Night",
-          "usage": 2.21
+          "name": "Worrisome, Blissful",
+          "usage": 1.96
         },
         {
           "name": "Swordplay",
-          "usage": 2.16
+          "usage": 1.96
+        },
+        {
+          "name": "Cruising in the Stellar Sea",
+          "usage": 0.5
         }
       ],
       "relicSets": [
         {
           "name": "Eagle of Twilight Line",
-          "usage": 66.22
+          "usage": 62.9
         },
         {
           "name": "The Wind-Soaring Valorous",
-          "usage": 30.67
+          "usage": 32.68
         },
         {
           "name": "Eagle of Twilight Line, Flex",
-          "usage": 1.05
+          "usage": 2.93
         },
         {
-          "name": "Pioneer Diver of Dead Waters, Flex",
-          "usage": 0.58
-        },
-        {
-          "name": "Pioneer Diver of Dead Waters",
-          "usage": 0.53
+          "name": "The Ashblazing Grand Duke",
+          "usage": 0.5
         }
       ],
       "planarSets": [
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 95.45
+          "usage": 94.61
         },
         {
           "name": "Inert Salsotto",
-          "usage": 4.12
+          "usage": 3.91
+        },
+        {
+          "name": "Izumo Gensei and Takama Divine Realm",
+          "usage": 0.5
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 69.31
+            "usage": 66.06
           },
           {
             "name": "CRIT DMG",
-            "usage": 29.85
+            "usage": 32.39
           },
           {
             "name": "ATK",
-            "usage": 0.19
+            "usage": 0.31
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 54.15
+            "usage": 54.21
           },
           {
             "name": "SPD",
-            "usage": 45.85
+            "usage": 44.56
           }
         ],
         "sphere": [
           {
             "name": "Wind DMG Boost",
-            "usage": 88.87
+            "usage": 89.35
           },
           {
             "name": "ATK",
-            "usage": 11.13
+            "usage": 10.65
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 98.79
+            "usage": 99.38
           },
           {
-            "name": "Break Effect",
-            "usage": 0.83
-          },
-          {
-            "name": "HP",
-            "usage": 0.38
+            "name": "Energy Regeneration Rate",
+            "usage": 0.31
           }
         ]
       }
     },
     "1221": {
       "slug": "yunli",
-      "count": 29,
+      "count": 27,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Dance at Sunset",
-          "usage": 92.2
-        },
-        {
-          "name": "Thus Burns the Dawn",
-          "usage": 4.66
-        },
-        {
-          "name": "Something Irreplaceable",
-          "usage": 3.14
+          "usage": 100
         }
       ],
       "relicSets": [
         {
           "name": "The Wind-Soaring Valorous",
-          "usage": 100
+          "usage": 90.93
+        },
+        {
+          "name": "Genius of Brilliant Stars",
+          "usage": 7.08
+        },
+        {
+          "name": "Poet of Mourning Collapse",
+          "usage": 1.98
         }
       ],
       "planarSets": [
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 80.36
+          "usage": 85.2
         },
         {
           "name": "Inert Salsotto",
-          "usage": 19.63
+          "usage": 12.25
+        },
+        {
+          "name": "City of Converging Stars",
+          "usage": 2.55
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 80.4
+            "usage": 72.54
           },
           {
             "name": "CRIT DMG",
-            "usage": 19.6
+            "usage": 27.46
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 96.06
-          },
-          {
-            "name": "SPD",
-            "usage": 3.94
+            "usage": 100
           }
         ],
         "sphere": [
           {
             "name": "Physical DMG Boost",
-            "usage": 90.11
+            "usage": 90.44
           },
           {
             "name": "ATK",
-            "usage": 9.89
+            "usage": 9.56
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 61.67
+            "usage": 67.54
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 38.33
+            "usage": 32.46
           }
         ]
       }
     },
     "1222": {
       "slug": "lingsha",
-      "count": 215,
+      "count": 219,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Scent Alone Stays True",
-          "usage": 47.6
+          "usage": 51.7
         },
         {
           "name": "What Is Real?",
-          "usage": 21.1
-        },
-        {
-          "name": "Post-Op Conversation",
-          "usage": 8.93
+          "usage": 17.44
         },
         {
           "name": "Echoes of the Coffin",
-          "usage": 7.22
+          "usage": 8.14
+        },
+        {
+          "name": "Post-Op Conversation",
+          "usage": 7.32
         },
         {
           "name": "Dream's Montage",
-          "usage": 5.91
+          "usage": 6.56
         }
       ],
       "relicSets": [
         {
           "name": "Iron Cavalry Against the Scourge",
-          "usage": 76.98
+          "usage": 75.8
         },
         {
           "name": "Thief of Shooting Meteor, Messenger Traversing Hackerspace",
-          "usage": 4.6
+          "usage": 6.38
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 3.27
-        },
-        {
-          "name": "Thief of Shooting Meteor, Watchmaker, Master of Dream Machinations",
-          "usage": 3.12
+          "usage": 5.01
         },
         {
           "name": "Warrior Goddess of Sun and Thunder",
-          "usage": 2.44
+          "usage": 2.72
+        },
+        {
+          "name": "Thief of Shooting Meteor, Watchmaker, Master of Dream Machinations",
+          "usage": 2.72
         }
       ],
       "planarSets": [
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 85.15
+          "usage": 84.58
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 3.71
+          "usage": 3.72
         },
         {
           "name": "Talia: Kingdom of Banditry",
-          "usage": 3.37
-        },
-        {
-          "name": "Giant Tree of Rapt Brooding",
-          "usage": 2.41
+          "usage": 3.42
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 2.31
+          "usage": 2.38
+        },
+        {
+          "name": "Broken Keel",
+          "usage": 1.17
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Outgoing Healing Boost",
-            "usage": 79.21
+            "usage": 82.62
           },
           {
             "name": "ATK",
-            "usage": 17.82
+            "usage": 16.34
           },
           {
             "name": "HP",
-            "usage": 2.01
+            "usage": 0.9
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 97.52
+            "usage": 98.62
           },
           {
             "name": "ATK",
-            "usage": 2.48
+            "usage": 1.32
+          },
+          {
+            "name": "HP",
+            "usage": 0.07
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 89.16
+            "usage": 88.55
           },
           {
             "name": "HP",
-            "usage": 4.41
+            "usage": 4.08
           },
           {
             "name": "Fire DMG Boost",
-            "usage": 3.62
+            "usage": 2.61
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 60.95
+            "usage": 64.13
           },
           {
             "name": "Break Effect",
-            "usage": 36.38
+            "usage": 34.33
           },
           {
             "name": "ATK",
-            "usage": 2.13
+            "usage": 0.7
           }
         ]
       }
     },
     "1223": {
       "slug": "moze",
-      "count": 0,
-      "mode": "",
-      "lightCones": [],
-      "relicSets": [],
-      "planarSets": [],
-      "mainStats": {
-        "body": [],
-        "feet": [],
-        "sphere": [],
-        "rope": []
-      }
-    },
-    "1224": {
-      "slug": "march-7th-swordmaster",
-      "count": 10,
-      "mode": "Memory of Chaos",
+      "count": 1,
+      "mode": "Anomaly Arbitration",
       "lightCones": [
         {
-          "name": "Cruising in the Stellar Sea",
+          "name": "Swordplay",
           "usage": 100
         }
       ],
       "relicSets": [
         {
-          "name": "Eagle of Twilight Line, The Ashblazing Grand Duke",
+          "name": "Eagle of Twilight Line",
           "usage": 100
         }
       ],
-      "planarSets": [],
+      "planarSets": [
+        {
+          "name": "Penacony, Land of the Dreams",
+          "usage": 100
+        }
+      ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 57.14
-          },
-          {
-            "name": "CRIT DMG",
-            "usage": 28.57
-          },
-          {
-            "name": "HP",
-            "usage": 14.29
+            "usage": 100
           }
         ],
         "feet": [
@@ -3141,276 +3400,377 @@ export const PRYDWEN_BUILD_GUIDES = {
         ],
         "sphere": [
           {
-            "name": "Imaginary DMG Boost",
-            "usage": 57.14
-          },
-          {
             "name": "ATK",
-            "usage": 42.86
+            "usage": 100
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 42.86
+            "usage": 100
+          }
+        ]
+      }
+    },
+    "1224": {
+      "slug": "march-7th-swordmaster",
+      "count": 9,
+      "mode": "Memory of Chaos",
+      "lightCones": [
+        {
+          "name": "Cruising in the Stellar Sea",
+          "usage": 54.7
+        },
+        {
+          "name": "Shadowed By Night",
+          "usage": 18.56
+        },
+        {
+          "name": "In the Night",
+          "usage": 16.21
+        },
+        {
+          "name": "Worrisome, Blissful",
+          "usage": 3.63
+        },
+        {
+          "name": "Sleep Like the Dead",
+          "usage": 3.63
+        }
+      ],
+      "relicSets": [
+        {
+          "name": "Musketeer of Wild Wheat",
+          "usage": 53.67
+        },
+        {
+          "name": "Musketeer of Wild Wheat, Wavestrider Captain",
+          "usage": 14.93
+        },
+        {
+          "name": "The Edacious Heretic",
+          "usage": 11.56
+        },
+        {
+          "name": "Eagle of Twilight Line",
+          "usage": 11.56
+        },
+        {
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 8.28
+        }
+      ],
+      "planarSets": [
+        {
+          "name": "Sprightly Vonwacq",
+          "usage": 57.98
+        },
+        {
+          "name": "Rutilant Arena",
+          "usage": 33.74
+        },
+        {
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 8.28
+        }
+      ],
+      "mainStats": {
+        "body": [
+          {
+            "name": "CRIT Rate",
+            "usage": 61.71
           },
           {
             "name": "ATK",
-            "usage": 42.86
+            "usage": 12.6
+          },
+          {
+            "name": "CRIT DMG",
+            "usage": 12.47
+          }
+        ],
+        "feet": [
+          {
+            "name": "SPD",
+            "usage": 84.25
+          },
+          {
+            "name": "ATK",
+            "usage": 15.75
+          }
+        ],
+        "sphere": [
+          {
+            "name": "Imaginary DMG Boost",
+            "usage": 64.44
+          },
+          {
+            "name": "ATK",
+            "usage": 24.17
           },
           {
             "name": "HP",
-            "usage": 14.29
+            "usage": 7.76
+          }
+        ],
+        "rope": [
+          {
+            "name": "ATK",
+            "usage": 64.44
+          },
+          {
+            "name": "Energy Regeneration Rate",
+            "usage": 35.56
           }
         ]
       }
     },
     "1225": {
       "slug": "tingyun-fugue",
-      "count": 676,
+      "count": 631,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Long Road Leads Home",
-          "usage": 47.17
+          "usage": 54.8
         },
         {
           "name": "Resolution Shines As Pearls of Sweat",
-          "usage": 30.28
+          "usage": 25.09
         },
         {
           "name": "Solitary Healing",
-          "usage": 10.89
+          "usage": 9.2
         },
         {
           "name": "Lies Dance on the Breeze",
-          "usage": 3.53
+          "usage": 3.15
         },
         {
-          "name": "Before the Tutorial Mission Starts",
-          "usage": 2.95
+          "name": "Never Forget Her Flame",
+          "usage": 2.79
         }
       ],
       "relicSets": [
         {
           "name": "Iron Cavalry Against the Scourge",
-          "usage": 71.84
+          "usage": 70.27
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 11.33
+          "usage": 15.15
         },
         {
           "name": "Thief of Shooting Meteor",
-          "usage": 5
+          "usage": 4.5
         },
         {
           "name": "Thief of Shooting Meteor, Watchmaker, Master of Dream Machinations",
-          "usage": 4.68
+          "usage": 4.02
         },
         {
           "name": "Thief of Shooting Meteor, Messenger Traversing Hackerspace",
-          "usage": 3.75
+          "usage": 3.64
         }
       ],
       "planarSets": [
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 78.4
-        },
-        {
-          "name": "Lushaka, the Sunken Seas",
-          "usage": 8.12
+          "usage": 73.49
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 6.93
+          "usage": 8.22
+        },
+        {
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 6.86
         },
         {
           "name": "Talia: Kingdom of Banditry",
-          "usage": 4.81
+          "usage": 5.19
         },
         {
-          "name": "Penacony, Land of the Dreams",
-          "usage": 0.44
+          "name": "Subspace ASC Center",
+          "usage": 5.15
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Effect Hit Rate",
-            "usage": 89.33
+            "usage": 88.47
           },
           {
             "name": "HP",
-            "usage": 6.4
+            "usage": 7.13
           },
           {
             "name": "ATK",
-            "usage": 1.94
+            "usage": 1.91
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 98.95
+            "usage": 99.08
           },
           {
             "name": "ATK",
-            "usage": 0.35
+            "usage": 0.63
           },
           {
             "name": "HP",
-            "usage": 0.26
+            "usage": 0.17
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 60.97
+            "usage": 58.65
           },
           {
             "name": "DEF",
-            "usage": 20.64
+            "usage": 22
           },
           {
             "name": "ATK",
-            "usage": 11.52
+            "usage": 11
           }
         ],
         "rope": [
           {
             "name": "Break Effect",
-            "usage": 51.67
+            "usage": 50.05
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 47
+            "usage": 49.28
           },
           {
             "name": "HP",
-            "usage": 0.66
+            "usage": 0.55
           }
         ]
       }
     },
     "1301": {
       "slug": "gallagher",
-      "count": 8,
-      "mode": "Memory of Chaos",
+      "count": 13,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Quid Pro Quo",
-          "usage": 25.35
-        },
-        {
-          "name": "Post-Op Conversation",
-          "usage": 20.14
-        },
-        {
-          "name": "Dream's Montage",
-          "usage": 19.98
+          "usage": 28.52
         },
         {
           "name": "What Is Real?",
-          "usage": 19.45
+          "usage": 20.78
         },
         {
           "name": "Multiplication",
-          "usage": 9.73
+          "usage": 16.72
+        },
+        {
+          "name": "Dream's Montage",
+          "usage": 11.95
+        },
+        {
+          "name": "Shared Feeling",
+          "usage": 9.42
         }
       ],
       "relicSets": [
         {
           "name": "Warrior Goddess of Sun and Thunder",
-          "usage": 34.06
-        },
-        {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 26.67
+          "usage": 43.21
         },
         {
           "name": "Thief of Shooting Meteor",
-          "usage": 15.79
+          "usage": 17.72
         },
         {
-          "name": "Iron Cavalry Against the Scourge",
-          "usage": 9.73
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 10.72
         },
         {
-          "name": "Thief of Shooting Meteor, Watchmaker, Master of Dream Machinations",
-          "usage": 5.37
+          "name": "Thief of Shooting Meteor, Messenger Traversing Hackerspace",
+          "usage": 9.8
+        },
+        {
+          "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
+          "usage": 5.77
         }
       ],
       "planarSets": [
         {
-          "name": "Forge of the Kalpagni Lantern",
-          "usage": 34.91
-        },
-        {
           "name": "Broken Keel",
-          "usage": 25.67
+          "usage": 28.6
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 22.31
+          "usage": 28.08
+        },
+        {
+          "name": "Forge of the Kalpagni Lantern",
+          "usage": 19.33
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 11.75
+          "usage": 14.75
         },
         {
           "name": "Talia: Kingdom of Banditry",
-          "usage": 5.37
+          "usage": 4.21
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Outgoing Healing Boost",
-            "usage": 85.11
-          },
-          {
-            "name": "DEF",
-            "usage": 8.51
+            "usage": 88.29
           },
           {
             "name": "HP",
-            "usage": 5.09
+            "usage": 5.58
+          },
+          {
+            "name": "DEF",
+            "usage": 4.3
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 98.71
+            "usage": 98.17
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 53.57
+            "usage": 67.08
           },
           {
             "name": "DEF",
-            "usage": 37.93
+            "usage": 23.36
           },
           {
             "name": "Fire DMG Boost",
-            "usage": 8.51
+            "usage": 4.3
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 82.53
-          },
-          {
-            "name": "Break Effect",
-            "usage": 16.18
+            "usage": 92.58
           },
           {
             "name": "HP",
-            "usage": 1.29
+            "usage": 4.62
+          },
+          {
+            "name": "Break Effect",
+            "usage": 2.79
           }
         ]
       }
@@ -3422,659 +3782,679 @@ export const PRYDWEN_BUILD_GUIDES = {
       "lightCones": [
         {
           "name": "An Instant Before A Gaze",
-          "usage": 60
+          "usage": 51.95
+        },
+        {
+          "name": "Into the Unreachable Veil",
+          "usage": 19.48
         },
         {
           "name": "Life Should Be Cast to Flames",
-          "usage": 20
+          "usage": 9.74
         },
         {
           "name": "After the Charmony Fall",
-          "usage": 20
+          "usage": 9.74
+        },
+        {
+          "name": "The Great Cosmic Enterprise",
+          "usage": 9.09
         }
       ],
       "relicSets": [
         {
           "name": "Eagle of Twilight Line",
-          "usage": 60
-        },
-        {
-          "name": "Scholar Lost in Erudition",
-          "usage": 20
+          "usage": 61.69
         },
         {
           "name": "Champion of Streetwise Boxing",
-          "usage": 20
+          "usage": 19.48
         }
       ],
       "planarSets": [
         {
-          "name": "Sigonia, the Unclaimed Desolation",
-          "usage": 40
+          "name": "Inert Salsotto",
+          "usage": 51.95
+        },
+        {
+          "name": "Space Sealing Station",
+          "usage": 9.74
         },
         {
           "name": "Rutilant Arena",
-          "usage": 20
-        },
-        {
-          "name": "Inert Salsotto",
-          "usage": 20
+          "usage": 9.74
         },
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 20
+          "usage": 9.74
         }
       ],
       "mainStats": {
         "body": [
           {
-            "name": "CRIT Rate",
-            "usage": 33.33
+            "name": "ATK",
+            "usage": 45.83
           },
           {
             "name": "CRIT DMG",
-            "usage": 33.33
+            "usage": 20.08
           },
           {
             "name": "DEF",
-            "usage": 16.67
+            "usage": 17.05
           }
         ],
         "feet": [
           {
-            "name": "SPD",
-            "usage": 66.67
+            "name": "ATK",
+            "usage": 63.89
           },
           {
-            "name": "ATK",
-            "usage": 33.33
+            "name": "SPD",
+            "usage": 19.07
           }
         ],
         "sphere": [
           {
             "name": "Physical DMG Boost",
-            "usage": 50
-          },
-          {
-            "name": "ATK",
-            "usage": 33.33
+            "usage": 63.89
           },
           {
             "name": "DEF",
-            "usage": 16.67
+            "usage": 17.05
+          },
+          {
+            "name": "ATK",
+            "usage": 2.02
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 66.67
+            "usage": 62.88
           },
           {
             "name": "ATK",
-            "usage": 33.33
+            "usage": 20.08
           }
         ]
       }
     },
     "1303": {
       "slug": "ruan-mei",
-      "count": 255,
-      "mode": "Apocalyptic Shadow",
+      "count": 251,
+      "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Past Self in Mirror",
-          "usage": 50.41
-        },
-        {
-          "name": "Memories of the Past",
-          "usage": 16.11
+          "usage": 57.64
         },
         {
           "name": "In Pursuit of the Wind",
-          "usage": 14.68
+          "usage": 14.4
         },
         {
           "name": "Dance! Dance! Dance!",
-          "usage": 13.86
+          "usage": 13.76
+        },
+        {
+          "name": "Memories of the Past",
+          "usage": 10.77
         },
         {
           "name": "Meshing Cogs",
-          "usage": 1.3
+          "usage": 1.01
         }
       ],
       "relicSets": [
         {
           "name": "Watchmaker, Master of Dream Machinations",
-          "usage": 56.93
-        },
-        {
-          "name": "Thief of Shooting Meteor, Messenger Traversing Hackerspace",
-          "usage": 11.58
+          "usage": 58.83
         },
         {
           "name": "Messenger Traversing Hackerspace",
-          "usage": 10.89
+          "usage": 14.64
+        },
+        {
+          "name": "Thief of Shooting Meteor, Messenger Traversing Hackerspace",
+          "usage": 11.03
         },
         {
           "name": "Thief of Shooting Meteor",
-          "usage": 10.63
+          "usage": 8.19
         },
         {
           "name": "Thief of Shooting Meteor, Watchmaker, Master of Dream Machinations",
-          "usage": 3.16
+          "usage": 2.88
         }
       ],
       "planarSets": [
         {
           "name": "Sprightly Vonwacq",
-          "usage": 63.68
-        },
-        {
-          "name": "Talia: Kingdom of Banditry",
-          "usage": 10.49
+          "usage": 64.29
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 8.67
+          "usage": 9.65
+        },
+        {
+          "name": "Talia: Kingdom of Banditry",
+          "usage": 7.97
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 2.94
+          "usage": 4.18
         },
         {
           "name": "Fleet of the Ageless",
-          "usage": 2.82
+          "usage": 3.75
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "HP",
-            "usage": 65.42
+            "usage": 65.8
           },
           {
             "name": "DEF",
-            "usage": 26.18
+            "usage": 26.44
           },
           {
             "name": "ATK",
-            "usage": 3.9
+            "usage": 2.75
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 82.9
+            "usage": 84.89
           },
           {
             "name": "HP",
-            "usage": 10.23
+            "usage": 9.21
           },
           {
             "name": "DEF",
-            "usage": 6.12
+            "usage": 4.83
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 56.41
+            "usage": 58.41
           },
           {
             "name": "DEF",
-            "usage": 29.22
+            "usage": 26.55
           },
           {
             "name": "ATK",
-            "usage": 4.21
+            "usage": 5.27
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 81.24
+            "usage": 78.45
           },
           {
             "name": "Break Effect",
-            "usage": 16.95
+            "usage": 19.63
           },
           {
-            "name": "HP",
-            "usage": 0.4
+            "name": "ATK",
+            "usage": 0.3
           }
         ]
       }
     },
     "1304": {
       "slug": "aventurine",
-      "count": 154,
-      "mode": "Memory of Chaos",
+      "count": 162,
+      "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Inherently Unjust Destiny",
-          "usage": 76.94
+          "usage": 83.05
         },
         {
           "name": "Moment of Victory",
-          "usage": 13.13
+          "usage": 10.02
         },
         {
           "name": "Trend of the Universal Market",
-          "usage": 3.81
+          "usage": 3.16
         },
         {
-          "name": "Journey, Forever Peaceful",
-          "usage": 2.75
+          "name": "Concert for Two",
+          "usage": 0.91
         },
         {
-          "name": "Though Worlds Apart",
-          "usage": 1.81
+          "name": "Day One of My New Life",
+          "usage": 0.78
         }
       ],
       "relicSets": [
         {
           "name": "Self-Enshrouded Recluse",
-          "usage": 62.65
-        },
-        {
-          "name": "Knight of Purity Palace",
-          "usage": 19.35
+          "usage": 46.56
         },
         {
           "name": "Pioneer Diver of Dead Waters",
-          "usage": 11.61
+          "usage": 20.84
         },
         {
-          "name": "The Ashblazing Grand Duke, Knight of Purity Palace",
-          "usage": 1.44
+          "name": "Knight of Purity Palace",
+          "usage": 19.86
+        },
+        {
+          "name": "Pioneer Diver of Dead Waters, The Ashblazing Grand Duke",
+          "usage": 3.08
         },
         {
           "name": "Knight of Purity Palace, The Ashblazing Grand Duke",
-          "usage": 0.96
+          "usage": 1.99
         }
       ],
       "planarSets": [
         {
           "name": "Broken Keel",
-          "usage": 49.04
-        },
-        {
-          "name": "Lushaka, the Sunken Seas",
-          "usage": 18.83
+          "usage": 42.69
         },
         {
           "name": "Inert Salsotto",
-          "usage": 16.02
+          "usage": 22.99
         },
         {
-          "name": "Belobog of the Architects",
-          "usage": 6.4
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 11.99
         },
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 5.6
+          "usage": 9.56
+        },
+        {
+          "name": "Belobog of the Architects",
+          "usage": 8.45
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "DEF",
-            "usage": 53.67
+            "usage": 55.7
           },
           {
             "name": "CRIT DMG",
-            "usage": 37.95
+            "usage": 37.41
           },
           {
             "name": "CRIT Rate",
-            "usage": 8.38
+            "usage": 6.89
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 71.86
+            "usage": 66.86
           },
           {
             "name": "DEF",
-            "usage": 28.14
+            "usage": 33.14
           }
         ],
         "sphere": [
           {
             "name": "DEF",
-            "usage": 85.2
+            "usage": 87.88
           },
           {
             "name": "Imaginary DMG Boost",
-            "usage": 13.55
-          },
-          {
-            "name": "ATK",
-            "usage": 1.26
+            "usage": 12.12
           }
         ],
         "rope": [
           {
             "name": "DEF",
-            "usage": 89.36
+            "usage": 88.53
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 10.64
+            "usage": 11.04
+          },
+          {
+            "name": "ATK",
+            "usage": 0.3
           }
         ]
       }
     },
     "1305": {
       "slug": "dr-ratio",
-      "count": 17,
+      "count": 14,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Baptism of Pure Thought",
-          "usage": 100
+          "usage": 81.82
+        },
+        {
+          "name": "Shadowed By Night",
+          "usage": 18.18
         }
       ],
       "relicSets": [
         {
           "name": "Pioneer Diver of Dead Waters",
-          "usage": 68.33
+          "usage": 78.18
         },
         {
-          "name": "Eagle of Twilight Line, Flex",
-          "usage": 25
+          "name": "Eagle of Twilight Line",
+          "usage": 18.18
         },
         {
           "name": "Musketeer of Wild Wheat, Messenger Traversing Hackerspace",
-          "usage": 6.67
+          "usage": 3.64
         }
       ],
       "planarSets": [
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 56.11
+          "usage": 54.55
+        },
+        {
+          "name": "Sprightly Vonwacq",
+          "usage": 23.64
+        },
+        {
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 18.18
         },
         {
           "name": "Inert Salsotto",
-          "usage": 43.89
+          "usage": 3.64
         }
       ],
       "mainStats": {
         "body": [
           {
-            "name": "CRIT DMG",
-            "usage": 54.18
-          },
-          {
             "name": "CRIT Rate",
-            "usage": 41.14
+            "usage": 47.02
           },
           {
-            "name": "ATK",
-            "usage": 4.68
+            "name": "CRIT DMG",
+            "usage": 37.41
+          },
+          {
+            "name": "HP",
+            "usage": 11.36
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 73.46
+            "usage": 77.11
           },
           {
             "name": "ATK",
-            "usage": 26.55
+            "usage": 22.89
           }
         ],
         "sphere": [
           {
             "name": "Imaginary DMG Boost",
-            "usage": 67.61
+            "usage": 53.6
           },
           {
             "name": "ATK",
-            "usage": 32.39
+            "usage": 35.04
+          },
+          {
+            "name": "HP",
+            "usage": 11.36
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 73.25
+            "usage": 60.93
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 26.75
+            "usage": 39.07
           }
         ]
       }
     },
     "1306": {
       "slug": "sparkle",
-      "count": 1408,
+      "count": 1416,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Dance! Dance! Dance!",
-          "usage": 54.53
+          "usage": 54.02
         },
         {
           "name": "Earthly Escapade",
-          "usage": 30.17
+          "usage": 33.7
         },
         {
           "name": "A Grounded Ascent",
-          "usage": 9.49
+          "usage": 6.39
         },
         {
           "name": "But the Battle Isn't Over",
-          "usage": 3.69
+          "usage": 3.71
         },
         {
           "name": "Past and Future",
-          "usage": 0.73
+          "usage": 1.06
         }
       ],
       "relicSets": [
         {
           "name": "Sacerdos' Relived Ordeal",
-          "usage": 44.92
+          "usage": 41.95
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 33.81
+          "usage": 34.85
         },
         {
           "name": "Messenger Traversing Hackerspace",
-          "usage": 10.27
+          "usage": 11.05
         },
         {
           "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 6.73
+          "usage": 6.66
         },
         {
-          "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 1.08
+          "name": "Messenger Traversing Hackerspace, Flex",
+          "usage": 1.07
         }
       ],
       "planarSets": [
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 43.19
+          "usage": 39.14
         },
         {
           "name": "Broken Keel",
-          "usage": 23.56
+          "usage": 23.58
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 21.13
+          "usage": 23.34
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 7.79
+          "usage": 8.99
         },
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 1.26
+          "usage": 1.35
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 97.76
+            "usage": 97.69
           },
           {
             "name": "HP",
-            "usage": 0.71
+            "usage": 0.88
           },
           {
-            "name": "DEF",
-            "usage": 0.51
+            "name": "CRIT Rate",
+            "usage": 0.37
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 99.48
+            "usage": 99.46
           },
           {
             "name": "ATK",
-            "usage": 0.11
+            "usage": 0.19
           },
           {
             "name": "HP",
-            "usage": 0.04
+            "usage": 0.07
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 53.52
+            "usage": 52.51
           },
           {
             "name": "DEF",
-            "usage": 27.01
+            "usage": 27.2
           },
           {
             "name": "ATK",
-            "usage": 6.45
+            "usage": 6.93
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 98.64
+            "usage": 98.2
           },
           {
-            "name": "DEF",
-            "usage": 0.42
+            "name": "HP",
+            "usage": 0.7
           },
           {
             "name": "ATK",
-            "usage": 0.17
+            "usage": 0.33
           }
         ]
       }
     },
     "1307": {
       "slug": "black-swan",
-      "count": 1006,
+      "count": 1068,
       "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Reforged Remembrance",
-          "usage": 39.57
+          "usage": 45.78
         },
         {
           "name": "Eyes of the Prey",
-          "usage": 32.89
+          "usage": 25.54
         },
         {
           "name": "Why Does the Ocean Sing",
-          "usage": 18.95
+          "usage": 19.79
         },
         {
           "name": "Those Many Springs",
-          "usage": 6.2
+          "usage": 6.89
         },
         {
-          "name": "Good Night and Sleep Well",
-          "usage": 0.67
+          "name": "Patience Is All You Need",
+          "usage": 0.53
         }
       ],
       "relicSets": [
         {
           "name": "Prisoner in Deep Confinement",
-          "usage": 99.37
+          "usage": 99.03
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 0.26
+          "usage": 0.3
         },
         {
-          "name": "Divine-Querying Master Smith",
-          "usage": 0.16
+          "name": "Warrior Goddess of Sun and Thunder, Musketeer of Wild Wheat",
+          "usage": 0.13
         },
         {
-          "name": "Musketeer of Wild Wheat, Messenger Traversing Hackerspace",
+          "name": "Pioneer Diver of Dead Waters, Musketeer of Wild Wheat",
           "usage": 0.11
         },
         {
-          "name": "Musketeer of Wild Wheat, Prisoner in Deep Confinement",
-          "usage": 0.06
+          "name": "Guard of Wuthering Snow",
+          "usage": 0.11
         }
       ],
       "planarSets": [
         {
           "name": "Revelry by the Sea",
-          "usage": 85.15
+          "usage": 83.54
         },
         {
           "name": "Pan-Cosmic Commercial Enterprise",
-          "usage": 9.83
+          "usage": 11.34
         },
         {
           "name": "Firmament Frontline: Glamoth",
-          "usage": 4.74
+          "usage": 4.68
+        },
+        {
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 0.13
         },
         {
           "name": "Space Sealing Station",
-          "usage": 0.18
+          "usage": 0.12
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Effect Hit Rate",
-            "usage": 69.19
+            "usage": 68.54
           },
           {
             "name": "ATK",
-            "usage": 30.81
+            "usage": 31.46
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 52.97
+            "usage": 50.61
           },
           {
             "name": "SPD",
-            "usage": 46.98
-          },
-          {
-            "name": "HP",
-            "usage": 0.05
+            "usage": 49.39
           }
         ],
         "sphere": [
           {
             "name": "Wind DMG Boost",
-            "usage": 87.18
+            "usage": 85.35
           },
           {
             "name": "ATK",
-            "usage": 12.75
+            "usage": 14.59
           },
           {
             "name": "HP",
@@ -4084,297 +4464,297 @@ export const PRYDWEN_BUILD_GUIDES = {
         "rope": [
           {
             "name": "ATK",
-            "usage": 97.95
+            "usage": 97.48
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 1.83
+            "usage": 2.27
           },
           {
             "name": "HP",
-            "usage": 0.22
+            "usage": 0.2
           }
         ]
       }
     },
     "1308": {
       "slug": "acheron",
-      "count": 1196,
-      "mode": "Memory of Chaos",
+      "count": 2254,
+      "mode": "Anomaly Arbitration",
       "lightCones": [
         {
           "name": "Along the Passing Shore",
-          "usage": 95.92
+          "usage": 92.51
         },
         {
           "name": "Boundless Choreo",
-          "usage": 2.57
+          "usage": 6.02
         },
         {
           "name": "Good Night and Sleep Well",
-          "usage": 0.72
+          "usage": 0.99
         },
         {
           "name": "Before the Tutorial Mission Starts",
-          "usage": 0.26
+          "usage": 0.13
         },
         {
           "name": "Incessant Rain",
-          "usage": 0.15
+          "usage": 0.1
         }
       ],
       "relicSets": [
         {
-          "name": "Pioneer Diver of Dead Waters",
-          "usage": 54.44
-        },
-        {
           "name": "Eagle of Twilight Line",
-          "usage": 41.51
+          "usage": 77.65
         },
         {
-          "name": "The Ashblazing Grand Duke",
-          "usage": 1.11
+          "name": "Pioneer Diver of Dead Waters",
+          "usage": 21.03
         },
         {
           "name": "Eagle of Twilight Line, Flex",
-          "usage": 0.77
+          "usage": 0.39
         },
         {
-          "name": "Eagle of Twilight Line, Pioneer Diver of Dead Waters",
-          "usage": 0.31
+          "name": "Scholar Lost in Erudition",
+          "usage": 0.22
+        },
+        {
+          "name": "Pioneer Diver of Dead Waters, Flex",
+          "usage": 0.09
         }
       ],
       "planarSets": [
         {
           "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 91.56
+          "usage": 90.25
         },
         {
           "name": "Inert Salsotto",
-          "usage": 4.87
+          "usage": 5.45
         },
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 2.28
+          "usage": 3.24
         },
         {
-          "name": "City of Converging Stars",
-          "usage": 0.46
+          "name": "Rutilant Arena",
+          "usage": 0.2
         },
         {
-          "name": "Firmament Frontline: Glamoth",
-          "usage": 0.1
+          "name": "The Wondrous BananAmusement Park",
+          "usage": 0.17
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 60.46
+            "usage": 68.48
           },
           {
             "name": "CRIT DMG",
-            "usage": 38.36
+            "usage": 30.76
           },
           {
             "name": "ATK",
-            "usage": 0.77
+            "usage": 0.52
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 87.83
+            "usage": 90.06
           },
           {
             "name": "SPD",
-            "usage": 11.8
+            "usage": 9.78
           },
           {
             "name": "HP",
-            "usage": 0.04
+            "usage": 0.01
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 68.98
+            "usage": 67.72
           },
           {
             "name": "Lightning DMG Boost",
-            "usage": 30.82
+            "usage": 32.04
           },
           {
-            "name": "Ice DMG Boost",
+            "name": "Wind DMG Boost",
             "usage": 0.03
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 99.56
+            "usage": 99.57
           },
           {
             "name": "HP",
-            "usage": 0.22
+            "usage": 0.14
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 0.04
+            "usage": 0.06
           }
         ]
       }
     },
     "1309": {
       "slug": "robin",
-      "count": 227,
+      "count": 220,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Flowing Nightglow",
-          "usage": 72.41
+          "usage": 79.16
         },
         {
           "name": "But the Battle Isn't Over",
-          "usage": 12.94
+          "usage": 8.6
         },
         {
           "name": "For Tomorrow's Journey",
-          "usage": 10.22
+          "usage": 6.91
         },
         {
           "name": "Past Self in Mirror",
-          "usage": 1.64
+          "usage": 1.37
         },
         {
-          "name": "The Forever Victual",
-          "usage": 1.17
+          "name": "Dance! Dance! Dance!",
+          "usage": 1.14
         }
       ],
       "relicSets": [
         {
           "name": "Musketeer of Wild Wheat, Prisoner in Deep Confinement",
-          "usage": 74.45
+          "usage": 74.48
         },
         {
           "name": "Hero of Triumphant Song, Musketeer of Wild Wheat",
-          "usage": 14.14
+          "usage": 12.41
         },
         {
           "name": "Musketeer of Wild Wheat, Messenger Traversing Hackerspace",
-          "usage": 3.94
+          "usage": 3.25
+        },
+        {
+          "name": "As Navigator Isee Sees It, Musketeer of Wild Wheat",
+          "usage": 2.07
         },
         {
           "name": "Musketeer of Wild Wheat, Flex",
-          "usage": 2.93
-        },
-        {
-          "name": "Passerby of Wandering Cloud",
-          "usage": 0.94
+          "usage": 1.81
         }
       ],
       "planarSets": [
         {
           "name": "Sprightly Vonwacq",
-          "usage": 65.9
+          "usage": 67.7
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 20.98
+          "usage": 18.21
         },
         {
-          "name": "Broken Keel",
-          "usage": 3.21
+          "name": "Space Sealing Station",
+          "usage": 4.35
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 3.02
+          "usage": 1.24
         },
         {
           "name": "Fleet of the Ageless",
-          "usage": 2.98
+          "usage": 1.13
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "ATK",
-            "usage": 97.93
-          },
-          {
-            "name": "HP",
-            "usage": 0.79
+            "usage": 97.78
           },
           {
             "name": "Effect Hit Rate",
-            "usage": 0.65
+            "usage": 1.24
+          },
+          {
+            "name": "HP",
+            "usage": 0.58
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 95.11
+            "usage": 94.66
           },
           {
             "name": "SPD",
-            "usage": 4.66
+            "usage": 4.95
           },
           {
-            "name": "HP",
-            "usage": 0.23
+            "name": "DEF",
+            "usage": 0.3
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 85.24
+            "usage": 86.92
           },
           {
             "name": "Physical DMG Boost",
-            "usage": 11.05
+            "usage": 9.65
           },
           {
             "name": "HP",
-            "usage": 2.75
+            "usage": 2.11
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 92.41
+            "usage": 93.16
           },
           {
             "name": "ATK",
-            "usage": 6.96
+            "usage": 5.76
           },
           {
             "name": "HP",
-            "usage": 0.3
+            "usage": 0.37
           }
         ]
       }
     },
     "1310": {
       "slug": "firefly",
-      "count": 2653,
+      "count": 2560,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Whereabouts Should Dreams Rest",
-          "usage": 77.1
+          "usage": 82.41
         },
         {
           "name": "On the Fall of an Aeon",
-          "usage": 16.64
+          "usage": 11.95
         },
         {
           "name": "Thus Burns the Dawn",
-          "usage": 4.88
+          "usage": 4.29
         },
         {
           "name": "Indelible Promise",
-          "usage": 0.9
+          "usage": 0.81
         },
         {
           "name": "Something Irreplaceable",
@@ -4384,86 +4764,82 @@ export const PRYDWEN_BUILD_GUIDES = {
       "relicSets": [
         {
           "name": "Iron Cavalry Against the Scourge",
-          "usage": 99.65
+          "usage": 99.93
         },
         {
           "name": "Thief of Shooting Meteor, Watchmaker, Master of Dream Machinations",
-          "usage": 0.04
+          "usage": 0.01
         },
         {
           "name": "Thief of Shooting Meteor, Flex",
-          "usage": 0.03
-        },
-        {
-          "name": "Eagle of Twilight Line",
-          "usage": 0.03
-        },
-        {
-          "name": "Thief of Shooting Meteor, Messenger Traversing Hackerspace",
           "usage": 0.01
         }
       ],
       "planarSets": [
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 99.49
+          "usage": 99.51
         },
         {
           "name": "Talia: Kingdom of Banditry",
-          "usage": 0.21
+          "usage": 0.19
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 0.03
+          "usage": 0.19
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "ATK",
-            "usage": 99.47
+            "usage": 99.59
           },
           {
             "name": "HP",
-            "usage": 0.2
+            "usage": 0.21
           },
           {
-            "name": "CRIT Rate",
-            "usage": 0.07
+            "name": "Outgoing Healing Boost",
+            "usage": 0.03
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 96.15
+            "usage": 96.4
           },
           {
             "name": "ATK",
-            "usage": 3.68
+            "usage": 3.59
+          },
+          {
+            "name": "HP",
+            "usage": 0.01
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 98.43
+            "usage": 98.2
           },
           {
             "name": "Fire DMG Boost",
-            "usage": 1.05
+            "usage": 1.41
           },
           {
             "name": "HP",
-            "usage": 0.26
+            "usage": 0.25
           }
         ],
         "rope": [
           {
             "name": "Break Effect",
-            "usage": 99.63
+            "usage": 99.77
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 0.22
+            "usage": 0.14
           },
           {
             "name": "ATK",
@@ -4508,1297 +4884,1297 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1313": {
       "slug": "sunday",
-      "count": 958,
+      "count": 971,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "A Grounded Ascent",
-          "usage": 85.41
+          "usage": 86.82
         },
         {
           "name": "But the Battle Isn't Over",
-          "usage": 9.84
+          "usage": 8.66
         },
         {
           "name": "Dance! Dance! Dance!",
-          "usage": 2.82
+          "usage": 2.27
         },
         {
           "name": "Past and Future",
-          "usage": 1.49
+          "usage": 1.32
         },
         {
-          "name": "Earthly Escapade",
-          "usage": 0.23
+          "name": "Past Self in Mirror",
+          "usage": 0.24
         }
       ],
       "relicSets": [
         {
           "name": "Sacerdos' Relived Ordeal",
-          "usage": 95.16
-        },
-        {
-          "name": "Eagle of Twilight Line",
-          "usage": 1.64
+          "usage": 94.61
         },
         {
           "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 1.49
+          "usage": 1.82
         },
         {
-          "name": "Diviner of Distant Reach, Messenger Traversing Hackerspace",
-          "usage": 0.6
+          "name": "Eagle of Twilight Line",
+          "usage": 1.6
         },
         {
           "name": "Messenger Traversing Hackerspace, Flex",
-          "usage": 0.35
+          "usage": 0.81
+        },
+        {
+          "name": "Diviner of Distant Reach, Messenger Traversing Hackerspace",
+          "usage": 0.52
         }
       ],
       "planarSets": [
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 83.85
+          "usage": 82.39
         },
         {
           "name": "Broken Keel",
-          "usage": 9.71
+          "usage": 9.57
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 5.08
+          "usage": 6.43
+        },
+        {
+          "name": "Forge of the Kalpagni Lantern",
+          "usage": 0.1
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 0.19
-        },
-        {
-          "name": "Fleet of the Ageless",
-          "usage": 0.15
+          "usage": 0.06
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 99.05
+            "usage": 99.15
           },
           {
             "name": "HP",
-            "usage": 0.26
+            "usage": 0.36
           },
           {
-            "name": "CRIT Rate",
-            "usage": 0.26
+            "name": "ATK",
+            "usage": 0.1
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 97.92
+            "usage": 97.5
           },
           {
             "name": "HP",
-            "usage": 0.96
+            "usage": 1.52
           },
           {
             "name": "DEF",
-            "usage": 0.49
+            "usage": 0.36
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 57.22
+            "usage": 57.53
           },
           {
             "name": "DEF",
-            "usage": 26.91
+            "usage": 26.51
           },
           {
             "name": "ATK",
-            "usage": 6.28
+            "usage": 6.76
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 98.59
-          },
-          {
-            "name": "ATK",
-            "usage": 0.56
+            "usage": 97.85
           },
           {
             "name": "HP",
-            "usage": 0.43
+            "usage": 0.79
+          },
+          {
+            "name": "ATK",
+            "usage": 0.72
           }
         ]
       }
     },
     "1314": {
       "slug": "jade",
-      "count": 65,
+      "count": 69,
       "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Yet Hope Is Priceless",
-          "usage": 70.52
-        },
-        {
-          "name": "Today Is Another Peaceful Day",
-          "usage": 9.09
+          "usage": 79.47
         },
         {
           "name": "Eternal Calculus",
-          "usage": 5
+          "usage": 5.82
         },
         {
-          "name": "Life Should Be Cast to Flames",
-          "usage": 4.85
+          "name": "Today Is Another Peaceful Day",
+          "usage": 5.4
         },
         {
-          "name": "The Birth of the Self",
-          "usage": 2.54
+          "name": "A Dream Scented in Wheat",
+          "usage": 2.69
+        },
+        {
+          "name": "Night on the Milky Way",
+          "usage": 1.98
         }
       ],
       "relicSets": [
         {
           "name": "Poet of Mourning Collapse",
-          "usage": 39.73
+          "usage": 36.68
         },
         {
           "name": "The Ashblazing Grand Duke",
-          "usage": 39.27
+          "usage": 36.14
         },
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 15.55
+          "usage": 19.54
         },
         {
           "name": "The Wind-Soaring Valorous",
-          "usage": 1.81
+          "usage": 1.98
         },
         {
-          "name": "The Ashblazing Grand Duke, Scholar Lost in Erudition",
-          "usage": 1.81
+          "name": "Genius of Brilliant Stars, Scholar Lost in Erudition",
+          "usage": 1.72
         }
       ],
       "planarSets": [
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 63.73
+          "usage": 63.95
         },
         {
           "name": "Inert Salsotto",
-          "usage": 15.55
+          "usage": 13.49
         },
         {
           "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 9.09
+          "usage": 8.82
         },
         {
           "name": "City of Converging Stars",
-          "usage": 8
+          "usage": 6.1
         },
         {
           "name": "Sigonia, the Unclaimed Desolation",
-          "usage": 3.64
+          "usage": 4.68
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 59.44
+            "usage": 56.48
           },
           {
             "name": "CRIT DMG",
-            "usage": 40.56
+            "usage": 41.37
+          },
+          {
+            "name": "ATK",
+            "usage": 0.08
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 93.03
+            "usage": 93.37
           },
           {
             "name": "SPD",
-            "usage": 6.97
+            "usage": 6.55
           }
         ],
         "sphere": [
           {
             "name": "Quantum DMG Boost",
-            "usage": 87.66
+            "usage": 86.55
           },
           {
             "name": "ATK",
-            "usage": 11.05
+            "usage": 9.71
           },
           {
-            "name": "HP",
-            "usage": 1.29
+            "name": "Lightning DMG Boost",
+            "usage": 1.74
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 96.12
+            "usage": 93.52
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 3.88
+            "usage": 6.48
           }
         ]
       }
     },
     "1315": {
       "slug": "boothill",
-      "count": 77,
+      "count": 75,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Sailing Towards A Second Life",
-          "usage": 91.74
+          "usage": 97.12
         },
         {
           "name": "Shadowed By Night",
-          "usage": 5.58
+          "usage": 2.88
         }
       ],
       "relicSets": [
         {
           "name": "Iron Cavalry Against the Scourge",
-          "usage": 54.62
+          "usage": 63.44
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 37.42
+          "usage": 34.63
         },
         {
-          "name": "Thief of Shooting Meteor, Flex",
-          "usage": 1.88
-        },
-        {
-          "name": "Thief of Shooting Meteor",
-          "usage": 0.94
-        },
-        {
-          "name": "Thief of Shooting Meteor, Watchmaker, Master of Dream Machinations",
-          "usage": 0.72
+          "name": "Eagle of Twilight Line, Flex",
+          "usage": 1.92
         }
       ],
       "planarSets": [
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 63.82
+          "usage": 64.44
         },
         {
           "name": "Talia: Kingdom of Banditry",
-          "usage": 33.5
+          "usage": 33.64
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "HP",
-            "usage": 32.49
+            "usage": 33.74
           },
           {
             "name": "DEF",
-            "usage": 31.8
+            "usage": 28.05
           },
           {
             "name": "CRIT Rate",
-            "usage": 18.09
+            "usage": 24.35
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 96.79
+            "usage": 98.8
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 44.87
+            "usage": 32.19
           },
           {
             "name": "Physical DMG Boost",
-            "usage": 20.81
+            "usage": 25.18
           },
           {
-            "name": "ATK",
-            "usage": 12
+            "name": "DEF",
+            "usage": 13.27
           }
         ],
         "rope": [
           {
             "name": "Break Effect",
-            "usage": 98.15
+            "usage": 99.6
           }
         ]
       }
     },
     "1317": {
       "slug": "rappa",
-      "count": 114,
+      "count": 115,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Ninjutsu Inscription: Dazzling Evilbreaker",
-          "usage": 91.57
+          "usage": 97.28
         },
         {
           "name": "After the Charmony Fall",
-          "usage": 8.43
+          "usage": 2.72
         }
       ],
       "relicSets": [
         {
           "name": "Iron Cavalry Against the Scourge",
-          "usage": 98.47
+          "usage": 95.29
+        },
+        {
+          "name": "Eagle of Twilight Line",
+          "usage": 1.71
         }
       ],
       "planarSets": [
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 67.07
+          "usage": 63.49
         },
         {
           "name": "Talia: Kingdom of Banditry",
-          "usage": 31.4
+          "usage": 36.51
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "ATK",
-            "usage": 97.91
+            "usage": 97.51
           },
           {
             "name": "CRIT DMG",
-            "usage": 0.96
-          },
-          {
-            "name": "DEF",
-            "usage": 0.04
+            "usage": 1.24
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 97.38
+            "usage": 99.67
           },
           {
             "name": "ATK",
-            "usage": 1.53
+            "usage": 0.22
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 96.73
+            "usage": 89.81
           },
           {
             "name": "Imaginary DMG Boost",
-            "usage": 1.18
+            "usage": 7.46
           },
           {
-            "name": "HP",
-            "usage": 1
+            "name": "Fire DMG Boost",
+            "usage": 1.27
           }
         ],
         "rope": [
           {
             "name": "Break Effect",
-            "usage": 80.06
+            "usage": 87.16
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 18.89
+            "usage": 11.46
+          },
+          {
+            "name": "HP",
+            "usage": 1.27
           }
         ]
       }
     },
     "1321": {
       "slug": "the-dahlia",
-      "count": 1063,
+      "count": 991,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Never Forget Her Flame",
-          "usage": 79.54
+          "usage": 82.23
         },
         {
           "name": "Resolution Shines As Pearls of Sweat",
-          "usage": 11.5
+          "usage": 10.5
         },
         {
           "name": "Solitary Healing",
-          "usage": 2.83
+          "usage": 2.31
         },
         {
           "name": "Lies Dance on the Breeze",
-          "usage": 2.45
+          "usage": 1.62
         },
         {
           "name": "Before the Tutorial Mission Starts",
-          "usage": 1.33
+          "usage": 1.51
         }
       ],
       "relicSets": [
         {
           "name": "Iron Cavalry Against the Scourge",
-          "usage": 93.39
+          "usage": 92.84
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 4.96
+          "usage": 6.04
+        },
+        {
+          "name": "Guard of Wuthering Snow",
+          "usage": 0.41
         },
         {
           "name": "Thief of Shooting Meteor",
-          "usage": 0.27
+          "usage": 0.16
         },
         {
-          "name": "Thief of Shooting Meteor, Flex",
-          "usage": 0.26
-        },
-        {
-          "name": "Eagle of Twilight Line, Flex",
-          "usage": 0.24
+          "name": "Thief of Shooting Meteor, Messenger Traversing Hackerspace",
+          "usage": 0.14
         }
       ],
       "planarSets": [
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 92.28
+          "usage": 89.38
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 3.67
+          "usage": 3.64
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 3.32
+          "usage": 3.49
+        },
+        {
+          "name": "Subspace ASC Center",
+          "usage": 2.9
         },
         {
           "name": "Talia: Kingdom of Banditry",
-          "usage": 0.43
-        },
-        {
-          "name": "Broken Keel",
-          "usage": 0.04
+          "usage": 0.31
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "HP",
-            "usage": 58.34
+            "usage": 57.64
           },
           {
             "name": "DEF",
-            "usage": 19.29
+            "usage": 19.51
           },
           {
             "name": "ATK",
-            "usage": 12.88
+            "usage": 13.08
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 99.35
+            "usage": 99
           },
           {
             "name": "DEF",
-            "usage": 0.33
+            "usage": 0.44
           },
           {
             "name": "HP",
-            "usage": 0.21
+            "usage": 0.43
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 54.17
+            "usage": 55.09
           },
           {
             "name": "DEF",
-            "usage": 26.9
+            "usage": 26.76
           },
           {
             "name": "ATK",
-            "usage": 11.68
+            "usage": 11.23
           }
         ],
         "rope": [
           {
             "name": "Break Effect",
-            "usage": 69.2
+            "usage": 68.5
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 30.43
+            "usage": 30.77
           },
           {
-            "name": "ATK",
-            "usage": 0.13
+            "name": "HP",
+            "usage": 0.42
           }
         ]
       }
     },
     "1401": {
       "slug": "the-herta",
-      "count": 561,
+      "count": 606,
       "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Into the Unreachable Veil",
-          "usage": 86.5
+          "usage": 90.25
         },
         {
           "name": "Night on the Milky Way",
-          "usage": 3.95
+          "usage": 2.66
         },
         {
           "name": "Today Is Another Peaceful Day",
-          "usage": 3.28
+          "usage": 2.46
         },
         {
           "name": "Eternal Calculus",
-          "usage": 1.4
+          "usage": 0.98
         },
         {
           "name": "The Great Cosmic Enterprise",
-          "usage": 1.09
+          "usage": 0.89
         }
       ],
       "relicSets": [
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 97.07
-        },
-        {
-          "name": "Hunter of Glacial Forest",
-          "usage": 0.44
-        },
-        {
-          "name": "Genius of Brilliant Stars",
-          "usage": 0.37
-        },
-        {
-          "name": "Wavestrider Captain, Flex",
-          "usage": 0.29
+          "usage": 97.3
         },
         {
           "name": "Scholar Lost in Erudition, Flex",
-          "usage": 0.18
+          "usage": 0.48
+        },
+        {
+          "name": "Genius of Brilliant Stars",
+          "usage": 0.3
+        },
+        {
+          "name": "Eagle of Twilight Line",
+          "usage": 0.29
+        },
+        {
+          "name": "Eagle of Twilight Line, Flex",
+          "usage": 0.29
         }
       ],
       "planarSets": [
         {
           "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 77.09
+          "usage": 77.92
         },
         {
           "name": "Rutilant Arena",
-          "usage": 20.05
+          "usage": 18.46
         },
         {
           "name": "Sigonia, the Unclaimed Desolation",
-          "usage": 1.33
+          "usage": 0.74
         },
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 0.18
+          "usage": 0.37
+        },
+        {
+          "name": "Firmament Frontline: Glamoth",
+          "usage": 0.27
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 59.15
+            "usage": 60.3
           },
           {
             "name": "CRIT DMG",
-            "usage": 39.87
+            "usage": 38.61
           },
           {
-            "name": "ATK",
-            "usage": 0.01
+            "name": "Effect Hit Rate",
+            "usage": 0.1
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 76.96
+            "usage": 77.46
           },
           {
             "name": "SPD",
-            "usage": 21.81
+            "usage": 21.48
+          },
+          {
+            "name": "HP",
+            "usage": 0.09
           }
         ],
         "sphere": [
           {
             "name": "Ice DMG Boost",
-            "usage": 85.1
+            "usage": 87.94
           },
           {
             "name": "ATK",
-            "usage": 14.42
+            "usage": 11.04
           },
           {
-            "name": "Wind DMG Boost",
-            "usage": 0.1
+            "name": "Fire DMG Boost",
+            "usage": 0.21
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 96.66
+            "usage": 96.4
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 2.57
+            "usage": 2.41
+          },
+          {
+            "name": "HP",
+            "usage": 0.09
           }
         ]
       }
     },
     "1402": {
       "slug": "aglaea",
-      "count": 178,
+      "count": 174,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Time Woven Into Gold",
-          "usage": 92.26
+          "usage": 95.67
         },
         {
           "name": "Sweat Now, Cry Less",
-          "usage": 3.55
+          "usage": 2.19
         },
         {
-          "name": "Geniuses' Greetings",
-          "usage": 1.96
-        },
-        {
-          "name": "Reminiscence",
-          "usage": 1.78
+          "name": "Fly Into a Pink Tomorrow",
+          "usage": 1.1
         },
         {
           "name": "Victory In a Blink",
-          "usage": 0.45
+          "usage": 0.39
+        },
+        {
+          "name": "Reminiscence",
+          "usage": 0.29
         }
       ],
       "relicSets": [
         {
           "name": "Hero of Triumphant Song",
-          "usage": 93.68
+          "usage": 96.72
         },
         {
           "name": "Musketeer of Wild Wheat",
-          "usage": 2.05
-        },
-        {
-          "name": "Hero of Triumphant Song, Flex",
-          "usage": 1.42
+          "usage": 1.75
         },
         {
           "name": "Scholar Lost in Erudition, Wavestrider Captain",
-          "usage": 1.07
+          "usage": 1.14
         },
         {
-          "name": "Messenger Traversing Hackerspace, Scholar Lost in Erudition",
-          "usage": 0.89
+          "name": "Scholar Lost in Erudition, Flex",
+          "usage": 0.39
         }
       ],
       "planarSets": [
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 96.62
+          "usage": 92.1
         },
         {
           "name": "Rutilant Arena",
-          "usage": 2.85
+          "usage": 5.04
         },
         {
           "name": "Amphoreus, The Eternal Land",
-          "usage": 0.54
+          "usage": 1.49
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 87.39
+            "usage": 91.77
           },
           {
             "name": "CRIT DMG",
-            "usage": 12.61
+            "usage": 8.23
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 82.83
+            "usage": 85.48
           },
           {
             "name": "ATK",
-            "usage": 16.86
+            "usage": 14.14
           },
           {
             "name": "HP",
-            "usage": 0.31
+            "usage": 0.39
           }
         ],
         "sphere": [
           {
             "name": "Lightning DMG Boost",
-            "usage": 95.62
+            "usage": 98.09
           },
           {
             "name": "ATK",
-            "usage": 3.37
-          },
-          {
-            "name": "Physical DMG Boost",
-            "usage": 1.01
+            "usage": 1.91
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 67.48
+            "usage": 65.77
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 32.52
+            "usage": 34.23
           }
         ]
       }
     },
     "1403": {
       "slug": "tribbie",
-      "count": 1462,
+      "count": 1597,
       "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Dance! Dance! Dance!",
-          "usage": 73.17
+          "usage": 68.17
         },
         {
           "name": "If Time Were a Flower",
-          "usage": 24.72
-        },
-        {
-          "name": "In Pursuit of the Wind",
-          "usage": 0.31
-        },
-        {
-          "name": "But the Battle Isn't Over",
-          "usage": 0.3
+          "usage": 29.58
         },
         {
           "name": "Memories of the Past",
-          "usage": 0.29
+          "usage": 0.36
+        },
+        {
+          "name": "But the Battle Isn't Over",
+          "usage": 0.32
+        },
+        {
+          "name": "The Forever Victual",
+          "usage": 0.3
         }
       ],
       "relicSets": [
         {
           "name": "Poet of Mourning Collapse",
-          "usage": 72.42
+          "usage": 70.34
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 24.11
+          "usage": 26.24
         },
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 0.78
+          "usage": 0.91
         },
         {
           "name": "Eagle of Twilight Line, Flex",
-          "usage": 0.27
+          "usage": 0.33
         },
         {
-          "name": "Scholar Lost in Erudition, Longevous Disciple",
-          "usage": 0.24
+          "name": "Messenger Traversing Hackerspace, Scholar Lost in Erudition",
+          "usage": 0.27
         }
       ],
       "planarSets": [
         {
           "name": "Bone Collection's Serene Demesne",
-          "usage": 64.92
-        },
-        {
-          "name": "Lushaka, the Sunken Seas",
-          "usage": 15.6
+          "usage": 65.58
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 14.76
+          "usage": 15.85
+        },
+        {
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 14.56
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 1.16
+          "usage": 0.87
         },
         {
           "name": "Broken Keel",
-          "usage": 1
+          "usage": 0.6
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 50.76
+            "usage": 48.49
           },
           {
             "name": "CRIT Rate",
-            "usage": 41.14
+            "usage": 43.19
           },
           {
             "name": "HP",
-            "usage": 7.17
+            "usage": 7.48
           }
         ],
         "feet": [
           {
             "name": "HP",
-            "usage": 76.63
+            "usage": 75.46
           },
           {
             "name": "SPD",
-            "usage": 22.76
+            "usage": 24.01
           },
           {
             "name": "ATK",
-            "usage": 0.25
+            "usage": 0.26
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 85.85
+            "usage": 86.39
           },
           {
             "name": "Quantum DMG Boost",
-            "usage": 11.49
+            "usage": 11.45
           },
           {
             "name": "ATK",
-            "usage": 0.44
+            "usage": 0.58
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 84.17
+            "usage": 83.26
           },
           {
             "name": "HP",
-            "usage": 15.33
+            "usage": 16.3
           },
           {
             "name": "ATK",
-            "usage": 0.18
+            "usage": 0.15
           }
         ]
       }
     },
     "1404": {
       "slug": "mydei",
-      "count": 179,
-      "mode": "Anomaly Arbitration",
+      "count": 205,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Flame of Blood, Blaze My Path",
-          "usage": 97.3
+          "usage": 98
         },
         {
           "name": "Ninja Record: Sound Hunt",
-          "usage": 1.55
+          "usage": 0.75
         },
         {
           "name": "A Secret Vow",
-          "usage": 0.78
+          "usage": 0.5
         },
         {
           "name": "The Unreachable Side",
-          "usage": 0.37
+          "usage": 0.49
+        },
+        {
+          "name": "I Am As You Behold",
+          "usage": 0.25
         }
       ],
       "relicSets": [
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 86.45
+          "usage": 85.28
         },
         {
           "name": "As Navigator Isee Sees It",
-          "usage": 12.54
-        },
-        {
-          "name": "Scholar Lost in Erudition, Flex",
-          "usage": 0.7
+          "usage": 14
         },
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 0.31
+          "usage": 0.47
+        },
+        {
+          "name": "Wavestrider Captain, Flex",
+          "usage": 0.25
         }
       ],
       "planarSets": [
         {
           "name": "Bone Collection's Serene Demesne",
-          "usage": 94.66
+          "usage": 97.34
         },
         {
           "name": "Rutilant Arena",
-          "usage": 4.25
-        },
-        {
-          "name": "Sprightly Vonwacq",
-          "usage": 0.7
+          "usage": 1.7
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 84.17
+            "usage": 81.17
           },
           {
             "name": "HP",
-            "usage": 12.65
+            "usage": 14.56
           },
           {
             "name": "CRIT Rate",
-            "usage": 2.69
+            "usage": 4.21
           }
         ],
         "feet": [
           {
             "name": "HP",
-            "usage": 68.29
+            "usage": 64.1
           },
           {
             "name": "SPD",
-            "usage": 31.66
+            "usage": 35.77
           }
         ],
         "sphere": [
           {
             "name": "Imaginary DMG Boost",
-            "usage": 70
+            "usage": 66.41
           },
           {
             "name": "HP",
-            "usage": 29.87
+            "usage": 33.59
           }
         ],
         "rope": [
           {
             "name": "HP",
-            "usage": 99.55
+            "usage": 99.78
           },
           {
-            "name": "Energy Regeneration Rate",
-            "usage": 0.45
+            "name": "ATK",
+            "usage": 0.22
           }
         ]
       }
     },
     "1405": {
       "slug": "anaxa",
-      "count": 337,
+      "count": 318,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Life Should Be Cast to Flames",
-          "usage": 65.76
+          "usage": 70.97
         },
         {
           "name": "Into the Unreachable Veil",
-          "usage": 17.3
+          "usage": 15.61
         },
         {
           "name": "The Great Cosmic Enterprise",
-          "usage": 12.54
-        },
-        {
-          "name": "Eternal Calculus",
-          "usage": 1.94
+          "usage": 9.63
         },
         {
           "name": "Passkey",
-          "usage": 1.37
+          "usage": 1.08
+        },
+        {
+          "name": "Eternal Calculus",
+          "usage": 0.98
         }
       ],
       "relicSets": [
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 38.06
+          "usage": 33.7
         },
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 27.86
+          "usage": 26.41
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 20.98
+          "usage": 22.37
         },
         {
           "name": "As Navigator Isee Sees It",
-          "usage": 8.8
+          "usage": 10.79
         },
         {
-          "name": "Wavestrider Captain",
-          "usage": 0.99
+          "name": "Pioneer Diver of Dead Waters",
+          "usage": 2.56
         }
       ],
       "planarSets": [
         {
           "name": "Rutilant Arena",
-          "usage": 86.18
+          "usage": 83.66
         },
         {
           "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 5.31
+          "usage": 7.39
         },
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 4.13
+          "usage": 2.16
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 1.63
+          "usage": 2.09
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 1.4
+          "usage": 1.57
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 76.64
+            "usage": 77.25
           },
           {
             "name": "CRIT DMG",
-            "usage": 22
+            "usage": 20.75
           },
           {
             "name": "ATK",
-            "usage": 0.46
+            "usage": 1.28
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 50.37
+            "usage": 52.39
           },
           {
             "name": "ATK",
-            "usage": 49
+            "usage": 47.15
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 61.41
+            "usage": 59.19
           },
           {
             "name": "Wind DMG Boost",
-            "usage": 37.88
+            "usage": 39.27
           },
           {
             "name": "HP",
-            "usage": 0.71
+            "usage": 0.37
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 93.92
+            "usage": 88.97
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 5.38
-          },
-          {
-            "name": "HP",
-            "usage": 0.35
+            "usage": 10.49
           }
         ]
       }
     },
     "1406": {
       "slug": "cipher",
-      "count": 154,
+      "count": 157,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Lies Dance on the Breeze",
-          "usage": 74.54
+          "usage": 72.73
         },
         {
           "name": "Resolution Shines As Pearls of Sweat",
-          "usage": 15.98
+          "usage": 16.01
         },
         {
           "name": "Holiday Thermae Escapade",
-          "usage": 4.35
+          "usage": 3.98
         },
         {
           "name": "Before the Tutorial Mission Starts",
-          "usage": 2.58
+          "usage": 3.03
         },
         {
           "name": "Boundless Choreo",
-          "usage": 0.62
+          "usage": 1.36
         }
       ],
       "relicSets": [
         {
           "name": "Pioneer Diver of Dead Waters",
-          "usage": 47.39
-        },
-        {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 11.83
+          "usage": 56.8
         },
         {
           "name": "Divine-Querying Master Smith",
-          "usage": 9.64
+          "usage": 9.14
+        },
+        {
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 7.96
         },
         {
           "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 9.12
+          "usage": 7.15
         },
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 3.7
+          "usage": 3.62
         }
       ],
       "planarSets": [
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 47.19
+          "usage": 47.75
         },
         {
           "name": "Firmament Frontline: Glamoth",
-          "usage": 21.92
+          "usage": 22.19
         },
         {
           "name": "City of Converging Stars",
-          "usage": 9.84
+          "usage": 7.95
+        },
+        {
+          "name": "Duran, Dynasty of Running Wolves",
+          "usage": 5.25
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 2.59
-        },
-        {
-          "name": "Broken Keel",
-          "usage": 2.4
+          "usage": 2.28
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 67.11
-          },
-          {
-            "name": "HP",
-            "usage": 10.98
+            "usage": 66.9
           },
           {
             "name": "CRIT Rate",
-            "usage": 6.43
+            "usage": 11.74
+          },
+          {
+            "name": "HP",
+            "usage": 4.64
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 98.79
+            "usage": 98.88
           },
           {
             "name": "ATK",
-            "usage": 0.84
+            "usage": 0.9
           }
         ],
         "sphere": [
           {
             "name": "Quantum DMG Boost",
-            "usage": 58.56
+            "usage": 61.08
           },
           {
             "name": "ATK",
-            "usage": 16.85
+            "usage": 17.26
           },
           {
             "name": "HP",
-            "usage": 14.65
+            "usage": 15.53
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 69.87
+            "usage": 70.97
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 17.04
+            "usage": 19.33
           },
           {
             "name": "HP",
-            "usage": 10.57
+            "usage": 6.99
           }
         ]
       }
     },
     "1407": {
       "slug": "castorice",
-      "count": 4666,
-      "mode": "Anomaly Arbitration",
+      "count": 5456,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Make Farewells More Beautiful",
-          "usage": 95.01
+          "usage": 96.49
         },
         {
           "name": "Sweat Now, Cry Less",
-          "usage": 1.79
+          "usage": 1.33
         },
         {
           "name": "The Flower Remembers",
-          "usage": 0.87
-        },
-        {
-          "name": "The Story's Next Page",
-          "usage": 0.61
+          "usage": 0.62
         },
         {
           "name": "Time Waits for No One",
-          "usage": 0.53
+          "usage": 0.42
+        },
+        {
+          "name": "The Story's Next Page",
+          "usage": 0.41
         }
       ],
       "relicSets": [
         {
           "name": "Poet of Mourning Collapse",
-          "usage": 99.15
+          "usage": 98.9
         },
         {
           "name": "World-Remaking Deliverer",
-          "usage": 0.62
+          "usage": 0.95
         },
         {
           "name": "Genius of Brilliant Stars, Flex",
-          "usage": 0.08
+          "usage": 0.04
         },
         {
           "name": "Genius of Brilliant Stars, Poet of Mourning Collapse",
@@ -5812,7 +6188,7 @@ export const PRYDWEN_BUILD_GUIDES = {
       "planarSets": [
         {
           "name": "Bone Collection's Serene Demesne",
-          "usage": 99.56
+          "usage": 99.71
         },
         {
           "name": "The Wondrous BananAmusement Park",
@@ -5828,63 +6204,59 @@ export const PRYDWEN_BUILD_GUIDES = {
         },
         {
           "name": "Amphoreus, The Eternal Land",
-          "usage": 0.01
+          "usage": 0.02
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 97.03
+            "usage": 96.84
           },
           {
             "name": "CRIT Rate",
-            "usage": 1.86
+            "usage": 2.01
           },
           {
             "name": "HP",
-            "usage": 1.05
+            "usage": 1.12
           }
         ],
         "feet": [
           {
             "name": "HP",
-            "usage": 99.9
+            "usage": 99.93
           },
           {
             "name": "ATK",
-            "usage": 0.06
-          },
-          {
-            "name": "SPD",
-            "usage": 0.03
+            "usage": 0.07
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 80.19
+            "usage": 79.23
           },
           {
             "name": "Quantum DMG Boost",
-            "usage": 19.57
+            "usage": 20.65
           },
           {
-            "name": "Wind DMG Boost",
-            "usage": 0.05
+            "name": "Ice DMG Boost",
+            "usage": 0.02
           }
         ],
         "rope": [
           {
             "name": "HP",
-            "usage": 99.71
-          },
-          {
-            "name": "Energy Regeneration Rate",
-            "usage": 0.16
+            "usage": 99.77
           },
           {
             "name": "ATK",
+            "usage": 0.11
+          },
+          {
+            "name": "Energy Regeneration Rate",
             "usage": 0.1
           }
         ]
@@ -5892,38 +6264,38 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1408": {
       "slug": "phainon",
-      "count": 1968,
+      "count": 1851,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Thus Burns the Dawn",
-          "usage": 97.6
+          "usage": 97.34
         },
         {
           "name": "On the Fall of an Aeon",
-          "usage": 1.53
+          "usage": 1.45
         },
         {
           "name": "Something Irreplaceable",
-          "usage": 0.32
+          "usage": 0.3
         },
         {
           "name": "Brighter Than the Sun",
-          "usage": 0.17
+          "usage": 0.19
         },
         {
-          "name": "A Trail of Bygone Blood",
-          "usage": 0.12
+          "name": "The Unreachable Side",
+          "usage": 0.14
         }
       ],
       "relicSets": [
         {
           "name": "Wavestrider Captain",
-          "usage": 82.09
+          "usage": 79.98
         },
         {
           "name": "As Navigator Isee Sees It",
-          "usage": 16.62
+          "usage": 18.96
         },
         {
           "name": "Scholar Lost in Erudition",
@@ -5931,44 +6303,44 @@ export const PRYDWEN_BUILD_GUIDES = {
         },
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 0.24
+          "usage": 0.2
         },
         {
           "name": "Wavestrider Captain, Flex",
-          "usage": 0.18
+          "usage": 0.07
         }
       ],
       "planarSets": [
         {
           "name": "Arcadia of Woven Dreams",
-          "usage": 83.9
+          "usage": 86.09
         },
         {
           "name": "Rutilant Arena",
-          "usage": 15.58
+          "usage": 13.53
         },
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 0.34
+          "usage": 0.21
+        },
+        {
+          "name": "Bone Collection's Serene Demesne",
+          "usage": 0.07
         },
         {
           "name": "Space Sealing Station",
-          "usage": 0.04
-        },
-        {
-          "name": "Sprightly Vonwacq",
-          "usage": 0.02
+          "usage": 0.05
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 73.83
+            "usage": 72.97
           },
           {
             "name": "CRIT DMG",
-            "usage": 26
+            "usage": 26.93
           },
           {
             "name": "ATK",
@@ -5978,63 +6350,59 @@ export const PRYDWEN_BUILD_GUIDES = {
         "feet": [
           {
             "name": "ATK",
-            "usage": 95.63
+            "usage": 96.13
           },
           {
             "name": "SPD",
-            "usage": 4.13
+            "usage": 3.85
           }
         ],
         "sphere": [
           {
             "name": "Physical DMG Boost",
-            "usage": 94.51
+            "usage": 94.76
           },
           {
             "name": "ATK",
-            "usage": 5.48
+            "usage": 5.18
           },
           {
-            "name": "Lightning DMG Boost",
-            "usage": 0.01
+            "name": "Wind DMG Boost",
+            "usage": 0.04
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 99.88
-          },
-          {
-            "name": "HP",
-            "usage": 0.05
+            "usage": 99.91
           },
           {
             "name": "Break Effect",
-            "usage": 0.02
+            "usage": 0.08
           }
         ]
       }
     },
     "1409": {
       "slug": "hyacine",
-      "count": 3489,
-      "mode": "Memory of Chaos",
+      "count": 3811,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Long May Rainbows Adorn the Sky",
-          "usage": 87.1
+          "usage": 88.91
         },
         {
           "name": "Memory's Curtain Never Falls",
-          "usage": 8.37
+          "usage": 7.16
         },
         {
           "name": "The Story's Next Page",
-          "usage": 3.75
+          "usage": 3.38
         },
         {
           "name": "Victory In a Blink",
-          "usage": 0.23
+          "usage": 0.21
         },
         {
           "name": "This Love, Forever",
@@ -6044,143 +6412,143 @@ export const PRYDWEN_BUILD_GUIDES = {
       "relicSets": [
         {
           "name": "Warrior Goddess of Sun and Thunder",
-          "usage": 96.86
+          "usage": 96.73
         },
         {
           "name": "World-Remaking Deliverer",
-          "usage": 0.83
+          "usage": 0.96
         },
         {
           "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 0.81
-        },
-        {
-          "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 0.34
+          "usage": 0.74
         },
         {
           "name": "Eagle of Twilight Line",
+          "usage": 0.31
+        },
+        {
+          "name": "Warrior Goddess of Sun and Thunder, Flex",
           "usage": 0.28
         }
       ],
       "planarSets": [
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 97.94
+          "usage": 97.61
         },
         {
           "name": "Amphoreus, The Eternal Land",
-          "usage": 1.02
+          "usage": 1.37
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 0.41
-        },
-        {
-          "name": "Broken Keel",
-          "usage": 0.19
+          "usage": 0.46
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 0.14
+          "usage": 0.19
+        },
+        {
+          "name": "Broken Keel",
+          "usage": 0.16
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Outgoing Healing Boost",
-            "usage": 93.21
+            "usage": 93.17
           },
           {
             "name": "HP",
-            "usage": 5.12
+            "usage": 5.22
           },
           {
             "name": "CRIT DMG",
-            "usage": 1.4
+            "usage": 1.37
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 99.7
+            "usage": 99.69
           },
           {
             "name": "HP",
-            "usage": 0.17
+            "usage": 0.21
           },
           {
             "name": "ATK",
-            "usage": 0.06
+            "usage": 0.05
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 99.05
+            "usage": 98.68
           },
           {
             "name": "Wind DMG Boost",
-            "usage": 0.72
+            "usage": 0.96
           },
           {
             "name": "DEF",
-            "usage": 0.04
+            "usage": 0.05
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 92.4
+            "usage": 91.43
           },
           {
             "name": "HP",
-            "usage": 7.47
+            "usage": 8.44
           },
           {
             "name": "ATK",
-            "usage": 0.06
+            "usage": 0.07
           }
         ]
       }
     },
     "1410": {
       "slug": "hysilens",
-      "count": 1595,
+      "count": 1670,
       "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Why Does the Ocean Sing",
-          "usage": 59.12
-        },
-        {
-          "name": "Eyes of the Prey",
-          "usage": 17.8
+          "usage": 60.26
         },
         {
           "name": "Reforged Remembrance",
-          "usage": 15.84
+          "usage": 17.78
+        },
+        {
+          "name": "Eyes of the Prey",
+          "usage": 14.43
         },
         {
           "name": "Those Many Springs",
-          "usage": 2.28
+          "usage": 2.86
         },
         {
           "name": "Patience Is All You Need",
-          "usage": 2.17
+          "usage": 2.03
         }
       ],
       "relicSets": [
         {
           "name": "Prisoner in Deep Confinement",
-          "usage": 99.67
+          "usage": 99.53
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 0.19
+          "usage": 0.3
         },
         {
-          "name": "Passerby of Wandering Cloud, Flex",
+          "name": "Eagle of Twilight Line, Messenger Traversing Hackerspace",
           "usage": 0.07
         },
         {
@@ -6195,761 +6563,777 @@ export const PRYDWEN_BUILD_GUIDES = {
       "planarSets": [
         {
           "name": "Revelry by the Sea",
-          "usage": 98.78
-        },
-        {
-          "name": "Firmament Frontline: Glamoth",
-          "usage": 0.59
+          "usage": 98.4
         },
         {
           "name": "Pan-Cosmic Commercial Enterprise",
-          "usage": 0.46
+          "usage": 0.72
+        },
+        {
+          "name": "Firmament Frontline: Glamoth",
+          "usage": 0.52
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 0.09
+          "usage": 0.16
         },
         {
-          "name": "Space Sealing Station",
-          "usage": 0.07
+          "name": "Sprightly Vonwacq",
+          "usage": 0.04
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Effect Hit Rate",
-            "usage": 71.59
+            "usage": 73.56
           },
           {
             "name": "ATK",
-            "usage": 28.41
+            "usage": 26.38
+          },
+          {
+            "name": "CRIT Rate",
+            "usage": 0.03
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 68.74
+            "usage": 64.65
           },
           {
             "name": "SPD",
-            "usage": 31.26
+            "usage": 35.32
           }
         ],
         "sphere": [
           {
             "name": "Physical DMG Boost",
-            "usage": 83.76
+            "usage": 81.87
           },
           {
             "name": "ATK",
-            "usage": 16.1
+            "usage": 17.9
           },
           {
             "name": "Wind DMG Boost",
-            "usage": 0.1
+            "usage": 0.14
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 83.92
+            "usage": 82
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 16.08
+            "usage": 17.88
+          },
+          {
+            "name": "HP",
+            "usage": 0.06
           }
         ]
       }
     },
     "1412": {
       "slug": "cerydra",
-      "count": 588,
+      "count": 518,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Epoch Etched in Golden Blood",
-          "usage": 38.1
+          "usage": 46.73
         },
         {
           "name": "The Forever Victual",
-          "usage": 28.25
+          "usage": 22.02
         },
         {
           "name": "Dance! Dance! Dance!",
-          "usage": 21.82
+          "usage": 19.9
         },
         {
           "name": "Flowing Nightglow",
-          "usage": 6.39
+          "usage": 5.41
         },
         {
-          "name": "A Grounded Ascent",
-          "usage": 1.79
+          "name": "Past Self in Mirror",
+          "usage": 1.31
         }
       ],
       "relicSets": [
         {
           "name": "Sacerdos' Relived Ordeal",
-          "usage": 91.09
+          "usage": 90.37
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 5.65
-        },
-        {
-          "name": "Musketeer of Wild Wheat, Messenger Traversing Hackerspace",
-          "usage": 0.69
-        },
-        {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 0.65
+          "usage": 5.31
         },
         {
           "name": "Diviner of Distant Reach, Messenger Traversing Hackerspace",
-          "usage": 0.44
+          "usage": 0.71
+        },
+        {
+          "name": "Musketeer of Wild Wheat, Prisoner in Deep Confinement",
+          "usage": 0.68
+        },
+        {
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 0.61
         }
       ],
       "planarSets": [
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 78.51
+          "usage": 77.17
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 18.5
+          "usage": 20.24
         },
         {
           "name": "Broken Keel",
-          "usage": 0.87
+          "usage": 0.84
+        },
+        {
+          "name": "Amphoreus, The Eternal Land",
+          "usage": 0.24
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 0.47
-        },
-        {
-          "name": "City of Converging Stars",
-          "usage": 0.28
+          "usage": 0.22
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "ATK",
-            "usage": 96.82
+            "usage": 97.23
           },
           {
             "name": "CRIT DMG",
-            "usage": 2.46
+            "usage": 2.31
           },
           {
             "name": "HP",
-            "usage": 0.54
+            "usage": 0.38
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 64.68
+            "usage": 65.62
           },
           {
             "name": "ATK",
-            "usage": 35.25
-          },
-          {
-            "name": "HP",
-            "usage": 0.07
+            "usage": 34.36
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 96.13
+            "usage": 95.64
           },
           {
             "name": "HP",
-            "usage": 2.58
+            "usage": 1.94
           },
           {
-            "name": "Wind DMG Boost",
-            "usage": 0.76
+            "name": "DEF",
+            "usage": 0.9
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 56.47
+            "usage": 55.46
           },
           {
             "name": "ATK",
-            "usage": 43.1
+            "usage": 44.03
           },
           {
-            "name": "HP",
-            "usage": 0.22
+            "name": "DEF",
+            "usage": 0.21
           }
         ]
       }
     },
     "1413": {
       "slug": "march-7th-evernight",
-      "count": 3771,
-      "mode": "Anomaly Arbitration",
+      "count": 4112,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "To Evernight's Stars",
-          "usage": 78.39
+          "usage": 80.68
         },
         {
           "name": "Make Farewells More Beautiful",
-          "usage": 4.11
-        },
-        {
-          "name": "Sweat Now, Cry Less",
-          "usage": 4.09
-        },
-        {
-          "name": "The Flower Remembers",
           "usage": 3.78
         },
         {
+          "name": "Sweat Now, Cry Less",
+          "usage": 3.59
+        },
+        {
+          "name": "The Flower Remembers",
+          "usage": 3.39
+        },
+        {
           "name": "Memory's Curtain Never Falls",
-          "usage": 3.28
+          "usage": 2.81
         }
       ],
       "relicSets": [
         {
           "name": "World-Remaking Deliverer",
-          "usage": 99.45
+          "usage": 99.37
         },
         {
           "name": "Scholar Lost in Erudition, Flex",
-          "usage": 0.12
+          "usage": 0.18
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 0.07
+          "usage": 0.08
         },
         {
-          "name": "Hero of Triumphant Song",
-          "usage": 0.06
-        },
-        {
-          "name": "Scholar Lost in Erudition, World-Remaking Deliverer",
+          "name": "Scholar Lost in Erudition, Wavestrider Captain",
           "usage": 0.05
+        },
+        {
+          "name": "Poet of Mourning Collapse",
+          "usage": 0.04
         }
       ],
       "planarSets": [
         {
           "name": "Bone Collection's Serene Demesne",
-          "usage": 96.78
+          "usage": 96.21
         },
         {
           "name": "Arcadia of Woven Dreams",
-          "usage": 2.84
+          "usage": 3.13
         },
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 0.18
+          "usage": 0.2
         },
         {
-          "name": "Broken Keel",
-          "usage": 0.03
+          "name": "Penacony, Land of the Dreams",
+          "usage": 0.1
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 0.02
+          "usage": 0.04
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 97.13
+            "usage": 96.92
           },
           {
             "name": "CRIT Rate",
-            "usage": 1.71
+            "usage": 1.87
           },
           {
             "name": "HP",
-            "usage": 1.09
+            "usage": 1.14
           }
         ],
         "feet": [
           {
             "name": "HP",
-            "usage": 73.3
+            "usage": 71.9
           },
           {
             "name": "SPD",
-            "usage": 26.65
+            "usage": 28
           },
           {
-            "name": "ATK",
-            "usage": 0.02
+            "name": "DEF",
+            "usage": 0.03
           }
         ],
         "sphere": [
           {
             "name": "Ice DMG Boost",
-            "usage": 60
+            "usage": 60.2
           },
           {
             "name": "HP",
-            "usage": 39.85
+            "usage": 39.56
           },
           {
             "name": "ATK",
-            "usage": 0.09
+            "usage": 0.1
           }
         ],
         "rope": [
           {
             "name": "HP",
-            "usage": 89.11
+            "usage": 89.1
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 10.83
+            "usage": 10.73
           },
           {
             "name": "ATK",
-            "usage": 0.04
+            "usage": 0.06
           }
         ]
       }
     },
     "1414": {
       "slug": "dan-heng-permansor-terrae",
-      "count": 1088,
+      "count": 1107,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Though Worlds Apart",
-          "usage": 39.63
+          "usage": 46.17
         },
         {
           "name": "Journey, Forever Peaceful",
-          "usage": 11.32
+          "usage": 10.68
         },
         {
           "name": "Something Irreplaceable",
-          "usage": 6.15
+          "usage": 5.32
         },
         {
           "name": "Moment of Victory",
-          "usage": 5.46
+          "usage": 4.97
         },
         {
           "name": "Sleep Like the Dead",
-          "usage": 4.12
+          "usage": 3.76
         }
       ],
       "relicSets": [
         {
           "name": "Self-Enshrouded Recluse",
-          "usage": 94.52
+          "usage": 93.2
         },
         {
           "name": "Sacerdos' Relived Ordeal",
-          "usage": 1.27
+          "usage": 1.82
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 1.07
+          "usage": 1.55
+        },
+        {
+          "name": "Warrior Goddess of Sun and Thunder",
+          "usage": 0.41
         },
         {
           "name": "Self-Enshrouded Recluse, Messenger Traversing Hackerspace",
-          "usage": 0.45
-        },
-        {
-          "name": "Musketeer of Wild Wheat, Prisoner in Deep Confinement",
-          "usage": 0.41
+          "usage": 0.4
         }
       ],
       "planarSets": [
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 93.55
+          "usage": 92.52
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 1.44
+          "usage": 1.94
         },
         {
           "name": "Broken Keel",
-          "usage": 1.35
+          "usage": 1.73
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 0.68
+          "usage": 0.65
         },
         {
           "name": "City of Converging Stars",
-          "usage": 0.45
+          "usage": 0.62
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "ATK",
-            "usage": 97.8
+            "usage": 98.24
           },
           {
             "name": "CRIT Rate",
-            "usage": 0.92
+            "usage": 0.56
           },
           {
-            "name": "Effect Hit Rate",
-            "usage": 0.5
+            "name": "Outgoing Healing Boost",
+            "usage": 0.3
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 86.2
+            "usage": 85.15
           },
           {
             "name": "ATK",
-            "usage": 13.78
+            "usage": 14.72
+          },
+          {
+            "name": "HP",
+            "usage": 0.04
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 97.73
-          },
-          {
-            "name": "Physical DMG Boost",
-            "usage": 0.65
+            "usage": 98.43
           },
           {
             "name": "HP",
-            "usage": 0.62
+            "usage": 0.55
+          },
+          {
+            "name": "Physical DMG Boost",
+            "usage": 0.38
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 81.75
+            "usage": 81.78
           },
           {
             "name": "ATK",
-            "usage": 18.17
+            "usage": 18.05
+          },
+          {
+            "name": "HP",
+            "usage": 0.03
           }
         ]
       }
     },
     "1415": {
       "slug": "cyrene",
-      "count": 4007,
-      "mode": "Memory of Chaos",
+      "count": 4364,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "This Love, Forever",
-          "usage": 59.76
+          "usage": 66.2
         },
         {
           "name": "Memory's Curtain Never Falls",
-          "usage": 32.66
+          "usage": 27.44
         },
         {
           "name": "Long May Rainbows Adorn the Sky",
-          "usage": 3.59
+          "usage": 3
         },
         {
           "name": "Victory In a Blink",
-          "usage": 2.22
+          "usage": 1.61
         },
         {
           "name": "The Story's Next Page",
-          "usage": 0.78
+          "usage": 1.02
         }
       ],
       "relicSets": [
         {
           "name": "World-Remaking Deliverer",
-          "usage": 77.76
+          "usage": 79.61
         },
         {
           "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 7.31
+          "usage": 6.35
         },
         {
           "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 6.65
+          "usage": 5.88
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 3.34
+          "usage": 3.41
         },
         {
-          "name": "Diviner of Distant Reach, Messenger Traversing Hackerspace",
-          "usage": 1.33
+          "name": "Messenger Traversing Hackerspace",
+          "usage": 1.18
         }
       ],
       "planarSets": [
         {
           "name": "Amphoreus, The Eternal Land",
-          "usage": 77
+          "usage": 77.95
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 17.2
+          "usage": 15.46
         },
         {
           "name": "Bone Collection's Serene Demesne",
-          "usage": 2.75
+          "usage": 3.71
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 0.87
+          "usage": 0.76
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 0.67
+          "usage": 0.58
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 83.09
+            "usage": 83.42
           },
           {
             "name": "HP",
-            "usage": 8.8
+            "usage": 8.12
           },
           {
             "name": "CRIT Rate",
-            "usage": 7.31
+            "usage": 7.71
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 99.69
+            "usage": 99.63
           },
           {
             "name": "HP",
-            "usage": 0.27
+            "usage": 0.29
+          },
+          {
+            "name": "DEF",
+            "usage": 0.02
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 62.82
+            "usage": 63.35
           },
           {
             "name": "Ice DMG Boost",
-            "usage": 35.27
+            "usage": 34.86
           },
           {
-            "name": "DEF",
-            "usage": 0.44
+            "name": "ATK",
+            "usage": 0.45
           }
         ],
         "rope": [
           {
             "name": "HP",
-            "usage": 98.13
+            "usage": 98.11
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 0.77
+            "usage": 0.81
           },
           {
             "name": "DEF",
-            "usage": 0.49
+            "usage": 0.41
           }
         ]
       }
     },
     "1501": {
       "slug": "sparxie",
-      "count": 3062,
-      "mode": "Memory of Chaos",
+      "count": 2995,
+      "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "Dazzled by a Flowery World",
-          "usage": 69.33
+          "usage": 75.16
         },
         {
           "name": "Mushy Shroomy's Adventures",
-          "usage": 18.33
+          "usage": 13.54
         },
         {
           "name": "Today's Good Luck",
-          "usage": 8.72
+          "usage": 6.32
         },
         {
           "name": "Tomorrow, Together",
-          "usage": 1.86
+          "usage": 1.8
         },
         {
           "name": "Elation Brimming With Blessings",
-          "usage": 0.99
+          "usage": 0.8
         }
       ],
       "relicSets": [
         {
           "name": "Ever-Glorious Magical Girl",
-          "usage": 98.43
+          "usage": 96.13
         },
         {
           "name": "Diviner of Distant Reach",
-          "usage": 0.64
+          "usage": 2.69
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 0.27
+          "usage": 0.49
         },
         {
           "name": "Wavestrider Captain, Flex",
-          "usage": 0.1
+          "usage": 0.18
         },
         {
           "name": "Scholar Lost in Erudition, Wavestrider Captain",
-          "usage": 0.08
+          "usage": 0.09
         }
       ],
       "planarSets": [
         {
           "name": "Tengoku@Livestream",
-          "usage": 88.66
+          "usage": 86.13
         },
         {
           "name": "Punklorde Stage Zero",
-          "usage": 7.72
-        },
-        {
-          "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 1.84
+          "usage": 7.85
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 1.02
+          "usage": 2.56
         },
         {
-          "name": "Rutilant Arena",
-          "usage": 0.05
+          "name": "Izumo Gensei and Takama Divine Realm",
+          "usage": 1.73
+        },
+        {
+          "name": "God's Moment of Joy",
+          "usage": 0.89
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 93.79
+            "usage": 93.58
           },
           {
             "name": "CRIT DMG",
-            "usage": 5.84
+            "usage": 5.97
           },
           {
             "name": "ATK",
-            "usage": 0.31
+            "usage": 0.32
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 54.57
+            "usage": 57.95
           },
           {
             "name": "SPD",
-            "usage": 45.1
+            "usage": 41.82
           },
           {
             "name": "HP",
-            "usage": 0.17
+            "usage": 0.1
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 96.86
+            "usage": 96.31
           },
           {
             "name": "Fire DMG Boost",
-            "usage": 1.73
+            "usage": 1.88
           },
           {
             "name": "HP",
-            "usage": 0.84
+            "usage": 1.14
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 63.14
+            "usage": 63.78
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 36.21
+            "usage": 35.45
           },
           {
             "name": "HP",
-            "usage": 0.38
+            "usage": 0.42
           }
         ]
       }
     },
     "1502": {
       "slug": "yao-guang",
-      "count": 4069,
-      "mode": "Memory of Chaos",
+      "count": 4274,
+      "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "When She Decided to See",
-          "usage": 60.33
+          "usage": 64.21
         },
         {
           "name": "Mushy Shroomy's Adventures",
-          "usage": 36.41
+          "usage": 32.21
         },
         {
           "name": "Tomorrow, Together",
-          "usage": 1.76
+          "usage": 1.48
         },
         {
           "name": "Elation Brimming With Blessings",
-          "usage": 0.73
+          "usage": 0.77
         },
         {
           "name": "Today's Good Luck",
-          "usage": 0.34
+          "usage": 0.29
         }
       ],
       "relicSets": [
         {
           "name": "Diviner of Distant Reach",
-          "usage": 97.98
+          "usage": 97.61
         },
         {
           "name": "Diviner of Distant Reach, Messenger Traversing Hackerspace",
-          "usage": 0.64
+          "usage": 0.53
         },
         {
           "name": "Messenger Traversing Hackerspace",
-          "usage": 0.55
-        },
-        {
-          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 0.19
+          "usage": 0.48
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 0.13
+          "usage": 0.35
+        },
+        {
+          "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
+          "usage": 0.16
         }
       ],
       "planarSets": [
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 67.12
+          "usage": 60.89
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 29.58
+          "usage": 35.39
         },
         {
           "name": "Broken Keel",
@@ -6957,193 +7341,193 @@ export const PRYDWEN_BUILD_GUIDES = {
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 0.52
+          "usage": 0.39
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 0.41
+          "usage": 0.18
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 67.97
+            "usage": 66.88
           },
           {
             "name": "CRIT DMG",
-            "usage": 28.64
+            "usage": 29.53
           },
           {
             "name": "HP",
-            "usage": 1.98
+            "usage": 1.85
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 99.89
-          },
-          {
-            "name": "HP",
-            "usage": 0.06
+            "usage": 99.79
           },
           {
             "name": "ATK",
-            "usage": 0.05
+            "usage": 0.09
+          },
+          {
+            "name": "DEF",
+            "usage": 0.03
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 59.04
+            "usage": 59.2
           },
           {
             "name": "DEF",
-            "usage": 20.84
+            "usage": 21.14
           },
           {
             "name": "ATK",
-            "usage": 9.64
+            "usage": 9.37
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 99.04
+            "usage": 98.79
           },
           {
             "name": "ATK",
-            "usage": 0.52
+            "usage": 0.61
           },
           {
             "name": "HP",
-            "usage": 0.24
+            "usage": 0.37
           }
         ]
       }
     },
     "1503": {
       "slug": "pearl",
-      "count": 2475,
-      "mode": "Memory of Chaos",
+      "count": 2684,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Mushy Shroomy's Adventures",
-          "usage": 72.92
+          "usage": 69.31
         },
         {
           "name": "Colors for Tomorrow",
-          "usage": 21.99
+          "usage": 23.99
         },
         {
           "name": "Elation Brimming With Blessings",
-          "usage": 2.3
-        },
-        {
-          "name": "Tomorrow, Together",
-          "usage": 0.97
+          "usage": 2.41
         },
         {
           "name": "When She Decided to See",
-          "usage": 0.73
+          "usage": 2.26
+        },
+        {
+          "name": "Tomorrow, Together",
+          "usage": 0.94
         }
       ],
       "relicSets": [
         {
           "name": "Dreamlit Actor",
-          "usage": 74.99
+          "usage": 72.92
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 17.81
+          "usage": 21.18
         },
         {
           "name": "Warrior Goddess of Sun and Thunder",
-          "usage": 3.01
+          "usage": 2.32
         },
         {
           "name": "Messenger Traversing Hackerspace",
-          "usage": 1.46
+          "usage": 1.33
         },
         {
           "name": "Diviner of Distant Reach",
-          "usage": 0.82
+          "usage": 0.84
         }
       ],
       "planarSets": [
         {
           "name": "Sprightly Vonwacq",
-          "usage": 81.79
+          "usage": 83.38
         },
         {
           "name": "Broken Keel",
-          "usage": 12.7
+          "usage": 11.08
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 3.64
+          "usage": 3.26
+        },
+        {
+          "name": "God's Moment of Joy",
+          "usage": 0.55
         },
         {
           "name": "Giant Tree of Rapt Brooding",
-          "usage": 0.56
-        },
-        {
-          "name": "City of Converging Stars",
-          "usage": 0.39
+          "usage": 0.48
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "Outgoing Healing Boost",
-            "usage": 63.54
+            "usage": 64.6
           },
           {
             "name": "DEF",
-            "usage": 35.65
+            "usage": 34.48
           },
           {
             "name": "HP",
-            "usage": 0.26
+            "usage": 0.41
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 98.95
+            "usage": 99.09
           },
           {
             "name": "DEF",
-            "usage": 0.88
+            "usage": 0.8
           },
           {
             "name": "ATK",
-            "usage": 0.09
+            "usage": 0.07
           }
         ],
         "sphere": [
           {
             "name": "DEF",
-            "usage": 97.93
+            "usage": 98.02
           },
           {
             "name": "HP",
             "usage": 0.95
           },
           {
-            "name": "Ice DMG Boost",
+            "name": "ATK",
             "usage": 0.3
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 97.39
+            "usage": 96.87
           },
           {
             "name": "DEF",
-            "usage": 2.32
+            "usage": 2.84
           },
           {
             "name": "ATK",
@@ -7154,329 +7538,325 @@ export const PRYDWEN_BUILD_GUIDES = {
     },
     "1504": {
       "slug": "ashveil",
-      "count": 1413,
-      "mode": "Memory of Chaos",
+      "count": 1421,
+      "mode": "Pure Fiction",
       "lightCones": [
         {
           "name": "The Finale of a Lie",
-          "usage": 47.97
+          "usage": 50.54
         },
         {
           "name": "Worrisome, Blissful",
-          "usage": 26
+          "usage": 25.63
         },
         {
           "name": "Cruising in the Stellar Sea",
-          "usage": 15.02
+          "usage": 13.91
         },
         {
           "name": "Baptism of Pure Thought",
-          "usage": 6.85
+          "usage": 6.36
         },
         {
           "name": "Race to the Horizon",
-          "usage": 1.53
+          "usage": 1.21
         }
       ],
       "relicSets": [
         {
           "name": "The Ashblazing Grand Duke",
-          "usage": 87.65
+          "usage": 79.8
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 8.13
+          "usage": 15.45
         },
         {
           "name": "Pioneer Diver of Dead Waters",
-          "usage": 2.35
+          "usage": 2.63
         },
         {
-          "name": "The Ashblazing Grand Duke, Scholar Lost in Erudition",
-          "usage": 0.23
+          "name": "Divine-Querying Master Smith",
+          "usage": 0.31
         },
         {
           "name": "Wavestrider Captain",
-          "usage": 0.23
+          "usage": 0.2
         }
       ],
       "planarSets": [
         {
           "name": "City of Converging Stars",
-          "usage": 71.47
+          "usage": 71.48
         },
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 23.7
-        },
-        {
-          "name": "Inert Salsotto",
-          "usage": 2.28
+          "usage": 22.34
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 1.16
+          "usage": 2.42
+        },
+        {
+          "name": "Inert Salsotto",
+          "usage": 2.29
         },
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 0.41
+          "usage": 0.2
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 92.33
+            "usage": 91.54
           },
           {
             "name": "CRIT DMG",
-            "usage": 7.03
+            "usage": 7.41
           },
           {
             "name": "HP",
-            "usage": 0.33
+            "usage": 0.29
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 59.61
+            "usage": 60.47
           },
           {
             "name": "ATK",
-            "usage": 40.08
+            "usage": 39.09
           },
           {
             "name": "HP",
-            "usage": 0.19
+            "usage": 0.1
           }
         ],
         "sphere": [
           {
             "name": "Lightning DMG Boost",
-            "usage": 64.81
+            "usage": 65.47
           },
           {
             "name": "ATK",
-            "usage": 32.18
+            "usage": 31.57
           },
           {
             "name": "HP",
-            "usage": 2.45
+            "usage": 2.16
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 86.16
+            "usage": 84.28
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 12.47
+            "usage": 14.3
           },
           {
             "name": "HP",
-            "usage": 0.73
+            "usage": 0.96
           }
         ]
       }
     },
     "1505": {
       "slug": "evanescia",
-      "count": 2371,
+      "count": 2511,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Until the Flowers Bloom Again",
-          "usage": 79.2
+          "usage": 78.52
         },
         {
           "name": "Mushy Shroomy's Adventures",
-          "usage": 8.5
+          "usage": 7.04
         },
         {
           "name": "Today's Good Luck",
-          "usage": 5.57
+          "usage": 5.76
         },
         {
           "name": "Tomorrow, Together",
-          "usage": 5.48
+          "usage": 5.05
         },
         {
-          "name": "A Little Getaway",
-          "usage": 0.4
+          "name": "See You at the World's End!",
+          "usage": 2.26
         }
       ],
       "relicSets": [
         {
           "name": "Ever-Glorious Magical Girl",
-          "usage": 99.66
+          "usage": 99.74
         },
         {
           "name": "Wavestrider Captain, Flex",
-          "usage": 0.15
+          "usage": 0.11
         },
         {
           "name": "Eagle of Twilight Line",
           "usage": 0.07
         },
         {
-          "name": "Wavestrider Captain, Ever-Glorious Magical Girl",
+          "name": "Diviner of Distant Reach, Flex",
           "usage": 0.03
         },
         {
-          "name": "Scholar Lost in Erudition",
+          "name": "Diviner of Distant Reach, Wavestrider Captain",
           "usage": 0.02
         }
       ],
       "planarSets": [
         {
           "name": "Punklorde Stage Zero",
-          "usage": 99.56
+          "usage": 99.59
         },
         {
           "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 0.08
-        },
-        {
-          "name": "Inert Salsotto",
-          "usage": 0.05
+          "usage": 0.11
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 0.04
+          "usage": 0.06
+        },
+        {
+          "name": "Tengoku@Livestream",
+          "usage": 0.03
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 0.04
+          "usage": 0.02
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 93
+            "usage": 92.74
           },
           {
             "name": "CRIT Rate",
-            "usage": 6.83
-          },
-          {
-            "name": "HP",
-            "usage": 0.03
+            "usage": 7.25
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 55.68
+            "usage": 55.55
           },
           {
             "name": "SPD",
-            "usage": 31
+            "usage": 32.42
           },
           {
             "name": "HP",
-            "usage": 8.43
+            "usage": 7.7
           }
         ],
         "sphere": [
           {
             "name": "Physical DMG Boost",
-            "usage": 44.98
+            "usage": 45.25
           },
           {
             "name": "ATK",
-            "usage": 35.6
+            "usage": 36.2
           },
           {
             "name": "HP",
-            "usage": 10.51
+            "usage": 10.11
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 95.96
+            "usage": 95.35
           },
           {
             "name": "ATK",
-            "usage": 3.81
+            "usage": 4.41
           },
           {
             "name": "HP",
-            "usage": 0.04
+            "usage": 0.17
           }
         ]
       }
     },
     "1506": {
       "slug": "silver-wolf-lv-999",
-      "count": 5666,
-      "mode": "Memory of Chaos",
+      "count": 6156,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Welcome to the Cosmic City",
-          "usage": 88.63
+          "usage": 91.29
         },
         {
           "name": "Mushy Shroomy's Adventures",
-          "usage": 7.01
+          "usage": 4.84
         },
         {
           "name": "Today's Good Luck",
-          "usage": 2.98
+          "usage": 2.2
+        },
+        {
+          "name": "See You at the World's End!",
+          "usage": 0.57
         },
         {
           "name": "Tomorrow, Together",
-          "usage": 0.67
-        },
-        {
-          "name": "A Little Getaway",
           "usage": 0.46
         }
       ],
       "relicSets": [
         {
           "name": "Ever-Glorious Magical Girl",
-          "usage": 99.62
+          "usage": 99.54
         },
         {
           "name": "Diviner of Distant Reach",
-          "usage": 0.24
+          "usage": 0.23
         },
         {
           "name": "Wavestrider Captain, Flex",
-          "usage": 0.03
+          "usage": 0.08
         },
         {
-          "name": "Diviner of Distant Reach, Messenger Traversing Hackerspace",
-          "usage": 0.02
+          "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
+          "usage": 0.01
         },
         {
-          "name": "Messenger Traversing Hackerspace, Scholar Lost in Erudition",
+          "name": "Pioneer Diver of Dead Waters, Messenger Traversing Hackerspace",
           "usage": 0.01
         }
       ],
       "planarSets": [
         {
           "name": "Punklorde Stage Zero",
-          "usage": 99.88
-        },
-        {
-          "name": "Forge of the Kalpagni Lantern",
-          "usage": 0.02
+          "usage": 99.8
         },
         {
           "name": "Firmament Frontline: Glamoth",
           "usage": 0.02
         },
         {
-          "name": "Izumo Gensei and Takama Divine Realm",
+          "name": "Lushaka, the Sunken Seas",
           "usage": 0.01
         },
         {
-          "name": "Lushaka, the Sunken Seas",
+          "name": "Giant Tree of Rapt Brooding",
+          "usage": 0.01
+        },
+        {
+          "name": "Fallen Star Anchorage",
           "usage": 0.01
         }
       ],
@@ -7484,527 +7864,527 @@ export const PRYDWEN_BUILD_GUIDES = {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 83.21
+            "usage": 83.12
           },
           {
             "name": "CRIT DMG",
-            "usage": 16.72
+            "usage": 16.83
           },
           {
             "name": "ATK",
-            "usage": 0.04
+            "usage": 0.01
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 99.9
+            "usage": 99.85
           },
           {
             "name": "ATK",
-            "usage": 0.04
+            "usage": 0.12
           },
           {
-            "name": "HP",
-            "usage": 0.03
+            "name": "DEF",
+            "usage": 0.02
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 49.59
+            "usage": 50.54
           },
           {
             "name": "DEF",
-            "usage": 29.25
+            "usage": 28.8
           },
           {
             "name": "ATK",
-            "usage": 7.79
+            "usage": 7.95
           }
         ],
         "rope": [
           {
             "name": "HP",
-            "usage": 51.4
+            "usage": 51.51
           },
           {
             "name": "DEF",
-            "usage": 33.92
+            "usage": 34.02
           },
           {
             "name": "ATK",
-            "usage": 11.2
+            "usage": 10.87
           }
         ]
       }
     },
     "1507": {
       "slug": "blade-mortenax",
-      "count": 2806,
-      "mode": "Memory of Chaos",
+      "count": 3008,
+      "mode": "Pure Fiction",
       "lightCones": [
         {
-          "name": "Reforged in Hellfire",
-          "usage": 37.29
+          "name": "Before the Tutorial Mission Starts",
+          "usage": 38.6
         },
         {
-          "name": "Before the Tutorial Mission Starts",
-          "usage": 36.33
+          "name": "Reforged in Hellfire",
+          "usage": 37.19
         },
         {
           "name": "Resolution Shines As Pearls of Sweat",
-          "usage": 8.54
+          "usage": 7.97
         },
         {
           "name": "Lies Dance on the Breeze",
-          "usage": 6.12
+          "usage": 6.65
         },
         {
           "name": "Boundless Choreo",
-          "usage": 4.54
+          "usage": 3.84
         }
       ],
       "relicSets": [
         {
           "name": "Divine-Querying Master Smith",
-          "usage": 77.66
+          "usage": 70.45
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 19.92
+          "usage": 27.33
         },
         {
           "name": "Guard of Wuthering Snow",
-          "usage": 1.06
+          "usage": 0.8
         },
         {
-          "name": "Pioneer Diver of Dead Waters",
-          "usage": 0.24
+          "name": "Eagle of Twilight Line, Flex",
+          "usage": 0.23
         },
         {
           "name": "Longevous Disciple",
-          "usage": 0.19
+          "usage": 0.21
         }
       ],
       "planarSets": [
         {
-          "name": "Bone Collection's Serene Demesne",
-          "usage": 51.44
+          "name": "Sprightly Vonwacq",
+          "usage": 48
         },
         {
-          "name": "Sprightly Vonwacq",
-          "usage": 43.32
+          "name": "Bone Collection's Serene Demesne",
+          "usage": 46.95
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 2.94
+          "usage": 3.05
         },
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 0.9
+          "usage": 0.7
         },
         {
-          "name": "Broken Keel",
-          "usage": 0.04
+          "name": "Giant Tree of Rapt Brooding",
+          "usage": 0.13
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 83.22
+            "usage": 82.38
           },
           {
             "name": "CRIT DMG",
-            "usage": 14.82
+            "usage": 15.1
           },
           {
             "name": "HP",
-            "usage": 1.12
+            "usage": 1.53
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 91
+            "usage": 91.16
           },
           {
             "name": "HP",
-            "usage": 8.86
+            "usage": 8.74
           },
           {
             "name": "ATK",
-            "usage": 0.07
+            "usage": 0.06
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 82.69
+            "usage": 82.35
           },
           {
             "name": "Fire DMG Boost",
-            "usage": 16.9
+            "usage": 17.24
           },
           {
-            "name": "DEF",
-            "usage": 0.11
+            "name": "Imaginary DMG Boost",
+            "usage": 0.04
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 65.91
+            "usage": 68.28
           },
           {
             "name": "HP",
-            "usage": 33.83
+            "usage": 31.27
           },
           {
             "name": "ATK",
-            "usage": 0.23
+            "usage": 0.36
           }
         ]
       }
     },
     "1508": {
       "slug": "rin-tohsaka",
-      "count": 932,
-      "mode": "Apocalyptic Shadow",
+      "count": 843,
+      "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Flickering Stars",
-          "usage": 51.98
+          "usage": 57.42
         },
         {
           "name": "Eternal Calculus",
-          "usage": 19.16
+          "usage": 16.43
         },
         {
           "name": "Into the Unreachable Veil",
-          "usage": 11.63
+          "usage": 9.77
         },
         {
           "name": "Make the World Clamor",
-          "usage": 3.1
+          "usage": 2.93
         },
         {
           "name": "Night on the Milky Way",
-          "usage": 3.01
+          "usage": 2.92
         }
       ],
       "relicSets": [
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 63.75
+          "usage": 63.46
         },
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 13.78
+          "usage": 13.97
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 8.9
-        },
-        {
-          "name": "The Ashblazing Grand Duke",
-          "usage": 2.32
+          "usage": 9.15
         },
         {
           "name": "Diviner of Distant Reach, Messenger Traversing Hackerspace",
-          "usage": 1.98
+          "usage": 2.02
+        },
+        {
+          "name": "The Ashblazing Grand Duke",
+          "usage": 1.83
         }
       ],
       "planarSets": [
         {
           "name": "Tengoku@Livestream",
-          "usage": 35.11
+          "usage": 35.83
         },
         {
           "name": "Penacony, Land of the Dreams",
-          "usage": 26.92
+          "usage": 25.31
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 14.55
+          "usage": 14.68
         },
         {
           "name": "City of Converging Stars",
-          "usage": 13.3
+          "usage": 12.41
         },
         {
           "name": "Rutilant Arena",
-          "usage": 4.83
+          "usage": 5.72
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 88.33
+            "usage": 87.53
           },
           {
             "name": "CRIT DMG",
-            "usage": 8.22
+            "usage": 9.31
           },
           {
             "name": "HP",
-            "usage": 2.03
+            "usage": 1.53
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 86.86
+            "usage": 85.96
           },
           {
             "name": "ATK",
-            "usage": 12.71
+            "usage": 13.61
           },
           {
             "name": "HP",
-            "usage": 0.28
+            "usage": 0.2
           }
         ],
         "sphere": [
           {
             "name": "Quantum DMG Boost",
-            "usage": 74.19
+            "usage": 75.8
           },
           {
             "name": "ATK",
-            "usage": 18.7
+            "usage": 17.92
           },
           {
             "name": "HP",
-            "usage": 4.17
+            "usage": 2.57
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 50.34
+            "usage": 51.79
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 48.46
+            "usage": 46.94
           },
           {
             "name": "HP",
-            "usage": 0.62
+            "usage": 0.89
           }
         ]
       }
     },
     "1509": {
       "slug": "gilgamesh",
-      "count": 633,
+      "count": 593,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "I Am As You Behold",
-          "usage": 66.05
+          "usage": 71.59
         },
         {
           "name": "On the Fall of an Aeon",
-          "usage": 20.57
+          "usage": 17.07
         },
         {
           "name": "Something Irreplaceable",
-          "usage": 3.51
+          "usage": 3.19
         },
         {
           "name": "Thus Burns the Dawn",
-          "usage": 2.32
+          "usage": 1.78
         },
         {
           "name": "A Secret Vow",
-          "usage": 2.17
+          "usage": 1.76
         }
       ],
       "relicSets": [
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 85.57
-        },
-        {
-          "name": "The Ashblazing Grand Duke",
-          "usage": 4.18
-        },
-        {
-          "name": "Genius of Brilliant Stars",
-          "usage": 3.25
+          "usage": 83.36
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 3.19
+          "usage": 5.91
+        },
+        {
+          "name": "The Ashblazing Grand Duke",
+          "usage": 3.94
+        },
+        {
+          "name": "Genius of Brilliant Stars",
+          "usage": 3.53
         },
         {
           "name": "Poet of Mourning Collapse",
-          "usage": 0.63
+          "usage": 0.67
         }
       ],
       "planarSets": [
         {
           "name": "Cosmic Life Sciences Institute",
-          "usage": 82.86
+          "usage": 82.62
         },
         {
           "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 7.36
+          "usage": 6.75
         },
         {
           "name": "City of Converging Stars",
-          "usage": 3.46
+          "usage": 3.64
         },
         {
           "name": "Inert Salsotto",
-          "usage": 2.43
+          "usage": 2.1
         },
         {
-          "name": "Rutilant Arena",
-          "usage": 0.9
+          "name": "Sprightly Vonwacq",
+          "usage": 1.22
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 85.03
+            "usage": 84.5
           },
           {
             "name": "CRIT DMG",
-            "usage": 14.42
+            "usage": 14.65
           },
           {
             "name": "ATK",
-            "usage": 0.42
+            "usage": 0.34
           }
         ],
         "feet": [
           {
             "name": "ATK",
-            "usage": 76.68
+            "usage": 78.41
           },
           {
             "name": "SPD",
-            "usage": 23.18
+            "usage": 20.89
           },
           {
             "name": "HP",
-            "usage": 0.04
+            "usage": 0.34
           }
         ],
         "sphere": [
           {
             "name": "Lightning DMG Boost",
-            "usage": 86.3
+            "usage": 87.39
           },
           {
             "name": "ATK",
-            "usage": 12.42
+            "usage": 11.4
           },
           {
             "name": "HP",
-            "usage": 0.62
+            "usage": 0.65
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 89.06
+            "usage": 88.96
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 10.43
+            "usage": 10.6
           },
           {
             "name": "Break Effect",
-            "usage": 0.15
+            "usage": 0.16
           }
         ]
       }
     },
     "1510": {
       "slug": "himeko-nova",
-      "count": 2418,
+      "count": 2373,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "A Star That Lights the Night",
-          "usage": 80.82
+          "usage": 81.08
         },
         {
           "name": "Into the Unreachable Veil",
-          "usage": 7.86
+          "usage": 6.93
         },
         {
           "name": "Night on the Milky Way",
-          "usage": 5.86
+          "usage": 5.78
         },
         {
           "name": "Eternal Calculus",
-          "usage": 2.72
+          "usage": 2.85
         },
         {
           "name": "Today Is Another Peaceful Day",
-          "usage": 0.73
+          "usage": 0.86
         }
       ],
       "relicSets": [
         {
           "name": "As Navigator Isee Sees It",
-          "usage": 97.94
+          "usage": 98.17
         },
         {
           "name": "Scholar Lost in Erudition",
-          "usage": 0.9
+          "usage": 0.61
         },
         {
           "name": "Wavestrider Captain",
-          "usage": 0.33
+          "usage": 0.34
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 0.21
+          "usage": 0.28
         },
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 0.16
+          "usage": 0.17
         }
       ],
       "planarSets": [
         {
           "name": "Fallen Star Anchorage",
-          "usage": 94.68
+          "usage": 95.34
         },
         {
           "name": "The Wondrous BananAmusement Park",
-          "usage": 3.11
+          "usage": 2.7
         },
         {
           "name": "Rutilant Arena",
-          "usage": 1.58
+          "usage": 1.34
         },
         {
           "name": "Inert Salsotto",
-          "usage": 0.18
+          "usage": 0.13
         },
         {
-          "name": "Izumo Gensei and Takama Divine Realm",
-          "usage": 0.09
+          "name": "Sprightly Vonwacq",
+          "usage": 0.05
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 81.78
+            "usage": 81.4
           },
           {
             "name": "CRIT DMG",
-            "usage": 17.97
+            "usage": 18.39
           },
           {
             "name": "ATK",
@@ -8014,81 +8394,81 @@ export const PRYDWEN_BUILD_GUIDES = {
         "feet": [
           {
             "name": "ATK",
-            "usage": 88.46
+            "usage": 88.71
           },
           {
             "name": "SPD",
-            "usage": 11.28
+            "usage": 11.19
           },
           {
             "name": "HP",
-            "usage": 0.09
+            "usage": 0.1
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 60.76
+            "usage": 59.51
           },
           {
             "name": "Fire DMG Boost",
-            "usage": 38.96
+            "usage": 40.45
           },
           {
             "name": "HP",
-            "usage": 0.28
+            "usage": 0.03
           }
         ],
         "rope": [
           {
             "name": "ATK",
-            "usage": 84.84
+            "usage": 84.51
           },
           {
             "name": "Energy Regeneration Rate",
-            "usage": 15.1
+            "usage": 15.45
           },
           {
-            "name": "HP",
-            "usage": 0.04
+            "name": "DEF",
+            "usage": 0.05
           }
         ]
       }
     },
     "1512": {
       "slug": "robin-summeretto",
-      "count": 2295,
+      "count": 2138,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Memory's Curtain Never Falls",
-          "usage": 34.79
+          "usage": 33.82
         },
         {
           "name": "Rise and Sing",
-          "usage": 27.17
+          "usage": 31.57
         },
         {
           "name": "The Story's Next Page",
-          "usage": 25.7
+          "usage": 23.35
         },
         {
           "name": "Long May Rainbows Adorn the Sky",
-          "usage": 3.11
+          "usage": 2.47
         },
         {
           "name": "Victory In a Blink",
-          "usage": 2.31
+          "usage": 2.37
         }
       ],
       "relicSets": [
         {
           "name": "World-Remaking Deliverer",
-          "usage": 96.9
+          "usage": 96.84
         },
         {
           "name": "Sacerdos' Relived Ordeal",
-          "usage": 0.54
+          "usage": 0.59
         },
         {
           "name": "Diviner of Distant Reach, Messenger Traversing Hackerspace",
@@ -8096,29 +8476,29 @@ export const PRYDWEN_BUILD_GUIDES = {
         },
         {
           "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 0.42
+          "usage": 0.43
         },
         {
           "name": "Messenger Traversing Hackerspace",
-          "usage": 0.39
+          "usage": 0.38
         }
       ],
       "planarSets": [
         {
           "name": "Amphoreus, The Eternal Land",
-          "usage": 79.91
+          "usage": 77.84
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 14.79
+          "usage": 16.74
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 3.17
+          "usage": 3.05
         },
         {
           "name": "Bone Collection's Serene Demesne",
-          "usage": 0.7
+          "usage": 0.72
         },
         {
           "name": "Broken Keel",
@@ -8129,25 +8509,25 @@ export const PRYDWEN_BUILD_GUIDES = {
         "body": [
           {
             "name": "HP",
-            "usage": 73.86
+            "usage": 76.8
           },
           {
             "name": "CRIT DMG",
-            "usage": 24.26
+            "usage": 21.54
           },
           {
             "name": "CRIT Rate",
-            "usage": 1.27
+            "usage": 1.15
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 92.73
+            "usage": 91.8
           },
           {
             "name": "HP",
-            "usage": 7.17
+            "usage": 8.07
           },
           {
             "name": "ATK",
@@ -8157,154 +8537,158 @@ export const PRYDWEN_BUILD_GUIDES = {
         "sphere": [
           {
             "name": "HP",
-            "usage": 94.12
+            "usage": 94.41
           },
           {
             "name": "Wind DMG Boost",
-            "usage": 3.98
+            "usage": 3.53
           },
           {
             "name": "ATK",
-            "usage": 1.09
+            "usage": 0.98
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 87.22
+            "usage": 87.5
           },
           {
             "name": "HP",
-            "usage": 12.63
+            "usage": 12.33
           },
           {
             "name": "ATK",
-            "usage": 0.08
+            "usage": 0.04
           }
         ]
       }
     },
     "1513": {
       "slug": "aventurine-waveflair",
-      "count": 1285,
+      "count": 1276,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Summer Rides the Surf",
-          "usage": 45.46
+          "usage": 52.13
         },
         {
           "name": "Today's Good Luck",
-          "usage": 25.39
+          "usage": 22.25
         },
         {
           "name": "Mushy Shroomy's Adventures",
-          "usage": 19.16
+          "usage": 16.2
         },
         {
           "name": "A Little Getaway",
-          "usage": 5.02
+          "usage": 4.69
         },
         {
           "name": "Tomorrow, Together",
-          "usage": 2.28
+          "usage": 1.46
         }
       ],
       "relicSets": [
         {
           "name": "Ever-Glorious Magical Girl",
-          "usage": 96.85
+          "usage": 96.22
         },
         {
           "name": "Diviner of Distant Reach",
-          "usage": 2.53
+          "usage": 3.06
         },
         {
           "name": "Genius of Brilliant Stars",
-          "usage": 0.19
+          "usage": 0.18
         },
         {
-          "name": "Scholar Lost in Erudition, Wavestrider Captain",
-          "usage": 0.12
+          "name": "Wavestrider Captain, Flex",
+          "usage": 0.18
         },
         {
           "name": "Messenger Traversing Hackerspace, Scholar Lost in Erudition",
-          "usage": 0.06
+          "usage": 0.09
         }
       ],
       "planarSets": [
         {
           "name": "Punklorde Stage Zero",
-          "usage": 99.57
+          "usage": 99.47
         },
         {
           "name": "Duran, Dynasty of Running Wolves",
-          "usage": 0.15
+          "usage": 0.14
         },
         {
-          "name": "The Wondrous BananAmusement Park",
+          "name": "Sprightly Vonwacq",
+          "usage": 0.07
+        },
+        {
+          "name": "God's Moment of Joy",
           "usage": 0.06
         },
         {
           "name": "Rutilant Arena",
-          "usage": 0.06
-        },
-        {
-          "name": "Inert Salsotto",
-          "usage": 0.04
+          "usage": 0.01
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 79.76
+            "usage": 79.79
           },
           {
             "name": "CRIT DMG",
-            "usage": 20.23
-          }
-        ],
-        "feet": [
-          {
-            "name": "SPD",
-            "usage": 99.81
-          },
-          {
-            "name": "ATK",
-            "usage": 0.1
+            "usage": 20.02
           },
           {
             "name": "HP",
             "usage": 0.08
           }
         ],
-        "sphere": [
+        "feet": [
           {
-            "name": "Quantum DMG Boost",
-            "usage": 35.8
+            "name": "SPD",
+            "usage": 99.89
           },
           {
             "name": "HP",
-            "usage": 27.95
+            "usage": 0.07
           },
           {
             "name": "ATK",
-            "usage": 13.42
+            "usage": 0.05
+          }
+        ],
+        "sphere": [
+          {
+            "name": "Quantum DMG Boost",
+            "usage": 36.58
+          },
+          {
+            "name": "HP",
+            "usage": 28.36
+          },
+          {
+            "name": "ATK",
+            "usage": 13.19
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 93.99
+            "usage": 94.37
           },
           {
             "name": "ATK",
-            "usage": 3.5
+            "usage": 3.37
           },
           {
             "name": "HP",
-            "usage": 1.74
+            "usage": 1.42
           }
         ]
       }
@@ -8368,124 +8752,124 @@ export const PRYDWEN_BUILD_GUIDES = {
     "8005": {
       "slug": "trailblazer-harmony",
       "count": 52,
-      "mode": "Memory of Chaos",
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Dance! Dance! Dance!",
-          "usage": 81.64
+          "usage": 78.9
         },
         {
           "name": "Memories of the Past",
-          "usage": 8.1
+          "usage": 8.05
         },
         {
           "name": "In Pursuit of the Wind",
-          "usage": 4.73
+          "usage": 6.16
         },
         {
           "name": "Past Self in Mirror",
-          "usage": 3.09
+          "usage": 3.68
         },
         {
           "name": "But the Battle Isn't Over",
-          "usage": 0.45
+          "usage": 0.7
         }
       ],
       "relicSets": [
         {
           "name": "Watchmaker, Master of Dream Machinations",
-          "usage": 80.49
+          "usage": 76.86
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 11.52
+          "usage": 14.52
         },
         {
           "name": "Thief of Shooting Meteor, Messenger Traversing Hackerspace",
-          "usage": 1.87
+          "usage": 1.66
         },
         {
           "name": "Thief of Shooting Meteor",
-          "usage": 1.45
+          "usage": 1.36
         },
         {
-          "name": "Messenger Traversing Hackerspace",
-          "usage": 0.86
+          "name": "Thief of Shooting Meteor, Watchmaker, Master of Dream Machinations",
+          "usage": 1.09
         }
       ],
       "planarSets": [
         {
-          "name": "Talia: Kingdom of Banditry",
-          "usage": 34.78
+          "name": "Sprightly Vonwacq",
+          "usage": 35.66
         },
         {
-          "name": "Sprightly Vonwacq",
-          "usage": 34.01
+          "name": "Talia: Kingdom of Banditry",
+          "usage": 33.03
         },
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 21.73
+          "usage": 22.19
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 4.39
+          "usage": 3.02
         },
         {
-          "name": "Broken Keel",
-          "usage": 0.5
+          "name": "Subspace ASC Center",
+          "usage": 1.85
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "HP",
-            "usage": 45.17
+            "usage": 49.51
           },
           {
             "name": "DEF",
-            "usage": 44.1
+            "usage": 45.06
           },
           {
             "name": "ATK",
-            "usage": 8.32
+            "usage": 1.65
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 98.31
+            "usage": 98.48
           },
           {
             "name": "DEF",
-            "usage": 1.69
+            "usage": 1.52
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 53.11
+            "usage": 53.51
           },
           {
             "name": "DEF",
-            "usage": 29.4
+            "usage": 30.9
           },
           {
             "name": "ATK",
-            "usage": 4.53
+            "usage": 9.19
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 52.2
+            "usage": 48.74
           },
           {
             "name": "Break Effect",
-            "usage": 46.11
+            "usage": 48.34
           },
           {
             "name": "DEF",
-            "usage": 1.69
+            "usage": 0.99
           }
         ]
       }
@@ -8493,640 +8877,640 @@ export const PRYDWEN_BUILD_GUIDES = {
     "8006": {
       "slug": "trailblazer-harmony",
       "count": 52,
-      "mode": "Memory of Chaos",
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Dance! Dance! Dance!",
-          "usage": 81.64
+          "usage": 78.9
         },
         {
           "name": "Memories of the Past",
-          "usage": 8.1
+          "usage": 8.05
         },
         {
           "name": "In Pursuit of the Wind",
-          "usage": 4.73
+          "usage": 6.16
         },
         {
           "name": "Past Self in Mirror",
-          "usage": 3.09
+          "usage": 3.68
         },
         {
           "name": "But the Battle Isn't Over",
-          "usage": 0.45
+          "usage": 0.7
         }
       ],
       "relicSets": [
         {
           "name": "Watchmaker, Master of Dream Machinations",
-          "usage": 80.49
+          "usage": 76.86
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 11.52
+          "usage": 14.52
         },
         {
           "name": "Thief of Shooting Meteor, Messenger Traversing Hackerspace",
-          "usage": 1.87
+          "usage": 1.66
         },
         {
           "name": "Thief of Shooting Meteor",
-          "usage": 1.45
+          "usage": 1.36
         },
         {
-          "name": "Messenger Traversing Hackerspace",
-          "usage": 0.86
+          "name": "Thief of Shooting Meteor, Watchmaker, Master of Dream Machinations",
+          "usage": 1.09
         }
       ],
       "planarSets": [
         {
-          "name": "Talia: Kingdom of Banditry",
-          "usage": 34.78
+          "name": "Sprightly Vonwacq",
+          "usage": 35.66
         },
         {
-          "name": "Sprightly Vonwacq",
-          "usage": 34.01
+          "name": "Talia: Kingdom of Banditry",
+          "usage": 33.03
         },
         {
           "name": "Forge of the Kalpagni Lantern",
-          "usage": 21.73
+          "usage": 22.19
         },
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 4.39
+          "usage": 3.02
         },
         {
-          "name": "Broken Keel",
-          "usage": 0.5
+          "name": "Subspace ASC Center",
+          "usage": 1.85
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "HP",
-            "usage": 45.17
+            "usage": 49.51
           },
           {
             "name": "DEF",
-            "usage": 44.1
+            "usage": 45.06
           },
           {
             "name": "ATK",
-            "usage": 8.32
+            "usage": 1.65
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 98.31
+            "usage": 98.48
           },
           {
             "name": "DEF",
-            "usage": 1.69
+            "usage": 1.52
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 53.11
+            "usage": 53.51
           },
           {
             "name": "DEF",
-            "usage": 29.4
+            "usage": 30.9
           },
           {
             "name": "ATK",
-            "usage": 4.53
+            "usage": 9.19
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 52.2
+            "usage": 48.74
           },
           {
             "name": "Break Effect",
-            "usage": 46.11
+            "usage": 48.34
           },
           {
             "name": "DEF",
-            "usage": 1.69
+            "usage": 0.99
           }
         ]
       }
     },
     "8007": {
       "slug": "trailblazer-remembrance",
-      "count": 148,
-      "mode": "Memory of Chaos",
+      "count": 200,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Fly Into a Pink Tomorrow",
-          "usage": 71.49
+          "usage": 71.46
         },
         {
           "name": "Memory's Curtain Never Falls",
-          "usage": 13.21
+          "usage": 13.1
         },
         {
           "name": "Victory In a Blink",
-          "usage": 8.4
+          "usage": 8.07
         },
         {
           "name": "This Love, Forever",
-          "usage": 2.46
+          "usage": 2.35
         },
         {
           "name": "Shadowburn",
-          "usage": 1.54
+          "usage": 1.97
         }
       ],
       "relicSets": [
         {
           "name": "World-Remaking Deliverer",
-          "usage": 34.51
+          "usage": 34.08
         },
         {
           "name": "Hero of Triumphant Song",
-          "usage": 20.64
+          "usage": 21.4
         },
         {
           "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 19.81
+          "usage": 19.69
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 10.85
+          "usage": 11.08
         },
         {
           "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 3.88
+          "usage": 3.59
         }
       ],
       "planarSets": [
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 39.15
+          "usage": 39.62
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 25.76
+          "usage": 25.57
         },
         {
           "name": "Amphoreus, The Eternal Land",
-          "usage": 15.02
+          "usage": 14.46
         },
         {
           "name": "Broken Keel",
-          "usage": 6.97
+          "usage": 6.59
         },
         {
-          "name": "Penacony, Land of the Dreams",
-          "usage": 2.81
+          "name": "The Wondrous BananAmusement Park",
+          "usage": 2.72
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 93.44
+            "usage": 93.91
           },
           {
             "name": "HP",
-            "usage": 3.74
+            "usage": 3.05
           },
           {
             "name": "CRIT Rate",
-            "usage": 2.28
+            "usage": 1.74
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 99.26
+            "usage": 98.97
+          },
+          {
+            "name": "ATK",
+            "usage": 0.53
           },
           {
             "name": "HP",
-            "usage": 0.66
-          },
-          {
-            "name": "DEF",
-            "usage": 0.08
+            "usage": 0.25
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 39.52
+            "usage": 41.91
           },
           {
             "name": "Ice DMG Boost",
-            "usage": 29.4
+            "usage": 29.94
           },
           {
             "name": "ATK",
-            "usage": 10.78
+            "usage": 14.32
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 92.43
+            "usage": 93.76
           },
           {
             "name": "ATK",
-            "usage": 4.26
+            "usage": 3.26
           },
           {
             "name": "HP",
-            "usage": 2.48
+            "usage": 1.05
           }
         ]
       }
     },
     "8008": {
       "slug": "trailblazer-remembrance",
-      "count": 148,
-      "mode": "Memory of Chaos",
+      "count": 200,
+      "mode": "Apocalyptic Shadow",
       "lightCones": [
         {
           "name": "Fly Into a Pink Tomorrow",
-          "usage": 71.49
+          "usage": 71.46
         },
         {
           "name": "Memory's Curtain Never Falls",
-          "usage": 13.21
+          "usage": 13.1
         },
         {
           "name": "Victory In a Blink",
-          "usage": 8.4
+          "usage": 8.07
         },
         {
           "name": "This Love, Forever",
-          "usage": 2.46
+          "usage": 2.35
         },
         {
           "name": "Shadowburn",
-          "usage": 1.54
+          "usage": 1.97
         }
       ],
       "relicSets": [
         {
           "name": "World-Remaking Deliverer",
-          "usage": 34.51
+          "usage": 34.08
         },
         {
           "name": "Hero of Triumphant Song",
-          "usage": 20.64
+          "usage": 21.4
         },
         {
           "name": "Messenger Traversing Hackerspace, Sacerdos' Relived Ordeal",
-          "usage": 19.81
+          "usage": 19.69
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 10.85
+          "usage": 11.08
         },
         {
           "name": "Warrior Goddess of Sun and Thunder, Messenger Traversing Hackerspace",
-          "usage": 3.88
+          "usage": 3.59
         }
       ],
       "planarSets": [
         {
           "name": "Lushaka, the Sunken Seas",
-          "usage": 39.15
+          "usage": 39.62
         },
         {
           "name": "Sprightly Vonwacq",
-          "usage": 25.76
+          "usage": 25.57
         },
         {
           "name": "Amphoreus, The Eternal Land",
-          "usage": 15.02
+          "usage": 14.46
         },
         {
           "name": "Broken Keel",
-          "usage": 6.97
+          "usage": 6.59
         },
         {
-          "name": "Penacony, Land of the Dreams",
-          "usage": 2.81
+          "name": "The Wondrous BananAmusement Park",
+          "usage": 2.72
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT DMG",
-            "usage": 93.44
+            "usage": 93.91
           },
           {
             "name": "HP",
-            "usage": 3.74
+            "usage": 3.05
           },
           {
             "name": "CRIT Rate",
-            "usage": 2.28
+            "usage": 1.74
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 99.26
+            "usage": 98.97
+          },
+          {
+            "name": "ATK",
+            "usage": 0.53
           },
           {
             "name": "HP",
-            "usage": 0.66
-          },
-          {
-            "name": "DEF",
-            "usage": 0.08
+            "usage": 0.25
           }
         ],
         "sphere": [
           {
             "name": "HP",
-            "usage": 39.52
+            "usage": 41.91
           },
           {
             "name": "Ice DMG Boost",
-            "usage": 29.4
+            "usage": 29.94
           },
           {
             "name": "ATK",
-            "usage": 10.78
+            "usage": 14.32
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 92.43
+            "usage": 93.76
           },
           {
             "name": "ATK",
-            "usage": 4.26
+            "usage": 3.26
           },
           {
             "name": "HP",
-            "usage": 2.48
+            "usage": 1.05
           }
         ]
       }
     },
     "8009": {
       "slug": "trailblazer-elation",
-      "count": 469,
+      "count": 317,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Elation Brimming With Blessings",
-          "usage": 87.97
+          "usage": 80.12
         },
         {
           "name": "Mushy Shroomy's Adventures",
-          "usage": 7.65
+          "usage": 9.09
         },
         {
           "name": "Tomorrow, Together",
-          "usage": 3.32
+          "usage": 4.27
         },
         {
-          "name": "When She Decided to See",
-          "usage": 0.49
+          "name": "See You at the World's End!",
+          "usage": 1.98
         },
         {
           "name": "Today's Good Luck",
-          "usage": 0.29
+          "usage": 0.66
         }
       ],
       "relicSets": [
         {
           "name": "Diviner of Distant Reach",
-          "usage": 43.45
+          "usage": 49.98
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 16.01
+          "usage": 13.1
         },
         {
           "name": "Dreamlit Actor",
-          "usage": 14.4
+          "usage": 11.63
         },
         {
           "name": "Sacerdos' Relived Ordeal",
-          "usage": 11.11
+          "usage": 7.71
         },
         {
           "name": "Messenger Traversing Hackerspace",
-          "usage": 6.85
+          "usage": 5.64
         }
       ],
       "planarSets": [
         {
-          "name": "Sprightly Vonwacq",
-          "usage": 44.52
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 46.14
         },
         {
-          "name": "Lushaka, the Sunken Seas",
-          "usage": 44.26
+          "name": "Sprightly Vonwacq",
+          "usage": 39.25
         },
         {
           "name": "Broken Keel",
-          "usage": 4.01
-        },
-        {
-          "name": "City of Converging Stars",
-          "usage": 3.52
+          "usage": 2.9
         },
         {
           "name": "Punklorde Stage Zero",
-          "usage": 1.06
+          "usage": 2.88
+        },
+        {
+          "name": "City of Converging Stars",
+          "usage": 2.69
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 63.07
+            "usage": 60.97
           },
           {
             "name": "CRIT DMG",
-            "usage": 17.98
+            "usage": 21.44
           },
           {
-            "name": "HP",
-            "usage": 6.23
+            "name": "ATK",
+            "usage": 6.01
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 98.23
+            "usage": 96.45
           },
           {
             "name": "ATK",
-            "usage": 0.95
+            "usage": 1.95
           },
           {
             "name": "HP",
-            "usage": 0.64
+            "usage": 0.5
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 51.57
+            "usage": 54.99
           },
           {
             "name": "HP",
-            "usage": 27.18
+            "usage": 24.77
           },
           {
             "name": "DEF",
-            "usage": 10.39
+            "usage": 9.69
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 94.1
+            "usage": 90.34
           },
           {
             "name": "ATK",
-            "usage": 4.26
+            "usage": 5.85
           },
           {
             "name": "HP",
-            "usage": 1.03
+            "usage": 2.25
           }
         ]
       }
     },
     "8010": {
       "slug": "trailblazer-elation",
-      "count": 469,
+      "count": 317,
       "mode": "Memory of Chaos",
       "lightCones": [
         {
           "name": "Elation Brimming With Blessings",
-          "usage": 87.97
+          "usage": 80.12
         },
         {
           "name": "Mushy Shroomy's Adventures",
-          "usage": 7.65
+          "usage": 9.09
         },
         {
           "name": "Tomorrow, Together",
-          "usage": 3.32
+          "usage": 4.27
         },
         {
-          "name": "When She Decided to See",
-          "usage": 0.49
+          "name": "See You at the World's End!",
+          "usage": 1.98
         },
         {
           "name": "Today's Good Luck",
-          "usage": 0.29
+          "usage": 0.66
         }
       ],
       "relicSets": [
         {
           "name": "Diviner of Distant Reach",
-          "usage": 43.45
+          "usage": 49.98
         },
         {
           "name": "Eagle of Twilight Line",
-          "usage": 16.01
+          "usage": 13.1
         },
         {
           "name": "Dreamlit Actor",
-          "usage": 14.4
+          "usage": 11.63
         },
         {
           "name": "Sacerdos' Relived Ordeal",
-          "usage": 11.11
+          "usage": 7.71
         },
         {
           "name": "Messenger Traversing Hackerspace",
-          "usage": 6.85
+          "usage": 5.64
         }
       ],
       "planarSets": [
         {
-          "name": "Sprightly Vonwacq",
-          "usage": 44.52
+          "name": "Lushaka, the Sunken Seas",
+          "usage": 46.14
         },
         {
-          "name": "Lushaka, the Sunken Seas",
-          "usage": 44.26
+          "name": "Sprightly Vonwacq",
+          "usage": 39.25
         },
         {
           "name": "Broken Keel",
-          "usage": 4.01
-        },
-        {
-          "name": "City of Converging Stars",
-          "usage": 3.52
+          "usage": 2.9
         },
         {
           "name": "Punklorde Stage Zero",
-          "usage": 1.06
+          "usage": 2.88
+        },
+        {
+          "name": "City of Converging Stars",
+          "usage": 2.69
         }
       ],
       "mainStats": {
         "body": [
           {
             "name": "CRIT Rate",
-            "usage": 63.07
+            "usage": 60.97
           },
           {
             "name": "CRIT DMG",
-            "usage": 17.98
+            "usage": 21.44
           },
           {
-            "name": "HP",
-            "usage": 6.23
+            "name": "ATK",
+            "usage": 6.01
           }
         ],
         "feet": [
           {
             "name": "SPD",
-            "usage": 98.23
+            "usage": 96.45
           },
           {
             "name": "ATK",
-            "usage": 0.95
+            "usage": 1.95
           },
           {
             "name": "HP",
-            "usage": 0.64
+            "usage": 0.5
           }
         ],
         "sphere": [
           {
             "name": "ATK",
-            "usage": 51.57
+            "usage": 54.99
           },
           {
             "name": "HP",
-            "usage": 27.18
+            "usage": 24.77
           },
           {
             "name": "DEF",
-            "usage": 10.39
+            "usage": 9.69
           }
         ],
         "rope": [
           {
             "name": "Energy Regeneration Rate",
-            "usage": 94.1
+            "usage": 90.34
           },
           {
             "name": "ATK",
-            "usage": 4.26
+            "usage": 5.85
           },
           {
             "name": "HP",
-            "usage": 1.03
+            "usage": 2.25
           }
         ]
       }
