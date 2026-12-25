@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.94';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.95';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -21,12 +21,13 @@ import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=14';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=2';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=13';
+import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=14';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
 import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
+import { ODYSSEY_ROLES, effectsOn, memberTiers, packOdyssey, roleOf } from './odyssey.js?v=1';
 import { runTour } from './tour.js?v=1';
 import { UPDATE_LOG, updateLogKey } from './update-log.js?v=4';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
@@ -813,11 +814,16 @@ function pickCharacter({ title, ids, selected = 0, none = '' }) {
     list.onclick = (event) => {
       const choice = event.target.closest('[data-id]');
       if (!choice) return;
-      // Not left to the close event, which a busy page can deliver much later.
       resolve(Number(choice.dataset.id));
       dialog.close();
     };
-    dialog.onclose = () => resolve(null);
+    // Not the close event: a busy page can deliver it late, after the window was
+    // opened again, and it would then cancel that pick.
+    dialog.oncancel = () => resolve(null);
+    document.getElementById('btn-character-picker-cancel').onclick = () => {
+      resolve(null);
+      dialog.close();
+    };
     dialog.showModal();
     list.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
   });
@@ -839,7 +845,7 @@ function renderOpenerPicker(avatarId) {
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
 async function pushRobinSync({ silent = false } = {}) {
   try {
-    const result = await robinRequest({ data: buildRobinPayload(outgoingFreesr().freesr, { opener: battleOpener() }) });
+    const result = await robinRequest({ data: buildRobinPayload(outgoingFreesr().freesr, { opener: battleOpener(), odyssey: savedOdyssey() }) });
     setRobinConnected(true);
     if (!silent) showToast(t('robinSyncSuccess'), 'success');
     return result;
@@ -10174,7 +10180,7 @@ function fireflyEndgameGroupLabel(group) {
 }
 
 function fireflyEndgameLevelLabel(level) {
-  if (level?.map) return fireflyLocalizedText(level.name);
+  if (level?.map) return [level.name, level.type].map(fireflyLocalizedText).filter(Boolean).join(' · ');
   return [
     level?.floor ? t('ffEndgameFloorValue', { floor: level.floor }) : '',
     `#${level?.id ?? ''}`
@@ -10510,7 +10516,14 @@ function renderFireflyRoomEditor(root, mode) {
     picker.append(field);
   }
 
-  if (mode === 'horiz' && group) root.append(renderOdysseyRules(group, resolved.level), renderJourneyBuffs(group, selection));
+  if (mode === 'horiz' && group) {
+    root.append(renderOdysseyRules(group, resolved.level));
+    if (state.serverMode === 'robin') {
+      // Each character carries their own here, so no buff goes to the whole team.
+      Object.assign(selection, { roleLevels: {}, luckyLevels: {} });
+      root.append(renderOdysseyTeam(group));
+    } else root.append(renderJourneyBuffs(group, selection));
+  }
 
   toggles.append(makeFireflyToggle('cycle', t('ffEndgameUseCycle'), selection.useCycle !== false));
   toggles.append(makeFireflyToggle('buff', t('ffEndgameUseBuff'), selection.useBuff !== false));
@@ -10541,6 +10554,8 @@ function renderOdysseyDifficulty(levels, selection) {
 function renderOdysseyRules(group, level) {
   const section = monsterElement('section', 'ff-journey');
   section.append(monsterElement('h3', 'monster-settings-picker-title', t('odysseyRules')));
+  const boss = mainMonsterId(state.fireflyEndgame.catalog, level.sides[0]);
+  if (boss) section.append(makeFireflyMonsterChip(state.fireflyEndgame.catalog, boss));
   const list = monsterElement('ul', 'import-steps');
   const names = (ids) => ids.map((id) => getAvatarInfo(Number(id)).name).join(', ');
   const lines = [
@@ -10557,10 +10572,107 @@ function renderOdysseyRules(group, level) {
   return section;
 }
 
+// --- Isee's Odyssey: a team whose members carry their own enhancement ---
+const ODYSSEY_KEY = 'gac_srtool_odyssey';
+const ODYSSEY_ROLE_KEYS = { DPS: 'journeyRoleDps', Assist: 'journeyRoleAssist', Healer: 'journeyRoleHealer' };
+
+function savedOdyssey() {
+  try {
+    return JSON.parse(localStorage.getItem(ODYSSEY_KEY)) || null;
+  } catch {
+    return null;
+  }
+}
+
+function saveOdysseyTeam(group, team) {
+  const pack = packOdyssey(group, team);
+  localStorage.setItem(ODYSSEY_KEY, JSON.stringify(pack));
+  renderFireflyEndgame();
+  // The room is in use: the server should have the new levels as well.
+  if (pack.stages.includes(Number(state.fullFreesrData?.battle_config?.stage_id))) tryPushOrCacheFreesr();
+}
+
+function renderOdysseyTeam(group) {
+  const team = savedOdyssey()?.team || [];
+  const change = (id, values) => saveOdysseyTeam(group, team.map((member) => (member.id === id ? { ...member, ...values } : member)));
+  const text = (tier) => (tier ? fireflyLocalizedText(tier.desc) : t('odysseyNone'));
+  const pick = (label, options, value, onPick) => {
+    const field = monsterElement('label', 'ff-field');
+    const select = monsterElement('select', 'form-input');
+    select.append(...options.map(([key, name]) => new Option(name, key)));
+    select.value = String(value);
+    select.addEventListener('change', () => onPick(select.value));
+    field.append(monsterElement('span', 'form-label', label), select);
+    return field;
+  };
+
+  const section = monsterElement('section', 'ff-journey');
+  const head = monsterElement('div', 'odyssey-head');
+  head.append(monsterElement('h3', 'monster-settings-picker-title', t('odysseyTeam')),
+    monsterElement('span', 'form-hint', t('odysseyLevelsUsed', { count: team.reduce((sum, member) => sum + member.level, 0) })));
+  section.append(head, monsterElement('p', 'form-hint', t('odysseyTeamHint')));
+
+  const grid = monsterElement('div', 'odyssey-team');
+  for (const member of team) {
+    const info = getAvatarInfo(member.id);
+    const { enhancement, fortune } = memberTiers(group, member);
+    const card = monsterElement('article', 'odyssey-member');
+    const title = monsterElement('header', 'odyssey-member-head');
+    title.innerHTML = `${characterFace(member.id)}<span><strong>${escapeHtml(info.name)}</strong><small>${escapeHtml(`${info.element} · ${info.path}`)}</small></span>`;
+    const remove = monsterElement('button', 'btn btn-sm btn-secondary', '✕');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', t('odysseyRemove', { name: info.name }));
+    remove.addEventListener('click', () => saveOdysseyTeam(group, team.filter((entry) => entry !== member)));
+    title.append(remove);
+    const fields = monsterElement('div', 'odyssey-fields');
+    fields.append(
+      pick(t('odysseyRole'), [...(member.role ? [] : [['', t('odysseyRolePick')]]), ...ODYSSEY_ROLES.map((role) => [role, t(ODYSSEY_ROLE_KEYS[role])])], member.role, (role) => change(member.id, { role })),
+      pick(t('odysseyEnhancement'), Array.from({ length: 16 }, (_, level) => [String(level), level ? t('skillLevelShort', { level }) : t('journeyOff')]), member.level, (level) => change(member.id, { level: Number(level) }))
+    );
+    card.append(title, fields, monsterElement('p', 'odyssey-effect', text(enhancement)));
+    if (fortune) card.append(monsterElement('p', 'odyssey-effect', `${t('odysseyFortune', { level: fortune.level })}: ${text(fortune)}`));
+    grid.append(card);
+  }
+  if (team.length < 4) {
+    const add = monsterElement('button', 'odyssey-add', `+ ${t('odysseyAdd')}`);
+    add.type = 'button';
+    add.addEventListener('click', async () => {
+      const id = await pickCharacter({ title: t('odysseyAdd'), ids: Object.keys(AVATAR_METADATA).map(Number).filter((key) => !team.some((member) => member.id === key)) });
+      if (id) saveOdysseyTeam(group, [...team, { id, role: roleOf(id), level: 0 }]);
+    });
+    grid.append(add);
+  }
+  section.append(grid);
+
+  const received = team.map((member) => [member, effectsOn(group, team, member.id)]).filter(([, effects]) => effects.length);
+  if (received.length) {
+    section.append(monsterElement('h3', 'monster-settings-picker-title', t('odysseyReceived')));
+    const list = monsterElement('dl', 'odyssey-received');
+    for (const [member, effects] of received) {
+      list.append(monsterElement('dt', '', getAvatarInfo(member.id).name));
+      const cell = monsterElement('dd');
+      cell.append(...effects.map(({ from, tier }) => monsterElement('p', '',
+        `${text(tier)}${from === member.id ? '' : ` (${getAvatarInfo(from).name})`}`)));
+      list.append(cell);
+    }
+    section.append(list);
+  }
+
+  const lucky = monsterElement('details', 'odyssey-lucky');
+  lucky.append(monsterElement('summary', '', t('odysseyFortuneList')));
+  const faces = monsterElement('div', 'odyssey-faces');
+  faces.innerHTML = Object.entries(group.lucky || {}).sort((a, b) => b[1] - a[1])
+    .map(([id, level]) => `<span>${characterFace(Number(id))}${escapeHtml(getAvatarInfo(Number(id)).name)} <small>${escapeHtml(t('skillLevelShort', { level }))}</small></span>`).join('');
+  lucky.append(faces);
+  section.append(lucky);
+  return section;
+}
+
 // The party buffs of Isee's Odyssey: how far each role is raised, and how far the
 // lucky companions of the season are.
 function renderJourneyBuffs(group, selection) {
   const section = monsterElement('section', 'ff-journey');
+  section.append(monsterElement('p', 'form-hint', t('odysseyTeamWide')));
   const roleKeys = { DPS: 'journeyRoleDps', Assist: 'journeyRoleAssist', Healer: 'journeyRoleHealer' };
   for (const [table, levels, title] of [['roleBuffs', 'roleLevels', 'journeyRoleBuffs'], ['luckyBuffs', 'luckyLevels', 'journeyLuckyBuffs']]) {
     section.append(monsterElement('h3', 'monster-settings-picker-title', t(title)));

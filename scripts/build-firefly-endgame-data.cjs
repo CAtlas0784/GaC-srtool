@@ -220,6 +220,7 @@ function buildJourney(data) {
       weak: elementNames(challenge.DamageType),
       goals: journeyGoals(challenge.BattleTarget),
       name: pickName(challenge.Name),
+      type: pickName(challenge.StageTypeInfo?.Name),
       turnLimit: JOURNEY_CYCLES[challenge.StageType] ?? 0,
       buffs: buffList([...(challenge.BuffList || []), ...(challenge.DebuffList || [])]),
       sides: [sideOf('firstNode', challenge.EventList?.[0])].filter(Boolean)

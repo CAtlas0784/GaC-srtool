@@ -7357,3 +7357,25 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .character-choice small { color: var(--ink-2); }
 .character-choice-none { display: grid; place-items: center; }
 .tour p { white-space: pre-line; }
+
+/* Isee's Odyssey: the team and what each member carries. */
+.odyssey-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.odyssey-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 0.8rem; margin: 0.8rem 0 1.4rem; }
+.odyssey-member { padding: 0.9rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper); }
+.odyssey-member-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.8rem; }
+.odyssey-member-head > span { flex: 1; min-width: 0; }
+.odyssey-member-head strong { display: block; line-height: 1.4; }
+.odyssey-member-head small, .odyssey-faces small { color: var(--ink-2); }
+.odyssey-member-head img, .odyssey-faces img { flex: none; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+.odyssey-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.odyssey-effect { margin: 0.7rem 0 0; color: var(--ink-2); font-size: 0.9rem; line-height: 1.6; }
+.odyssey-add { min-height: 150px; border: 1px dashed var(--rule-strong); border-radius: var(--radius-md); background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.odyssey-add:hover, .odyssey-add:focus-visible { border-color: var(--ink); color: var(--ink); }
+.odyssey-received { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 0 1.2rem; margin: 0.4rem 0 1.2rem; }
+.odyssey-received > * { margin: 0; padding: 0.6rem 0; border-top: 1px solid var(--rule); }
+.odyssey-received dt { font-weight: 600; }
+.odyssey-received dd p { margin: 0; color: var(--ink-2); line-height: 1.6; }
+.odyssey-lucky summary { cursor: pointer; }
+.odyssey-faces { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; margin-top: 0.8rem; }
+.odyssey-faces span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.odyssey-faces img { width: 34px; height: 34px; }

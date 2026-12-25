@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.03">
+  <link rel="stylesheet" href="css/styles.css?v=3.04">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -2101,7 +2101,7 @@
   <dialog id="character-picker" class="small-dialog character-picker" aria-labelledby="character-picker-title">
     <div class="character-picker-head">
       <h2 id="character-picker-title"></h2>
-      <form method="dialog"><button class="btn btn-sm btn-secondary" data-i18n="btnCancel">Cancel</button></form>
+      <button type="button" class="btn btn-sm btn-secondary" id="btn-character-picker-cancel" data-i18n="btnCancel">Cancel</button>
     </div>
     <input type="search" id="character-picker-search" class="form-input" data-i18n-placeholder="characterPickerSearch" data-i18n-aria-label="characterPickerSearch" placeholder="Search by name or ID" aria-label="Search by name or ID">
     <div id="character-picker-list" class="character-picker-list"></div>
@@ -2124,6 +2124,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.42"></script>
+  <script type="module" src="js/app.js?v=4.43"></script>
 </body>
 </html>
