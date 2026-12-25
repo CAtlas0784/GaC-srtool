@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.89';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.90';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -12314,7 +12314,20 @@ function setupEnkaImportEvents() {
 }
 
 // Setup Event Listeners
+// The theme itself is set in the head of index.html, before the first paint.
+function setupTheme() {
+  const options = [...document.querySelectorAll('[data-theme-option]')];
+  const show = () => options.forEach((option) => option.setAttribute('aria-pressed', String(option.dataset.themeOption === document.documentElement.dataset.theme)));
+  options.forEach((option) => option.addEventListener('click', () => {
+    document.documentElement.dataset.theme = option.dataset.themeOption;
+    localStorage.setItem('gac_srtool_theme', option.dataset.themeOption);
+    show();
+  }));
+  show();
+}
+
 function setupEvents() {
+  setupTheme();
   setupProfileEvents();
   document.getElementById('technique-opener-select').addEventListener('change', async (event) => {
     localStorage.setItem(OPENER_KEY, event.target.value);

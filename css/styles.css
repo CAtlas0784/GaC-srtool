@@ -4334,7 +4334,7 @@ body {
 
 .avatar-card.planner-entry:hover {
   border-color: var(--rule-strong);
-  background: #222229;
+  background: var(--bg-card-hover);
   box-shadow: none;
   transform: none;
 }
@@ -4862,7 +4862,7 @@ body {
 
 #tab-equipment .eq-item:hover {
   border-color: var(--rule-strong);
-  background: #222229;
+  background: var(--bg-card-hover);
   box-shadow: none;
   transform: none;
 }
@@ -5790,7 +5790,7 @@ input:checked + .slider:before { background-color: var(--paper); }
 #tab-monster-settings .monster-settings-stage-card:hover,
 #tab-monster-settings .ff-endgame-side:hover {
   border-color: var(--rule-strong);
-  background: #222229;
+  background: var(--bg-card-hover);
   transform: none;
 }
 
@@ -5962,7 +5962,7 @@ input:checked + .slider:before { background-color: var(--paper); }
   transition: background-color 0.18s var(--ease-out), border-color 0.18s var(--ease-out);
 }
 
-#tab-monster-settings .aha-help-option:hover { transform: none; border-color: var(--rule-strong); background: #222229; }
+#tab-monster-settings .aha-help-option:hover { transform: none; border-color: var(--rule-strong); background: var(--bg-card-hover); }
 #tab-monster-settings .aha-help-option:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 #tab-monster-settings .aha-help-option.is-selected,
@@ -6067,7 +6067,7 @@ input:checked + .slider:before { background-color: var(--paper); }
   transition: background-color 0.18s var(--ease-out), border-color 0.18s var(--ease-out);
 }
 
-#tab-persistent .camera-mode-option:hover { transform: none; border-color: var(--rule-strong); background: #222229; }
+#tab-persistent .camera-mode-option:hover { transform: none; border-color: var(--rule-strong); background: var(--bg-card-hover); }
 #tab-persistent .camera-mode-option:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 #tab-persistent .camera-mode-option.is-selected {
@@ -6867,11 +6867,11 @@ input:checked + .slider:before { background-color: var(--paper); }
 /* The list scrolls, so the upper rows open downwards and the lower ones up. */
 .substat-row:nth-child(-n+2) .substat-options { top: 100%; bottom: auto; }
 .substat-option { display: flex; align-items: center; gap: 0.5rem; width: 100%; min-height: 36px; padding: 0.3rem 0.5rem; background: none; border: 0; border-radius: 5px; color: var(--ink); font: inherit; font-size: 0.88rem; text-align: left; cursor: pointer; }
-.substat-option:hover:not(:disabled), .substat-option:focus-visible { background: #222229; }
+.substat-option:hover:not(:disabled), .substat-option:focus-visible { background: var(--bg-card-hover); }
 .substat-option:disabled { color: var(--ink-2); opacity: 0.6; cursor: not-allowed; }
 .substat-stepper { display: flex; align-items: center; border: 1px solid var(--rule-strong); border-radius: 6px; }
 .btn-substat-step { width: 36px; height: 36px; padding: 0; background: none; border: 0; color: var(--ink); font-size: 1.05rem; cursor: pointer; }
-.btn-substat-step:hover { background: #222229; }
+.btn-substat-step:hover { background: var(--bg-card-hover); }
 .substat-count-input { width: 30px; padding: 0; background: none; border: 0; color: var(--ink); font-family: var(--font-label); font-size: 0.95rem; font-weight: 700; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .substat-count-input::-webkit-outer-spin-button, .substat-count-input::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
 .relic-perfect { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; padding-top: 0.6rem; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 0.84rem; }
@@ -6920,7 +6920,7 @@ input:checked + .slider:before { background-color: var(--paper); }
   text-align: left;
   cursor: pointer;
 }
-.gear-slot-main:hover { background: #222229; }
+.gear-slot-main:hover { background: var(--bg-card-hover); }
 .gear-slot-main:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .gear-slot-art { display: grid; place-items: center; width: 64px; height: 64px; object-fit: contain; }
 .gear-slot-body { display: grid; gap: 0.15rem; min-width: 0; }
@@ -6974,7 +6974,7 @@ input:checked + .slider:before { background-color: var(--paper); }
 .guide-list ol { margin: 0; padding: 0; list-style: none; }
 .guide-pick { display: flex; align-items: center; gap: 0.7rem; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0.3rem 0.5rem; background: none; border: 0; border-radius: 6px; color: var(--ink-2); font: inherit; font-size: 0.92rem; line-height: 1.35; text-align: left; }
 button.guide-pick { cursor: pointer; }
-button.guide-pick:hover { background: #222229; color: var(--ink); }
+button.guide-pick:hover { background: var(--bg-card-hover); color: var(--ink); }
 button.guide-pick:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .guide-pick[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
 .guide-pick.is-fixed { padding-left: calc(0.5rem + 20px + 0.7rem); }
@@ -7311,3 +7311,18 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
   .is-wheel[style*="block"] { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
   .is-wheel > :not(.skill-wheel, .skill-sheet) { grid-column: 1 / -1; }
 }
+
+/* Themes: the paper and its rules change. The highlighters stay, because they
+   stand for elements and rarities. An option carries its own theme, so its
+   swatch shows it. */
+[data-theme="ink"] { --paper: #16161b; --paper-raised: #1d1d23; --rule-strong: #43434c; }
+[data-theme="black"] { --paper: #000000; --paper-raised: #0e0e10; --paper-sunk: #000000; --rule: #26262b; --rule-strong: #45454d; --dot: #1c1c20; --bg-card-hover: #19191d; }
+[data-theme="blue"] { --paper: #0f1626; --paper-raised: #172136; --paper-sunk: #0a101d; --rule: #26334f; --rule-strong: #40527a; --dot: #24304a; --bg-card-hover: #1e2a44; }
+[data-theme="violet"] { --paper: #1a1428; --paper-raised: #241c37; --paper-sunk: #130e1f; --rule: #382c52; --rule-strong: #594880; --dot: #33284b; --bg-card-hover: #2d2345; }
+[data-theme="green"] { --paper: #101c18; --paper-raised: #182822; --paper-sunk: #0b1512; --rule: #273c34; --rule-strong: #416256; --dot: #243a31; --bg-card-hover: #1f332b; }
+[data-theme="wine"] { --paper: #21131a; --paper-raised: #2e1b24; --paper-sunk: #180d13; --rule: #472b38; --rule-strong: #70475a; --dot: #412733; --bg-card-hover: #3a222d; }
+.theme-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin-top: 0.8rem; }
+.theme-option { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0.5rem 0.7rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.theme-option[aria-pressed="true"] { outline: 2px solid var(--hl-imaginary); outline-offset: 1px; }
+.theme-option:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.theme-swatch { flex: none; width: 22px; height: 22px; border: 1px solid var(--rule-strong); border-radius: 50%; background: var(--paper-raised); }

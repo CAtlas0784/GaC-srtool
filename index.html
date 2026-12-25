@@ -7,7 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.99">
+  <!-- Before the styles, so the page never opens in another theme first. -->
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
+  <link rel="stylesheet" href="css/styles.css?v=3.00">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1074,6 +1076,19 @@
         <h1 class="page-title" data-i18n="tabSettings">Settings</h1>
       </div>
       <div class="settings-grid">
+          <!-- Theme (js/app.js setupTheme) -->
+          <div class="card settings-section">
+            <div class="card-title" data-i18n="themeTitle">Theme</div>
+            <div class="theme-options" role="group" aria-label="Theme" data-i18n-aria-label="themeTitle">
+              <button type="button" class="theme-option" data-theme-option="ink" data-theme="ink"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeInk">Ink (default)</span></button>
+              <button type="button" class="theme-option" data-theme-option="black" data-theme="black"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeBlack">Pure black</span></button>
+              <button type="button" class="theme-option" data-theme-option="blue" data-theme="blue"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeBlue">Night blue</span></button>
+              <button type="button" class="theme-option" data-theme-option="violet" data-theme="violet"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeViolet">Violet</span></button>
+              <button type="button" class="theme-option" data-theme-option="green" data-theme="green"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeGreen">Deep green</span></button>
+              <button type="button" class="theme-option" data-theme-option="wine" data-theme="wine"><span class="theme-swatch" aria-hidden="true"></span><span data-i18n="themeWine">Wine</span></button>
+            </div>
+          </div>
+
           <!-- Card 1: Server & Gateway Connection -->
           <div class="card settings-section">
             <div class="card-title" data-i18n="settingsConnTitle">API Gateway Connection</div>
@@ -2095,6 +2110,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.37"></script>
+  <script type="module" src="js/app.js?v=4.38"></script>
 </body>
 </html>
