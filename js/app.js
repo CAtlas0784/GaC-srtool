@@ -8,11 +8,11 @@ import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './gu
 import { farmSubstats } from './relic-roller.js?v=1';
 import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v=1';
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
-import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNanoka } from './skill-source.js?v=4';
+import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNanoka } from './skill-source.js?v=5';
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.88';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.89';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -26,6 +26,7 @@ import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
+import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { runTour } from './tour.js?v=1';
 import { UPDATE_LOG, updateLogKey } from './update-log.js?v=2';
 import { PsError, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=2';
@@ -6044,9 +6045,13 @@ function innateUnlockLine(skillId) {
 
 function renderInnateTraces() {
   const list = document.getElementById('trace-list-innate');
-  list.replaceChildren(...uniqueTexts(modalSkillTexts.innate || []).map((text) => {
+  const unique = ['501', '601'].flatMap((suffix) => uniqueTexts(modalSkillTexts.points?.[suffix] || [])
+    .map((text) => ({ text, suffix, label: t('modalUniqueAbility') })));
+  const innate = uniqueTexts(modalSkillTexts.innate || []).map((text) => ({ text, suffix: 'innate', label: t('modalInnateTrace') }));
+  list.replaceChildren(...[...unique, ...innate].map(({ text, suffix, label }) => {
     const row = document.createElement('li');
     row.className = 'skill-entry';
+    row.dataset.suffix = suffix;
     row.innerHTML = `<span class="skill-art"><img src="data:," alt="" hidden></span>
       <div class="skill-head"><span class="skill-title"></span><span class="skill-kind"></span></div>
       <div class="skill-desc"></div>`;
@@ -6055,14 +6060,105 @@ function renderInnateTraces() {
     // Without a known condition every level is listed.
     const levels = unlock ? [Math.max(1, unlock.level)] : text.params.map((_, index) => index + 1);
     // The terms explain when it works, once below the last level.
-    fillSkillRow(row, t('modalInnateTrace'), [text], () => levels.map((level, index) =>
+    fillSkillRow(row, label, [text], () => levels.map((level, index) =>
       `${levels.length > 1 ? `<h4>${t('skillLevelShort', { level })}</h4>` : ''}${
         skillBodyHtml(index + 1 < levels.length ? { ...text, terms: [] } : text, level)}`).join(''));
     return row;
   }));
 }
 
+// --- The Trace wheel: the same rows, one at a time ---
+const SKILL_VIEW_KEY = 'gac_srtool_skill_view';
+let pickedTrace = '002';
+
+// The row of a point. All ten stat points share the one switch a save can hold.
+function traceRow(suffix) {
+  const known = { '001': 'skill-desc-basic', '002': 'skill-desc-skill', '003': 'skill-desc-ultra', '004': 'skill-desc-talent',
+    '007': 'skill-desc-technique', 101: 'trace-desc-a2', 102: 'trace-desc-a4', 103: 'trace-desc-a6' };
+  const inside = known[suffix] || (traceKind(suffix) === 'stat' ? 'check-trace-stats' : '');
+  return inside ? document.getElementById(inside).closest('li')
+    : document.querySelector(`#skill-list-extra > [data-suffix="${suffix}"], #trace-list-innate > [data-suffix="${suffix}"]`);
+}
+
+function renderSkillWheel() {
+  const wheel = document.getElementById('skill-wheel');
+  const path = avatarPath(state.selectedAvatarDetail?.avatar_id);
+  const icons = modalSkillTexts.icons || {};
+  const layout = Object.entries(TRACE_LAYOUT[path] || {}).filter(([suffix]) => icons[suffix] && traceRow(suffix));
+  const usable = layout.length > 0;
+  const shown = usable && localStorage.getItem(SKILL_VIEW_KEY) !== 'list';
+  document.getElementById('modaltab-skills').classList.toggle('is-wheel', shown);
+  const toggle = document.getElementById('btn-skill-view');
+  toggle.hidden = !usable;
+  setI18nText(toggle, shown ? 'skillViewList' : 'skillViewWheel');
+  if (!shown) return;
+
+  wheel.style.backgroundImage = `url("./assets/skilltree/${path}.webp")`;
+  wheel.replaceChildren(...layout.map(([suffix, [left, top]]) => {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.className = `trace-node is-${traceKind(suffix)}`;
+    node.dataset.suffix = suffix;
+    Object.assign(node.style, { left: `${left}%`, top: `${top}%` });
+    node.innerHTML = '<img alt=""><span class="trace-level"></span>';
+    node.querySelector('img').src = icons[suffix];
+    return node;
+  }));
+  // The Innate Trace and Aha's own ability have no place on the wheel.
+  const beside = document.createElement('div');
+  beside.className = 'trace-beside';
+  for (const [suffix, label] of [['innate', 'modalInnateTrace'], ['601', 'modalUniqueAbility']]) {
+    if (!traceRow(suffix) || TRACE_LAYOUT[path][suffix]) continue;
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.className = 'btn btn-sm btn-secondary trace-innate';
+    node.dataset.suffix = suffix;
+    node.textContent = t(label);
+    beside.append(node);
+  }
+  wheel.append(beside);
+  if (!wheel.querySelector(`[data-suffix="${pickedTrace}"]`)) pickedTrace = '002';
+  refreshSkillWheel();
+}
+
+// Levels and switches as the rows have them, and only the picked row on show.
+function refreshSkillWheel() {
+  const tab = document.getElementById('modaltab-skills');
+  if (!tab.classList.contains('is-wheel')) return;
+  tab.querySelectorAll('.skill-entry.is-picked').forEach((row) => row.classList.remove('is-picked'));
+  const picked = traceRow(pickedTrace);
+  picked?.classList.add('is-picked');
+  if (pickedTrace === '003') tab.querySelector('.energy-entry').classList.add('is-picked');
+  tab.querySelectorAll('#skill-wheel [data-suffix]').forEach((node) => {
+    const row = traceRow(node.dataset.suffix);
+    const range = row.querySelector('.skill-level-input');
+    const toggle = row.querySelector('.switch input');
+    node.setAttribute('aria-pressed', String(row === picked));
+    node.classList.toggle('is-off', !!toggle && !toggle.checked);
+    if (node.classList.contains('trace-innate')) return;
+    const name = row.querySelector('.skill-title').textContent;
+    node.title = name;
+    node.setAttribute('aria-label', range ? `${name} ${range.value}/${range.max}` : name);
+    node.querySelector('.trace-level').textContent = range ? `${range.value}/${range.max}` : '';
+  });
+}
+
+function setupSkillWheel() {
+  const tab = document.getElementById('modaltab-skills');
+  document.getElementById('skill-wheel').addEventListener('click', (event) => {
+    const node = event.target.closest('[data-suffix]');
+    if (node) pickedTrace = node.dataset.suffix;
+  });
+  document.getElementById('btn-skill-view').addEventListener('click', () => {
+    localStorage.setItem(SKILL_VIEW_KEY, tab.classList.contains('is-wheel') ? 'list' : 'wheel');
+    renderSkillWheel();
+  });
+  // Whatever changed a row has done so by the time this runs.
+  for (const type of ['click', 'input', 'change']) tab.addEventListener(type, () => setTimeout(refreshSkillWheel));
+}
+
 function setupSkillLevels() {
+  setupSkillWheel();
   for (const [key, { max }] of Object.entries(SKILL_LEVEL_ROWS)) {
     const cells = document.getElementById(`skill-cells-${key.toLowerCase()}`);
     const range = el[`rangeSkill${key}`];
@@ -6097,8 +6193,10 @@ function skillTextsFromStarRailRes(skills, trees, aid) {
   }
   const linked = new Set();
   out.points = {};
+  out.icons = {};
   for (const node of Object.values(trees || {})) {
     if (String(node.id).slice(0, -3) !== aid) continue;
+    out.icons[String(node.id).slice(-3)] = withIcon(node).icon;
     const ids = (node.level_up_skills || []).map(({ id }) => String(id));
     ids.forEach(id => linked.add(id));
     const texts = ids.map(id => withIcon(skills?.[id])).filter(Boolean);
@@ -6160,6 +6258,7 @@ async function renderModalSkillsTab(avatarId) {
 
   modalSkillTexts = texts;
   show(false);
+  renderSkillWheel();
   if (note) {
     note.hidden = !otherLanguage;
     note.textContent = otherLanguage ? t('skillTextOtherLanguage') : '';

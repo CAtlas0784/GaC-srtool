@@ -7286,3 +7286,28 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .small-dialog h2 { margin: 0 0 0.5rem; font-family: var(--font-label); font-size: 1.2rem; }
 .small-dialog p { margin: 0 0 1rem; color: var(--ink-2); line-height: 1.7; }
 .small-dialog .form-select { width: 100%; }
+
+/* The Trace wheel. It shows one row of the skill lists at a time. */
+.skill-view-bar { display: flex; justify-content: flex-end; margin-bottom: 0.6rem; }
+.skill-wheel { display: none; position: relative; aspect-ratio: 1; width: min(100%, 520px); margin: 0 auto 3.6rem; background: center / contain no-repeat; }
+.is-wheel .skill-wheel { display: block; }
+.is-wheel .skill-sheet { display: block; }
+.is-wheel .skill-section-head h3, .is-wheel .skill-entry:not(.is-picked) { display: none; }
+.is-wheel .skill-entry { border-top: 0; }
+.trace-node { position: absolute; display: grid; place-items: center; width: 10.5%; aspect-ratio: 1; padding: 0; translate: -50% -50%; border: 1px solid var(--rule-strong); border-radius: 50%; background: var(--paper-sunk); cursor: pointer; }
+.trace-node img { width: 88%; height: 88%; object-fit: contain; }
+.trace-node.is-bonus { width: 9.6%; background: #ecebe4; }
+.trace-node.is-stat { width: 7.4%; background: #ecebe4; }
+.trace-node:is(.is-bonus, .is-stat) img { filter: brightness(0); }
+.trace-node.is-off { opacity: 0.4; }
+.trace-node[aria-pressed="true"] { outline: 3px solid var(--hl-imaginary); outline-offset: 2px; }
+.trace-node:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.trace-level { position: absolute; bottom: -8px; padding: 0 0.35rem; border-radius: 999px; background: #000; color: #fff; font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.5; white-space: nowrap; }
+.trace-level:empty { display: none; }
+.trace-beside { position: absolute; top: 100%; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.trace-innate[aria-pressed="true"] { border-color: var(--hl-imaginary); color: var(--hl-imaginary); }
+@media (min-width: 1100px) {
+  /* The tab is shown with an inline display: block; a hidden tab stays hidden. */
+  .is-wheel[style*="block"] { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
+  .is-wheel > :not(.skill-wheel, .skill-sheet) { grid-column: 1 / -1; }
+}

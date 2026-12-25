@@ -90,6 +90,7 @@ export function skillTextsFromNanoka(record) {
     if (!skill) continue;
     out[key] = textOf(skill, point.icon);
   }
+  out.icons = Object.fromEntries(Object.entries(points).map(([suffix, point]) => [suffix, iconUrl(point.icon)]));
   const linked = new Set();
   out.points = {};
   for (const [suffix, point] of Object.entries(points)) {
@@ -97,6 +98,10 @@ export function skillTextsFromNanoka(record) {
     ids.forEach((id) => linked.add(String(id)));
     const skills = ids.map((id) => record.skills?.[id] || record.memosprite?.skills?.[id]).filter(Boolean);
     if (skills.length) out.points[suffix] = skills.map((skill) => textOf(skill, point.icon));
+    // A point can describe itself instead ("Unfinished Epilogue").
+    else if (/^[56]/.test(suffix) && point.point_name) {
+      out.points[suffix] = [{ name: plainText(point.point_name), desc: richText(point.point_desc), params: [point.param_list || []], icon: iconUrl(point.icon) }];
+    }
   }
   // Skills of the other kinds without a point (an attack on the map, "Cancel") have a type.
   out.innate = Object.entries(record?.skills || {})

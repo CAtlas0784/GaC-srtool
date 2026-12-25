@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.98">
+  <link rel="stylesheet" href="css/styles.css?v=2.99">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1446,6 +1446,8 @@
       <!-- Sub Tab 1: Skills & Traces -->
       <div id="modaltab-skills" class="modal-subtab-content" style="display: none;">
         <p class="skill-note" id="skill-text-note" role="status" hidden></p>
+        <div class="skill-view-bar"><button type="button" class="btn btn-sm btn-secondary" id="btn-skill-view" data-i18n="skillViewList" hidden>Show as list</button></div>
+        <div class="skill-wheel" id="skill-wheel" role="group" aria-label="Skill and Trace wheel" data-i18n-aria-label="skillWheelLabel"></div>
         <div class="skill-sheet">
           <section class="skill-section">
             <div class="skill-section-head">
@@ -2093,6 +2095,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.36"></script>
+  <script type="module" src="js/app.js?v=4.37"></script>
 </body>
 </html>

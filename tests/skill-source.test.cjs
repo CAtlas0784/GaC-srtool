@@ -24,7 +24,7 @@ test('skill texts are read from a nanoka record with only safe markup', async ()
   assert.equal(texts.A2.icon, '');
   assert.equal(texts.Basic, undefined);
   assert.equal(texts.eidolons[0].desc, 'Up <u>#1[i]%</u>');
-  assert.deepEqual(skillTextsFromNanoka(null), { summary: [], points: {}, innate: [], eidolons: [], levelUps: [] });
+  assert.deepEqual(skillTextsFromNanoka(null), { summary: [], icons: {}, points: {}, innate: [], eidolons: [], levelUps: [] });
   assert.deepEqual(skillTextsFromNanoka({ descs: ['<icon SpriteName=x> <color=#fff>Gain</color>', null] }).summary, ['Gain']);
   assert.equal(nanokaTextLang('zh-TW'), 'zh');
   assert.equal(nanokaTextLang('th'), 'en');
