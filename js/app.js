@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.82';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.83';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
@@ -24,8 +24,9 @@ import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
+import { runTour } from './tour.js?v=1';
 import { UPDATE_LOG, updateLogKey } from './update-log.js?v=2';
-import { PsError, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=2';
+import { PsError, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=2';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
 import {
@@ -518,19 +519,47 @@ function showConnectNotice(code) {
   const notice = document.getElementById('connect-notice');
   const wanted = (code === 'ask' || code === 'denied') && !connectNoticePutOff && state.autoSync;
   notice.hidden = !wanted;
-  if (wanted) setI18nText(document.getElementById('connect-notice-text'), code === 'ask' ? 'connectNotice' : 'connectNoticeDenied');
+  if (wanted) setI18nText(document.getElementById('connect-notice-text'), code === 'ask' ? 'connectNotice' : 'psDenied');
   document.getElementById('btn-notice-connect').hidden = code === 'denied';
 }
 
-async function renderGuidePermission() {
-  const status = await permissionStatus(state.apiUrl);
-  setI18nText(document.getElementById('guide-permission'), `guidePermission_${status?.state || 'unknown'}`);
+async function renderTourPermission() {
+  const status = crossesInwards(location.href, state.apiUrl) ? await permissionStatus(state.apiUrl) : null;
+  const line = document.getElementById('tour-permission');
+  if (line) line.textContent = state.isConnected ? t('online') : t(`tourPermission_${status?.state || 'unknown'}`);
+}
+
+// The connect button of the tour, with how it stands beside it.
+function tourConnection() {
+  const box = document.createElement('div');
+  const { ios, mobile } = readBrowser();
+  box.innerHTML = `<div class="tour-connect"><button type="button" class="btn btn-sm btn-primary">${t('tourConnect')}</button><span id="tour-permission" role="status"></span></div>
+    <div class="connection-help" role="status" hidden></div>
+    ${mobile ? `<p>${t(ios ? 'tourApple' : 'tourPhone')}</p>` : ''}`;
+  box.querySelector('button').addEventListener('click', connectNow);
+  // Only after the card is on the page.
+  queueMicrotask(renderTourPermission);
+  return box;
+}
+
+const TOUR_SEEN = 'gac_srtool_tour_seen';
+function startTour(from = 0) {
+  localStorage.setItem(TOUR_SEEN, 'true');
+  const step = (number, more = {}) => ({ title: t(`tour${number}Title`), text: t(`tour${number}Text`), ...more });
+  return runTour(document.getElementById('tour'), [
+    step(1, { before: () => document.querySelector('.tab-btn[data-tab="tab-avatars"]').click() }),
+    step(2, { target: '#server-mode-select' }),
+    step(3, { target: '#btn-open-settings', extra: tourConnection }),
+    step(4, { target: '.avatar-card' }),
+    step(5, { target: '#sync-status' }),
+    step(6, { target: '.tab-btn[data-tab="tab-settings"]' })
+  ], t, from);
 }
 
 function connectNow() {
   document.getElementById('connect-notice').hidden = true;
   resetPushServerState();
-  return refreshStatus({ ask: true }).finally(renderGuidePermission);
+  return refreshStatus({ ask: true }).finally(renderTourPermission);
 }
 
 // psFetch with errors a player can act on.
@@ -11308,8 +11337,6 @@ function setupTabs() {
           loadPersistentSettings();
         } else if (targetId === 'tab-json') {
           loadJsonData(state.currentJsonMode);
-        } else if (targetId === 'tab-guide') {
-          renderGuidePermission();
         } else if (targetId === 'tab-settings') {
           updateCacheUsageDisplay();
         }
@@ -11942,11 +11969,11 @@ function setupEnkaImportEvents() {
 
 // Setup Event Listeners
 function setupEvents() {
-  document.getElementById('btn-guide-connect').addEventListener('click', connectNow);
+  document.getElementById('btn-tour-replay').addEventListener('click', () => startTour());
   document.getElementById('btn-notice-connect').addEventListener('click', connectNow);
   document.getElementById('btn-notice-guide').addEventListener('click', () => {
     document.getElementById('connect-notice').hidden = true;
-    document.querySelector('.tab-btn[data-tab="tab-guide"]').click();
+    startTour(2);
   });
   document.getElementById('btn-auto-sync-off').addEventListener('click', () => {
     setAutoSync(false);
@@ -12935,7 +12962,6 @@ function updateDocumentTitle(tabId = state.activeTab || 'tab-dashboard') {
     'tab-exrank': `${t('tabExrank')} | GaCy-Srtool`,
     'tab-json': `${t('tabJson')} | GaCy-Srtool`,
     'tab-firefly-extras': `${t('tabFireflyExtras')} | GaCy-Srtool`,
-    'tab-guide': `${t('tabGuide')} | GaCy-Srtool`,
     'tab-settings': `${t('tabSettings')} | GaCy-Srtool`
   };
   const titleBody = tabNames[tabId] || `GaCy-Srtool — ${t('appSubtitle')}`;
@@ -13735,6 +13761,7 @@ async function init() {
   fetchLatestBattleReport(true);
   startPingLoop();
   updateCacheUsageDisplay();
+  if (!localStorage.getItem(TOUR_SEEN)) startTour();
 }
 
 // Run on DOM load

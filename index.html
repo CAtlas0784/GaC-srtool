@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.93">
+  <link rel="stylesheet" href="css/styles.css?v=2.94">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -70,7 +70,6 @@
     <button class="tab-btn" data-tab="tab-json" data-i18n="tabJson">JSON Management</button>
     <button class="tab-btn" data-tab="tab-firefly-extras" id="tab-btn-firefly-extras" data-i18n="tabFireflyExtras" style="display: none;">FireflyGo controls</button>
     <button class="tab-btn" data-tab="tab-settings" data-i18n="tabSettings">Settings</button>
-    <button class="tab-btn" data-tab="tab-guide" data-i18n="tabGuide">How to use</button>
     <button type="button" class="app-version" id="app-version" data-i18n-title="titleAppVersion" hidden></button>
   </nav>
 
@@ -1044,60 +1043,6 @@
     </section>
 
     <!-- 8. Settings -->
-    <!-- How to use -->
-    <section id="tab-guide" class="tab-content">
-      <div class="page-head">
-        <h1 class="page-title" data-i18n="tabGuide">How to use</h1>
-      </div>
-      <p class="guide-intro" data-i18n="guideIntro">Follow these 5 steps once. After that, just open the site.</p>
-      <ol class="guide-steps">
-          <li class="guide-step">
-            <h2 data-i18n="guide1Title">Start your server first</h2>
-            <p data-i18n="guide1Text">This site only sends data to your own private server. While the server is off, nothing can connect.</p>
-          </li>
-          <li class="guide-step">
-            <h2 data-i18n="guide2Title">Choose the mode of your server</h2>
-            <p data-i18n="guide2Text">In the box at the top of the page: GaCy GO, FireflyGo, RobinSR or March7thHoney. The wrong mode will not connect. March7thHoney also needs its login in Settings.</p>
-          </li>
-          <li class="guide-step">
-            <h2 data-i18n="guide3Title">Press Connect, then Allow</h2>
-            <p data-i18n="guide3Text">The browser asks whether this site may reach your device or network. Choose Allow, because the server runs on your own machine. If you block it, the site cannot talk to the server at all.</p>
-            <div class="guide-connect">
-              <button type="button" class="btn btn-primary" id="btn-guide-connect" data-i18n="guideConnect">Connect</button>
-              <span id="guide-permission" role="status"></span>
-            </div>
-            <div class="connection-help" role="status" hidden></div>
-          </li>
-          <li class="guide-step">
-            <h2 data-i18n="guide4Title">Edit characters and save</h2>
-            <p data-i18n="guide4Text">On Characters, press a character, set the level, Eidolon, skills, Light Cone and relics, then press Save Character. It is sent to the server by itself; the badge at the top shows the result.</p>
-          </li>
-          <li class="guide-step">
-            <h2 data-i18n="guide5Title">Open the game</h2>
-            <p data-i18n="guide5Text">If new equipment does not show up in the game, log out and log in again.</p>
-          </li>
-      </ol>
-      <div class="guide-help">
-        <h2 data-i18n="guideHelpTitle">Cannot connect?</h2>
-          <details>
-            <summary data-i18n="guideBlockedTitle">I pressed Block</summary>
-            <p data-i18n="psDenied">Open the site permissions, allow local network access, then reload.</p>
-          </details>
-          <details>
-            <summary data-i18n="guidePhoneTitle">The site is on my phone and the server on my computer</summary>
-            <p data-i18n="guidePhoneText">Do not use localhost: on a phone it means the phone itself. Join the same Wi-Fi and enter the address of the computer in Settings, such as http://192.168.1.10:21000.</p>
-          </details>
-          <details>
-            <summary data-i18n="guideAppleTitle">I use an iPhone or iPad</summary>
-            <p data-i18n="guideAppleText">A direct connection will probably fail, because browsers on iOS block http from an https site. Download the file from JSON Management instead, or use a computer or Android.</p>
-          </details>
-          <details>
-            <summary data-i18n="guideReportTitle">I tried everything</summary>
-            <p data-i18n="guideReportText">Press Check all APIs in Settings and send a picture of the result with the version number at the bottom of the menu. That makes the cause much quicker to find.</p>
-          </details>
-      </div>
-    </section>
-
     <section id="tab-settings" class="tab-content">
       <div class="page-head">
         <h1 class="page-title" data-i18n="tabSettings">Settings</h1>
@@ -1260,6 +1205,11 @@
                 <button type="button" class="btn btn-danger" id="btn-reset-settings" data-i18n="btnFactoryReset">Factory Reset</button>
               </div>
             </div>
+          </div>
+          <div class="card settings-section">
+            <div class="card-title" data-i18n="tourReplayTitle">Tutorial</div>
+            <p class="card-subtitle" data-i18n="tourReplayText">See each step again, from connecting your server to opening the game.</p>
+            <button type="button" class="btn btn-secondary" id="btn-tour-replay" data-i18n="tourReplay">Play again</button>
           </div>
           <div class="card settings-section">
             <div class="card-title" data-i18n="updateLogTitle">Update log</div>
@@ -2054,8 +2004,8 @@
     <div class="toast info update-notice" id="connect-notice" hidden>
       <span class="toast-message" id="connect-notice-text"></span>
       <span class="update-notice-actions">
-        <button type="button" class="btn btn-sm btn-primary" id="btn-notice-connect" data-i18n="guideConnect">Connect</button>
-        <button type="button" class="btn btn-sm btn-secondary" id="btn-notice-guide" data-i18n="tabGuide">How to use</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-notice-connect" data-i18n="tourConnect">Connect</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-notice-guide" data-i18n="tourStart">Show me how</button>
         <button type="button" class="btn btn-sm btn-secondary" id="btn-notice-later" data-i18n="btnUpdateLater">Later</button>
       </span>
     </div>
@@ -2074,7 +2024,23 @@
     </div>
   </div>
 
+  <!-- First-visit tour (js/tour.js) -->
+  <dialog id="tour" class="tour" aria-labelledby="tour-title">
+    <div class="tour-light" hidden></div>
+    <div class="tour-card">
+      <div class="tour-count"></div>
+      <h2 class="tour-title" id="tour-title"></h2>
+      <p class="tour-text"></p>
+      <div class="tour-extra"></div>
+      <div class="tour-actions">
+        <button type="button" class="btn btn-sm btn-secondary tour-skip" data-i18n="tourSkip">Skip</button>
+        <button type="button" class="btn btn-sm btn-secondary tour-back" data-i18n="tourBack">Back</button>
+        <button type="button" class="btn btn-sm btn-primary tour-next"></button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.30"></script>
+  <script type="module" src="js/app.js?v=4.31"></script>
 </body>
 </html>
