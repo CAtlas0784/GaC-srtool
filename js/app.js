@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.77';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.78';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
@@ -24,6 +24,7 @@ import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
+import { UPDATE_LOG, updateLogKey } from './update-log.js?v=1';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
 import {
@@ -1645,8 +1646,19 @@ async function initAppVersion() {
   });
 }
 
+function renderUpdateLog() {
+  const list = document.getElementById('update-log');
+  const open = new Set([...list.querySelectorAll('details[open]')].map((item) => item.dataset.version));
+  list.innerHTML = UPDATE_LOG.map(({ version, date }, index) => `
+    <details data-version="${version}" ${list.children.length ? (open.has(version) ? 'open' : '') : (index ? '' : 'open')}>
+      <summary><strong>${version}</strong> <time datetime="${date}">${new Date(`${date}T00:00`).toLocaleDateString(getCurrentLanguage(), { dateStyle: 'medium' })}</time></summary>
+      <ul>${t(updateLogKey(version)).split('\n').map((change) => `<li>${escapeHtml(change)}</li>`).join('')}</ul>
+    </details>`).join('');
+}
+
 function applyTranslations() {
   renderAppVersion();
+  renderUpdateLog();
   setCommandLanguage(getCurrentLanguage());
   document.querySelectorAll('[data-i18n]').forEach(elem => {
     const key = elem.getAttribute('data-i18n');

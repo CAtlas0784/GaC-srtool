@@ -1,0 +1,20 @@
+// The versions shown in Settings, newest first. The text of each one is the
+// i18n key below, one change per line.
+export const UPDATE_LOG = [
+  { version: '1.6.3', date: '2026-12-25' },
+  { version: '1.6.2', date: '2026-12-25' },
+  { version: '1.6.1', date: '2026-12-25' },
+  { version: '1.6.0', date: '2026-12-25' },
+  { version: '1.5.0', date: '2026-12-25' },
+  { version: '1.4.0', date: '2026-12-25' },
+  { version: '1.3.1', date: '2026-12-24' },
+  { version: '1.3.0', date: '2026-12-24' },
+  { version: '1.2.4', date: '2026-12-24' },
+  { version: '1.2.3', date: '2026-12-24' },
+  { version: '1.2.2', date: '2026-12-24' },
+  { version: '1.2.1', date: '2026-12-24' },
+  { version: '1.2.0', date: '2026-12-24' },
+  { version: '1.1.0', date: '2026-12-24' }
+];
+
+export const updateLogKey = (version) => `updateLog_${version.replaceAll('.', '_')}`;

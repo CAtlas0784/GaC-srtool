@@ -7233,3 +7233,10 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
   radial-gradient(circle at 24% 46%, #fffbd8 0 4px, transparent 9px), radial-gradient(circle at 37% 58%, #ffe27a 0 5px, transparent 11px), radial-gradient(circle at 46% 38%, #fffbd8 0 3px, transparent 8px),
   radial-gradient(circle at 58% 66%, #ffe27a 0 5px, transparent 12px), radial-gradient(circle at 67% 34%, #fffbd8 0 4px, transparent 10px), radial-gradient(circle at 79% 56%, #ffe27a 0 5px, transparent 12px),
   linear-gradient(90deg, rgba(255, 246, 190, 0.95), rgba(255, 206, 60, 0.6) 26%, rgba(220, 160, 30, 0.3) 62%, transparent); }
+
+/* Update log in Settings: the newest version is open. */
+.update-log { max-height: 26rem; overflow-y: auto; }
+.update-log details { border-top: 1px solid var(--rule); }
+.update-log summary { padding: 0.7rem 0; color: var(--ink); cursor: pointer; }
+.update-log time { margin-left: 0.5rem; color: var(--ink-2); font-size: 0.82rem; }
+.update-log ul { margin: 0 0 0.8rem; padding-left: 1.4rem; color: var(--ink-2); font-size: 0.9rem; line-height: 1.6; }
