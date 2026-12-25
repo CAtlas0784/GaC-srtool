@@ -28,6 +28,10 @@ const ROBIN_BATTLE_TYPE_ALIASES = { PEAK: 'AA', CE: 'DEFAULT' };
 export const ROBIN_DEFAULT_STAGE_ID = 201012311;
 const ROBIN_DEFAULT_WAVES = [[8001020, 8003010, 8001020].map((monster_id) => ({ level: 80, monster_id }))];
 
+// The stages of Isee's Odyssey (307SSDNN) count their cycles by themselves. The save
+// that ships with ppSR has 0 there, so nothing else is sent.
+const isOdysseyStage = (stageId) => /^307\d{5}$/.test(String(stageId));
+
 const U32_MAX = 4294967295;
 
 export function robinSrtoolsUrl(apiUrl) {
@@ -198,7 +202,7 @@ export function buildRobinPayload(freesr, { opener = 0 } = {}) {
     battle_type: ROBIN_BATTLE_TYPES.includes(battleType) ? battleType : 'DEFAULT',
     blessings: config.blessings.map(robinBlessing),
     custom_stats: robinSubAffixes(config.custom_stats),
-    cycle_count: u32(config.cycle_count),
+    cycle_count: isOdysseyStage(u32(config.stage_id)) ? 0 : u32(config.cycle_count),
     stage_id: u32(config.stage_id) || ROBIN_DEFAULT_STAGE_ID,
     path_resonance_id: u32(config.path_resonance_id),
     monsters: robinWaves(config.monsters)

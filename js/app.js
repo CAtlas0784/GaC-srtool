@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.00';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.01';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -21,7 +21,7 @@ import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=14';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=2';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=16';
+import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=17';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
@@ -30,7 +30,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=6';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=7';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -10555,7 +10555,11 @@ function renderFireflyRoomEditor(root, mode) {
     root.append(renderOdysseyTeam(group, resolved.level));
   }
 
-  toggles.append(makeFireflyToggle('cycle', t('ffEndgameUseCycle'), selection.useCycle !== false));
+  // RobinSR and ppSR leave the cycles of an Odyssey stage to the game (js/robin.js).
+  const cyclesByGame = mode === 'horiz' && state.serverMode === 'robin';
+  // Back on another server the visitor's own choice counts again.
+  if (cyclesByGame !== Boolean(selection.cyclesByGame)) Object.assign(selection, { cyclesByGame, useCycle: !cyclesByGame });
+  if (!cyclesByGame) toggles.append(makeFireflyToggle('cycle', t('ffEndgameUseCycle'), selection.useCycle !== false));
   toggles.append(makeFireflyToggle('buff', t('ffEndgameUseBuff'), selection.useBuff !== false));
   root.append(toggles);
 
@@ -10595,7 +10599,7 @@ function renderOdysseyRules(group, level) {
     level.weak.length && t('odysseyWeak', { elements: level.weak.map(translateElement).join(', ') }),
     ...level.goals.map((goal) => t('odysseyGoal', { goal: fireflyLocalizedText(goal) })),
     level.buffs.length && t('odysseyStageBuffs', { names: level.buffs.map((buff) => fireflyLocalizedText(buff.name)).join(', ') }),
-    t('odysseyCycleNote')
+    state.serverMode !== 'robin' && t('odysseyCycleNote')
   ].filter(Boolean);
   list.append(...lines.map((line) => monsterElement('li', '', line)));
   section.append(list);

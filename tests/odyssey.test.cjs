@@ -33,6 +33,9 @@ test('RobinSR gets the enhancements on the characters, only in an Odyssey room',
   assert.deepEqual(sent.avatars[1005].techniques, [100501]);
   assert.deepEqual(sent.battle_config.blessings.map((buff) => buff.id), [3035017]);
   assert.equal(JSON.stringify(room), before);
+  // The game limits the cycles of these stages itself; other rooms keep theirs.
+  assert.equal(sent.battle_config.cycle_count, 0);
+  assert.equal(buildRobinPayload(save(30129121)).battle_config.cycle_count, 5);
   assert.deepEqual(buildRobinPayload(withOdyssey(save(30129121), odyssey)).avatars[1510].techniques, [151001]);
 });
 
