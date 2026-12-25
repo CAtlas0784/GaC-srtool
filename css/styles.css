@@ -7035,6 +7035,9 @@ button.guide-pick:focus-visible { outline: 2px solid var(--ink); outline-offset:
   .skill-entry > .skill-unlock { grid-column: 1 / -1; }
   .skill-entry:has(> .switch) { grid-template-columns: 48px minmax(0, 1fr) auto; }
   .skill-entry-plain:has(> .switch) { grid-template-columns: minmax(0, 1fr) auto; }
+  .energy-entry { grid-template-columns: minmax(0, 1fr) auto; }
+  .energy-range { flex-basis: 100%; }
+  .energy-controls .btn { flex: 1 1 0; }
   .skill-cells button { flex: 1 1 0; width: auto; height: 40px; }
   .showcase-toolbar-actions .btn { flex: 1 1 auto; }
 }
