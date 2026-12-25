@@ -14,7 +14,7 @@ test('the character editor has the strip app.js fills', () => {
 test('switching characters saves the edits before the next one opens', () => {
   const body = read('js/app.js').split('function switchAvatarDetail(')[1].split('\n}\n')[0];
   const save = body.indexOf('saveAvatarEdits()');
-  assert.ok(save > 0 && save < body.indexOf('openAvatarDetailModal('));
+  assert.ok(save > 0 && save < body.indexOf('showAvatarDetail('));
 });
 
 test('another page in the menu closes the editor and keeps its edits', () => {

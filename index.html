@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=2.97">
+  <link rel="stylesheet" href="css/styles.css?v=2.98">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1273,6 +1273,15 @@
         </div>
       </div>
 
+      <div class="profile-bar">
+        <label class="form-label" for="profile-select" data-i18n="profileLabel">Profile</label>
+        <select id="profile-select" class="form-select"></select>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-profile-add" data-i18n="profileAdd">Add</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-profile-rename" data-i18n="profileRename">Rename</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-profile-remove" data-i18n="profileRemove">Delete</button>
+        <button type="button" class="btn btn-sm btn-secondary profile-copy" id="btn-copy-build" data-i18n="copyBuild">Copy to another</button>
+      </div>
+
       <div id="modaltab-status" class="editor-strip">
         <div class="grid-2" style="gap: 1rem; margin-bottom: 1rem;">
           <div class="form-group">
@@ -2055,6 +2064,18 @@
     </div>
   </div>
 
+  <!-- Copy a build to another character (js/profiles.js) -->
+  <dialog id="copy-build" class="small-dialog" aria-labelledby="copy-build-title">
+    <h2 id="copy-build-title" data-i18n="copyBuildTitle">Copy build</h2>
+    <p id="copy-build-text"></p>
+    <label class="form-label" for="copy-build-target" data-i18n="copyBuildTarget">Copy to</label>
+    <select id="copy-build-target" class="form-select"></select>
+    <div class="tour-actions">
+      <button type="button" class="btn btn-secondary" id="btn-copy-build-cancel" data-i18n="btnCancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="btn-copy-build-go" data-i18n="copyBuildGo">Copy</button>
+    </div>
+  </dialog>
+
   <!-- First-visit tour (js/tour.js) -->
   <dialog id="tour" class="tour" aria-labelledby="tour-title">
     <div class="tour-light" hidden></div>
@@ -2072,6 +2093,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.35"></script>
+  <script type="module" src="js/app.js?v=4.36"></script>
 </body>
 </html>

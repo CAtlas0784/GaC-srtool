@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.87';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.88';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -25,6 +25,7 @@ import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
+import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
 import { runTour } from './tour.js?v=1';
 import { UPDATE_LOG, updateLogKey } from './update-log.js?v=2';
 import { PsError, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=2';
@@ -1597,6 +1598,7 @@ async function saveDataGameCache(data) {
 
 async function loadCachedStorageData() {
   try {
+    buildProfiles = await idbGet(PROFILES_KEY) || {};
     let cachedFreesr = await idbGet('gac_srtool_freesr_cache');
     if (!cachedFreesr) {
       const raw = localStorage.getItem('gac_srtool_freesr_cache');
@@ -4605,13 +4607,105 @@ function switchAvatarDetail(avatarId) {
   const next = state.avatarsList.find(av => av.avatar_id === avatarId);
   if (!next || avatarId === state.selectedAvatarDetail?.avatar_id) return;
   saveAvatarEdits();
+  showAvatarDetail(next);
+}
 
+// Fills the open editor again on the same tab, at the same scroll.
+function showAvatarDetail(next) {
   const page = el.modalAvatarDetail.querySelector('.modal-content');
   const scroll = page.scrollTop;
   const tab = document.querySelector('.modal-subtab-btn.active')?.dataset.modaltab;
   openAvatarDetailModal(next);
   if (tab) switchModalSubtab(tab);
   page.scrollTop = scroll;
+}
+
+// --- Profiles: several builds for one character (js/profiles.js) ---
+const PROFILES_KEY = 'gac_srtool_profiles';
+let buildProfiles = {};
+
+const openProfiles = (avatarId) => profilesOf(buildProfiles, avatarId, t('profileFirst'));
+
+function renderProfiles(avatarId) {
+  const { active, list } = openProfiles(avatarId);
+  const select = document.getElementById('profile-select');
+  select.replaceChildren(...list.map(({ name }, index) => new Option(name, String(index))));
+  select.value = String(active);
+  document.getElementById('btn-profile-remove').disabled = list.length < 2;
+}
+
+// `change` gets the profiles and the current build and returns { entry, build }:
+// what to keep, and the build to put into the save if another one is wanted.
+async function changeProfiles(change) {
+  const detail = state.selectedAvatarDetail;
+  saveAvatarEdits();
+  // A character that was never saved has no build to keep yet.
+  if (!state.fullFreesrData?.avatars?.[detail.avatar_id]) await saveAvatarDetails(false);
+  const id = detail.avatar_id;
+  const { entry, build } = change(openProfiles(id), readBuild(state.fullFreesrData, id));
+  buildProfiles = { ...buildProfiles, [id]: entry };
+  await idbSet(PROFILES_KEY, buildProfiles);
+  if (build) {
+    writeBuild(state.fullFreesrData, id, build);
+    await showChangedBuild(id);
+  }
+  renderProfiles(id);
+}
+
+// After the save got another build for a character: the lists, the server and,
+// if it is open, the editor.
+async function showChangedBuild(avatarId) {
+  const avatar = state.fullFreesrData.avatars[avatarId];
+  const item = state.avatarsList.find((entry) => entry.avatar_id === Number(avatarId));
+  Object.assign(item, { level: avatar.level, promotion: avatar.promotion, rank: avatar.data?.rank ?? 0 });
+  if (state.selectedAvatarDetail?.avatar_id === item.avatar_id) showAvatarDetail(item);
+  renderAvatarsGrid();
+  loadEquipment();
+  await tryPushOrCacheFreesr();
+}
+
+function setupProfileEvents() {
+  const on = (id, type, run) => document.getElementById(id).addEventListener(type, run);
+  const askName = (current) => window.prompt(t('profileNameAsk'), current)?.trim().slice(0, 40);
+  on('profile-select', 'change', (event) => {
+    const index = Number(event.target.value);
+    changeProfiles((entry, build) => chooseProfile(entry, build, index));
+  });
+  on('btn-profile-add', 'click', () => {
+    const name = askName(t('profileNumbered', { number: openProfiles(state.selectedAvatarDetail.avatar_id).list.length + 1 }));
+    if (name) changeProfiles((entry, build) => ({ entry: addProfile(entry, build, name) }));
+  });
+  on('btn-profile-rename', 'click', () => {
+    const { active, list } = openProfiles(state.selectedAvatarDetail.avatar_id);
+    const name = askName(list[active].name);
+    if (name) changeProfiles((entry) => ({ entry: renameProfile(entry, name) }));
+  });
+  on('btn-profile-remove', 'click', () => {
+    const { active, list } = openProfiles(state.selectedAvatarDetail.avatar_id);
+    if (window.confirm(t('profileRemoveAsk', { name: list[active].name }))) changeProfiles(removeProfile);
+  });
+
+  const dialog = document.getElementById('copy-build');
+  on('btn-copy-build', 'click', () => {
+    const { avatar_id: from } = state.selectedAvatarDetail;
+    saveAvatarEdits();
+    document.getElementById('copy-build-text').textContent = t('copyBuildText', { name: getAvatarInfo(from).name });
+    const others = rosterAvatars().map((item) => item.avatar_id).filter((id) => id !== from);
+    document.getElementById('copy-build-target').replaceChildren(...others.map((id) => new Option(`${getAvatarInfo(id).name} · ${translatePath(getAvatarInfo(id).path)}`, String(id))));
+    dialog.showModal();
+  });
+  on('btn-copy-build-cancel', 'click', () => dialog.close());
+  on('btn-copy-build-go', 'click', async () => {
+    const from = state.selectedAvatarDetail.avatar_id;
+    const to = Number(document.getElementById('copy-build-target').value);
+    dialog.close();
+    if (!state.fullFreesrData?.avatars?.[from]) await saveAvatarDetails(false);
+    state.fullFreesrData.avatars[to] ||= unbuiltAvatar(to, avatarPath(to));
+    const samePath = avatarPath(from) === avatarPath(to);
+    copyBuild(state.fullFreesrData, from, to, { samePath });
+    await showChangedBuild(to);
+    showToast(t(samePath ? 'copyBuildDone' : 'copyBuildDoneNoCone', { name: getAvatarInfo(to).name }), 'success');
+  });
 }
 
 // Combat stats from the equipped relics. The overview and the build card share
@@ -6094,6 +6188,7 @@ function openAvatarDetailModal(avatarItem) {
   `;
 
   renderModalSwitcher(aid);
+  renderProfiles(aid);
 
   // Default to Overview sub-tab
   switchModalSubtab('modaltab-overview');
@@ -12121,6 +12216,7 @@ function setupEnkaImportEvents() {
 
 // Setup Event Listeners
 function setupEvents() {
+  setupProfileEvents();
   document.getElementById('technique-opener-select').addEventListener('change', async (event) => {
     localStorage.setItem(OPENER_KEY, event.target.value);
     if (await tryPushOrCacheFreesr() && state.autoSync) showToast(t('openerSaved'), 'success');
@@ -13029,6 +13125,7 @@ function setupEvents() {
       const keepLang = localStorage.getItem('gac_srtool_lang');
       localStorage.clear();
       await idbClear();
+      buildProfiles = {};
       if (keepUrl) localStorage.setItem('gac_srtool_api_url', keepUrl);
       if (keepMode) localStorage.setItem('gac_srtool_mode', keepMode);
       if (keepLang) localStorage.setItem('gac_srtool_lang', keepLang);
@@ -13048,6 +13145,7 @@ function setupEvents() {
       if (!window.confirm(t('confirmFactoryReset'))) return;
       localStorage.clear();
       await idbClear();
+      buildProfiles = {};
       state.fullFreesrData = null;
       state.persistentData = null;
       state.apiUrl = 'http://localhost:21000';

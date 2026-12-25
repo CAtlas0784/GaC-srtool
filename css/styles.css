@@ -7275,3 +7275,14 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 
 .technique-opener select { width: min(100%, 320px); }
 .technique-opener p { margin: 0.4rem 0 0; }
+
+/* Profiles of the open character. */
+.profile-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+.profile-bar .form-label { margin: 0; }
+.profile-bar .form-select { flex: 0 1 220px; min-width: 0; width: auto; }
+.profile-copy { margin-left: auto; }
+.small-dialog { width: min(440px, calc(100vw - 24px)); padding: 1.3rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--paper-raised); color: var(--ink); }
+.small-dialog::backdrop { background: rgba(8, 8, 11, 0.74); }
+.small-dialog h2 { margin: 0 0 0.5rem; font-family: var(--font-label); font-size: 1.2rem; }
+.small-dialog p { margin: 0 0 1rem; color: var(--ink-2); line-height: 1.7; }
+.small-dialog .form-select { width: 100%; }
