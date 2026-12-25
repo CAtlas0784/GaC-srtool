@@ -171,9 +171,21 @@ function buildPeak(data) {
     .sort((a, b) => a.id - b.id);
 }
 
-// Isee's Journey: every node of every difficulty is a level with one side. The
+// Isee's Odyssey: every node of every difficulty is a level with one side. The
 // cycle limit is not in the table; these are the numbers Firefly SrTools sends.
 const JOURNEY_CYCLES = { Points: 4, Waves: 5, Cycles: 5, Berserk: 0 };
+
+// The tables use the client's own names for a Path and for Lightning.
+const PATH_NAMES = { Warrior: 'Destruction', Rogue: 'Hunt', Mage: 'Erudition', Shaman: 'Harmony', Warlock: 'Nihility', Knight: 'Preservation', Priest: 'Abundance', Memory: 'Remembrance', Elation: 'Elation', Finality: 'Finality' };
+const elementNames = (list) => (list || []).map((name) => (name === 'Thunder' ? 'Lightning' : name));
+
+function journeyGoals(targets) {
+  return (targets || []).map((target) => {
+    const goal = pickName(target.Name);
+    for (const lang of Object.keys(goal)) goal[lang] = describe(goal[lang], target.Param);
+    return goal;
+  });
+}
 
 // Party buffs by role, one entry for each step up.
 function journeyTiers(table) {
@@ -196,10 +208,17 @@ function buildJourney(data) {
     roleBuffs: journeyTiers(group.BuffData),
     luckyBuffs: journeyTiers(group.EnhanceData),
     lucky: group.LuckyCompanionMap || {},
+    // Who may join the party this season, and who may join in spite of it.
+    paths: (group.RecommendBaseType || []).map((name) => PATH_NAMES[name] || name),
+    elements: elementNames(group.DamageTypeList),
+    guests: group.RecommendAvatarIDList || [],
     levels: (group.Maps || []).flatMap((map, mapIndex) => (map.Challenges || []).map((challenge, index) => ({
       id: Number(challenge.ID) || 0,
       floor: (mapIndex + 1) * 100 + index + 1,
       map: pickName(map.HardGroup?.Name),
+      party: [Number(map.HardGroup?.MinAvatarCount) || 0, Number(map.HardGroup?.MaxAvatarCount) || 0],
+      weak: elementNames(challenge.DamageType),
+      goals: journeyGoals(challenge.BattleTarget),
       name: pickName(challenge.Name),
       turnLimit: JOURNEY_CYCLES[challenge.StageType] ?? 0,
       buffs: buffList([...(challenge.BuffList || []), ...(challenge.DebuffList || [])]),
@@ -291,7 +310,7 @@ async function main() {
   try {
     modes.horiz = { groups: buildJourney(await loadTable('horiz')) };
   } catch (error) {
-    console.warn(`::warning::Isee's Journey not refreshed: ${error.message}`);
+    console.warn(`::warning::Isee's Odyssey not refreshed: ${error.message}`);
     try {
       const { horiz } = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'firefly-endgame.json'), 'utf8')).modes;
       if (horiz) modes.horiz = horiz;

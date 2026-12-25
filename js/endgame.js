@@ -9,7 +9,8 @@
 
 export const FIREFLY_ENDGAME_CATALOG_URL = './assets/firefly-endgame.json';
 
-// 'horiz' is Isee's Journey, which only FireflyGo can run.
+// 'horiz' is Isee's Odyssey. Only FireflyGo knows it as a mode of its own; the
+// other servers run its rooms as an ordinary battle.
 export const ENDGAME_MODES = ['moc', 'pf', 'as', 'peak', 'horiz', 'custom'];
 
 export const ENDGAME_BATTLE_TYPES = {
@@ -24,6 +25,10 @@ export const ENDGAME_BATTLE_TYPES = {
 export function battleTypeForMode(mode) {
   return ENDGAME_BATTLE_TYPES[mode] || 'DEFAULT';
 }
+
+/** The battle_type a server understands for a mode. */
+export const battleTypeForServer = (mode, serverMode) =>
+  (mode === 'horiz' && serverMode !== 'firefly' ? 'DEFAULT' : battleTypeForMode(mode));
 
 function cloneJson(value) {
   return JSON.parse(JSON.stringify(value));
@@ -247,7 +252,7 @@ export function selectedBuffId(stage, selection) {
 }
 
 /**
- * The party buffs chosen for Isee's Journey, as blessing IDs. The selection has
+ * The party buffs chosen for Isee's Odyssey, as blessing IDs. The selection has
  * `roleLevels` and `luckyLevels`: a level for each role, where 0 is off.
  */
 export function journeyBuffIds(group, selection) {

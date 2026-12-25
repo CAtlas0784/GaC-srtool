@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.86';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.87';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -34,6 +34,7 @@ import {
   ENDGAME_MODES,
   FIREFLY_ENDGAME_CATALOG_URL,
   battleTypeForMode,
+  battleTypeForServer,
   buildFireflyBattleConfig,
   buildFireflyChallenge,
   defaultEndgameSelection,
@@ -47,7 +48,7 @@ import {
   listStagePresets,
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
-} from './endgame.js?v=6';
+} from './endgame.js?v=7';
 import { isConditionalTechnique, needsOpener, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=5';
 import {
   ENDGAME_CATALOG_PATH,
@@ -9216,7 +9217,8 @@ function renderMonsterSettings() {
   } else if (mode === 'custom') renderMonsterCustomEditor();
   else if (mode === 'su') {
     root.replaceChildren(monsterElement('div', 'monster-settings-empty', t('monsterSettingsSuReadOnly')));
-  } else renderMonsterChallengeMode(mode);
+  } else if (mode === 'horiz') renderGacOdyssey();
+  else renderMonsterChallengeMode(mode);
   renderEndgameSyncPanel();
   if (state.monsterSettings.statusKey) setMonsterSettingsStatus(state.monsterSettings.statusKey, state.monsterSettings.statusState, state.monsterSettings.statusVars);
 }
@@ -9927,7 +9929,7 @@ function fireflyEndgameGroupLabel(group) {
 }
 
 function fireflyEndgameLevelLabel(level) {
-  if (level?.map) return `${fireflyLocalizedText(level.map)} · ${fireflyLocalizedText(level.name)}`;
+  if (level?.map) return fireflyLocalizedText(level.name);
   return [
     level?.floor ? t('ffEndgameFloorValue', { floor: level.floor }) : '',
     `#${level?.id ?? ''}`
@@ -10009,7 +10011,9 @@ function syncFireflyEndgameSelectionFromSave() {
   const config = state.fullFreesrData?.battle_config;
   if (!catalog || !config || typeof config !== 'object') return;
 
-  const mode = fireflyModeFromBattleType(config.battle_type);
+  // Servers without the mode keep a room of Isee's Odyssey as an ordinary battle.
+  const mode = fireflyModeFromBattleType(config.battle_type)
+    || (findSelectionByStageId(catalog, 'horiz', config.stage_id) && 'horiz');
   if (!mode) return;
   editor.activeMode = mode;
 
@@ -10084,15 +10088,17 @@ function renderFireflyEndgame() {
   const root = document.getElementById('ff-endgame-view');
   const tabs = document.getElementById('ff-endgame-tabs');
   if (!root) return;
+  if (!usesEndgamePicker()) {
+    renderGacOdyssey();
+    return;
+  }
 
-  const offered = (mode) => ENDGAME_MODES.includes(mode) && (mode !== 'horiz' || state.serverMode === 'firefly');
-  const mode = offered(editor.activeMode) ? editor.activeMode : 'moc';
+  const mode = ENDGAME_MODES.includes(editor.activeMode) ? editor.activeMode : 'moc';
   editor.activeMode = mode;
 
   if (tabs) {
     tabs.querySelectorAll('[data-ff-endgame-mode]').forEach((button) => {
       const selected = button.dataset.ffEndgameMode === mode;
-      button.hidden = !offered(button.dataset.ffEndgameMode);
       button.classList.toggle('active', selected);
       button.setAttribute('aria-selected', String(selected));
     });
@@ -10113,6 +10119,29 @@ function renderFireflyEndgame() {
   else renderFireflyRoomEditor(root, mode);
   updateFireflyEndgameControls();
   applyFireflyEndgameStatus();
+}
+
+// GaCy GO's own page borrows this one room editor: its Calyx battles read
+// battle_config, so the room works there as a custom encounter.
+function renderGacOdyssey() {
+  const root = document.getElementById('monster-settings-view');
+  if (state.monsterSettings.activeMode !== 'horiz' || !root) return;
+  const editor = state.fireflyEndgame;
+  root.replaceChildren();
+  if (!editor.catalog) {
+    root.append(monsterElement('div', 'monster-settings-empty', t(editor.catalogState === 'error' ? 'ffEndgameCatalogError' : 'ffEndgameLoading', { error: editor.catalogError || '' })));
+    // Loading draws this page again, so it must start only once.
+    if (!['loading', 'error'].includes(editor.catalogState)) ensureFireflyEndgameCatalog();
+    return;
+  }
+  editor.activeMode = 'horiz';
+  root.append(monsterElement('p', 'form-hint', t('odysseyGacHint')));
+  renderFireflyRoomEditor(root, 'horiz');
+  const apply = monsterElement('button', 'btn btn-primary', t('odysseyUseRoom'));
+  apply.type = 'button';
+  apply.disabled = !state.fullFreesrData;
+  apply.addEventListener('click', () => applyFireflyEndgame({ sync: canPushFreesr() }));
+  root.append(apply);
 }
 
 function renderFireflyRoomEditor(root, mode) {
@@ -10170,13 +10199,15 @@ function renderFireflyRoomEditor(root, mode) {
     picker.append(stageField);
   } else {
     const levels = (Array.isArray(group?.levels) ? group.levels : []).slice().sort((a, b) => Number(b.floor || b.id) - Number(a.floor || a.id));
+    if (mode === 'horiz') picker.append(renderOdysseyDifficulty(levels, selection));
     const levelField = monsterElement('label', 'ff-field');
-    levelField.append(monsterElement('span', 'form-label', t('ffEndgameFloor')));
+    levelField.append(monsterElement('span', 'form-label', t(mode === 'horiz' ? 'ffEndgameStage' : 'ffEndgameFloor')));
     const levelSelect = monsterElement('select', 'form-input ff-endgame-select');
     levelSelect.id = 'ff-endgame-level';
     levelSelect.dataset.ffEndgameLevel = 'true';
     levelSelect.setAttribute('aria-label', t('ffEndgameFloor'));
-    for (const level of levels) {
+    const shown = levels.find((entry) => Number(entry.id) === Number(selection.levelId)) || levels[0];
+    for (const level of mode === 'horiz' ? levels.filter((entry) => sameDifficulty(entry, shown)).reverse() : levels) {
       const option = document.createElement('option');
       option.value = String(level.id);
       option.textContent = fireflyEndgameLevelLabel(level);
@@ -10194,7 +10225,7 @@ function renderFireflyRoomEditor(root, mode) {
       selection.side = sides.find((side) => side.side === 'firstNode')?.side || sides[0]?.side || 'firstNode';
     }
     const sideField = monsterElement('div', 'ff-field');
-    // A node of Isee's Journey has one side: nothing to choose.
+    // A stage of Isee's Odyssey has one side: nothing to choose.
     sideField.hidden = sides.length < 2;
     sideField.append(monsterElement('span', 'form-label', t('ffEndgameSide')));
     const sideRow = monsterElement('div', 'ff-endgame-sides');
@@ -10236,7 +10267,7 @@ function renderFireflyRoomEditor(root, mode) {
     picker.append(field);
   }
 
-  if (mode === 'horiz' && group) root.append(renderJourneyBuffs(group, selection));
+  if (mode === 'horiz' && group) root.append(renderOdysseyRules(group, resolved.level), renderJourneyBuffs(group, selection));
 
   toggles.append(makeFireflyToggle('cycle', t('ffEndgameUseCycle'), selection.useCycle !== false));
   toggles.append(makeFireflyToggle('buff', t('ffEndgameUseBuff'), selection.useBuff !== false));
@@ -10245,7 +10276,44 @@ function renderFireflyRoomEditor(root, mode) {
   root.append(renderFireflyEndgamePreview(resolved, selection));
 }
 
-// The party buffs of Isee's Journey: how far each role is raised, and how far the
+// The hundreds of `floor` are the difficulty, the rest the stage.
+const sameDifficulty = (a, b) => Math.floor(a.floor / 100) === Math.floor(b.floor / 100);
+
+function renderOdysseyDifficulty(levels, selection) {
+  const current = levels.find((level) => Number(level.id) === Number(selection.levelId)) || levels[0];
+  const field = monsterElement('label', 'ff-field');
+  field.append(monsterElement('span', 'form-label', t('odysseyDifficulty')));
+  const select = monsterElement('select', 'form-input ff-endgame-select');
+  // Picking a difficulty opens its first stage.
+  select.dataset.ffEndgameLevel = 'true';
+  for (const level of levels.filter((entry) => entry.floor % 100 === 1).reverse()) {
+    const option = new Option(fireflyLocalizedText(level.map), String(level.id));
+    option.selected = sameDifficulty(level, current);
+    select.add(option);
+  }
+  field.append(select);
+  return field;
+}
+
+function renderOdysseyRules(group, level) {
+  const section = monsterElement('section', 'ff-journey');
+  section.append(monsterElement('h3', 'monster-settings-picker-title', t('odysseyRules')));
+  const list = monsterElement('ul', 'import-steps');
+  const names = (ids) => ids.map((id) => getAvatarInfo(Number(id)).name).join(', ');
+  const lines = [
+    t('odysseyParty', { min: level.party[0], max: level.party[1] }),
+    t('odysseySeasonRule', { rule: [...group.paths.map(translatePath), ...group.elements.map(translateElement)].join(' / ') }),
+    group.guests.length && t('odysseyGuests', { names: names(group.guests) }),
+    level.weak.length && t('odysseyWeak', { elements: level.weak.map(translateElement).join(', ') }),
+    ...level.goals.map((goal) => t('odysseyGoal', { goal: fireflyLocalizedText(goal) })),
+    level.buffs.length && t('odysseyStageBuffs', { names: level.buffs.map((buff) => fireflyLocalizedText(buff.name)).join(', ') })
+  ].filter(Boolean);
+  list.append(...lines.map((line) => monsterElement('li', '', line)));
+  section.append(list);
+  return section;
+}
+
+// The party buffs of Isee's Odyssey: how far each role is raised, and how far the
 // lucky companions of the season are.
 function renderJourneyBuffs(group, selection) {
   const section = monsterElement('section', 'ff-journey');
@@ -10508,6 +10576,7 @@ async function applyFireflyEndgame({ sync = false } = {}) {
     state.fullFreesrData = { avatars: {}, lightcones: [], relics: [] };
   }
 
+  config.battle_type = selection.mode === 'horiz' ? battleTypeForServer('horiz', state.serverMode) : config.battle_type;
   state.fullFreesrData.battle_config = config;
   // extra_data.challenge only exists on FireflyGo.
   if (selection.mode === 'peak' && modeSupports('extraData', state.serverMode)) {
@@ -10545,9 +10614,13 @@ function resetFireflyEndgame() {
 }
 
 function setupFireflyEndgameEvents() {
-  const section = document.getElementById('monster-settings-firefly');
-  if (!section) return;
+  for (const id of ['monster-settings-firefly', 'monster-settings-view']) {
+    const section = document.getElementById(id);
+    if (section) bindFireflyEndgameEvents(section);
+  }
+}
 
+function bindFireflyEndgameEvents(section) {
   section.addEventListener('click', (event) => {
     const modeButton = event.target.closest('[data-ff-endgame-mode]');
     if (modeButton) {
