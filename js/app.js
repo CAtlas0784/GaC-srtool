@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.98';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.99';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
