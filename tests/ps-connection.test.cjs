@@ -112,3 +112,20 @@ test('app.js reaches private servers only through psFetch', () => {
     assert.doesNotMatch(call, /fetch\((url|`\$\{(state\.apiUrl|cleanBase|base|endgameApiBase))/, call);
   }
 });
+
+test('the number of a computer is enough as an address', async () => {
+  const { completeAddress } = await import('../js/ps-connection.js');
+  assert.equal(completeAddress(' 192.168.1.5 '), 'http://192.168.1.5:21000');
+  assert.equal(completeAddress('192.168.1.5:8080/'), 'http://192.168.1.5:8080');
+  assert.equal(completeAddress('localhost'), 'http://localhost:21000');
+  assert.equal(completeAddress('https://ps.example.com/'), 'https://ps.example.com');
+  assert.equal(completeAddress('localhost21000'), 'localhost21000');
+});
+
+test('no two characters look the same in a list', async () => {
+  const { AVATAR_METADATA, getAvatarInfo } = await import('../js/avatars-data.js');
+  for (const lang of ['th', 'en']) {
+    const names = Object.keys(AVATAR_METADATA).map((id) => getAvatarInfo(id, lang)).map(({ name, element, path }) => `${name} ${element} ${path}`);
+    assert.deepEqual(names.filter((name, index) => names.indexOf(name) !== index), []);
+  }
+});

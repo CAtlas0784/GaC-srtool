@@ -1,5 +1,5 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.36';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.37';
 import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.41';
 import { initializeItemCatalog } from './item-catalog.js?v=25';
 import { initializeUnstuck } from './unstuck.js?v=17';
@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.93';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.94';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -28,8 +28,8 @@ import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
 import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, updateLogKey } from './update-log.js?v=3';
-import { PsError, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=2';
+import { UPDATE_LOG, updateLogKey } from './update-log.js?v=4';
+import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
 import {
@@ -788,16 +788,52 @@ const outgoingFreesr = (freesr = state.fullFreesrData) => {
 const OPENER_KEY = 'gac_srtool_opener';
 const battleOpener = () => Number(localStorage.getItem(OPENER_KEY)) || 0;
 
+// --- One character out of many, by face ---
+const characterFace = (id) => `<img src="${getAvatarIconSrc(id)}" onerror="handleAvatarImgError(this, ${id})" alt="" loading="lazy">`;
+
+/** Lets the visitor pick one of `ids`: the ID, 0 for `none`, or null when closed. */
+function pickCharacter({ title, ids, selected = 0, none = '' }) {
+  const dialog = document.getElementById('character-picker');
+  const search = document.getElementById('character-picker-search');
+  const list = document.getElementById('character-picker-list');
+  document.getElementById('character-picker-title').textContent = title;
+  search.value = '';
+  const names = ids.map((id) => [id, getAvatarInfo(id)]).sort((a, b) => a[1].name.localeCompare(b[1].name, getCurrentLanguage()));
+  const draw = () => {
+    const query = search.value.trim().toLowerCase();
+    const shown = names.filter(([id]) => !query || avatarMatches(id, query));
+    list.innerHTML = [
+      none && !query ? `<button type="button" class="character-choice" data-id="0" aria-pressed="${!selected}"><span class="character-choice-none" aria-hidden="true">–</span><strong>${escapeHtml(none)}</strong></button>` : '',
+      ...shown.map(([id, info]) => `<button type="button" class="character-choice" data-id="${id}" aria-pressed="${id === selected}">${characterFace(id)}<span><strong>${escapeHtml(info.name)}</strong><small>${escapeHtml(`${info.element} · ${info.path}`)}</small></span></button>`)
+    ].join('') || `<p>${escapeHtml(t('characterPickerEmpty'))}</p>`;
+  };
+  draw();
+  return new Promise((resolve) => {
+    search.oninput = draw;
+    list.onclick = (event) => {
+      const choice = event.target.closest('[data-id]');
+      if (!choice) return;
+      // Not left to the close event, which a busy page can deliver much later.
+      resolve(Number(choice.dataset.id));
+      dialog.close();
+    };
+    dialog.onclose = () => resolve(null);
+    dialog.showModal();
+    list.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
+  });
+}
+
+// A button that shows who is picked.
+function showPickedCharacter(button, id, none = '') {
+  button.innerHTML = id ? `${characterFace(id)}<span>${escapeHtml(getAvatarInfo(id).name)}</span>` : `<span>${escapeHtml(none)}</span>`;
+}
+
 function renderOpenerPicker(avatarId) {
   const box = document.getElementById('technique-opener');
   box.hidden = state.serverMode !== 'robin' || !needsOpener(avatarId);
   if (box.hidden) return;
-  const select = document.getElementById('technique-opener-select');
-  const others = Object.keys(AVATAR_METADATA).map(Number).filter((id) => id !== Number(avatarId))
-    .map((id) => [id, getAvatarInfo(id).name]).sort((a, b) => a[1].localeCompare(b[1], getCurrentLanguage()));
-  select.replaceChildren(new Option(t('openerNone'), '0'), ...others.map(([id, name]) => new Option(name, String(id))));
-  select.value = String(battleOpener());
-  if (!select.value) select.value = '0';
+  const opener = battleOpener();
+  showPickedCharacter(document.getElementById('btn-opener'), AVATAR_METADATA[opener] && opener !== Number(avatarId) ? opener : 0, t('openerNone'));
 }
 
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
@@ -1001,7 +1037,7 @@ async function runApiCheck() {
   const summary = document.getElementById('api-check-summary');
   const button = document.getElementById('btn-api-check');
   if (!list || !summary) return;
-  const base = (el.settingApiUrl?.value || state.apiUrl || '').trim().replace(/\/+$/, '');
+  const base = completeAddress(el.settingApiUrl?.value || state.apiUrl);
   const checks = API_CHECKS[state.serverMode] || API_CHECKS.gac;
   if (button) button.disabled = true;
   summary.textContent = t('apiCheckRunning');
@@ -4690,18 +4726,30 @@ function setupProfileEvents() {
   });
 
   const dialog = document.getElementById('copy-build');
-  on('btn-copy-build', 'click', () => {
+  let copyTarget = 0;
+  const chooseTarget = async () => {
+    const from = state.selectedAvatarDetail.avatar_id;
+    const picked = await pickCharacter({
+      title: t('copyBuildTarget'), selected: copyTarget,
+      ids: rosterAvatars().map((item) => item.avatar_id).filter((id) => id !== from)
+    });
+    if (!picked) return false;
+    copyTarget = picked;
+    showPickedCharacter(document.getElementById('btn-copy-build-target'), picked);
+    return true;
+  };
+  on('btn-copy-build-target', 'click', chooseTarget);
+  on('btn-copy-build', 'click', async () => {
     const { avatar_id: from } = state.selectedAvatarDetail;
     saveAvatarEdits();
     document.getElementById('copy-build-text').textContent = t('copyBuildText', { name: getAvatarInfo(from).name });
-    const others = rosterAvatars().map((item) => item.avatar_id).filter((id) => id !== from);
-    document.getElementById('copy-build-target').replaceChildren(...others.map((id) => new Option(`${getAvatarInfo(id).name} · ${translatePath(getAvatarInfo(id).path)}`, String(id))));
-    dialog.showModal();
+    copyTarget = 0;
+    if (await chooseTarget()) dialog.showModal();
   });
   on('btn-copy-build-cancel', 'click', () => dialog.close());
   on('btn-copy-build-go', 'click', async () => {
     const from = state.selectedAvatarDetail.avatar_id;
-    const to = Number(document.getElementById('copy-build-target').value);
+    const to = copyTarget;
     dialog.close();
     if (!state.fullFreesrData?.avatars?.[from]) await saveAvatarDetails(false);
     state.fullFreesrData.avatars[to] ||= unbuiltAvatar(to, avatarPath(to));
@@ -12331,8 +12379,15 @@ function setupTheme() {
 function setupEvents() {
   setupTheme();
   setupProfileEvents();
-  document.getElementById('technique-opener-select').addEventListener('change', async (event) => {
-    localStorage.setItem(OPENER_KEY, event.target.value);
+  document.getElementById('btn-opener').addEventListener('click', async () => {
+    const avatarId = Number(state.selectedAvatarDetail.avatar_id);
+    const picked = await pickCharacter({
+      title: t('openerLabel'), selected: battleOpener(), none: t('openerNone'),
+      ids: Object.keys(AVATAR_METADATA).map(Number).filter((id) => id !== avatarId)
+    });
+    if (picked === null) return;
+    localStorage.setItem(OPENER_KEY, String(picked));
+    renderOpenerPicker(avatarId);
     if (await tryPushOrCacheFreesr() && state.autoSync) showToast(t('openerSaved'), 'success');
   });
   document.getElementById('btn-tour-replay').addEventListener('click', () => startTour());
@@ -13097,7 +13152,7 @@ function setupEvents() {
   // Ping Latency Test
   if (el.btnTestConnection) {
     el.btnTestConnection.addEventListener('click', async () => {
-      const targetUrl = (el.settingApiUrl?.value || state.apiUrl).trim().replace(/\/+$/, '');
+      const targetUrl = completeAddress(el.settingApiUrl?.value || state.apiUrl);
       const isFirefly = state.serverMode === 'firefly';
       const isRobin = state.serverMode === 'robin';
       const isMarch7th = state.serverMode === 'march7th';
@@ -13154,7 +13209,8 @@ function setupEvents() {
   if (el.formSettings) {
     el.formSettings.addEventListener('submit', (e) => {
       e.preventDefault();
-      state.apiUrl = el.settingApiUrl.value.trim().replace(/\/+$/, '') || 'http://localhost:21000';
+      state.apiUrl = completeAddress(el.settingApiUrl.value) || 'http://localhost:21000';
+      el.settingApiUrl.value = state.apiUrl;
       localStorage.setItem('gac_srtool_api_url', state.apiUrl);
       showToast(t('settingsSaved'), 'success');
       resetPushServerState();

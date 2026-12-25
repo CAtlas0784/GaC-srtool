@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.02">
+  <link rel="stylesheet" href="css/styles.css?v=3.03">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1554,8 +1554,8 @@
               </label>
               <div class="skill-desc" id="skill-desc-technique"></div>
               <div class="skill-desc technique-opener" id="technique-opener" hidden>
-                <label class="form-label" for="technique-opener-select" data-i18n="openerLabel">Who opens the battle</label>
-                <select id="technique-opener-select" class="form-select"></select>
+                <span class="form-label" id="opener-label" data-i18n="openerLabel">Who opens the battle</span>
+                <button type="button" class="picked-character" id="btn-opener" aria-describedby="opener-label"></button>
                 <p data-i18n="openerHint">Choose one teammate who is in your party.</p>
               </div>
             </li>
@@ -2089,12 +2089,22 @@
   <dialog id="copy-build" class="small-dialog" aria-labelledby="copy-build-title">
     <h2 id="copy-build-title" data-i18n="copyBuildTitle">Copy build</h2>
     <p id="copy-build-text"></p>
-    <label class="form-label" for="copy-build-target" data-i18n="copyBuildTarget">Copy to</label>
-    <select id="copy-build-target" class="form-select"></select>
+    <span class="form-label" id="copy-build-target-label" data-i18n="copyBuildTarget">Copy to</span>
+    <button type="button" class="picked-character" id="btn-copy-build-target" aria-describedby="copy-build-target-label"></button>
     <div class="tour-actions">
       <button type="button" class="btn btn-secondary" id="btn-copy-build-cancel" data-i18n="btnCancel">Cancel</button>
       <button type="button" class="btn btn-primary" id="btn-copy-build-go" data-i18n="copyBuildGo">Copy</button>
     </div>
+  </dialog>
+
+  <!-- Pick one character by face (pickCharacter in js/app.js) -->
+  <dialog id="character-picker" class="small-dialog character-picker" aria-labelledby="character-picker-title">
+    <div class="character-picker-head">
+      <h2 id="character-picker-title"></h2>
+      <form method="dialog"><button class="btn btn-sm btn-secondary" data-i18n="btnCancel">Cancel</button></form>
+    </div>
+    <input type="search" id="character-picker-search" class="form-input" data-i18n-placeholder="characterPickerSearch" data-i18n-aria-label="characterPickerSearch" placeholder="Search by name or ID" aria-label="Search by name or ID">
+    <div id="character-picker-list" class="character-picker-list"></div>
   </dialog>
 
   <!-- First-visit tour (js/tour.js) -->
@@ -2114,6 +2124,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.41"></script>
+  <script type="module" src="js/app.js?v=4.42"></script>
 </body>
 </html>

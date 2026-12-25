@@ -34,6 +34,13 @@ export function addressSpace(url) {
   return local ? 'local' : 'public';
 }
 
+/** The address as typed, where only the number of a computer is enough: "192.168.1.5" is http://192.168.1.5:21000. */
+export function completeAddress(text) {
+  const typed = String(text || '').trim().replace(/\/+$/, '');
+  const [, host, port] = /^(localhost|\d{1,3}(?:\.\d{1,3}){3})(:\d+)?$/i.exec(typed) || [];
+  return host ? `http://${host}${port || ':21000'}` : typed;
+}
+
 const RANK = { public: 0, local: 1, loopback: 2 };
 
 /** Whether the browser may ask first: only for a step inwards, as from a site to this device. */
