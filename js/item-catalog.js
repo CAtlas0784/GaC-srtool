@@ -1,5 +1,6 @@
-import { getCurrentLanguage, t, translatePath } from './i18n.js?v=3.01';
+import { getCurrentLanguage, t, translatePath } from './i18n.js?v=3.02';
 import { assetVersion } from './game-data.js?v=1';
+import { localImage } from './local-images.js?v=1';
 
 // Versioned by content hash (see scripts/sync-data.mjs), not by hand.
 const CATALOG_URL = new URL(`../assets/item-catalog.json?v=${assetVersion('item-catalog.json')}`, import.meta.url);
@@ -87,7 +88,7 @@ function rarityMarkup(item) {
 }
 
 function imageMarkup(item, source) {
-  const src = assetUrl(item.icon, source.assetBaseUrl);
+  const src = localImage(assetUrl(item.icon, source.assetBaseUrl));
   if (!src) {
     return '<span class="item-catalog-art item-catalog-art-missing"><small>' + escapeHtml(t('itemCatalogNoImage')) + '</small></span>';
   }
@@ -106,7 +107,7 @@ function openItemDetails(itemId) {
   if (!item || !el.detail) return;
   activeDetailId = item.id;
   const name = displayName(item);
-  const src = assetUrl(item.icon, catalog.source.assetBaseUrl);
+  const src = localImage(assetUrl(item.icon, catalog.source.assetBaseUrl));
   const fallback = assetUrl(item.icon, catalog.source.assetFallbackBaseUrl);
   const description = localizedItemText(item, 'descriptions');
   const lore = localizedItemText(item, 'backgroundDescriptions');

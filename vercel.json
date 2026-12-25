@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/assets/(avatars|elements|lightcones|paths|relic-slots|relics|skilltree)/(.*)",
+      "source": "/assets/(avatars|elements|images|lightcones|paths|relic-slots|relics|skilltree)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

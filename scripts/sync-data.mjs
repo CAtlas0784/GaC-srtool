@@ -203,7 +203,7 @@ async function loadExisting() {
 
 // Other data files the site loads. Their hash goes into the manifest so the
 // browser re-downloads them only when they change.
-const TRACKED_ASSETS = ['firefly-endgame.json', 'item-catalog.json'];
+const TRACKED_ASSETS = ['firefly-endgame.json', 'item-catalog.json', 'images/index.json'];
 
 // The Trailblazer's source name is only the "{NICKNAME}" placeholder, which
 // would wipe out the descriptive names kept for each Trailblazer form.

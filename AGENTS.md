@@ -16,6 +16,22 @@ Every user-facing string must go through `js/i18n.js`. Never hardcode Thai or En
 
 When `css/styles.css` or `js/app.js` changes, bump its `?v=` query string in `index.html`.
 
+## GitHub first, push to Gitea only (required)
+
+We push to Gitea (`origin`) only. Gitea then mirrors to GitHub and overwrites whatever is there, so a commit that exists only on GitHub would be lost.
+
+- Before starting work, and again right before every push, run `git fetch github` and `git log --oneline main..github/main`.
+- If that lists any commit, stop: merge it into `main` first, then push. Never push while GitHub has commits that `main` lacks.
+- If the fetch fails, do not push; tell the user.
+- Never push to `github` directly, and never force-push.
+
+## Pictures
+
+The site keeps its pictures in `assets/images` and uses another server only for pictures it does not have yet.
+
+- Pass every picture address from another server through `localImage()` (`js/local-images.js`).
+- After new game data arrives, run `npm run sync-images` and commit the new files with `assets/images/index.json` and `assets/data/manifest.json`.
+
 ## Scope
 
 Do not modify `README.md` or the untracked `docs/` folder unless the task explicitly asks for it.

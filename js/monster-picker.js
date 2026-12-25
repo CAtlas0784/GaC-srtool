@@ -1,3 +1,5 @@
+import { localImage } from './local-images.js?v=1';
+
 // Choosing a monster by picture and name. The game has several IDs for one
 // monster (one per room it appears in), so they are listed once per name.
 
@@ -110,10 +112,10 @@ export function pickMonster({ catalog, currentId = 0, modes, nameOf, t }) {
           image.loading = 'lazy';
           image.referrerPolicy = 'no-referrer';
           image.addEventListener('error', () => {
-            if (icons.length) image.src = icons.shift();
+            if (icons.length) image.src = localImage(icons.shift());
             else image.remove();
           });
-          image.src = icons.shift();
+          image.src = localImage(icons.shift());
           art.append(image);
         }
         tile.append(art, node('span', 'monster-picker-name', entry.name));

@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.37';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.41';
-import { initializeItemCatalog } from './item-catalog.js?v=25';
-import { initializeUnstuck } from './unstuck.js?v=17';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.38';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.42';
+import { initializeItemCatalog } from './item-catalog.js?v=26';
+import { initializeUnstuck } from './unstuck.js?v=18';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats } from './relic-roller.js?v=1';
@@ -12,12 +12,12 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.01';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.02';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
-import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
+import { monsterUsage, pickMonster } from './monster-picker.js?v=2';
 import { playCardWipe } from './card-wipe.js?v=14';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
@@ -30,7 +30,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=7';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=8';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -72,7 +72,8 @@ import {
   handleLcImgError,
   GACHABASE_IMAGE_CACHE,
   KNOWN_GACHABASE_ASSETS
-} from './gachabase.js?v=3';
+} from './gachabase.js?v=4';
+import { localImage } from './local-images.js?v=1';
 
 // Expose image resolvers & error handlers to window for inline onclick/onerror attributes
 window.handleAvatarImgError = handleAvatarImgError;
@@ -1317,16 +1318,16 @@ function areCapturedSubAffixesValid(setId, slot, mainAffixId, subAffixes) {
 
 // Official in-game property icons (same set used by the overview tab)
 function getRelicImage(setId, slot = 5) {
-  return RELIC_SET_METADATA[setId]?.setIcon || RELIC_SET_METADATA[setId]?.images?.[slot] || RELIC_SET_METADATA[setId]?.images?.[5] || `https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/${setId}.png`;
+  return localImage(RELIC_SET_METADATA[setId]?.setIcon || RELIC_SET_METADATA[setId]?.images?.[slot] || RELIC_SET_METADATA[setId]?.images?.[5] || `https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/relic/${setId}.png`);
 }
 function getLightconeIconSrc(id) {
-  return LIGHTCONE_METADATA[id]?.images?.thumbnail || `https://static.nanoka.cc/assets/hsr/lightconemediumicon/${id}.webp`;
+  return localImage(LIGHTCONE_METADATA[id]?.images?.thumbnail || `https://static.nanoka.cc/assets/hsr/lightconemediumicon/${id}.webp`);
 }
 
 const STAT_PROPERTY_ICON_CDN = 'https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/icon/property';
 function getStatIconHtml(iconName, size = 15, alt = '') {
   if (!iconName) return '';
-  return `<img class="showcase-stat-icon" src="${STAT_PROPERTY_ICON_CDN}/${iconName}.png" alt="${alt}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;">`;
+  return `<img class="showcase-stat-icon" src="${localImage(`${STAT_PROPERTY_ICON_CDN}/${iconName}.png`)}" alt="${alt}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;">`;
 }
 
 // Render Path Icon HTML (Official Star Rail Game Icon)
@@ -3934,8 +3935,9 @@ const RECOMMENDED_RELIC_BUILDS = {
   Elation: { cavern: 115, planar: 306, name: "Grand Duke (4) + Inert Salsotto (2)" }
 };
 
-// Lightcone Art URL Resolvers (Metadata -> Gachabase CDN -> Local asset -> StarRailRes)
-function getLightconeArtSrc(lcId) {
+// Lightcone Art URL Resolvers (our own copy -> Metadata -> Gachabase CDN -> StarRailRes)
+const getLightconeArtSrc = (lcId) => localImage(lightconeArtUrl(lcId));
+function lightconeArtUrl(lcId) {
   const id = parseInt(lcId, 10);
   const meta = LIGHTCONE_METADATA[id];
   if (meta?.images?.fullArt) return meta.images.fullArt;
@@ -3963,7 +3965,8 @@ function getLightconeArtFallback(lcId) {
   return `https://cdn.jsdelivr.net/gh/Mar-7th/StarRailRes@master/image/light_cone_preview/${id}.png`;
 }
 
-function getAvatarIconSrc(aid) {
+const getAvatarIconSrc = (aid) => localImage(avatarIconUrl(aid));
+function avatarIconUrl(aid) {
   const id = parseInt(aid, 10);
   const meta = AVATAR_METADATA[id];
   if (meta?.images?.icon) return meta.images.icon;
@@ -3973,7 +3976,8 @@ function getAvatarIconSrc(aid) {
   return `./assets/avatars/${id}.png`;
 }
 
-function getAvatarSplashSrc(aid) {
+const getAvatarSplashSrc = (aid) => localImage(avatarSplashUrl(aid));
+function avatarSplashUrl(aid) {
   const id = parseInt(aid, 10);
   const meta = AVATAR_METADATA[id];
   if (meta?.images?.splash) return meta.images.splash;
@@ -6077,7 +6081,7 @@ function fillSkillRow(row, label, texts, describe, loading) {
   row.querySelector('.skill-head').classList.toggle('is-unnamed', !first?.name);
   icon.hidden = !first?.icon;
   icon.onerror = () => { icon.hidden = true; };
-  if (first?.icon && icon.src !== first.icon) icon.src = first.icon;
+  if (first?.icon) icon.src = localImage(first.icon);
   const box = row.querySelector('.skill-desc');
   box.classList.toggle('is-missing', !first);
   if (first) {
@@ -6196,7 +6200,7 @@ function renderSkillWheel() {
     node.dataset.suffix = suffix;
     Object.assign(node.style, { left: `${left}%`, top: `${top}%` });
     node.innerHTML = '<img alt=""><span class="trace-level"></span>';
-    node.querySelector('img').src = icons[suffix];
+    node.querySelector('img').src = localImage(icons[suffix]);
     return node;
   }));
   // The Innate Trace and Aha's own ability have no place on the wheel.
@@ -6320,7 +6324,7 @@ async function renderModalSkillsTab(avatarId) {
       if (icon) {
         icon.hidden = !text?.icon;
         icon.onerror = () => { icon.hidden = true; };
-        if (text?.icon) icon.src = text.icon;
+        if (text?.icon) icon.src = localImage(text.icon);
       }
       renderSkillDesc(key);
       if (loading) (el[`skillDesc${key}`] || el[`traceDesc${key}`]).textContent = t('skillTextLoading');
@@ -6541,7 +6545,7 @@ async function renderEidolonEffect(rank) {
       const image = document.createElement('img');
       image.alt = '';
       image.onerror = () => image.remove();
-      image.src = text.icon;
+      image.src = localImage(text.icon);
       host.appendChild(image);
     }
     const body = document.createElement('div');
@@ -8998,7 +9002,7 @@ function makeMonsterIdentity(monsterId, variant = '', catalog = state.monsterSet
   const iconUrl = metadata?.icon_url;
   if (iconUrl) {
     const image = document.createElement('img');
-    image.src = iconUrl;
+    image.src = localImage(iconUrl);
     image.alt = '';
     image.loading = 'lazy';
     image.referrerPolicy = 'no-referrer';
@@ -10231,7 +10235,7 @@ function makeFireflyMonsterChip(catalog, monsterId) {
   const portrait = monsterElement('span', 'monster-settings-monster-portrait', '');
   if (info?.icon) {
     const image = document.createElement('img');
-    image.src = info.icon;
+    image.src = localImage(info.icon);
     image.alt = '';
     image.loading = 'lazy';
     image.referrerPolicy = 'no-referrer';
@@ -13881,7 +13885,7 @@ function renderReportEnemies(report) {
     ].filter(Boolean).join(' · ');
     return `
       <article class="analyst-enemy">
-        <span class="analyst-enemy-face">${info?.icon ? `<img src="${escapeHtml(info.icon)}" alt="" loading="lazy" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+        <span class="analyst-enemy-face">${info?.icon ? `<img src="${escapeHtml(localImage(info.icon))}" alt="" loading="lazy" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
         <div>
           <strong class="analyst-enemy-name">${escapeHtml(name)}</strong>
           <div class="analyst-note">${escapeHtml(facts)}</div>

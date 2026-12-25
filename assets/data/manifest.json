@@ -1,5 +1,5 @@
 {
-  "version": "9034ef9256ac",
+  "version": "a7dd7f082e56",
   "updatedAt": "2026-12-24T12:24:41.021Z",
   "game": {
     "live": "4.8",
@@ -19,6 +19,7 @@
   },
   "assets": {
     "firefly-endgame.json": "74957d72951e",
-    "item-catalog.json": "448bc845c316"
+    "item-catalog.json": "448bc845c316",
+    "images/index.json": "cc5a740daa9d"
   }
 }
