@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.80';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.81';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
@@ -25,7 +25,7 @@ import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
 import { UPDATE_LOG, updateLogKey } from './update-log.js?v=2';
-import { PsError, failureReasons, psFetch, readBrowser } from './ps-connection.js?v=2';
+import { PsError, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=2';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
 import {
@@ -507,6 +507,27 @@ function showConnectionHelp(text = '', tone = 'error') {
   });
 }
 
+// On every page, until the visitor connects or puts it off.
+let connectNoticePutOff = false;
+function showConnectNotice(code) {
+  const notice = document.getElementById('connect-notice');
+  const wanted = (code === 'ask' || code === 'denied') && !connectNoticePutOff;
+  notice.hidden = !wanted;
+  if (wanted) setI18nText(document.getElementById('connect-notice-text'), code === 'ask' ? 'connectNotice' : 'connectNoticeDenied');
+  document.getElementById('btn-notice-connect').hidden = code === 'denied';
+}
+
+async function renderGuidePermission() {
+  const status = await permissionStatus(state.apiUrl);
+  setI18nText(document.getElementById('guide-permission'), `guidePermission_${status?.state || 'unknown'}`);
+}
+
+function connectNow() {
+  document.getElementById('connect-notice').hidden = true;
+  resetPushServerState();
+  return refreshStatus({ ask: true }).finally(renderGuidePermission);
+}
+
 // psFetch with errors a player can act on.
 async function psRequest(url, options, settings) {
   try {
@@ -518,11 +539,13 @@ async function psRequest(url, options, settings) {
       }
     });
     psWaitsForVisitor = false;
+    showConnectNotice();
     showConnectionHelp();
     return res;
   } catch (error) {
     if (!(error instanceof PsError)) throw error;
     psWaitsForVisitor = error.code === 'ask';
+    showConnectNotice(error.code);
     error.message = psErrorText(error);
     showConnectionHelp(error.message, psWaitsForVisitor ? 'info' : 'error');
     throw error;
@@ -11211,6 +11234,8 @@ function setupTabs() {
           loadPersistentSettings();
         } else if (targetId === 'tab-json') {
           loadJsonData(state.currentJsonMode);
+        } else if (targetId === 'tab-guide') {
+          renderGuidePermission();
         } else if (targetId === 'tab-settings') {
           updateCacheUsageDisplay();
         }
@@ -11843,6 +11868,17 @@ function setupEnkaImportEvents() {
 
 // Setup Event Listeners
 function setupEvents() {
+  document.getElementById('btn-guide-connect').addEventListener('click', connectNow);
+  document.getElementById('btn-notice-connect').addEventListener('click', connectNow);
+  document.getElementById('btn-notice-guide').addEventListener('click', () => {
+    document.getElementById('connect-notice').hidden = true;
+    document.querySelector('.tab-btn[data-tab="tab-guide"]').click();
+  });
+  document.getElementById('btn-notice-later').addEventListener('click', () => {
+    connectNoticePutOff = true;
+    showConnectNotice();
+  });
+
   // Quick Ping & Refresh
   el.btnQuickPing.addEventListener('click', () => {
     showToast(t('checking'), 'info');
@@ -12816,6 +12852,7 @@ function updateDocumentTitle(tabId = state.activeTab || 'tab-dashboard') {
     'tab-exrank': `${t('tabExrank')} | GaCy-Srtool`,
     'tab-json': `${t('tabJson')} | GaCy-Srtool`,
     'tab-firefly-extras': `${t('tabFireflyExtras')} | GaCy-Srtool`,
+    'tab-guide': `${t('tabGuide')} | GaCy-Srtool`,
     'tab-settings': `${t('tabSettings')} | GaCy-Srtool`
   };
   const titleBody = tabNames[tabId] || `GaCy-Srtool — ${t('appSubtitle')}`;

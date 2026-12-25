@@ -7250,3 +7250,16 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .connection-help { margin: 0.75rem 0; padding: 0.7rem 0.85rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); color: var(--ink); font-size: 0.88rem; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
 .connection-help[hidden] { display: none; }
 .connection-help[data-tone="error"] { border-color: var(--danger); }
+
+/* How to use: numbered steps in one readable column. */
+.guide-intro { max-width: 68ch; margin: 0 0 1rem; color: var(--ink-2); }
+.guide-steps { counter-reset: guide; max-width: 68ch; margin: 0; padding: 0; list-style: none; }
+.guide-step { counter-increment: guide; position: relative; padding: 1.1rem 0 1.1rem 3.4rem; border-top: 1px solid var(--rule); }
+.guide-step::before { content: counter(guide); position: absolute; top: 1.05rem; left: 0; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 1px solid var(--hl-imaginary); border-radius: 50%; color: var(--hl-imaginary); font-family: var(--font-label); font-weight: 700; }
+.guide-step h2, .guide-help h2 { margin: 0 0 0.35rem; color: var(--ink); font-family: var(--font-label); font-size: 1.1rem; }
+.guide-step p, .guide-help p { margin: 0; color: var(--ink-2); line-height: 1.7; overflow-wrap: anywhere; }
+.guide-connect { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 0.9rem; color: var(--ink); font-size: 0.9rem; }
+.guide-help { max-width: 68ch; margin-top: 1.2rem; }
+.guide-help details { border-top: 1px solid var(--rule); }
+.guide-help summary { padding: 0.8rem 0; color: var(--ink); cursor: pointer; }
+.guide-help details p { padding: 0 0 1rem; }
