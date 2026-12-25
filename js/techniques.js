@@ -5,6 +5,28 @@ import { CONDITIONAL_TECHNIQUE_BUFFS, TECHNIQUE_BUFFS } from './technique-table.
 /** In the game this buff only comes to a battle the technique itself led into. */
 export const isConditionalTechnique = (avatarId) => Number(avatarId) in CONDITIONAL_TECHNIQUE_BUFFS;
 
+// These techniques act on the teammate who opened the battle: Hearthlorn uses his
+// Skill on them, and the ones of Dahlia and Anaxa read them too.
+const OPENER_TECHNIQUES = [1321, 1405, 1602];
+export const needsOpener = (avatarId) => OPENER_TECHNIQUES.includes(Number(avatarId));
+
+// The game marks the opener with the flag STAT_TriggerBattleCharacter. This buff
+// (StageAbility_MazeCommon_EnterBattle_NoWeakness) sets the flag and nothing else.
+const OPENER_BUFF = 1000120;
+
+/**
+ * Marks `opener` in a list of avatars by ID, for a server that starts Calyx
+ * battles without one but sends every listed buff. Only one character may have the
+ * mark: Hearthlorn's Skill is used once for each. The input is not changed.
+ */
+export function withOpener(avatars, opener) {
+  const chosen = avatars[opener];
+  const wanted = Object.entries(avatars).some(([id, avatar]) =>
+    needsOpener(id) && Number(id) !== Number(opener) && avatar.techniques?.length);
+  if (!chosen || !wanted) return avatars;
+  return { ...avatars, [opener]: { ...chosen, techniques: [...(chosen.techniques || []), OPENER_BUFF] } };
+}
+
 /** The buffs a character's technique gives a battle; none for an unknown one. */
 export function techniqueBuffIds(avatarId) {
   const id = Number(avatarId);

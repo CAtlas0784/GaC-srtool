@@ -7272,3 +7272,6 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .ff-journey-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 0.9rem; align-items: start; margin-bottom: 1.1rem; }
 
 .import-steps { margin: 0 0 1rem; padding-left: 1.4rem; color: var(--ink-2); font-size: 0.92rem; line-height: 1.7; }
+
+.technique-opener select { width: min(100%, 320px); }
+.technique-opener p { margin: 0.4rem 0 0; }

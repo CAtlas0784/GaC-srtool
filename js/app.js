@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.85';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.86';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -21,7 +21,7 @@ import { monsterUsage, pickMonster } from './monster-picker.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=14';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=2';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=12';
+import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=13';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
@@ -48,7 +48,7 @@ import {
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
 } from './endgame.js?v=6';
-import { isConditionalTechnique, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=4';
+import { isConditionalTechnique, needsOpener, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=5';
 import {
   ENDGAME_CATALOG_PATH,
   ENDGAME_PLACEMENTS_URL,
@@ -779,10 +779,27 @@ const outgoingFreesr = (freesr = state.fullFreesrData) => {
   return { ...all, freesr: withRealEnergy(all.freesr, maxEnergyOf) };
 };
 
+// RobinSR and ppSR start a Calyx battle without saying who opened it, so the
+// visitor picks that character. Kept in this browser: a save has no field for it.
+const OPENER_KEY = 'gac_srtool_opener';
+const battleOpener = () => Number(localStorage.getItem(OPENER_KEY)) || 0;
+
+function renderOpenerPicker(avatarId) {
+  const box = document.getElementById('technique-opener');
+  box.hidden = state.serverMode !== 'robin' || !needsOpener(avatarId);
+  if (box.hidden) return;
+  const select = document.getElementById('technique-opener-select');
+  const others = Object.keys(AVATAR_METADATA).map(Number).filter((id) => id !== Number(avatarId))
+    .map((id) => [id, getAvatarInfo(id).name]).sort((a, b) => a[1].localeCompare(b[1], getCurrentLanguage()));
+  select.replaceChildren(new Option(t('openerNone'), '0'), ...others.map(([id, name]) => new Option(name, String(id))));
+  select.value = String(battleOpener());
+  if (!select.value) select.value = '0';
+}
+
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
 async function pushRobinSync({ silent = false } = {}) {
   try {
-    const result = await robinRequest({ data: buildRobinPayload(outgoingFreesr().freesr) });
+    const result = await robinRequest({ data: buildRobinPayload(outgoingFreesr().freesr, { opener: battleOpener() }) });
     setRobinConnected(true);
     if (!silent) showToast(t('robinSyncSuccess'), 'success');
     return result;
@@ -6105,6 +6122,7 @@ function openAvatarDetailModal(avatarItem) {
     const usable = techniqueBuffIds(aid).length > 0;
     el.checkTraceTechnique.disabled = !usable;
     el.checkTraceTechnique.checked = usable && (av ? av.techniques?.length > 0 : !isConditionalTechnique(aid));
+    renderOpenerPicker(aid);
     const note = document.getElementById('technique-note');
     const noteKey = !usable ? 'noteNoBattleTechnique' : isConditionalTechnique(aid) ? 'noteConditionalTechnique' : '';
     note.hidden = !noteKey;
@@ -12030,6 +12048,10 @@ function setupEnkaImportEvents() {
 
 // Setup Event Listeners
 function setupEvents() {
+  document.getElementById('technique-opener-select').addEventListener('change', async (event) => {
+    localStorage.setItem(OPENER_KEY, event.target.value);
+    if (await tryPushOrCacheFreesr() && state.autoSync) showToast(t('openerSaved'), 'success');
+  });
   document.getElementById('btn-tour-replay').addEventListener('click', () => startTour());
   document.getElementById('btn-notice-connect').addEventListener('click', connectNow);
   document.getElementById('btn-notice-guide').addEventListener('click', () => {

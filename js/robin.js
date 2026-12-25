@@ -8,6 +8,7 @@
 // Reference: https://git.neonteam.dev/amizing/robinsr (sdkserver/src/services/sr_tools.rs)
 
 import { buildSyncPayload, relicSetIdFromRelicId } from './firefly.js?v=5';
+import { withOpener } from './techniques.js?v=5';
 import { SKILL_POINT_ANCHORS, skillPointMaxLevel } from './skills.js?v=3';
 
 export const ROBIN_SRTOOLS_PATH = '/srtools';
@@ -152,9 +153,10 @@ function robinLineup(value) {
 /**
  * Converts the app's FreeSR snapshot into a body RobinSR's strict serde
  * structs accept. Starts from the FireflyGo payload (same FreeSR family) and
- * fixes every field whose type or shape differs.
+ * fixes every field whose type or shape differs. `opener` is the character to
+ * mark as the one who starts battles, or 0.
  */
-export function buildRobinPayload(freesr) {
+export function buildRobinPayload(freesr, { opener = 0 } = {}) {
   const source = freesr && typeof freesr === 'object' ? freesr : {};
   const base = buildSyncPayload(source);
 
@@ -209,7 +211,7 @@ export function buildRobinPayload(freesr) {
     battleConfig.scepters = sourceConfig.scepters;
   }
 
-  return { lightcones, relics, avatars, battle_config: battleConfig };
+  return { lightcones, relics, avatars: withOpener(avatars, opener), battle_config: battleConfig };
 }
 
 /**

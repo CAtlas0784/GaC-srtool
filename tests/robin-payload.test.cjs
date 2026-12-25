@@ -220,3 +220,19 @@ test('two of the same monster keep their own HP', async () => {
   ] } }).battle_config.monsters;
   assert.deepEqual(waves[0].map((monster) => monster.max_hp), [500, 900, 900, undefined]);
 });
+
+test('one chosen teammate is marked as the opener, and only when a technique needs it', async () => {
+  const { buildRobinPayload } = await import('../js/robin.js');
+  const avatar = (id, techniques = []) => ({ avatar_id: id, level: 80, promotion: 6, techniques, data: { rank: 0, skills: {} } });
+  const send = (hearthlorn, opener) => buildRobinPayload({
+    avatars: { 1602: avatar(1602, hearthlorn), 1407: avatar(1407, [140703]), 1101: avatar(1101) }, lightcones: [], relics: []
+  }, { opener }).avatars;
+  const marked = (avatars) => Object.values(avatars).filter(({ techniques }) => techniques.includes(1000120)).map(({ avatar_id: id }) => id);
+  assert.deepEqual(marked(send([160201], 1407)), [1407]);
+  assert.deepEqual(send([160201], 1407)[1407].techniques, [140703, 1000120]);
+  assert.deepEqual(marked(send([], 1407)), []);
+  assert.deepEqual(marked(send([160201], 0)), []);
+  // He cannot open a battle for himself, and nobody else is marked.
+  assert.deepEqual(marked(send([160201], 1602)), []);
+  assert.deepEqual(marked(send([160201], 9999)), []);
+});
