@@ -1,6 +1,8 @@
 // Tells an open tab that a newer build of the site is live.
 
-const CHECK_EVERY = 5 * 60 * 1000;
+// Each check is a request, and hosting is paid by the request. Coming back to the
+// tab checks as well, so an open page is not left behind for long.
+const CHECK_EVERY = 30 * 60 * 1000;
 
 // The commit only exists on the deployed site; without it the version decides.
 const buildOf = (info) => info?.commit || info?.version || '';
@@ -14,7 +16,7 @@ export const mayReloadFor = (latest, storage) => storage.getItem(RELOADED) !== b
 export const markReloadedFor = (latest, storage) => storage.setItem(RELOADED, buildOf(latest));
 
 /**
- * Compares `loaded` with the live version.json every few minutes and whenever
+ * Compares `loaded` with the live version.json now and then, and when
  * the tab is opened again, and calls `onUpdate` with the live one while they differ.
  */
 export function watchForUpdate(loaded, readLatest, onUpdate) {
@@ -30,6 +32,6 @@ export function watchForUpdate(loaded, readLatest, onUpdate) {
   };
   setInterval(() => { if (!document.hidden) check(); }, CHECK_EVERY);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && Date.now() - last > 30 * 1000) check();
+    if (!document.hidden && Date.now() - last > 5 * 60 * 1000) check();
   });
 }

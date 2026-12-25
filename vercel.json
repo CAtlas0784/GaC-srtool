@@ -6,5 +6,31 @@
       "source": "/api/enka/:uid",
       "destination": "https://enka.network/api/hsr/uid/:uid"
     }
+  ],
+  "headers": [
+    {
+      "source": "/(js|css|assets)/(.*)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(avatars|elements|lightcones|paths|relic-slots|relics|skilltree)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    }
   ]
 }
