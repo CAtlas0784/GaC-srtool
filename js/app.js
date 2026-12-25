@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.95';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.97';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -28,8 +28,9 @@ import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
 import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { ODYSSEY_ROLES, effectsOn, memberTiers, packOdyssey, roleOf } from './odyssey.js?v=1';
+import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, updateLogKey } from './update-log.js?v=4';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=5';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -1808,9 +1809,45 @@ function renderUpdateLog() {
     </details>`).join('');
 }
 
+// What changed since this browser was last here, at the bottom right.
+const SEEN_VERSION_KEY = 'gac_srtool_seen_version';
+let whatsNew = [];
+
+function startWhatsNew() {
+  const newest = UPDATE_LOG[0].version;
+  // On a first visit everything is new, and the tour is on.
+  if (!localStorage.getItem(TOUR_SEEN)) localStorage.setItem(SEEN_VERSION_KEY, newest);
+  whatsNew = unseenVersions(localStorage.getItem(SEEN_VERSION_KEY));
+  const close = () => {
+    localStorage.setItem(SEEN_VERSION_KEY, newest);
+    whatsNew = [];
+    renderWhatsNew();
+  };
+  document.getElementById('btn-whats-new-close').addEventListener('click', close);
+  document.getElementById('btn-whats-new-all').addEventListener('click', () => {
+    close();
+    document.querySelector('.tab-btn[data-tab="tab-settings"]').click();
+    document.getElementById('update-log').closest('.card').scrollIntoView({ block: 'center' });
+  });
+  renderWhatsNew();
+}
+
+function renderWhatsNew() {
+  const box = document.getElementById('whats-new');
+  box.hidden = !whatsNew.length;
+  if (box.hidden) return;
+  document.getElementById('whats-new-title').textContent = t('whatsNew', { version: whatsNew[0].version });
+  document.getElementById('whats-new-list').replaceChildren(...whatsNew.flatMap(({ version }) => t(updateLogKey(version)).split('\n')).map((change) => {
+    const item = document.createElement('li');
+    item.textContent = change;
+    return item;
+  }));
+}
+
 function applyTranslations() {
   renderAppVersion();
   renderUpdateLog();
+  renderWhatsNew();
   setCommandLanguage(getCurrentLanguage());
   document.querySelectorAll('[data-i18n]').forEach(elem => {
     const key = elem.getAttribute('data-i18n');
@@ -12490,6 +12527,7 @@ function setupTheme() {
 
 function setupEvents() {
   setupTheme();
+  startWhatsNew();
   setupProfileEvents();
   document.getElementById('btn-opener').addEventListener('click', async () => {
     const avatarId = Number(state.selectedAvatarDetail.avatar_id);
@@ -13531,112 +13569,6 @@ function formatDuration(seconds) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-function parseFireflySranalysisJson(json) {
-  if (!json || (!json.lineup && !json.skillHistory && !json.turnHistory)) return null;
-
-  const avatarsMap = {};
-  const teamLineup = json.lineup || [];
-  teamLineup.forEach(item => {
-    const aid = item.avatarId;
-    if (aid && aid > 0) {
-      avatarsMap[aid] = {
-        avatar_id: aid,
-        level: 80,
-        rank: 6,
-        total_damage: 0,
-        damage_percent: 0,
-        total_damage_taken: 0,
-        total_heal: 0,
-        total_shield: 0,
-        total_break_damage: 0,
-        total_turns: 0,
-        extra_turns: 0,
-        attack_type_damage: {},
-        attack_type_max_damage: {},
-        skill_times: []
-      };
-    }
-  });
-
-  let maxCycles = 0;
-  if (Array.isArray(json.turnHistory)) {
-    json.turnHistory.forEach(turn => {
-      if (turn.cycleIndex > maxCycles) maxCycles = turn.cycleIndex;
-      const aid = turn.avatarId;
-      if (aid && avatarsMap[aid]) {
-        avatarsMap[aid].total_turns++;
-      }
-    });
-  }
-
-  let teamTotalDmg = 0;
-  if (Array.isArray(json.skillHistory)) {
-    json.skillHistory.forEach(sk => {
-      const aid = sk.avatarId;
-      if (!aid || aid <= 0) return;
-      if (!avatarsMap[aid]) {
-        avatarsMap[aid] = {
-          avatar_id: aid,
-          level: 80,
-          rank: 6,
-          total_damage: 0,
-          damage_percent: 0,
-          total_damage_taken: 0,
-          total_heal: 0,
-          total_shield: 0,
-          total_break_damage: 0,
-          total_turns: 1,
-          extra_turns: 0,
-          attack_type_damage: {},
-          attack_type_max_damage: {},
-          skill_times: []
-        };
-      }
-      const av = avatarsMap[aid];
-      const dmg = sk.totalDamage || 0;
-      av.total_damage += dmg;
-      teamTotalDmg += dmg;
-
-      const skType = sk.skillType || 'Other';
-      av.attack_type_damage[skType] = (av.attack_type_damage[skType] || 0) + dmg;
-
-      if (Array.isArray(sk.damageDetail)) {
-        sk.damageDetail.forEach(d => {
-          const detailDmg = d.damage || 0;
-          const dType = d.type || skType;
-          if (detailDmg > (av.attack_type_max_damage[dType] || 0)) {
-            av.attack_type_max_damage[dType] = detailDmg;
-          }
-        });
-      }
-    });
-  }
-
-  const avatarsList = Object.values(avatarsMap);
-  avatarsList.forEach(a => {
-    if (teamTotalDmg > 0) {
-      a.damage_percent = (a.total_damage / teamTotalDmg) * 100;
-    }
-  });
-
-  return {
-    timestamp: Date.now(),
-    battle_id: Math.floor(Math.random() * 90000) + 10000,
-    stage_id: 1001,
-    end_status: 'WIN',
-    total_battle_turns: json.turnHistory?.length || 15,
-    total_auto_turns: 0,
-    round_cnt: maxCycles,
-    cost_time: 48,
-    challenge_score: 0,
-    team_total_damage: teamTotalDmg,
-    team_total_heal: 0,
-    team_total_shield: 0,
-    avatars: avatarsList,
-    monsters: []
-  };
-}
-
 async function fetchLatestBattleReport(silent = false) {
   // Damage Analyst reads /api/battle_report, which only GaCy GO provides.
   if (!modeSupports('damageAnalyst', state.serverMode)) return;
@@ -13728,6 +13660,7 @@ function renderEmptyDamageAnalyst() {
 
   if (el.analystEnemiesCard) {
     el.analystEnemiesCard.style.display = 'none';
+    document.getElementById('analyst-charts').replaceChildren();
   }
 }
 
@@ -13778,13 +13711,16 @@ function renderDamageAnalyst() {
     el.analystCycles.textContent = t('analystCycleValue', { count: report.round_cnt ?? 0 });
   }
   if (el.analystTotalTurns) el.analystTotalTurns.textContent = t('analystTurnValue', { count: report.total_battle_turns || 0 });
-  if (el.analystAutoTurns) el.analystAutoTurns.textContent = t('analystAutoTurnValue', { count: report.total_auto_turns || 0 });
-  if (el.analystDuration) el.analystDuration.textContent = formatDuration(report.cost_time);
+  if (el.analystAutoTurns) el.analystAutoTurns.textContent = report.total_auto_turns === null ? '' : t('analystAutoTurnValue', { count: report.total_auto_turns || 0 });
+  if (el.analystDuration) el.analystDuration.textContent = report.cost_time === null ? '—' : formatDuration(report.cost_time);
   if (el.analystDamageAv) {
+    const perAv = Number(report.total_av) > 0;
     const perCycle = Number(report.round_cnt) > 0;
     const divisor = perCycle ? Number(report.round_cnt) : Math.max(1, Number(report.total_battle_turns) || 1);
     const averageKey = perCycle ? 'analystAveragePerCycle' : 'analystAveragePerTurn';
-    el.analystDamageAv.textContent = t(averageKey, { value: formatNumber(teamDmg / divisor) });
+    el.analystDamageAv.textContent = perAv
+      ? t('analystAveragePerAv', { value: formatNumber(teamDmg / report.total_av), av: report.total_av.toFixed(1) })
+      : t(averageKey, { value: formatNumber(teamDmg / divisor) });
   }
   if (el.analystBattleMeta) {
     el.analystBattleMeta.textContent = t('analystBattleMeta', {
@@ -13800,6 +13736,10 @@ function renderDamageAnalyst() {
       el.badgeAnalystStatus.textContent = t('analystStatusLive');
       el.badgeAnalystStatus.style.background = 'rgba(34, 197, 94, 0.2)';
       el.badgeAnalystStatus.style.color = '#4ade80';
+    } else if (report.end_status === 'IMPORTED') {
+      el.badgeAnalystStatus.textContent = t('analystStatusImported');
+      el.badgeAnalystStatus.style.background = '';
+      el.badgeAnalystStatus.style.color = '';
     } else if (report.end_status === 'WIN') {
       el.badgeAnalystStatus.textContent = t('analystStatusWin');
       el.badgeAnalystStatus.style.background = 'rgba(34, 197, 94, 0.15)';
@@ -13878,7 +13818,7 @@ function renderDamageAnalyst() {
         const { normal: dNormal, skill: dSkill, ultimate: dUlt, breakDamage: dBreak, other: dOther } = damageBreakdownForAvatar(a);
         const dFollowup = (a.attack_type_damage?.Insert || 0) + (a.attack_type_damage?.Pursued || 0);
         const dDot = a.attack_type_damage?.DOT || 0;
-        const rankLabel = report.is_currency_wars ? `${a.rank || 1}★` : `E${a.rank !== undefined ? a.rank : 0}`;
+        const rankLabel = report.is_currency_wars ? `${a.rank || 1}★` : `E${a.rank === null ? '—' : a.rank ?? 0}`;
         const extraRows = Object.entries(a.attack_type_damage || {})
           .filter(([type, damage]) => Number(damage) > 0 && !['Normal', 'BPSkill', 'Skill', 'Ultra', 'Ultimate', 'BreakDamage', 'Insert', 'Pursued', 'DOT'].includes(type))
           .map(([type, damage]) => breakdownRow(escapeHtml(type.replace(/([a-z])([A-Z])/g, '$1 $2')), formatNumber(Number(damage))))
@@ -13893,7 +13833,7 @@ function renderDamageAnalyst() {
               </span>
               <span class="analyst-char-id">
                 <span class="analyst-char-name">${info.name}</span>
-                <span class="entry-stats">LV ${a.level || 80} · ${rankLabel}</span>
+                <span class="entry-stats">LV ${a.level === null ? '—' : a.level || 80} · ${rankLabel}</span>
                 <span class="analyst-char-sub">${translatePath(info.path)} · ${translateElement(info.element)}</span>
               </span>
               <span class="analyst-char-share">
@@ -13930,9 +13870,9 @@ function renderDamageAnalyst() {
 
             <footer class="analyst-char-foot">
               <span>${t('analystTurnsTaken')}: <strong>${hasAvatarStats ? a.total_turns || 0 : '—'}</strong> ${hasAvatarStats && a.extra_turns ? `(+${a.extra_turns})` : ''}</span>
-              <span>${getStatIconHtml('IconDefence', 16)} ${t('analystShield')}: <strong>${hasAvatarStats ? formatNumber(a.total_shield) : '—'}</strong></span>
-              <span>${getStatIconHtml('IconHealRatio', 16)} ${t('analystHealing')}: <strong>${hasAvatarStats ? formatNumber(a.total_heal) : '—'}</strong></span>
-              <span>${getStatIconHtml('IconMaxHP', 16)} ${t('analystDamageTaken')}: <strong>${hasAvatarStats ? formatNumber(a.total_damage_taken) : '—'}</strong></span>
+              <span>${getStatIconHtml('IconDefence', 16)} ${t('analystShield')}: <strong>${hasAvatarStats && a.total_shield !== undefined ? formatNumber(a.total_shield) : '—'}</strong></span>
+              <span>${getStatIconHtml('IconHealRatio', 16)} ${t('analystHealing')}: <strong>${hasAvatarStats && a.total_heal !== undefined ? formatNumber(a.total_heal) : '—'}</strong></span>
+              <span>${getStatIconHtml('IconMaxHP', 16)} ${t('analystDamageTaken')}: <strong>${hasAvatarStats && a.total_damage_taken !== undefined ? formatNumber(a.total_damage_taken) : '—'}</strong></span>
             </footer>
           </article>
         `;
@@ -13940,26 +13880,118 @@ function renderDamageAnalyst() {
     }
   }
 
-  // Enemies Section
-  if (el.analystEnemiesContainer && el.analystEnemiesCard) {
-    if (report.monsters && report.monsters.length > 0) {
-      el.analystEnemiesCard.style.display = 'block';
-      el.analystEnemiesContainer.innerHTML = report.monsters.map(m => `
-        <div class="analyst-enemy">
-          <div>
-            <div class="analyst-enemy-name">${t('analystMonsterName', { id: m.monster_id || m.entity_id })}</div>
-            <div class="analyst-note">${t('analystWaveEntity', { wave: m.wave || 1, entity: m.entity_id })}</div>
-          </div>
-          <div class="analyst-enemy-dmg">
-            <div>${t('analystEnemyDmgTaken')}: <strong>${formatNumber(m.total_damage_taken)}</strong></div>
-            <div class="analyst-note">${t('analystTurnValue', { count: m.total_turns || 0 })} (${t('analystDamageDealt')}: ${formatNumber(m.total_damage)})</div>
-          </div>
-        </div>
-      `).join('');
-    } else {
-      el.analystEnemiesCard.style.display = 'none';
+  renderReportEnemies(report);
+  renderReportCharts(report, analystAvatars);
+}
+
+// Names and pictures of the enemies. The tables come once and the list is drawn again.
+let reportCatalog = null;
+function renderReportEnemies(report) {
+  const monsters = report.monsters || [];
+  el.analystEnemiesCard.style.display = monsters.length ? 'block' : 'none';
+  if (!monsters.length) return;
+  if (!reportCatalog) {
+    reportCatalog = state.fireflyEndgame.catalog || {};
+    if (!reportCatalog.monsters) {
+      fetch(FIREFLY_ENDGAME_CATALOG_URL).then((res) => res.json()).then((catalog) => {
+        reportCatalog = catalog;
+        if (analystState.currentReport) renderReportEnemies(analystState.currentReport);
+      }).catch((error) => console.warn('No enemy names:', error));
     }
   }
+  el.analystEnemiesContainer.innerHTML = monsters.map((enemy) => {
+    const id = enemy.monster_id || enemy.entity_id;
+    const info = reportMonster(reportCatalog, id);
+    const name = fireflyLocalizedText(info?.name) || enemy.name || t('analystMonsterName', { id });
+    const left = enemy.max_hp ? Math.max(0, Math.min(100, (enemy.hp / enemy.max_hp) * 100)) : null;
+    const facts = [
+      enemy.level && `LV ${enemy.level}`,
+      t('monsterSettingsWave', { number: enemy.wave || 1 }),
+      enemy.total_turns && t('analystTurnValue', { count: enemy.total_turns })
+    ].filter(Boolean).join(' · ');
+    return `
+      <article class="analyst-enemy">
+        <span class="analyst-enemy-face">${info?.icon ? `<img src="${escapeHtml(info.icon)}" alt="" loading="lazy" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
+        <div>
+          <strong class="analyst-enemy-name">${escapeHtml(name)}</strong>
+          <div class="analyst-note">${escapeHtml(facts)}</div>
+          ${left === null ? '' : `<div class="analyst-hp" role="img" aria-label="HP ${left.toFixed(0)}%"><span style="width: ${left}%;"></span></div>
+          <div class="analyst-note">HP ${formatNumber(enemy.hp)} / ${formatNumber(enemy.max_hp)}</div>`}
+          ${enemy.total_damage_taken === undefined ? '' : `<div class="analyst-note">${t('analystEnemyDmgTaken')}: <strong>${formatNumber(enemy.total_damage_taken)}</strong></div>`}
+          ${enemy.total_damage ? `<div class="analyst-note">${t('analystDamageDealt')}: ${formatNumber(enemy.total_damage)}</div>` : ''}
+        </div>
+      </article>`;
+  }).join('');
+}
+
+// Attack types in the order of the bars, with the highlighter each one wears.
+const REPORT_TYPES = [
+  ['Normal', 'analystDmgNormal', '--hl-physical'], ['BPSkill', 'analystDmgSkill', '--hl-ice'], ['Ultra', 'analystDmgUlt', '--hl-imaginary'],
+  ['BreakDamage', 'analystDmgBreak', '--hl-fire'], ['Insert', 'analystDmgFollowup', '--hl-wind'], ['DOT', 'analystDmgDot', '--hl-lightning']
+];
+const reportTypeLabel = (type) => {
+  const known = REPORT_TYPES.find(([name]) => name === type || (name === 'Insert' && type === 'Pursued'));
+  return known ? t(known[1]) : type === 'Other' ? t('analystDmgOther') : type.replace(/([a-z])([A-Z])/g, '$1 $2');
+};
+
+function renderReportCharts(report, avatars) {
+  const box = document.getElementById('analyst-charts');
+  const history = report.history || [];
+  const colour = (id) => {
+    const info = getAvatarInfo(id);
+    return `var(--hl-${normalizeElement(info.rawElement || info.element).toLowerCase()}, var(--hl-physical))`;
+  };
+  const panel = (title, body) => `<section class="card dash-panel"><h2 class="card-title">${escapeHtml(title)}</h2>${body}</section>`;
+  const panels = [];
+
+  // Where the damage comes from: one bar for each character, all on one scale.
+  const rows = avatars.filter(hasAvatarDamageBreakdownData).map((avatar) => {
+    const types = avatar.attack_type_damage || {};
+    const parts = damageBreakdownForAvatar(avatar);
+    const values = {
+      Normal: parts.normal, BPSkill: parts.skill, Ultra: parts.ultimate, BreakDamage: parts.breakDamage,
+      Insert: (Number(types.Insert) || 0) + (Number(types.Pursued) || 0), DOT: Number(types.DOT) || 0
+    };
+    const rest = Math.max(0, (Number(avatar.total_damage) || 0) - Object.values(values).reduce((a, b) => a + b, 0));
+    return { avatar, values, rest };
+  });
+  const widest = Math.max(1, ...rows.map(({ avatar }) => Number(avatar.total_damage) || 0));
+  if (rows.length) {
+    const segment = (label, value, fill) => (value > 0 ? `<span style="width: ${(value / widest) * 100}%; background: ${fill};" title="${escapeHtml(label)}: ${formatNumber(value)}"></span>` : '');
+    panels.push(panel(t('analystChartTypes'), `
+      <div class="analyst-type-legend">${[...REPORT_TYPES.map(([, key, hl]) => [t(key), `var(${hl})`]), [t('analystDmgOther'), 'var(--ink-3)']].map(([label, fill]) => `<span><i style="background: ${fill};"></i>${escapeHtml(label)}</span>`).join('')}</div>
+      ${rows.map(({ avatar, values, rest }) => `
+        <div class="analyst-type-row">${characterFace(avatar.avatar_id)}
+          <div><div class="analyst-type-name"><span>${escapeHtml(getAvatarInfo(avatar.avatar_id).name)}</span><strong>${formatNumber(avatar.total_damage)}</strong></div>
+          <div class="analyst-type-bar">${REPORT_TYPES.map(([type, key, hl]) => segment(t(key), values[type], `var(${hl})`)).join('')}${segment(t('analystDmgOther'), rest, 'var(--ink-3)')}</div></div>
+        </div>`).join('')}`));
+  }
+
+  if (history.length) {
+    const lines = damageOverTime(history);
+    const lastAv = Math.max(1, ...history.map((action) => action.av));
+    const top = Math.max(1, ...Object.values(lines).map((line) => line.at(-1)[1]));
+    const x = (av) => 8 + (av / lastAv) * 584;
+    const y = (damage) => 232 - (damage / top) * 216;
+    // Two characters of one element share a colour, so the dashes tell them apart.
+    const dashes = ['', '8 4', '2 4', '12 4 2 4'];
+    panels.push(panel(t('analystChartTime'), `
+      <svg class="analyst-lines" viewBox="0 0 600 240" role="img" aria-label="${escapeHtml(t('analystChartTime'))}">
+        ${[0, 0.5, 1].map((part) => `<line x1="8" x2="592" y1="${y(top * part)}" y2="${y(top * part)}"/>`).join('')}
+        ${Object.entries(lines).map(([id, line], index) => `<polyline points="${line.map(([av, damage]) => `${x(av).toFixed(1)},${y(damage).toFixed(1)}`).join(' ')}" style="stroke: ${colour(id)};" stroke-dasharray="${dashes[index % 4]}"><title>${escapeHtml(getAvatarInfo(Number(id)).name)}: ${formatNumber(line.at(-1)[1])}</title></polyline>`).join('')}
+      </svg>
+      <div class="analyst-axis"><span>0 AV</span><span>${escapeHtml(t('analystChartTop', { value: formatNumber(top) }))}</span><span>${lastAv.toFixed(0)} AV</span></div>
+      <div class="analyst-type-legend">${Object.keys(lines).map((id, index) => `<span><svg width="26" height="6" aria-hidden="true"><line x1="0" x2="26" y1="3" y2="3" style="stroke: ${colour(id)};" stroke-width="3" stroke-dasharray="${dashes[index % 4]}"/></svg>${escapeHtml(getAvatarInfo(Number(id)).name)}</span>`).join('')}</div>`));
+
+    const waves = damageByWave(history);
+    const most = Math.max(1, ...waves.map(([, damage]) => damage));
+    panels.push(`<div class="analyst-stack">${panels.pop()}${panel(t('analystChartWaves'), waves.map(([wave, damage]) => `
+      <div class="analyst-wave"><span>${escapeHtml(t('monsterSettingsWave', { number: wave }))}</span><div class="analyst-type-bar"><span style="width: ${(damage / most) * 100}%; background: var(--ink-2);"></span></div><strong>${formatNumber(damage)}</strong></div>`).join(''))}</div>`);
+
+    panels.push(panel(t('analystActions'), `<ol class="analyst-actions" tabindex="0">${history.map((action) => `
+      <li>${characterFace(action.avatar_id)}<div><strong>${escapeHtml(getAvatarInfo(action.avatar_id).name)}</strong><span class="analyst-note">${escapeHtml(reportTypeLabel(action.type))} · ${action.av.toFixed(1)} AV · ${escapeHtml(t('monsterSettingsWave', { number: action.wave }))}</span></div><b>${formatNumber(action.damage)}</b></li>`).join('')}</ol>`));
+  } else if (avatars.length) panels.push(`<p class="analyst-note analyst-no-history">${escapeHtml(t('analystNoHistory'))}</p>`);
+  box.innerHTML = panels.join('');
 }
 
 function updateDashboardBattleBanner() {
@@ -13996,10 +14028,13 @@ function battleReportSheet(report) {
       </div>
       <strong>${escapeHtml(el.badgeAnalystStatus?.textContent || '')}</strong>
     </header>`;
-  document.querySelectorAll('#tab-damage-analyst > :is(.analyst-metrics, .analyst-share-panel, .analyst-chars)').forEach(section => {
+  document.querySelectorAll('#tab-damage-analyst > :is(.analyst-metrics, .analyst-share-panel, .analyst-enemies-card, .analyst-charts, .analyst-chars)').forEach(section => {
     if (section.style.display !== 'none') sheet.append(section.cloneNode(true));
   });
   sheet.querySelector('#analyst-battle-meta')?.remove();
+  // A list that scrolls on the page would be cut off in a picture.
+  sheet.querySelector('.analyst-actions')?.closest('section').remove();
+  sheet.querySelector('.analyst-no-history')?.remove();
   const count = sheet.querySelectorAll('.analyst-char').length;
   sheet.style.setProperty('--sheet-columns', count === 1 ? 1 : count === 2 || count === 4 ? 2 : 3);
   sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
@@ -14204,7 +14239,7 @@ function setupDamageAnalystEvents() {
           if (parsed.avatars || parsed.team_total_damage !== undefined) {
             report = parsed;
           } else {
-            report = parseFireflySranalysisJson(parsed);
+            report = parseFireflyReport(parsed);
           }
 
           if (report && (report.avatars || report.team_total_damage !== undefined)) {

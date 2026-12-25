@@ -20,4 +20,10 @@ export const UPDATE_LOG = [
   { version: '1.1.0', date: '2026-12-24' }
 ];
 
+/** The versions that came after `seen`; only the newest when that is not known. */
+export function unseenVersions(seen, log = UPDATE_LOG) {
+  const at = log.findIndex(({ version }) => version === seen);
+  return log.slice(0, at < 0 ? 1 : at);
+}
+
 export const updateLogKey = (version) => `updateLog_${version.replaceAll('.', '_')}`;
