@@ -7265,3 +7265,8 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .tour-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.1rem; }
 .tour-skip { margin-right: auto; }
 .tour-actions [hidden] { display: none; }
+
+/* Isee's Journey (FireflyGo): party buffs under the room picker. */
+.monster-settings-tab[hidden], .ff-field[hidden] { display: none; }
+.ff-journey { margin-top: 1.2rem; }
+.ff-journey-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 0.9rem; align-items: start; margin-bottom: 1.1rem; }

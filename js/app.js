@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.83';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.84';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
@@ -39,13 +39,14 @@ import {
   findSelectionByStageId,
   selectedBuffId,
   groupList,
+  journeyLevels,
   monsterInfo,
   resolveEndgameSelection,
   summarizeEndgameSelection,
   listStagePresets,
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
-} from './endgame.js?v=5';
+} from './endgame.js?v=6';
 import { isConditionalTechnique, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=4';
 import {
   ENDGAME_CATALOG_PATH,
@@ -9841,7 +9842,7 @@ function setupMonsterSettingsEvents() {
  * this picker works offline and never calls the FireflyGo server.
  * ------------------------------------------------------------------ */
 
-const FIREFLY_BATTLE_MODES = { MOC: 'moc', PF: 'pf', AS: 'as', PEAK: 'peak', CE: 'custom' };
+const FIREFLY_BATTLE_MODES = { MOC: 'moc', PF: 'pf', AS: 'as', PEAK: 'peak', HORIZ: 'horiz', CE: 'custom' };
 const FIREFLY_SIDE_LABEL_KEYS = {
   firstNode: 'ffEndgameSideFirst',
   secondNode: 'ffEndgameSideSecond',
@@ -9907,6 +9908,7 @@ function fireflyEndgameGroupLabel(group) {
 }
 
 function fireflyEndgameLevelLabel(level) {
+  if (level?.map) return `${fireflyLocalizedText(level.map)} · ${fireflyLocalizedText(level.name)}`;
   return [
     level?.floor ? t('ffEndgameFloorValue', { floor: level.floor }) : '',
     `#${level?.id ?? ''}`
@@ -10022,6 +10024,10 @@ function syncFireflyEndgameSelectionFromSave() {
     const saved = (config.blessings || []).map((buff) => Number(buff?.id));
     selection.buffId = options.find((buff) => saved.includes(buff.id))?.id || 0;
   }
+  if (mode === 'horiz') {
+    Object.assign(selection, journeyLevels(resolveEndgameSelection(catalog, selection).group,
+      (config.blessings || []).map((buff) => Number(buff?.id))));
+  }
   editor.selections[mode] = selection;
 }
 
@@ -10060,12 +10066,14 @@ function renderFireflyEndgame() {
   const tabs = document.getElementById('ff-endgame-tabs');
   if (!root) return;
 
-  const mode = ENDGAME_MODES.includes(editor.activeMode) ? editor.activeMode : 'moc';
+  const offered = (mode) => ENDGAME_MODES.includes(mode) && (mode !== 'horiz' || state.serverMode === 'firefly');
+  const mode = offered(editor.activeMode) ? editor.activeMode : 'moc';
   editor.activeMode = mode;
 
   if (tabs) {
     tabs.querySelectorAll('[data-ff-endgame-mode]').forEach((button) => {
       const selected = button.dataset.ffEndgameMode === mode;
+      button.hidden = !offered(button.dataset.ffEndgameMode);
       button.classList.toggle('active', selected);
       button.setAttribute('aria-selected', String(selected));
     });
@@ -10167,6 +10175,8 @@ function renderFireflyRoomEditor(root, mode) {
       selection.side = sides.find((side) => side.side === 'firstNode')?.side || sides[0]?.side || 'firstNode';
     }
     const sideField = monsterElement('div', 'ff-field');
+    // A node of Isee's Journey has one side: nothing to choose.
+    sideField.hidden = sides.length < 2;
     sideField.append(monsterElement('span', 'form-label', t('ffEndgameSide')));
     const sideRow = monsterElement('div', 'ff-endgame-sides');
     for (const side of sides) {
@@ -10207,11 +10217,48 @@ function renderFireflyRoomEditor(root, mode) {
     picker.append(field);
   }
 
+  if (mode === 'horiz' && group) root.append(renderJourneyBuffs(group, selection));
+
   toggles.append(makeFireflyToggle('cycle', t('ffEndgameUseCycle'), selection.useCycle !== false));
   toggles.append(makeFireflyToggle('buff', t('ffEndgameUseBuff'), selection.useBuff !== false));
   root.append(toggles);
 
   root.append(renderFireflyEndgamePreview(resolved, selection));
+}
+
+// The party buffs of Isee's Journey: how far each role is raised, and how far the
+// lucky companions of the season are.
+function renderJourneyBuffs(group, selection) {
+  const section = monsterElement('section', 'ff-journey');
+  const roleKeys = { DPS: 'journeyRoleDps', Assist: 'journeyRoleAssist', Healer: 'journeyRoleHealer' };
+  for (const [table, levels, title] of [['roleBuffs', 'roleLevels', 'journeyRoleBuffs'], ['luckyBuffs', 'luckyLevels', 'journeyLuckyBuffs']]) {
+    section.append(monsterElement('h3', 'monster-settings-picker-title', t(title)));
+    if (table === 'luckyBuffs') {
+      const names = Object.entries(group.lucky || {}).sort((a, b) => a[1] - b[1])
+        .map(([id, tier]) => `${getAvatarInfo(Number(id)).name} (${tier})`).join(', ');
+      section.append(monsterElement('p', 'form-hint', t('journeyLuckyHint', { names })));
+    }
+    const row = monsterElement('div', 'ff-journey-row');
+    for (const role of Object.keys(roleKeys)) {
+      const tiers = group[table]?.[role];
+      if (!tiers?.length) continue;
+      const level = Number(selection[levels]?.[role]) || 0;
+      const field = monsterElement('label', 'ff-field');
+      field.append(monsterElement('span', 'form-label', t(roleKeys[role])));
+      const select = monsterElement('select', 'form-input ff-endgame-select');
+      select.dataset.ffJourney = levels;
+      select.dataset.role = role;
+      select.add(new Option(t('journeyOff'), '0'));
+      for (const tier of tiers) select.add(new Option(t('skillLevelShort', { level: tier.level }), String(tier.level)));
+      select.value = String(level);
+      field.append(select);
+      const picked = tiers.find((tier) => tier.level === level);
+      if (picked) field.append(monsterElement('span', 'form-hint', fireflyLocalizedText(picked.desc)));
+      row.append(field);
+    }
+    section.append(row);
+  }
+  return section;
 }
 
 function makeFireflyToggle(kind, label, checked) {
@@ -10561,6 +10608,15 @@ function setupFireflyEndgameEvents() {
       selection.levelId = level ? Number(level.id) : null;
       const sides = Array.isArray(level?.sides) ? level.sides : [];
       selection.side = sides.find((side) => side.side === selection.side)?.side || sides[0]?.side || 'firstNode';
+      renderFireflyEndgame();
+      return;
+    }
+
+    const journey = event.target.closest('[data-ff-journey]');
+    if (journey) {
+      const selection = fireflyEndgameSelection();
+      const { ffJourney: levels, role } = journey.dataset;
+      selection[levels] = { ...selection[levels], [role]: Number(journey.value) };
       renderFireflyEndgame();
       return;
     }

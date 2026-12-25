@@ -171,6 +171,43 @@ function buildPeak(data) {
     .sort((a, b) => a.id - b.id);
 }
 
+// Isee's Journey: every node of every difficulty is a level with one side. The
+// cycle limit is not in the table; these are the numbers Firefly SrTools sends.
+const JOURNEY_CYCLES = { Points: 4, Waves: 5, Cycles: 5, Berserk: 0 };
+
+// Party buffs by role, one entry for each step up.
+function journeyTiers(table) {
+  return Object.fromEntries(Object.entries(table || {}).map(([role, tiers]) => [role,
+    tiers.slice().sort((a, b) => a.Level - b.Level).filter((tier) => tier.MazeBuff?.ID).map((tier) => {
+      const desc = pickName(tier.MazeBuff.Desc);
+      for (const lang of Object.keys(desc)) {
+        desc[lang] = describe(desc[lang].replace(/\{C\d+#\([^)]*\)\}/g, ''), tier.MazeBuff.Param).replace(/\s+([.,])/g, '$1');
+      }
+      return { level: tier.Level, id: Number(tier.MazeBuff.ID), desc };
+    })]));
+}
+
+function buildJourney(data) {
+  return Object.values(data).map((group) => ({
+    id: Number(group.ID) || 0,
+    name: pickName(group.Name),
+    begin: group.BeginTime || '',
+    end: group.EndTime || '',
+    roleBuffs: journeyTiers(group.BuffData),
+    luckyBuffs: journeyTiers(group.EnhanceData),
+    lucky: group.LuckyCompanionMap || {},
+    levels: (group.Maps || []).flatMap((map, mapIndex) => (map.Challenges || []).map((challenge, index) => ({
+      id: Number(challenge.ID) || 0,
+      floor: (mapIndex + 1) * 100 + index + 1,
+      map: pickName(map.HardGroup?.Name),
+      name: pickName(challenge.Name),
+      turnLimit: JOURNEY_CYCLES[challenge.StageType] ?? 0,
+      buffs: buffList([...(challenge.BuffList || []), ...(challenge.DebuffList || [])]),
+      sides: [sideOf('firstNode', challenge.EventList?.[0])].filter(Boolean)
+    }))).filter((level) => level.sides.length)
+  })).filter((group) => group.levels.length).sort((a, b) => a.id - b.id);
+}
+
 function collectMonsterIds(catalog) {
   const ids = new Set();
   const add = (waves) => waves.forEach((wave) => wave.forEach((id) => ids.add(id)));
@@ -248,6 +285,17 @@ async function main() {
     if (extra.added.length) console.log(`Added from nanoka: ${extra.added.join('; ')}`);
   } catch (error) {
     console.warn(`::warning::Newest endgame seasons not checked: ${error.message}`);
+  }
+
+  // Only FireflyGo has this mode, so a missing table must not hold the others back.
+  try {
+    modes.horiz = { groups: buildJourney(await loadTable('horiz')) };
+  } catch (error) {
+    console.warn(`::warning::Isee's Journey not refreshed: ${error.message}`);
+    try {
+      const { horiz } = JSON.parse(fs.readFileSync(path.join(root, 'assets', 'firefly-endgame.json'), 'utf8')).modes;
+      if (horiz) modes.horiz = horiz;
+    } catch (_) {}
   }
 
   const monsterIds = new Set();
