@@ -380,12 +380,20 @@ export function summarizeEndgameSelection(catalog, selection) {
   };
 }
 
-const mainMonsterId = (catalog, battle, name) => {
-  const last = battle.waves[battle.waves.length - 1] || [];
-  // A side is named after its main enemy; show that one, not its escorts.
-  const named = last.find((id) => name && catalog.monsters?.[String(id)]?.name?.en === name);
-  return named || last[0];
-};
+/**
+ * The enemy a room is named after, not its escorts: the same name first, then
+ * a name that contains the other ("Lost Recordist" and "Finale: Lost
+ * Recordist"), then the first enemy of the last wave.
+ */
+export function mainMonsterId(catalog, room) {
+  const waves = (room?.waves || []).map((wave) => wave.filter(Boolean)).reverse();
+  const name = room?.name?.en;
+  const nameOf = (id) => monsterInfo(catalog, id)?.name?.en;
+  const ids = name ? waves.flat() : [];
+  return ids.find((id) => nameOf(id) === name)
+    || ids.find((id) => nameOf(id) && (nameOf(id).includes(name) || name.includes(nameOf(id))))
+    || waves[0]?.[0];
+}
 
 /**
  * The bundled endgame rooms in the shape of GaCy GO's
@@ -403,7 +411,7 @@ export function challengeCatalogFromEndgame(catalog) {
         const waves = (source.waves || []).map((wave) => wave.filter(Boolean));
         const battle = { stage_id: source.stageId, level: source.level, waves };
         const stage = stages.get(id) || { id, is_boss: false, monster_ids: [], battles: [] };
-        const main = mainMonsterId(catalog, battle, source.name?.en);
+        const main = mainMonsterId(catalog, source);
         if (main && !stage.monster_ids.includes(main)) stage.monster_ids.push(main);
         if (boss) stage.is_boss = true;
         stage.battles.push(battle);

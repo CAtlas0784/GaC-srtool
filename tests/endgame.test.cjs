@@ -272,3 +272,19 @@ test("Isee's Odyssey sends the room, its rules and the chosen party buffs", asyn
   assert.ok(listStagePresets(catalog).every(({ mode }) => mode !== 'horiz'));
   assert.doesNotMatch(JSON.stringify([group.roleBuffs, group.luckyBuffs, group.levels.map(({ goals }) => goals)]), /#\d|\{C|undefined/);
 });
+
+test('a room shows the enemy it is named after', async () => {
+  const { mainMonsterId } = await load();
+  const catalog = require('../assets/firefly-endgame.json');
+  const nameOf = (id) => catalog.monsters[String(id)].name.en;
+  const stages = catalog.modes.peak.groups.flatMap((group) => group.stages);
+  const shown = (name) => nameOf(mainMonsterId(catalog, stages.find((stage) => stage.name.en === name)));
+  assert.equal(shown('Ten Stonehearts: Opal of Usury'), 'Ten Stonehearts: Opal of Usury');
+  assert.equal(shown('Lost Recordist'), 'Finale: Lost Recordist');
+  assert.equal(shown('Swarm: True Sting (Complete)'), 'Swarm: True Sting');
+  for (const stage of stages) {
+    if (stage.waves.flat().some((id) => nameOf(id) === stage.name.en)) assert.equal(nameOf(mainMonsterId(catalog, stage)), stage.name.en);
+  }
+  assert.equal(mainMonsterId(catalog, { waves: [[1], [2, 3]] }), 2);
+  assert.equal(mainMonsterId(catalog, null), undefined);
+});

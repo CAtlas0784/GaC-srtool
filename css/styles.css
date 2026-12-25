@@ -7340,3 +7340,4 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
   .settings-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .settings-column:last-child { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 520px) { .ff-endgame-side[data-ff-endgame-side] { flex-basis: 100%; } }

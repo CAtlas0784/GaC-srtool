@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.92';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=2.93';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -28,7 +28,7 @@ import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
 import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, updateLogKey } from './update-log.js?v=2';
+import { UPDATE_LOG, updateLogKey } from './update-log.js?v=3';
 import { PsError, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=2';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -48,9 +48,10 @@ import {
   resolveEndgameSelection,
   summarizeEndgameSelection,
   listStagePresets,
+  mainMonsterId,
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
-} from './endgame.js?v=7';
+} from './endgame.js?v=8';
 import { isConditionalTechnique, needsOpener, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=5';
 import {
   ENDGAME_CATALOG_PATH,
@@ -10381,14 +10382,14 @@ function renderFireflyRoomEditor(root, mode) {
       card.type = 'button';
       card.dataset.ffEndgameStage = String(index);
       card.setAttribute('aria-pressed', String(active));
-      // Stage name first with the full width, the first monster under it.
+      // Stage name first with the full width, the enemy it is named after under it.
       const copy = monsterElement('span', 'monster-settings-stage-copy');
       copy.append(monsterElement('strong', '', fireflyLocalizedText(stage.name) || t('ffEndgameStageValue', { id: stage.stageId })));
       copy.append(monsterElement('span', 'monster-settings-stage-meta',
         `${t(FIREFLY_PEAK_KIND_KEYS[stage.kind] || 'ffEndgameStageKindPre')} · ${t('monsterSettingsWaveCount', { count: stage.waves?.length || 0 })}`));
       card.append(copy);
-      const firstMonster = stage.waves?.[0]?.[0];
-      if (firstMonster) card.append(makeFireflyMonsterChip(catalog, firstMonster));
+      const boss = mainMonsterId(catalog, stage);
+      if (boss) card.append(makeFireflyMonsterChip(catalog, boss));
       stageGrid.append(card);
     });
     stageField.append(stageGrid);
@@ -10420,7 +10421,7 @@ function renderFireflyRoomEditor(root, mode) {
     if (!sides.some((side) => side.side === selection.side)) {
       selection.side = sides.find((side) => side.side === 'firstNode')?.side || sides[0]?.side || 'firstNode';
     }
-    const sideField = monsterElement('div', 'ff-field');
+    const sideField = monsterElement('div', 'ff-field ff-endgame-stage-field');
     // A stage of Isee's Odyssey has one side: nothing to choose.
     sideField.hidden = sides.length < 2;
     sideField.append(monsterElement('span', 'form-label', t('ffEndgameSide')));
@@ -10432,10 +10433,8 @@ function renderFireflyRoomEditor(root, mode) {
       button.dataset.ffEndgameSide = side.side;
       button.setAttribute('aria-pressed', String(active));
       button.append(monsterElement('span', 'ff-endgame-side-label', t(FIREFLY_SIDE_LABEL_KEYS[side.side] || 'ffEndgameSideFirst')));
-      const names = (side.waves?.[0] || [])
-        .map((id) => fireflyLocalizedText(monsterInfo(catalog, id)?.name))
-        .filter(Boolean);
-      if (names.length) button.append(monsterElement('span', 'ff-endgame-side-sub', names.slice(0, 2).join(' / ')));
+      const boss = mainMonsterId(catalog, side);
+      if (boss) button.append(makeFireflyMonsterChip(catalog, boss));
       sideRow.append(button);
     }
     sideField.append(sideRow);
