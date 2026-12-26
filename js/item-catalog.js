@@ -1,6 +1,6 @@
-import { getCurrentLanguage, t, translatePath } from './i18n.js?v=3.09';
+import { getCurrentLanguage, t, translatePath } from './i18n.js?v=3.10';
 import { assetVersion } from './game-data.js?v=1';
-import { localImage } from './local-images.js?v=1';
+import { localImage } from './local-images.js?v=2';
 
 // Versioned by content hash (see scripts/sync-data.mjs), not by hand.
 const CATALOG_URL = new URL(`../assets/item-catalog.json?v=${assetVersion('item-catalog.json')}`, import.meta.url);
@@ -53,6 +53,8 @@ function displayName(item) {
 }
 
 function assetUrl(path, base) {
+  // A picture StarRailRes does not have is listed with its whole address.
+  if (/^https:\/\/(?:static\.nanoka\.cc|cdn\.punklorde\.org)\/[\w/-]+\.webp$/.test(path)) return path;
   if (typeof path !== 'string' || !/^(icon|image)\/[A-Za-z0-9_./-]+\.png$/.test(path) || path.includes('..')) return '';
   try { return new URL(path, base).href; } catch { return ''; }
 }

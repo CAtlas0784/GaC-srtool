@@ -13,6 +13,7 @@ const RULES = [
   // Both servers use the game's own names for skill icons.
   [/^https:\/\/cdn\.punklorde\.org\/asbres\/spriteoutput\/skillicons\/(?:\w+\/)*(\w+)\.webp$/, 'nanoka/skillicons/$1'],
   [/^https:\/\/cdn\.punklorde\.org\/asbres\/spriteoutput\/ui\/avatar\/icon\/(\w+)\.webp$/, 'starrail/icon/property/$1'],
+  [/^https:\/\/cdn\.punklorde\.org\/asbres\/spriteoutput\/((?:itemicon|itemfigures)\/[\w/-]+)\.webp$/, 'punklorde/$1'],
   [/^https:\/\/static\.nanoka\.cc\/assets\/hsr\/([\w/-]+)\.webp$/, 'nanoka/$1'],
   [/^https:\/\/cdn\.gachabase\.net\/hsr\/assets\/(\w+)\.png$/, 'gachabase/$1']
 ];

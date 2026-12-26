@@ -32,7 +32,8 @@ The site keeps its pictures in `assets/images` and uses another server only for 
 
 - Pass every picture address from another server through `localImage()` (`js/local-images.js`).
 - New pictures are added daily by `.github/workflows/sync-images.yml` (needs the `GITEA_TOKEN` secret on GitHub), and by every GitHub build for the published site only.
-- To add them by hand, run `npm run sync-data` and `npm run sync-images`, then commit `assets/images` and `assets/data`.
+- After a game update, add the new items of the item list with `scripts/update-item-catalog.mjs` (its header says how), then run `npm run sync-images`.
+- To add pictures by hand, run `npm run sync-data` and `npm run sync-images`, then commit `assets/images` and `assets/data`.
 
 ## Scope
 

@@ -14,12 +14,14 @@ test('item book matches its pinned game and image catalog revisions', () => {
   assert.equal(catalog.items.filter(item => item.supported).length, catalog.counts.supported);
   assert.equal(catalog.items.filter(item => item.icon).length, catalog.counts.withImages);
   assert.equal(catalog.items.filter(item => !item.icon).length, catalog.counts.withoutConfiguredImage);
-  assert.equal(catalog.counts.total, 5414);
+  assert.equal(catalog.counts.total, 5771);
+  // 5414 of the pinned revision, the rest added by scripts/update-item-catalog.mjs.
+  assert.deepEqual(catalog.source.additions, [{ version: '4.8.51', items: 357 }]);
   assert.equal(catalog.counts.definitionRows, 5472);
   assert.equal(catalog.counts.candidateTables, 26);
   assert.equal(catalog.counts.definitionTables, 18);
-  assert.equal(catalog.counts.supported, 3550);
-  assert.equal(catalog.counts.withImages, 5261);
+  assert.equal(catalog.counts.supported, 3777);
+  assert.equal(catalog.counts.withImages, 5581);
   assert.equal(catalog.source.gameTables.length, catalog.counts.definitionTables);
   assert.ok(catalog.items.some(item => item.sourceTables.length > 1), 'overlapping IDs retain every source table');
 });
@@ -31,7 +33,7 @@ test('catalog image paths are safe and all visible catalog strings are translate
     assert.deepEqual(Object.keys(item.names).sort(), [...catalog.source.languages].sort());
     assert.ok(item.gameIconPaths.every(path => typeof path === 'string' && path.length > 0));
     if (item.icon) {
-      assert.match(item.icon, /^(icon|image)\/[A-Za-z0-9_./-]+\.png$/);
+      assert.match(item.icon, /^(?:(?:icon|image)\/[A-Za-z0-9_./-]+\.png|https:\/\/(?:static\.nanoka\.cc|cdn\.punklorde\.org)\/[\w/-]+\.webp)$/);
       assert.ok(!item.icon.includes('..'), `unsafe icon path for ${item.id}`);
     }
     for (const textMapField of ['descriptions', 'backgroundDescriptions']) {

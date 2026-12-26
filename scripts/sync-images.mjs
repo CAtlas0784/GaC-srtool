@@ -106,7 +106,7 @@ for (const file of await readdir(join(root, 'js'))) {
   const code = await readFile(join(root, 'js', file), 'utf8');
   for (const [, name] of code.matchAll(/['"](Icon[A-Z]\w+)['"]/g)) add(`${STARRAIL}/icon/property/${name}.png`);
 }
-for (const { icon } of catalog.items) if (icon) add(`${STARRAIL}/${icon}`);
+for (const { icon } of catalog.items) if (icon) add(icon.startsWith('https:') ? icon : `${STARRAIL}/${icon}`);
 
 await source('StarRailRes skill icons', async () => {
   for (const name of ['character_skills', 'character_skill_trees', 'character_ranks']) {

@@ -15,6 +15,7 @@ test('every source of a picture leads to the same copy', async () => {
   assert.equal(imageKey('https://static.nanoka.cc/assets/hsr/skillicons/SkillIcon_1001_BP.webp'), 'nanoka/skillicons/skillicon_1001_bp');
   assert.equal(imageKey('https://cdn.punklorde.org/asbres/spriteoutput/skillicons/avatar/1001/skillicon_1001_bp.webp'), 'nanoka/skillicons/skillicon_1001_bp');
   assert.equal(imageKey('https://static.nanoka.cc/assets/hsr/monsterfigure/Monster_1002020.webp'), 'monsters/monster_1002020');
+  assert.equal(imageKey('https://cdn.punklorde.org/asbres/spriteoutput/itemicon/lightconeicons/23070.webp'), 'punklorde/itemicon/lightconeicons/23070');
   assert.equal(imageKey('https://cdn.gachabase.net/hsr/assets/09ee.png'), 'gachabase/09ee');
 });
 
