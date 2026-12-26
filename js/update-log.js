@@ -1,6 +1,7 @@
 // The versions shown in Settings, newest first. The text of each one is the
 // i18n key below, one change per line.
 export const UPDATE_LOG = [
+  { version: '1.6.14', date: '2026-12-26' },
   { version: '1.6.13', date: '2026-12-26' },
   { version: '1.6.12', date: '2026-12-26' },
   { version: '1.6.11', date: '2026-12-26' },

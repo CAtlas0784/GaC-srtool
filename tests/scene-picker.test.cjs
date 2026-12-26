@@ -8,6 +8,7 @@ test('battle backgrounds are found by map name in both languages, by number and 
   // The number is sent as an unsigned 32-bit integer.
   assert.ok(all.every(({ id }) => id > 0 && id <= 0xFFFFFFFF));
   assert.ok(filterScenes('', 'Jarilo-VI').length > 0);
+  assert.deepEqual(filterScenes('terra innominata').map(({ id }) => id), [1060101, 2060101, 2060102, 2060201]);
   assert.ok(all.every(({ names }) => names.en && names.th));
   for (const query of ['vortex of genesis', 'วังวนนิรมิต', '1040201']) {
     assert.deepEqual(filterScenes(query).map(({ id }) => id), [1040201]);

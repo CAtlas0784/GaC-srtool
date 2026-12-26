@@ -102,8 +102,15 @@ const SCENES = [
   [2058101, "Astropolis", "ASC Center", "สถานกักกัน", "day"],
   [2056101, "Astropolis", "Life Sciences Institute", "สถาบันวิจัยชีวภาพ", "day"],
   [2055101, "Astropolis", "Lodestar Tower", "หอเข็มนาฬิกา", "day"],
+  [1060101, "Terra Innominata", "Jarilo System: Trailhead Harbor", "Jarilo System: Trailhead Harbor", "day"],
+  [2060101, "Terra Innominata", "Hub Star Sector: Cosmic Terminal", "Hub Star Sector: Cosmic Terminal", "night"],
+  [2060102, "Terra Innominata", "Hub Star Sector: Cosmic Terminal", "Hub Star Sector: Cosmic Terminal", "boss night"],
+  [2060201, "Terra Innominata", "Interstellar Drift: Mingdi Fleet", "Interstellar Drift: Mingdi Fleet", "boss night"],
   [1002, "Special", "Phainon's Ultimate arena", "Phainon's Ultimate arena", ""]
 ].map(([id, world, en, th, kind]) => ({ id, world, names: { en, th }, kind }));
+
+// Seen to change the background in the game.
+const TESTED = new Set([1002, 1040201]);
 
 export const sceneById = (id) => SCENES.find((scene) => scene.id === Number(id));
 
@@ -140,7 +147,7 @@ export function pickScene({ currentId = 0, language, t }) {
     modes: [...new Set(SCENES.map(({ world }) => world))].map((world) => [world, worldName(world)]),
     fill(query, world, choose) {
       const found = filterScenes(query, world);
-      const tiles = found.map((scene) => tile(scene.id, sceneName(scene, language, t), `${worldName(scene.world)} · ${scene.id}`, choose));
+      const tiles = found.map((scene) => tile(scene.id, sceneName(scene, language, t), [worldName(scene.world), scene.id, TESTED.has(scene.id) ? '' : t('sceneUntested')].filter(Boolean).join(' · '), choose));
       if (!query.trim() && !world) tiles.unshift(tile(0, t('sceneDefault'), '', choose));
       if (!found.length) tiles.push(node('p', 'monster-picker-empty', t('sceneEmpty')));
       return { count: t('sceneCount', { count: found.length }), tiles };
