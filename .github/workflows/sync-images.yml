@@ -1,0 +1,67 @@
+name: Keep new pictures in the repository
+
+# Downloads the pictures of new content and commits them to Gitea, which then
+# mirrors them back here. A commit made on GitHub would be erased by that
+# mirror, so this pushes to Gitea only, with an access token kept in the
+# GITEA_TOKEN secret (Gitea: Settings > Applications, repository read/write).
+# Without the secret nothing runs.
+on:
+  schedule:
+    # 8:45 in Thailand (UTC+7), before the daily deploys.
+    - cron: "45 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "sync-images"
+
+jobs:
+  images:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    env:
+      GITEA: https://gaytea.cod-algieba.ts.net/GaCySR/Gacy-Srtool.git
+      HAS_TOKEN: ${{ secrets.GITEA_TOKEN != '' }}
+    steps:
+      - name: Checkout
+        if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Setup Node
+        if: env.HAS_TOKEN == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch new data and pictures
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          node scripts/build-firefly-endgame-data.cjs "$RUNNER_TEMP/endgame-cache" \
+            || echo "::warning::Endgame rooms not refreshed."
+          node scripts/sync-data.mjs
+          bash scripts/ensure-pillow.sh
+          node scripts/sync-images.mjs || echo "::warning::Some pictures are missing; the next run tries again."
+      - name: Commit them to Gitea
+        if: env.HAS_TOKEN == 'true'
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain -- assets/images)" ]; then
+            echo "No new pictures."
+            exit 0
+          fi
+          node --test tests/*.test.cjs
+          git add assets/images assets/data assets/firefly-endgame.json
+          git -c user.name="image-sync" -c user.email="image-sync@localhost" \
+            commit -m "Add new pictures and game data"
+          # Never forced: if Gitea has newer work this fails and the next run
+          # starts from it. Gitea sometimes refuses the first sign-in.
+          push() {
+            git -c credential.helper= \
+              -c credential.helper='!f() { echo username=token; echo "password=$GITEA_TOKEN"; }; f' \
+              push "$GITEA" HEAD:main
+          }
+          push || { sleep 10; push; }

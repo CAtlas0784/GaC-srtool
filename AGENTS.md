@@ -20,7 +20,8 @@ When `css/styles.css` or `js/app.js` changes, bump its `?v=` query string in `in
 
 We push to Gitea (`origin`) only. Gitea then mirrors to GitHub and overwrites whatever is there, so a commit that exists only on GitHub would be lost.
 
-- Before starting work, and again right before every push, run `git fetch github` and `git log --oneline main..github/main`.
+- Before starting work, and again right before every push, run `git fetch origin`, `git fetch github` and `git log --oneline main..github/main`.
+- GitHub Actions can commit new pictures to Gitea (`.github/workflows/sync-images.yml`). If `origin/main` is ahead, pull it before working.
 - If that lists any commit, stop: merge it into `main` first, then push. Never push while GitHub has commits that `main` lacks.
 - If the fetch fails, do not push; tell the user.
 - Never push to `github` directly, and never force-push.
@@ -30,7 +31,8 @@ We push to Gitea (`origin`) only. Gitea then mirrors to GitHub and overwrites wh
 The site keeps its pictures in `assets/images` and uses another server only for pictures it does not have yet.
 
 - Pass every picture address from another server through `localImage()` (`js/local-images.js`).
-- After new game data arrives, run `npm run sync-images` and commit the new files with `assets/images/index.json` and `assets/data/manifest.json`.
+- New pictures are added daily by `.github/workflows/sync-images.yml` (needs the `GITEA_TOKEN` secret on GitHub), and by every GitHub build for the published site only.
+- To add them by hand, run `npm run sync-data` and `npm run sync-images`, then commit `assets/images` and `assets/data`.
 
 ## Scope
 

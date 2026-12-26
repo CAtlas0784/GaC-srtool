@@ -75,6 +75,10 @@ jobs:
             || echo "::warning::Endgame rooms not refreshed; keeping the committed version."
           if node scripts/sync-data.mjs; then
             echo "Game data refreshed."
+            # Pictures the repository does not have yet go out with the site.
+            # One that cannot be fetched still loads from its own server.
+            { bash scripts/ensure-pillow.sh && node scripts/sync-images.mjs; } \
+              || echo "::warning::Some new pictures were not added; they load from other servers."
             # New content goes out even if a check complains: it can be fixed
             # once it is visible, but nobody notices content that never arrives.
             if node --test tests/*.test.cjs; then
