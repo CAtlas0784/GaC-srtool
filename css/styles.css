@@ -7118,6 +7118,17 @@ button.guide-pick:focus-visible { outline: 2px solid var(--ink); outline-offset:
 .monster-picker-art { display: block; width: 72px; height: 72px; }
 .monster-picker-art img { width: 100%; height: 100%; object-fit: contain; }
 .monster-picker-name { overflow-wrap: anywhere; }
+.stage-picker-grid { grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.stage-picker-tile { display: flex; align-items: center; gap: 0.75rem; min-height: 72px; padding: 0.5rem 0.75rem; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--paper-sunk); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.stage-picker-tile:hover, .stage-picker-tile[aria-current="true"] { border-color: var(--ink); }
+.stage-picker-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.stage-picker-art { flex: 0 0 48px; width: 48px; height: 48px; }
+.stage-picker-art img { width: 100%; height: 100%; object-fit: contain; }
+.stage-picker-copy { display: grid; min-width: 0; font-size: 0.8rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.stage-picker-copy strong { color: var(--ink); font-size: 0.9rem; }
+.stage-field { flex: 1 1 280px; max-width: 460px; }
+.stage-choice .monster-choice-button { box-sizing: border-box; width: 100%; min-height: 42px; text-align: left; }
+.stage-choice-warning { margin: 0.4rem 0 0; color: var(--danger); font-size: 0.84rem; }
 .monster-picker-empty { grid-column: 1 / -1; margin: 1.5rem 0 0; color: var(--ink-2); text-align: center; }
 .monster-picker-grid > .btn { grid-column: 1 / -1; justify-self: center; }
 

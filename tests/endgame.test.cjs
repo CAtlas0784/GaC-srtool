@@ -228,29 +228,31 @@ test('custom mode carries the chosen stage id as the battle map', async () => {
   };
   assert.equal(buildFireflyBattleConfig({}, selection).stage_id, 30501011);
   assert.equal(summarizeEndgameSelection({}, selection).stageId, 30501011);
-  // No stage chosen: 0 leaves the map to the server.
+  // No stage chosen: 0 leaves it to the server.
   assert.equal(buildFireflyBattleConfig({}, { ...selection, customStageId: undefined }).stage_id, 0);
 });
 
-test('listStagePresets offers every peak stage and the newest seasons, without repeats', async () => {
-  const { listStagePresets } = await load();
-  const side = (stageId) => ({ side: 'firstNode', stageId, level: 90, name: { en: `S${stageId}` }, waves: [[1]] });
-  const catalog = {
-    modes: {
-      moc: { groups: [1, 2, 3].map((id) => ({ id, name: { en: `M${id}` }, levels: [{ id: 1, floor: 1, sides: [side(100 + id)] }, { id: 2, floor: 2, sides: [side(200 + id), side(0)] }] })) },
-      peak: { groups: [{ id: 1, name: { en: 'P1' }, stages: [{ id: 1, stageId: 9001 }, { id: 2, stageId: 9001 }, { id: 3, stageId: 9002 }] }] }
-    }
-  };
-  const presets = listStagePresets(catalog, { groupsPerMode: 2 });
-  // Newest season first, highest floor first; group 1 is outside the limit.
-  assert.deepEqual(presets.map((p) => p.stageId), [203, 103, 202, 102, 9001, 9002]);
-  assert.equal(presets[0].mode, 'moc');
-  assert.equal(presets[0].group.id, 3);
-  assert.deepEqual(listStagePresets(null), []);
+test('the stage picker has every endgame room once, found by room, enemy or number', async () => {
+  const { challengeCatalogFromEndgame } = await load();
+  const { filterStages, listStages } = await import('../js/stage-picker.js');
+  const endgame = require('../assets/firefly-endgame.json');
+  const stages = listStages(challengeCatalogFromEndgame(endgame));
+  const ids = new Set(stages.map(({ stageId }) => stageId));
+  assert.equal(ids.size, stages.length);
+  const { moc, pf, as, peak } = endgame.modes;
+  const rooms = [...[moc, pf, as].flatMap(({ groups }) => groups.flatMap(({ levels }) => levels.flatMap(({ sides }) => sides))), ...peak.groups.flatMap(({ stages: list }) => list)];
+  assert.ok(rooms.every(({ stageId }) => !stageId || ids.has(stageId)));
+  assert.ok(stages.every(({ monsterId }) => monsterId > 0));
+  const [first] = stages;
+  assert.deepEqual(filterStages(stages, String(first.stageId)).map(({ stageId }) => stageId), [first.stageId]);
+  const enemy = endgame.monsters[first.monsterId].name.en;
+  assert.ok(filterStages(stages, enemy.toUpperCase(), first.mode).includes(first));
+  // The plane of a map (Vortex of Genesis) is not a stage.
+  assert.deepEqual([filterStages(stages, 'vortex of genesis'), listStages(null)], [[], []]);
 });
 
 test("Isee's Odyssey sends the room and its rules", async () => {
-  const { buildFireflyBattleConfig, defaultEndgameSelection, findSelectionByStageId, listStagePresets } = await import('../js/endgame.js');
+  const { buildFireflyBattleConfig, defaultEndgameSelection, findSelectionByStageId } = await import('../js/endgame.js');
   const catalog = require('../assets/firefly-endgame.json');
   const [group] = catalog.modes.horiz.groups;
   assert.deepEqual(Object.keys(group.roleBuffs).sort(), ['Assist', 'DPS', 'Healer']);
@@ -268,7 +270,6 @@ test("Isee's Odyssey sends the room and its rules", async () => {
   assert.equal(battleTypeForServer('peak', 'robin'), 'PEAK');
   // A saved room opens again as it was picked.
   assert.equal(findSelectionByStageId(catalog, 'horiz', config.stage_id).levelId, level.id);
-  assert.ok(listStagePresets(catalog).every(({ mode }) => mode !== 'horiz'));
   assert.doesNotMatch(JSON.stringify([group.roleBuffs, group.luckyBuffs, group.levels.map(({ goals }) => goals)]), /#\d|\{C|undefined/);
 });
 

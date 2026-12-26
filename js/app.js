@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.39';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.43';
-import { initializeItemCatalog } from './item-catalog.js?v=27';
-import { initializeUnstuck } from './unstuck.js?v=19';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.40';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.44';
+import { initializeItemCatalog } from './item-catalog.js?v=28';
+import { initializeUnstuck } from './unstuck.js?v=20';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,16 +12,17 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.03';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.04';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
-import { monsterUsage, pickMonster } from './monster-picker.js?v=2';
+import { monsterUsage, pickMonster } from './monster-picker.js?v=3';
+import { listStages, pickStage } from './stage-picker.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=14';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
-import { buildRobinPayload, classifyRobinReply, robinSrtoolsUrl } from './robin.js?v=17';
+import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=18';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
@@ -30,7 +31,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=9';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=10';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -48,11 +49,10 @@ import {
   monsterInfo,
   resolveEndgameSelection,
   summarizeEndgameSelection,
-  listStagePresets,
   mainMonsterId,
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
-} from './endgame.js?v=9';
+} from './endgame.js?v=10';
 import { isConditionalTechnique, needsOpener, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=6';
 import {
   ENDGAME_CATALOG_PATH,
@@ -9046,6 +9046,34 @@ const openMonsterPicker = (catalog, currentId) => pickMonster({
   nameOf: entry => monsterLocalizedText(entry.names) || `Monster ${entry.ids[0]}`
 });
 
+// The stage_id of a hand-built battle: a button that opens the list of rooms.
+// `onPick` gets the number, 0 for the default.
+function makeStageChoice(catalog, stageId, defaultLabel, onPick) {
+  const wrapper = monsterElement('div', 'stage-choice');
+  const roomName = (stage) => monsterLocalizedText(stage.names) || `#${stage.stageId}`;
+  const show = (id) => {
+    const stage = id > 0 && listStages(catalog).find((entry) => entry.stageId === id);
+    const button = monsterElement('button', 'monster-choice-button');
+    button.type = 'button';
+    button.append(monsterElement('span', '', stage ? `${roomName(stage)} · ${id}` : (id > 0 ? String(id) : defaultLabel)),
+      monsterElement('span', 'monster-choice-change', t(id > 0 ? 'monsterPickerChange' : 'monsterPickerOpen')));
+    button.addEventListener('click', async () => {
+      const picked = await pickStage({
+        catalog, currentId: id, t, defaultLabel, modes: monsterModeLabels(), nameOf: roomName,
+        monsterName: (monsterId) => monsterName(monsterId, catalog)
+      });
+      if (picked === null) return;
+      onPick(picked);
+      show(picked);
+      wrapper.querySelector('button').focus();
+    });
+    wrapper.replaceChildren(button);
+    if (id > 0 && !stage && !isOdysseyStage(id)) wrapper.append(monsterElement('p', 'stage-choice-warning', t('stagePickerUnknown')));
+  };
+  show(Number(stageId) || 0);
+  return wrapper;
+}
+
 // The monster of one Custom Enemy row: its picture opens the picker, and the
 // other IDs of the same monster are one select away. `fieldData` marks the
 // select so each editor's own input listener stores the choice.
@@ -9426,25 +9454,6 @@ function renderMonsterCustomWaves() {
   updateMonsterEditorControls();
 }
 
-// Flatten the resource-backed catalog rooms (MOC/PF/AS/AA) into stage
-// suggestions for the custom editor's StageID field.
-function monsterStageOptions(catalog) {
-  const out = [];
-  const modeNames = { moc: 'MOC', pf: 'PF', as: 'AS', aa: 'AA' };
-  for (const [modeKey, groups] of Object.entries(catalog?.modes || {})) {
-    for (const group of groups || []) {
-      const groupLabel = group.names?.en || group.names?.th || ('#' + group.id);
-      for (const stage of group.stages || []) {
-        for (const battle of stage.battles || []) {
-          if (!battle.stage_id) continue;
-          out.push({ stageId: battle.stage_id, label: `${modeNames[modeKey] || modeKey} · ${groupLabel} · Lv.${battle.level}` });
-        }
-      }
-    }
-  }
-  return out;
-}
-
 function renderMonsterCustomEditor() {
   const root = document.getElementById('monster-settings-view');
   const editor = state.monsterSettings;
@@ -9457,30 +9466,13 @@ function renderMonsterCustomEditor() {
   const list = monsterElement('div', 'monster-custom-wave-list');
   list.id = 'monster-custom-wave-list';
   card.append(list);
-  // Stage selection: the custom battle reports this StageID. Free-form input
-  // with suggestions from the catalog; empty keeps the saved stage.
+  // The custom battle reports this StageID; none keeps the saved stage.
   const stageRow = monsterElement('details', 'monster-custom-advanced');
   stageRow.append(monsterElement('summary', '', t('monsterCustomAdvanced')));
-  const stageField = monsterElement('label', 'monster-custom-field');
-  stageField.append(monsterElement('span', '', t('monsterCustomStage')));
-  const stageInput = monsterElement('input', 'form-input');
-  stageInput.setAttribute('list', 'monster-stage-options');
-  stageInput.type = 'number';
-  stageInput.min = '1';
-  stageInput.id = 'monster-custom-stage';
-  stageInput.value = editor.customStage || '';
-  stageInput.placeholder = t('monsterCustomStageKeep');
-  stageInput.addEventListener('input', () => { editor.customStage = stageInput.value.trim(); });
-  const stageOptions = document.createElement('datalist');
-  stageOptions.id = 'monster-stage-options';
-  for (const option of monsterStageOptions(editor.catalog)) {
-    const opt = document.createElement('option');
-    opt.value = String(option.stageId);
-    opt.label = option.label;
-    stageOptions.append(opt);
-  }
-  stageField.append(stageInput);
-  stageRow.append(stageField, monsterElement('p', 'card-subtitle', t('monsterCustomStageHint')), stageOptions);
+  const stageField = monsterElement('div', 'monster-custom-field');
+  stageField.append(monsterElement('span', '', t('monsterCustomStage')),
+    makeStageChoice(editor.catalog, editor.customStage, t('monsterCustomStageKeep'), (id) => { editor.customStage = id ? String(id) : ''; }));
+  stageRow.append(stageField, monsterElement('p', 'card-subtitle', t('monsterCustomStageHint')));
   card.append(stageRow);
 
   const toolbar = monsterElement('div', 'monster-custom-toolbar');
@@ -10897,38 +10889,17 @@ function renderFireflyCustomEditor(root) {
   cycleField.append(cycleInput);
   actions.append(cycleField);
 
-  // The stage id decides which map the battle loads. Empty or 0 leaves the
+  // The stage id decides the rules of the battle, not its scene. None leaves the
   // choice to the server (RobinSR-style servers get their default stage).
-  const stageField = monsterElement('label', 'ff-field');
-  stageField.append(monsterElement('span', 'form-label', t('ffEndgameCustomStage')));
-  const stageInput = document.createElement('input');
-  stageInput.type = 'text';
-  stageInput.inputMode = 'numeric';
-  stageInput.className = 'form-input';
-  stageInput.value = Number(selection.customStageId) > 0 ? String(selection.customStageId) : '';
-  stageInput.placeholder = t('ffEndgameCustomStagePlaceholder');
-  stageInput.dataset.ffCustomStage = 'true';
-  stageInput.setAttribute('list', 'ff-endgame-stage-options');
-  stageInput.setAttribute('aria-label', t('ffEndgameCustomStage'));
-  stageField.append(stageInput);
+  const stageField = monsterElement('div', 'ff-field stage-field');
+  stageField.append(monsterElement('span', 'form-label', t('ffEndgameCustomStage')),
+    makeStageChoice(challengeCatalogFromEndgame(catalog), selection.customStageId, t('ffEndgameCustomStagePlaceholder'), (id) => {
+      selection.customStageId = id;
+      updateFireflyEndgameControls();
+    }));
   actions.append(stageField);
   root.append(actions);
   root.append(monsterElement('p', 'card-subtitle', t('ffEndgameCustomStageHint')));
-
-  const stageList = document.createElement('datalist');
-  stageList.id = 'ff-endgame-stage-options';
-  for (const preset of listStagePresets(catalog)) {
-    const option = document.createElement('option');
-    option.value = String(preset.stageId);
-    option.label = [
-      t({ moc: 'monsterModeMoc', pf: 'monsterModePf', as: 'monsterModeAs' }[preset.mode] || 'ffEndgameModePeak'),
-      fireflyLocalizedText(preset.group?.name),
-      preset.level ? fireflyEndgameLevelLabel(preset.level) : '',
-      fireflyLocalizedText(preset.stage?.name)
-    ].filter(Boolean).join(' · ');
-    stageList.append(option);
-  }
-  root.append(stageList);
 
   const summary = monsterElement('div', 'ff-endgame-summary');
   summary.id = 'ff-endgame-custom-summary';
@@ -11111,15 +11082,6 @@ function bindFireflyEndgameEvents(section) {
   });
 
   section.addEventListener('input', (event) => {
-    const stageInput = event.target.closest('[data-ff-custom-stage]');
-    if (stageInput) {
-      const stageId = Math.trunc(Number(String(stageInput.value).trim()));
-      fireflyEndgameSelection('custom').customStageId = Number.isFinite(stageId) && stageId > 0 ? stageId : 0;
-      updateFireflyEndgameControls();
-      refreshFireflyCustomSummary();
-      return;
-    }
-
     const cycleInput = event.target.closest('[data-ff-custom-cycle]');
     if (cycleInput) {
       fireflyEndgameSelection('custom').customCycle = Number(cycleInput.value) || 0;

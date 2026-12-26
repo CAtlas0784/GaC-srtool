@@ -139,38 +139,6 @@ export function resolveEndgameSelection(catalog, selection) {
   return { mode, group, level, sides, stage };
 }
 
-/**
- * Stages a custom encounter can borrow its map from: every Anomaly
- * Arbitration stage plus the newest seasons of the other modes. The stage id
- * decides which scene the battle loads, so this doubles as a map list.
- * Returns [{ stageId, mode, group, level, stage }], newest first, no repeats.
- */
-export function listStagePresets(catalog, { groupsPerMode = 4 } = {}) {
-  const presets = [];
-  const seen = new Set();
-  const add = (mode, group, level, stage) => {
-    const stageId = num(stage?.stageId);
-    if (stageId <= 0 || seen.has(stageId)) return;
-    seen.add(stageId);
-    presets.push({ stageId, mode, group, level, stage });
-  };
-  for (const mode of ENDGAME_MODES) {
-    if (mode === 'custom' || mode === 'horiz') continue;
-    const groups = groupList(catalog, mode).slice().sort((a, b) => Number(b.id) - Number(a.id));
-    for (const group of mode === 'peak' ? groups : groups.slice(0, groupsPerMode)) {
-      if (mode === 'peak') {
-        for (const stage of Array.isArray(group.stages) ? group.stages : []) add(mode, group, null, stage);
-        continue;
-      }
-      const levels = (Array.isArray(group.levels) ? group.levels : []).slice().sort((a, b) => Number(b.floor) - Number(a.floor));
-      for (const level of levels) {
-        for (const side of Array.isArray(level.sides) ? level.sides : []) add(mode, group, level, side);
-      }
-    }
-  }
-  return presets;
-}
-
 export function monsterInfo(catalog, monsterId) {
   return catalog?.monsters?.[String(monsterId)] || null;
 }

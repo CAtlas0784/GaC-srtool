@@ -30,7 +30,7 @@ const ROBIN_DEFAULT_WAVES = [[8001020, 8003010, 8001020].map((monster_id) => ({ 
 
 // The stages of Isee's Odyssey (307SSDNN) count their cycles by themselves. The save
 // that ships with ppSR has 0 there, so nothing else is sent.
-const isOdysseyStage = (stageId) => /^307\d{5}$/.test(String(stageId));
+export const isOdysseyStage = (stageId) => /^307\d{5}$/.test(String(stageId));
 
 const U32_MAX = 4294967295;
 
