@@ -8,7 +8,7 @@
 // Reference: https://git.neonteam.dev/amizing/robinsr (sdkserver/src/services/sr_tools.rs)
 
 import { buildSyncPayload, relicSetIdFromRelicId } from './firefly.js?v=5';
-import { withOpener } from './techniques.js?v=6';
+import { withOpener } from './techniques.js?v=7';
 import { SKILL_POINT_ANCHORS, skillPointMaxLevel } from './skills.js?v=3';
 
 export const ROBIN_SRTOOLS_PATH = '/srtools';
@@ -223,7 +223,7 @@ export function buildRobinPayload(freesr, { opener = 0, scene = 0 } = {}) {
     battleConfig.scepters = sourceConfig.scepters;
   }
 
-  return { lightcones, relics, avatars: withOpener(avatars, opener), battle_config: battleConfig };
+  return { lightcones, relics, avatars: withOpener(avatars, opener, lightcones), battle_config: battleConfig };
 }
 
 /**

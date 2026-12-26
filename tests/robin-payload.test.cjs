@@ -239,3 +239,20 @@ test('one chosen teammate is marked as the opener, and only when a technique nee
   assert.deepEqual(marked(send([160201], 1602)), []);
   assert.deepEqual(marked(send([160201], 9999)), []);
 });
+
+test("Dahlia's Talent and Never Forget Her Flame need an opener without any technique", async () => {
+  const { buildRobinPayload } = await import('../js/robin.js');
+  const { openerUses } = await import('../js/techniques.js');
+  const avatar = (id) => ({ avatar_id: id, level: 80, promotion: 6, techniques: [], data: { rank: 0, skills: {} } });
+  const marked = (ids, opener, cones = []) => Object.values(buildRobinPayload({
+    avatars: Object.fromEntries(ids.map((id) => [id, avatar(id)])), relics: [],
+    lightcones: cones.map(([item_id, equip_avatar]) => ({ item_id, equip_avatar, level: 80, rank: 1, promotion: 6 }))
+  }, { opener }).avatars).filter(({ techniques }) => techniques.includes(1000120)).map(({ avatar_id: id }) => id);
+  assert.deepEqual(marked([1321, 1310], 1310), [1310]);
+  assert.deepEqual(marked([1321, 1310], 1321), []);
+  assert.deepEqual(marked([1225, 1310], 1310), []);
+  assert.deepEqual(marked([1225, 1310], 1310, [[23050, 1225]]), [1310]);
+  assert.deepEqual(marked([1225, 1310], 1310, [[23050, 1310]]), []);
+  assert.deepEqual(openerUses(1321), ['talent', 'technique']);
+  assert.deepEqual([openerUses(1602), openerUses(1225, 23050), openerUses(1001)], [['technique'], ['cone'], []]);
+});

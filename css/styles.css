@@ -7314,7 +7314,9 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 
 .import-steps { margin: 0 0 1rem; padding-left: 1.4rem; color: var(--ink-2); font-size: 0.92rem; line-height: 1.7; }
 
-.technique-opener p { margin: 0.4rem 0 0; }
+.gear-side .opener-choice { margin-top: 1rem; font-size: 0.88rem; }
+.opener-choice[hidden] { display: none; }
+.opener-choice p { margin: 0.4rem 0 0; }
 
 /* Profiles of the open character. */
 .profile-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
@@ -7350,6 +7352,11 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
   /* The tab is shown with an inline display: block; a hidden tab stays hidden. */
   .is-wheel[style*="block"] { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
   .is-wheel > :not(.skill-wheel, .skill-sheet) { grid-column: 1 / -1; }
+}
+/* Beside the wheel the ten level buttons leave no room for the name. */
+@media (min-width: 1100px) and (max-width: 1500px) {
+  .is-wheel .skill-entry:has(> .skill-level) { grid-template-columns: 48px minmax(0, 1fr); }
+  .is-wheel .skill-entry > .skill-level { grid-column: 2; }
 }
 
 /* Themes: the paper and its rules change. The highlighters stay, because they

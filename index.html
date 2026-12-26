@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.10">
+  <link rel="stylesheet" href="css/styles.css?v=3.11">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1456,6 +1456,7 @@
                   <div class="gear-lc-stats" id="relics-tab-lc-stats"></div>
                 </div>
               </div>
+              <div class="opener-choice" data-opener="cone" hidden></div>
             </section>
             <section>
               <div class="skill-section-head"><h3 data-i18n="activeSetEffects">Active Set Bonuses</h3></div>
@@ -1535,6 +1536,7 @@
                 <div class="skill-cells" id="skill-cells-talent" aria-hidden="true"></div>
               </div>
               <div class="skill-desc" id="skill-desc-talent"></div>
+              <div class="skill-desc opener-choice" data-opener="talent" hidden></div>
             </li>
             </ul>
             <ul class="skill-list" id="skill-list-extra"></ul>
@@ -1556,11 +1558,7 @@
                 <span class="slider"></span>
               </label>
               <div class="skill-desc" id="skill-desc-technique"></div>
-              <div class="skill-desc technique-opener" id="technique-opener" hidden>
-                <span class="form-label" id="opener-label" data-i18n="openerLabel">Who opens the battle</span>
-                <button type="button" class="picked-character" id="btn-opener" aria-describedby="opener-label"></button>
-                <p data-i18n="openerHint">Choose one teammate who is in your party.</p>
-              </div>
+              <div class="skill-desc opener-choice" data-opener="technique" hidden></div>
             </li>
             <li class="skill-entry">
               <span class="skill-art"><img id="trace-icon-a2" src="data:," alt="" hidden></span>
@@ -2140,6 +2138,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.56"></script>
+  <script type="module" src="js/app.js?v=4.57"></script>
 </body>
 </html>

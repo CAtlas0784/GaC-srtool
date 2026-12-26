@@ -5,10 +5,22 @@ import { CONDITIONAL_TECHNIQUE_BUFFS, TECHNIQUE_BUFFS } from './technique-table.
 /** In the game this buff only comes to a battle the technique itself led into. */
 export const isConditionalTechnique = (avatarId) => Number(avatarId) in CONDITIONAL_TECHNIQUE_BUFFS;
 
-// These techniques act on the teammate who opened the battle: Hearthlorn uses his
-// Skill on them, and the ones of Dahlia and Anaxa read them too.
+// Everything in client 4.8.51 that acts on the teammate who opened the battle:
+// the techniques of Dahlia, Anaxa and Hearthlorn (his Skill is used on them),
+// Dahlia's Talent (they become her Dance Partner, technique or not) and the
+// Light Cone Never Forget Her Flame on anyone.
 const OPENER_TECHNIQUES = [1321, 1405, 1602];
-export const needsOpener = (avatarId) => OPENER_TECHNIQUES.includes(Number(avatarId));
+const OPENER_TALENTS = [1321];
+const OPENER_CONES = [23050];
+
+/** Which parts of a character need an opener: 'talent', 'technique', 'cone'. */
+export function openerUses(avatarId, coneId = 0) {
+  return [
+    OPENER_TALENTS.includes(Number(avatarId)) && 'talent',
+    OPENER_TECHNIQUES.includes(Number(avatarId)) && 'technique',
+    OPENER_CONES.includes(Number(coneId)) && 'cone'
+  ].filter(Boolean);
+}
 
 // The game marks the opener with the flag STAT_TriggerBattleCharacter. This buff
 // (StageAbility_MazeCommon_EnterBattle_NoWeakness) sets the flag and nothing else.
@@ -19,10 +31,12 @@ const OPENER_BUFF = 1000120;
  * battles without one but sends every listed buff. Only one character may have the
  * mark: Hearthlorn's Skill is used once for each. The input is not changed.
  */
-export function withOpener(avatars, opener) {
+export function withOpener(avatars, opener, lightcones = []) {
   const chosen = avatars[opener];
-  const wanted = Object.entries(avatars).some(([id, avatar]) =>
-    needsOpener(id) && Number(id) !== Number(opener) && techniqueBuffIds(id).some((buff) => avatar.techniques?.includes(buff)));
+  const needs = (id, coneId = 0) => openerUses(id, coneId).some((use) =>
+    use !== 'technique' || techniqueBuffIds(id).some((buff) => avatars[id].techniques?.includes(buff)));
+  const wanted = Object.keys(avatars).some((id) => Number(id) !== Number(opener) && needs(id))
+    || lightcones.some((cone) => avatars[cone.equip_avatar] && Number(cone.equip_avatar) !== Number(opener) && needs(cone.equip_avatar, cone.item_id));
   if (!chosen || !wanted) return avatars;
   return { ...avatars, [opener]: { ...chosen, techniques: [...(chosen.techniques || []), OPENER_BUFF] } };
 }

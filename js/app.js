@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.43';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.47';
-import { initializeItemCatalog } from './item-catalog.js?v=31';
-import { initializeUnstuck } from './unstuck.js?v=23';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.44';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.48';
+import { initializeItemCatalog } from './item-catalog.js?v=32';
+import { initializeUnstuck } from './unstuck.js?v=24';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.07';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.08';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -23,7 +23,7 @@ import { pickScene, sceneById, sceneName } from './scene-picker.js?v=3';
 import { playCardWipe } from './card-wipe.js?v=14';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
-import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=19';
+import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=20';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
@@ -32,7 +32,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=13';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=14';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -54,7 +54,7 @@ import {
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
 } from './endgame.js?v=10';
-import { isConditionalTechnique, needsOpener, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=6';
+import { isConditionalTechnique, openerUses, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=7';
 import {
   ENDGAME_CATALOG_PATH,
   ENDGAME_PLACEMENTS_URL,
@@ -863,12 +863,42 @@ function showPickedCharacter(button, id, none = '') {
   button.innerHTML = id ? `${characterFace(id)}<span>${escapeHtml(getAvatarInfo(id).name)}</span>` : `<span>${escapeHtml(none)}</span>`;
 }
 
-function renderOpenerPicker(avatarId) {
-  const box = document.getElementById('technique-opener');
-  box.hidden = state.serverMode !== 'robin' || !needsOpener(avatarId);
-  if (box.hidden) return;
+// Beside each part of the open character that acts on whoever opened the battle.
+function renderOpenerChoices(avatarId) {
+  const cone = (state.fullFreesrData?.lightcones || []).find((lc) => lc.equip_avatar === Number(avatarId));
+  const uses = openerUses(avatarId, cone?.item_id);
   const opener = battleOpener();
-  showPickedCharacter(document.getElementById('btn-opener'), AVATAR_METADATA[opener] && opener !== Number(avatarId) ? opener : 0, t('openerNone'));
+  const picked = AVATAR_METADATA[opener] && opener !== Number(avatarId) ? opener : 0;
+  for (const box of document.querySelectorAll('[data-opener]')) {
+    const use = box.dataset.opener;
+    box.hidden = !uses.includes(use);
+    box.replaceChildren();
+    if (box.hidden) continue;
+    const label = t(use === 'talent' ? 'openerPartner' : 'openerLabel');
+    box.append(monsterElement('span', 'form-label', label));
+    if (state.serverMode !== 'robin') {
+      box.append(monsterElement('p', '', t('openerOnlyRobin')));
+      continue;
+    }
+    const button = monsterElement('button', 'picked-character');
+    button.type = 'button';
+    showPickedCharacter(button, picked, t(use === 'technique' ? 'openerNone' : 'openerHighestBreak'));
+    button.setAttribute('aria-label', `${label}: ${button.textContent}`);
+    button.addEventListener('click', () => chooseOpener(avatarId, label, use));
+    box.append(button, monsterElement('p', '', t({ talent: 'openerHintPartner', cone: 'openerHintCone' }[use] || 'openerHint')));
+  }
+}
+
+async function chooseOpener(avatarId, title, use) {
+  const picked = await pickCharacter({
+    title, selected: battleOpener(), none: t(use === 'technique' ? 'openerNone' : 'openerHighestBreak'),
+    ids: Object.keys(AVATAR_METADATA).map(Number).filter((id) => id !== Number(avatarId))
+  });
+  if (picked === null) return;
+  localStorage.setItem(OPENER_KEY, String(picked));
+  renderOpenerChoices(avatarId);
+  document.querySelector(`[data-opener="${use}"] button`)?.focus();
+  if (await tryPushOrCacheFreesr() && state.autoSync) showToast(t('openerSaved'), 'success');
 }
 
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
@@ -4978,6 +5008,7 @@ function renderModalRelicsTab(avatarId) {
     };
   }
   const setText = (id, text) => { const node = document.getElementById(id); if (node) node.textContent = text; };
+  renderOpenerChoices(aid);
   setText('relics-tab-lc-name', lcInfo.name || `Light Cone ${lcId}`);
   setText('relics-tab-lc-marks', `S${lcRank} · LV ${lcLevel} · ${lcInfo.rarity || 5}★`);
   const lcStatsEl = document.getElementById('relics-tab-lc-stats');
@@ -6463,7 +6494,7 @@ function openAvatarDetailModal(avatarItem) {
     const usable = techniqueBuffIds(aid).length > 0;
     el.checkTraceTechnique.disabled = !usable;
     el.checkTraceTechnique.checked = usable && (av ? av.techniques?.length > 0 : !isConditionalTechnique(aid));
-    renderOpenerPicker(aid);
+    renderOpenerChoices(aid);
     const note = document.getElementById('technique-note');
     const noteKey = !usable ? 'noteNoBattleTechnique' : isConditionalTechnique(aid) ? 'noteConditionalTechnique' : '';
     note.hidden = !noteKey;
@@ -12513,17 +12544,6 @@ function setupEvents() {
   setupTheme();
   startWhatsNew();
   setupProfileEvents();
-  document.getElementById('btn-opener').addEventListener('click', async () => {
-    const avatarId = Number(state.selectedAvatarDetail.avatar_id);
-    const picked = await pickCharacter({
-      title: t('openerLabel'), selected: battleOpener(), none: t('openerNone'),
-      ids: Object.keys(AVATAR_METADATA).map(Number).filter((id) => id !== avatarId)
-    });
-    if (picked === null) return;
-    localStorage.setItem(OPENER_KEY, String(picked));
-    renderOpenerPicker(avatarId);
-    if (await tryPushOrCacheFreesr() && state.autoSync) showToast(t('openerSaved'), 'success');
-  });
   document.getElementById('btn-tour-replay').addEventListener('click', () => startTour());
   document.getElementById('btn-notice-connect').addEventListener('click', connectNow);
   document.getElementById('btn-notice-guide').addEventListener('click', () => {
