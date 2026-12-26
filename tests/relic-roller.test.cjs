@@ -36,3 +36,21 @@ test('a full set lands like a normal account: some wanted rolls, never all', asy
   }
   assert.ok(good / all > 0.4 && good / all < 0.6, `share ${good / all}`);
 });
+
+test('changing the number of rolls keeps a value the game can give', async () => {
+  const { setRolls } = await import('../js/relic-roller.js');
+  const random = seeded(3);
+  const added = new Set();
+  for (let i = 0; i < 200; i += 1) {
+    const sub = { count: 2, step: 4 };
+    setRolls(sub, 3, random);
+    assert.equal(sub.count, 3);
+    added.add(sub.step - 4);
+    setRolls(sub, 1, random);
+    assert.ok(sub.count === 1 && sub.step >= 0 && sub.step <= 2);
+  }
+  assert.deepEqual([...added].sort(), [0, 1, 2]);
+  const worst = { count: 5, step: 0 };
+  setRolls(worst, 2, random);
+  assert.equal(worst.step, 0);
+});

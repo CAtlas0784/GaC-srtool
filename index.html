@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.07">
+  <link rel="stylesheet" href="css/styles.css?v=3.08">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1944,6 +1944,11 @@
               </div>
               <div id="slot-picker-substats-grid"></div>
               <div class="relic-perfect">
+                <span data-i18n="substatLuckTitle">Roll values:</span>
+                <button type="button" class="btn-substat-luck" data-luck="roll" data-i18n="substatLuckRoll">Roll again</button>
+                <button type="button" class="btn-substat-luck" data-luck="max" data-i18n="substatLuckMax">All highest</button>
+              </div>
+              <div class="relic-perfect">
                 <span data-i18n="relicPickerPerfect">Perfect rolls:</span>
                 <button type="button" class="btn-substat-preset" data-preset="god" data-i18n="substatPresetRecommended">Recommended Stats</button>
                 <button type="button" class="btn-substat-preset" data-preset="crit" data-i18n="substatPresetCrit">CRIT Rate/DMG</button>
@@ -2135,6 +2140,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.51"></script>
+  <script type="module" src="js/app.js?v=4.52"></script>
 </body>
 </html>

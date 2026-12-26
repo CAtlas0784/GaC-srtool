@@ -1,18 +1,18 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.38';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.42';
-import { initializeItemCatalog } from './item-catalog.js?v=26';
-import { initializeUnstuck } from './unstuck.js?v=18';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.39';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.43';
+import { initializeItemCatalog } from './item-catalog.js?v=27';
+import { initializeUnstuck } from './unstuck.js?v=19';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
-import { farmSubstats } from './relic-roller.js?v=1';
+import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
 import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v=1';
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
 import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNanoka } from './skill-source.js?v=5';
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.02';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.03';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -30,7 +30,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=8';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=9';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -5042,14 +5042,6 @@ let slotPickerTargetRelic = null; // When non-null, editing an existing relic
 let slotPickerSubstats = [];
 let slotPickerInitialSubstats = [];
 
-// Changes how many rolls a substat has. Added rolls are mid ones, unless the
-// line only has top rolls: then it stays perfect.
-function setSubstatRolls(sub, count) {
-  const perfect = sub.step >= sub.count * 2;
-  sub.step = perfect ? count * 2 : Math.min(count * 2, Math.max(0, sub.step + count - sub.count));
-  sub.count = count;
-}
-
 const savedSubstats = (subs) => subs.map(sub => {
   const count = parseInt(sub.count || sub.cnt || 1, 10);
   return { sub_affix_id: parseInt(sub.sub_affix_id, 10), cnt: count, count, step: Math.min(count * 2, parseInt(sub.step, 10) || 0) };
@@ -5192,6 +5184,14 @@ async function openSlotPicker(avatarId, slotNum, targetRelicToEdit = null) {
     };
   });
 
+  // Same substats and rolls, only their quality changes.
+  document.querySelectorAll('.btn-substat-luck').forEach(btn => {
+    btn.onclick = () => {
+      for (const sub of slotPickerSubstats) sub.step = btn.dataset.luck === 'max' ? sub.count * 2 : rollQuality(sub.count);
+      slotPickerSubstats.forEach((_, idx) => updateSubstatCardPreview(idx));
+    };
+  });
+
   // Reset Substats button
   const btnResetSubs = document.getElementById('btn-reset-substats');
   if (btnResetSubs) {
@@ -5298,7 +5298,12 @@ function renderSlotPickerSubstats(slot, mainAffixId) {
         <input type="number" class="substat-count-input" data-idx="${idx}" min="1" max="25" value="${sub.count}" aria-label="${t('substatRollCountLabel')}">
         <button type="button" class="btn-substat-step plus" title="${t('substatIncreaseRoll')}">+</button>
       </div>
-      <strong class="substat-value" id="substat-preview-${idx}">${formatRelicSubstatValue(sub.sub_affix_id, sub.count, sub.step)}</strong>`;
+      <strong class="substat-value" id="substat-preview-${idx}">${formatRelicSubstatValue(sub.sub_affix_id, sub.count, sub.step)}</strong>
+      <label class="substat-luck">
+        <span class="substat-luck-min"></span>
+        <input type="range" min="0" step="1" aria-label="${escapeHtml(t('substatLuckLabel', { name: selectedStat.label }))}">
+        <span class="substat-luck-max"></span>
+      </label>`;
     card.querySelectorAll('.substat-option').forEach(button => button.addEventListener('click', () => {
       slotPickerSubstats[idx].sub_affix_id = Number(button.dataset.statId);
       renderSlotPickerSubstats(slot, slotPickerSelectedMainAffix);
@@ -5307,7 +5312,7 @@ function renderSlotPickerSubstats(slot, mainAffixId) {
     // Stepper buttons
     card.querySelector('.btn-substat-step.minus')?.addEventListener('click', () => {
       if (slotPickerSubstats[idx].count > 1) {
-        setSubstatRolls(slotPickerSubstats[idx], slotPickerSubstats[idx].count - 1);
+        setRolls(slotPickerSubstats[idx], slotPickerSubstats[idx].count - 1);
         updateSubstatCardPreview(idx);
         updateTotalRollsCount();
       }
@@ -5315,7 +5320,7 @@ function renderSlotPickerSubstats(slot, mainAffixId) {
 
     card.querySelector('.btn-substat-step.plus')?.addEventListener('click', () => {
       if (slotPickerSubstats[idx].count < 25) {
-        setSubstatRolls(slotPickerSubstats[idx], slotPickerSubstats[idx].count + 1);
+        setRolls(slotPickerSubstats[idx], slotPickerSubstats[idx].count + 1);
         updateSubstatCardPreview(idx);
         updateTotalRollsCount();
       }
@@ -5325,12 +5330,19 @@ function renderSlotPickerSubstats(slot, mainAffixId) {
       let val = parseInt(e.target.value, 10);
       if (isNaN(val) || val < 1) val = 1;
       if (val > 30) val = 30;
-      setSubstatRolls(slotPickerSubstats[idx], val);
+      setRolls(slotPickerSubstats[idx], val);
       updateSubstatCardPreview(idx);
       updateTotalRollsCount();
     });
 
+    // How well those rolls went; every stop is a value the game can give.
+    card.querySelector('.substat-luck input').addEventListener('input', (e) => {
+      slotPickerSubstats[idx].step = Number(e.target.value);
+      updateSubstatCardPreview(idx);
+    });
+
     grid.appendChild(card);
+    updateSubstatCardPreview(idx);
   });
 
   updateTotalRollsCount();
@@ -5347,6 +5359,15 @@ function updateSubstatCardPreview(idx) {
   if (input) {
     input.value = sub.count;
   }
+  const luck = input?.closest('.substat-row').querySelector('.substat-luck');
+  if (!luck) return;
+  const top = sub.count * 2;
+  const range = luck.querySelector('input');
+  range.max = top;
+  range.value = sub.step;
+  range.setAttribute('aria-valuetext', badge.textContent);
+  luck.querySelector('.substat-luck-min').textContent = formatRelicSubstatValue(sub.sub_affix_id, sub.count, 0);
+  luck.querySelector('.substat-luck-max').textContent = formatRelicSubstatValue(sub.sub_affix_id, sub.count, top);
 }
 
 function updateTotalRollsCount() {

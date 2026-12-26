@@ -39,6 +39,24 @@ export function rollPiece(conflict, random = Math.random) {
   return subs;
 }
 
+/** Quality for `count` rolls: the sum of a low (0), mid (1) or high (2) each. */
+export const rollQuality = (count, random = Math.random) => {
+  let step = 0;
+  for (let i = 0; i < count; i += 1) step += pickIndex(3, random);
+  return step;
+};
+
+/**
+ * Changes how many rolls a substat has. Added rolls are rolled like the game's;
+ * removed ones take their average share, so the rest keeps its quality.
+ */
+export function setRolls(sub, count, random = Math.random) {
+  sub.step = count > sub.count
+    ? sub.step + rollQuality(count - sub.count, random)
+    : Math.round(sub.step * count / sub.count);
+  sub.count = count;
+}
+
 /** How much a piece is worth to a build that wants `wanted`, best substat first. */
 export function pieceScore(subs, wanted) {
   return subs.reduce((sum, sub) => {
