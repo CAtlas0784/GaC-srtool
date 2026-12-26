@@ -1,19 +1,67 @@
-// The battle backgrounds that belong to no map, from the game's own tables
-// (BattleAreaUnifiedConfig and the names of their maps, 4.8). The save and the
-// battle have no field for a background and the game picks it by itself, so the
-// choice travels as battle_config.battle_area_id for a helper beside the game to
-// apply. A server alone does nothing with it.
+// The battle backgrounds of client 4.8.51: those with a file of their own
+// (BattleAreaUnifiedConfig, one per look) and those that belong to a map
+// (BattleArea, and three the helper numbered itself, absent from that table).
+// The save and the battle have no field for a background and the game picks it by
+// itself, so the choice travels as battle_config.battle_area_id for a helper
+// beside the game to apply. A server alone does nothing with it.
 import { node, openPicker } from './monster-picker.js?v=3';
 
-// [ID, world, English name, Thai name, "boss" / "day" / "night" / number]
+// [ID, world, English name, Thai name, "boss" / "day" / "night" / "fog" / number]
 const SCENES = [
+  [1000001, "Astral Express", "Parlor Car", "ตู้ชมวิว", ""],
+  [2000101, "Herta Space Station", "Base Zone", "Base Zone", "day"],
+  [2000402, "Herta Space Station", "Seclusion Zone", "Seclusion Zone", "boss day"],
+  [2000401, "Herta Space Station", "Seclusion Zone", "Seclusion Zone", "day"],
+  [2000201, "Herta Space Station", "Storage Zone", "Storage Zone", "day"],
+  [2000302, "Herta Space Station", "Supply Zone", "Supply Zone", "boss day"],
+  [2000301, "Herta Space Station", "Supply Zone", "Supply Zone", "day"],
+  [1010100199, "Jarilo-VI", "Administrative District", "Administrative District", "day"],
+  [2011101, "Jarilo-VI", "Backwater Pass", "Backwater Pass", "day"],
+  [2013201, "Jarilo-VI", "Corridor of Fading Echoes", "Corridor of Fading Echoes", "fog"],
+  [2013401, "Jarilo-VI", "Everwinter Hill", "Everwinter Hill", "fog 1"],
+  [2013400199, "Jarilo-VI", "Everwinter Hill", "Everwinter Hill", "fog 2"],
+  [2012101, "Jarilo-VI", "Great Mine", "Great Mine", "night"],
+  [2013601, "Jarilo-VI", "Old Weapon Testing Ground", "Old Weapon Testing Ground", "night 1"],
+  [2013602, "Jarilo-VI", "Old Weapon Testing Ground", "Old Weapon Testing Ground", "night 2"],
+  [2010101, "Jarilo-VI", "Outlying Snow Plains", "Outlying Snow Plains", "fog"],
+  [2010000199, "Jarilo-VI", "Path Space", "ห้วงแห่ง Path", "fog"],
+  [2012201, "Jarilo-VI", "Rivet Town", "Rivet Town", "night"],
+  [2012301, "Jarilo-VI", "Robot Settlement", "Robot Settlement", "night 1"],
+  [2012302, "Jarilo-VI", "Robot Settlement", "Robot Settlement", "night 2"],
+  [2013101, "Jarilo-VI", "Silvermane Guard Restricted Zone", "Silvermane Guard Restricted Zone", "fog"],
+  [2023101, "The Xianzhou Luofu", "Alchemy Commission", "Alchemy Commission", "day"],
+  [2022202, "The Xianzhou Luofu", "Artisanship Commission", "Artisanship Commission", "boss night"],
+  [2022201, "The Xianzhou Luofu", "Artisanship Commission", "Artisanship Commission", "night"],
+  [2021101, "The Xianzhou Luofu", "Cloudford", "Cloudford", "day"],
+  [2022101, "The Xianzhou Luofu", "Divination Commission", "Divination Commission", "night"],
+  [1020204, "The Xianzhou Luofu", "Exalting Sanctum", "Exalting Sanctum", "night"],
+  [2022301, "The Xianzhou Luofu", "Fyxestroll Garden", "Fyxestroll Garden", "night"],
+  [2024301, "The Xianzhou Luofu", "Inner Beast's Battlefield", "สมรภูมิแห่งจิตอสูร", "day"],
+  [2023201, "The Xianzhou Luofu", "Scalegorge Waterscape", "Scalegorge Waterscape", "day 1"],
+  [2023202, "The Xianzhou Luofu", "Scalegorge Waterscape", "Scalegorge Waterscape", "day 2"],
+  [2024201, "The Xianzhou Luofu", "Skysplitter", "เรือประชันคมดาบ", "day 1"],
+  [2024202, "The Xianzhou Luofu", "Skysplitter", "เรือประชันคมดาบ", "day 2"],
+  [2021201, "The Xianzhou Luofu", "Stargazer Navalia", "Stargazer Navalia", "day"],
+  [2024101, "The Xianzhou Luofu", "The Shackling Prison", "Shackling Prison", "day"],
+  [2031201, "Penacony", "A Child's Dream", "ห้วงฝันของหนูน้อย", "night"],
+  [2032102, "Penacony", "Clock Studios Theme Park", "สวนสนุก Clock Studios", "boss night"],
+  [2032101, "Penacony", "Clock Studios Theme Park", "สวนสนุก Clock Studios", "night"],
+  [2032201, "Penacony", "Dewlight Pavilion", "คฤหาสน์หยาดน้ำค้าง", "night 1"],
+  [2032202, "Penacony", "Dewlight Pavilion", "คฤหาสน์หยาดน้ำค้าง", "night 2"],
   [1030701, "Penacony", "Dream of Gnawing Oak", "ความฝันไม้โอ๊กที่ถูกกัดแทะ", "boss night"],
   [2031301, "Penacony", "Dream's Edge", "พรมแดนสร้างฝัน", "night"],
+  [1030401, "Penacony", "Dreamflux Reef", "แนวฝันร่วงโรย", "night"],
+  [1030101, "Penacony", "Golden Hour", "ช่วงเวลาประกายทอง", "night"],
   [2033201, "Penacony", "Penacony Grand Theater", "โรงละคร Penacony", "boss night"],
   [2033202, "Penacony", "Penacony Grand Theater", "โรงละคร Penacony", "night 1"],
   [2033203, "Penacony", "Penacony Grand Theater", "โรงละคร Penacony", "night 2"],
-  [2043201, "Amphoreus", "\"Cloudedge Bastion Ruins\" Eye of Twilight", "เนตรทิวาราตรี \"ซากปราการเมฆา\"", "day"],
+  [1030601, "Penacony", "Penacony Paperfold University College", "มหาวิทยาลัย Paperfold แห่ง Penacony", "night"],
+  [1034101, "Penacony", "Penacony map 10341", "Penacony map 10341", "night"],
+  [2033101, "Penacony", "SoulGlad™ Scorchsand Audition Venue", "สถานที่ออดิชันผืนทรายระอุ SoulGlad™", "night"],
+  [2031102, "Penacony", "The Reverie (Dreamscape)", "โรงแรม Reverie - แดนฝัน", "boss night"],
+  [2031101, "Penacony", "The Reverie (Dreamscape)", "โรงแรม Reverie - แดนฝัน", "night"],
   [2043202, "Amphoreus", "\"Cloudedge Bastion Ruins\" Eye of Twilight", "เนตรทิวาราตรี \"ซากปราการเมฆา\"", "boss night"],
+  [2043201, "Amphoreus", "\"Cloudedge Bastion Ruins\" Eye of Twilight", "เนตรทิวาราตรี \"ซากปราการเมฆา\"", "day"],
   [2042303, "Amphoreus", "\"Dragonbone City\" Styxia", "Styxia \"เมืองกระดูกมังกร\"", "boss night"],
   [1040101, "Amphoreus", "\"Eternal Holy City\" Okhema", "Okhema \"เมืองศักดิ์สิทธิ์นิรันดร\"", "day 1"],
   [1040102, "Amphoreus", "\"Eternal Holy City\" Okhema", "Okhema \"เมืองศักดิ์สิทธิ์นิรันดร\"", "day 2"],
@@ -21,28 +69,28 @@ const SCENES = [
   [2043101, "Amphoreus", "\"Fortress of Dome\" Eye of Twilight", "เนตรทิวาราตรี \"ปราการชั้นฟ้า\"", "boss day 1"],
   [2043102, "Amphoreus", "\"Fortress of Dome\" Eye of Twilight", "เนตรทิวาราตรี \"ปราการชั้นฟ้า\"", "boss day 2"],
   [2043103, "Amphoreus", "\"Fortress of Dome\" Eye of Twilight", "เนตรทิวาราตรี \"ปราการชั้นฟ้า\"", "night"],
+  [2048104, "Amphoreus", "\"Memortis Shore\" Ruins of Time", "ซากสูญกาลเวลา \"ฟากฝั่งฝังความทรงจำ\"", "boss night 1"],
+  [2048105, "Amphoreus", "\"Memortis Shore\" Ruins of Time", "ซากสูญกาลเวลา \"ฟากฝั่งฝังความทรงจำ\"", "boss night 2"],
   [2048101, "Amphoreus", "\"Memortis Shore\" Ruins of Time", "ซากสูญกาลเวลา \"ฟากฝั่งฝังความทรงจำ\"", "day"],
   [2048102, "Amphoreus", "\"Memortis Shore\" Ruins of Time", "ซากสูญกาลเวลา \"ฟากฝั่งฝังความทรงจำ\"", "night 1"],
   [2048103, "Amphoreus", "\"Memortis Shore\" Ruins of Time", "ซากสูญกาลเวลา \"ฟากฝั่งฝังความทรงจำ\"", "night 2"],
-  [2048104, "Amphoreus", "\"Memortis Shore\" Ruins of Time", "ซากสูญกาลเวลา \"ฟากฝั่งฝังความทรงจำ\"", "boss night 1"],
-  [2048105, "Amphoreus", "\"Memortis Shore\" Ruins of Time", "ซากสูญกาลเวลา \"ฟากฝั่งฝังความทรงจำ\"", "boss night 2"],
-  [2042101, "Amphoreus", "\"Murmuring Woods\" Grove of Epiphany", "ลานพฤกษ์ปราชญา \"ป่าแห่งวจนะ\"", "night"],
   [2042102, "Amphoreus", "\"Murmuring Woods\" Grove of Epiphany", "ลานพฤกษ์ปราชญา \"ป่าแห่งวจนะ\"", "boss night"],
+  [2042101, "Amphoreus", "\"Murmuring Woods\" Grove of Epiphany", "ลานพฤกษ์ปราชญา \"ป่าแห่งวจนะ\"", "night"],
   [2046101, "Amphoreus", "\"Radiant Scarwood\" Grove of Epiphany", "ลานพฤกษ์ปราชญา \"รอยแสงแห่งพงไพร\"", "boss day"],
-  [2041101, "Amphoreus", "\"Strife Ruins\" Castrum Kremnos", "เมืองปราการ Kremnos \"ซากปรักปฏิปักษ์\"", "night"],
-  [2041102, "Amphoreus", "\"Strife Ruins\" Castrum Kremnos", "เมืองปราการ Kremnos \"ซากปรักปฏิปักษ์\"", "day"],
   [2041103, "Amphoreus", "\"Strife Ruins\" Castrum Kremnos", "เมืองปราการ Kremnos \"ซากปรักปฏิปักษ์\"", "boss night"],
+  [2041102, "Amphoreus", "\"Strife Ruins\" Castrum Kremnos", "เมืองปราการ Kremnos \"ซากปรักปฏิปักษ์\"", "day"],
+  [2041101, "Amphoreus", "\"Strife Ruins\" Castrum Kremnos", "เมืองปราการ Kremnos \"ซากปรักปฏิปักษ์\"", "night"],
   [2046201, "Amphoreus", "\"Universal Matrix\" Great Tomb of the Nameless Titan", "มหาสุสานไททันนิรนาม \"เมทริกซ์โลกหล้า\"", "boss day"],
   [2042401, "Amphoreus", "The Sea of Flowers in Memory", "ทุ่งดอกไม้ในความทรงจำ", "boss night"],
   [1040201, "Amphoreus", "Vortex of Genesis", "วังวนนิรมิต", "night"],
-  [2054101, "Planarcadia", "Desolate Maw's Demonhold", "เมืองปีศาจงานดับสูญ", "night"],
-  [2054102, "Planarcadia", "Desolate Maw's Demonhold", "เมืองปีศาจงานดับสูญ", "boss night"],
   [2054103, "Planarcadia", "Desolate Maw's Demonhold", "เมืองปีศาจงานดับสูญ", ""],
+  [2054102, "Planarcadia", "Desolate Maw's Demonhold", "เมืองปีศาจงานดับสูญ", "boss night"],
+  [2054101, "Planarcadia", "Desolate Maw's Demonhold", "เมืองปีศาจงานดับสูญ", "night"],
   [2050301, "Planarcadia", "Dovebrook District", "เขตธารพิราบ", "night"],
   [1050101, "Planarcadia", "Duomension City", "เมืองทวิมิติ", "day"],
   [2050101, "Planarcadia", "Graphia Academy", "โรงเรียน Graphia", "day"],
-  [2053101, "Planarcadia", "Inkford Hermitage", "ธาราเร้นสู่ภาพ", "night"],
   [2053102, "Planarcadia", "Inkford Hermitage", "ธาราเร้นสู่ภาพ", "day"],
+  [2053101, "Planarcadia", "Inkford Hermitage", "ธาราเร้นสู่ภาพ", "night"],
   [2051101, "Planarcadia", "Lookout Cloud Station", "สถานีเกาะเมฆาทัศนา", "day 1"],
   [2051102, "Planarcadia", "Lookout Cloud Station", "สถานีเกาะเมฆาทัศนา", "day 2"],
   [2057201, "Planarcadia", "Moment of Joy", "ปิติสุขชั่วขณะ", "night"],
@@ -62,7 +110,7 @@ export const sceneById = (id) => SCENES.find((scene) => scene.id === Number(id))
 /** The name with what tells it apart from the others of the same map. */
 export function sceneName(scene, language, t) {
   const words = scene.kind.split(' ').filter(Boolean)
-    .map((word) => ({ boss: t('sceneBoss'), day: t('sceneDay'), night: t('sceneNight') })[word] || word);
+    .map((word) => ({ boss: t('sceneBoss'), day: t('sceneDay'), night: t('sceneNight'), fog: t('sceneFog') })[word] || word);
   return [scene.names[language] || scene.names.en, words.join(' ')].filter(Boolean).join(' · ');
 }
 
