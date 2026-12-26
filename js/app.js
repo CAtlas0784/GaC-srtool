@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.40';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.44';
-import { initializeItemCatalog } from './item-catalog.js?v=28';
-import { initializeUnstuck } from './unstuck.js?v=20';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.41';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.45';
+import { initializeItemCatalog } from './item-catalog.js?v=29';
+import { initializeUnstuck } from './unstuck.js?v=21';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,17 +12,18 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.04';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.05';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=3';
 import { listStages, pickStage } from './stage-picker.js?v=1';
+import { pickScene, sceneById, sceneName } from './scene-picker.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=14';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
-import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=18';
+import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=19';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
@@ -31,7 +32,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=10';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=11';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -792,6 +793,31 @@ const outgoingFreesr = (freesr = state.fullFreesrData) => {
 const OPENER_KEY = 'gac_srtool_opener';
 const battleOpener = () => Number(localStorage.getItem(OPENER_KEY)) || 0;
 
+// The battle background, for RobinSR and ppSR. It is not part of a room, so it
+// stays when another one is applied.
+const SCENE_KEY = 'gac_srtool_battle_scene';
+const battleScene = () => sceneById(localStorage.getItem(SCENE_KEY))?.id || 0;
+
+function renderSceneChoice() {
+  const section = monsterElement('section', 'scene-choice');
+  const current = sceneById(battleScene());
+  const button = monsterElement('button', 'monster-choice-button');
+  button.type = 'button';
+  button.append(monsterElement('span', '', current ? sceneName(current, getCurrentLanguage(), t) : t('sceneDefault')),
+    monsterElement('span', 'monster-choice-change', t(current ? 'monsterPickerChange' : 'monsterPickerOpen')));
+  button.addEventListener('click', async () => {
+    const picked = await pickScene({ currentId: battleScene(), language: getCurrentLanguage(), t });
+    if (picked === null) return;
+    localStorage.setItem(SCENE_KEY, String(picked));
+    const next = renderSceneChoice();
+    section.replaceWith(next);
+    next.querySelector('button').focus();
+    if (await tryPushOrCacheFreesr() && state.autoSync) showToast(t('sceneSaved'), 'success');
+  });
+  section.append(monsterElement('h3', 'monster-settings-picker-title', t('sceneTitle')), button, monsterElement('p', 'card-subtitle', t('sceneHint')));
+  return section;
+}
+
 // --- One character out of many, by face ---
 const characterFace = (id) => `<img src="${getAvatarIconSrc(id)}" onerror="handleAvatarImgError(this, ${id})" alt="" loading="lazy">`;
 
@@ -848,7 +874,7 @@ function renderOpenerPicker(avatarId) {
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
 async function pushRobinSync({ silent = false } = {}) {
   try {
-    const result = await robinRequest({ data: buildRobinPayload(withTeamBuffs(outgoingFreesr().freesr), { opener: battleOpener() }) });
+    const result = await robinRequest({ data: buildRobinPayload(withTeamBuffs(outgoingFreesr().freesr), { opener: battleOpener(), scene: battleScene() }) });
     setRobinConnected(true);
     if (!silent) showToast(t('robinSyncSuccess'), 'success');
     return result;
@@ -10419,6 +10445,7 @@ function renderFireflyEndgame() {
 
   if (mode === 'custom') renderFireflyCustomEditor(root);
   else renderFireflyRoomEditor(root, mode);
+  if (state.serverMode === 'robin') root.append(renderSceneChoice());
   updateFireflyEndgameControls();
   applyFireflyEndgameStatus();
 }

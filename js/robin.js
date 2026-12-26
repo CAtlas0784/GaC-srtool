@@ -158,9 +158,10 @@ function robinLineup(value) {
  * Converts the app's FreeSR snapshot into a body RobinSR's strict serde
  * structs accept. Starts from the FireflyGo payload (same FreeSR family) and
  * fixes every field whose type or shape differs. `opener` is the character to
- * mark as the one who starts battles, or 0.
+ * mark as the one who starts battles, or 0. `scene` is a battle background
+ * (js/scene-picker.js), or 0. The server skips it; a helper beside the game reads it.
  */
-export function buildRobinPayload(freesr, { opener = 0 } = {}) {
+export function buildRobinPayload(freesr, { opener = 0, scene = 0 } = {}) {
   const source = freesr && typeof freesr === 'object' ? freesr : {};
   const base = buildSyncPayload(source);
 
@@ -215,6 +216,7 @@ export function buildRobinPayload(freesr, { opener = 0 } = {}) {
       monsters: ROBIN_DEFAULT_WAVES.map((wave) => wave.map((monster) => ({ ...monster })))
     });
   }
+  if (u32(scene) > 0) battleConfig.battle_area_id = u32(scene);
   const lineup = robinLineup(sourceConfig.custom_battle_lineup ?? source.custom_battle_lineup);
   if (lineup) battleConfig.custom_battle_lineup = lineup;
   if (Array.isArray(sourceConfig.scepters) && sourceConfig.scepters.length > 0) {
