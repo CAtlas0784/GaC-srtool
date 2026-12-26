@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.44';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.48';
-import { initializeItemCatalog } from './item-catalog.js?v=32';
-import { initializeUnstuck } from './unstuck.js?v=24';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.45';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.49';
+import { initializeItemCatalog } from './item-catalog.js?v=33';
+import { initializeUnstuck } from './unstuck.js?v=25';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.08';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.09';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -32,7 +32,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=14';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=15';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -2747,12 +2747,14 @@ const consoleState = {
 };
 
 let consoleCatalogs = {};
+let cwItemName = () => '';
 let consoleCatalogRequest = null;
 async function loadConsoleCommandCatalogs() {
   if (!state.isConnected || consoleCatalogRequest) return consoleCatalogRequest;
   consoleCatalogRequest = (async () => {
     try {
-      const result = await apiCall('/api/command-completions');
+      const [result, names] = await Promise.all([apiCall('/api/command-completions'), import('./cw-names.js?v=1').catch(() => null)]);
+      if (names) ({ cwItemName } = names);
       consoleCatalogs = result?.choices || {};
     } catch (err) { consoleCatalogRequest = null; }
     if (document.activeElement === el.consoleCmdInput) renderGMCommandSuggestions();
@@ -2762,6 +2764,10 @@ async function loadConsoleCommandCatalogs() {
 function consoleCommandModel() {
   const catalogs = { ...consoleCatalogs, avatars: Object.keys(AVATAR_METADATA).map(id => ({ value:id, label:getAvatarInfo(id).name })) };
   if (catalogs.cw_roles) catalogs.cw_roles = catalogs.cw_roles.map(c => ({ ...c, label:`${getAvatarInfo(c.avatar).name} · Role ${c.value} · ${c.star}★` }));
+  // The server only knows the internal names of these.
+  for (const list of ['cw_equip', 'cw_orb', 'cw_consumable', 'cw_forge']) {
+    if (catalogs[list]) catalogs[list] = catalogs[list].map(c => ({ ...c, label: cwItemName(c.value, getCurrentLanguage()) || c.label }));
+  }
   return inspectCommand(el.consoleCmdInput?.value || '', el.consoleCmdInput?.selectionStart ?? 0, catalogs);
 }
 function renderGMCommandPreview(model = consoleCommandModel()) {
