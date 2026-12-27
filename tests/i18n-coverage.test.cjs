@@ -51,3 +51,20 @@ test('the shared theory-craft hint is translated', async () => {
     assert.ok(TRANSLATIONS[lang].fireflyTheoryModeHint.trim().length > 0);
   }
 });
+
+test('all 13 supported languages translate the Enhancements hub (Ex-Rank & NovaFlare)', async () => {
+  const { SUPPORTED_LANGUAGES, TRANSLATIONS } = await import(pathToFileURL(path.join(root, 'js/i18n.js')).href);
+  const required = [
+    'tabExrank', 'exrankTitle', 'exrankSubtitle',
+    'enhanceTabExrank', 'enhanceTabNovaflare', 'novaflareSubtitle',
+    'btnEnableAllNovaflare', 'btnDisableAllNovaflare',
+    'exRankCombatOnly', 'novaflareSameTraces', 'novaflareTraceDiff',
+    'skillTextOtherLanguage', 'novaFlareAbout', 'skillTextLoading',
+    'syncStatusNone', 'tabFireflyExtras'
+  ];
+  assert.equal(SUPPORTED_LANGUAGES.length, 13);
+  for (const { code } of SUPPORTED_LANGUAGES) {
+    const missing = required.filter((key) => typeof TRANSLATIONS[code]?.[key] !== 'string' || !TRANSLATIONS[code][key].trim());
+    assert.deepEqual(missing, [], `${code} is missing Enhancements keys: ${missing.join(', ')}`);
+  }
+});

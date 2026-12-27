@@ -24,7 +24,7 @@ test('skill texts are read from a nanoka record with only safe markup', async ()
   assert.equal(texts.A2.icon, '');
   assert.equal(texts.Basic, undefined);
   assert.equal(texts.eidolons[0].desc, 'Up <u>#1[i]%</u>');
-  assert.deepEqual(skillTextsFromNanoka(null), { summary: [], icons: {}, points: {}, innate: [], eidolons: [], levelUps: [] });
+  assert.deepEqual(skillTextsFromNanoka(null), { summary: [], icons: {}, points: {}, innate: [], eidolons: [], levelUps: [], exRanks: [] });
   assert.deepEqual(skillTextsFromNanoka({ descs: ['<icon SpriteName=x> <color=#fff>Gain</color>', null] }).summary, ['Gain']);
   assert.equal(nanokaTextLang('zh-TW'), 'zh');
   assert.equal(nanokaTextLang('th'), 'en');
@@ -61,4 +61,44 @@ test('Eidolons add their levels to the right skills', async () => {
   assert.equal(eidolonLevels(texts, skill.id, 3).bonus, 1);
   assert.equal(eidolonLevels(texts, skill.id, 6).bonus, 2);
   assert.deepEqual(eidolonLevels(texts, 'nope', 6), { sources: [], bonus: 0 });
+});
+
+test('ex_ranks and ExRanks parse safely from Nanoka and Firefly records', async () => {
+  const { skillTextsFromNanoka, skillTextsFromFirefly } = await import('../js/skill-source.js');
+  const nanoka = skillTextsFromNanoka({
+    ex_ranks: {
+      120401: {
+        id: 120401,
+        name: 'One Quiet Cup of Thunder',
+        desc: 'Increases by <unbreak>#1[i]%</unbreak> <u>DMG</u><img src=x onerror=alert(1)>',
+        tag: 'Enhance',
+        param_list: [2.4],
+        icon: 'SkillIcon_1204_ExRank01.png'
+      }
+    }
+  });
+  assert.deepEqual(nanoka.exRanks, [{
+    id: '120401',
+    name: 'One Quiet Cup of Thunder',
+    desc: 'Increases by #1[i]% <u>DMG</u>',
+    tag: 'Enhance',
+    params: [[2.4]],
+    icon: 'https://static.nanoka.cc/assets/hsr/skillicons/SkillIcon_1204_ExRank01.webp'
+  }]);
+
+  const firefly = skillTextsFromFirefly({
+    ExRanks: {
+      130801: {
+        Name: 'A Glance Through Rime to Bone',
+        Desc: 'Triggers <unbreak>#1[i]</unbreak> time(s)',
+        Tag: 'AoE',
+        Param: [1],
+        Icon: 'spriteoutput/skillicons/avatar/1308/skillicon_1308_exrank01.webp'
+      }
+    }
+  });
+  assert.equal(firefly.exRanks.length, 1);
+  assert.equal(firefly.exRanks[0].id, '130801');
+  assert.equal(firefly.exRanks[0].tag, 'AoE');
+  assert.deepEqual(firefly.exRanks[0].params, [[1]]);
 });

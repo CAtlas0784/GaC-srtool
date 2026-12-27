@@ -4,7 +4,7 @@
 // values, and the characters with the relics and Light Cone they wear.
 
 import { unbuiltAvatar } from './fill-roster.js?v=1';
-import { setExRank } from './exrank.js?v=1';
+import { setExRank } from './exrank.js?v=4';
 import { isEnhancedForm, setEnhancedForm } from './skills.js?v=3';
 
 // The position in each list is the relic slot, or the affix ID, minus one.

@@ -10,6 +10,8 @@ const FIREFLY_ICONS = 'https://cdn.punklorde.org/asbres';
 
 // The texts end up in innerHTML, so every tag is dropped, not only the game's own.
 const plainText = (value) => String(value ?? '')
+  .replace(/\{RUBY_B#[^}]*\}/g, '')
+  .replace(/\{RUBY_E#\}/g, '')
   .replace(/<[^>]*>/g, '')
   .replace(/[<>]/g, '')
   .replace(/\\n/g, '\n')
@@ -20,6 +22,8 @@ const plainText = (value) => String(value ?? '')
 export function richText(value) {
   const open = [];
   const html = String(value ?? '')
+    .replace(/\{RUBY_B#[^}]*\}/g, '')
+    .replace(/\{RUBY_E#\}/g, '')
     .replace(/\{C\d+#\([^)]*\)\}/g, '')
     .replace(/\\n/g, '\n')
     .split(/(<[^>]*>)/)
@@ -126,6 +130,14 @@ export function skillTextsFromNanoka(record) {
   out.levelUps = Object.entries(record?.ranks || {})
     .map(([rank, { skill_levels: skills } = {}]) => ({ rank: Number(rank), skills: skills || {} }))
     .filter(({ skills }) => Object.keys(skills).length);
+  out.exRanks = Object.entries(record?.ex_ranks || {}).map(([key, ex]) => ({
+    id: String(ex?.id ?? key),
+    name: plainText(ex?.name),
+    desc: richText(ex?.desc),
+    tag: plainText(ex?.tag),
+    params: [ex?.param_list || []],
+    icon: iconUrl(ex?.icon)
+  }));
   return out;
 }
 
@@ -158,6 +170,9 @@ export function skillTextsFromFirefly(detail, enhanced = false) {
     ranks: Object.fromEntries(Object.values(form.Ranks || {}).map((rank) => [rank.Rank, {
       name: rank.Name, desc: rank.Desc, icon: rank.Icon, param_list: rank.Param,
       skill_levels: rank.SkillAddLevelList
+    }])),
+    ex_ranks: Object.fromEntries(Object.entries(detail?.ExRanks || {}).map(([id, ex]) => [id, {
+      id, name: ex.Name, desc: ex.Desc, tag: ex.Tag, icon: ex.Icon, param_list: ex.Param
     }]))
   });
 }

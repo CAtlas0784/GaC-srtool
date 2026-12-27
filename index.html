@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.12">
+  <link rel="stylesheet" href="css/styles.css?v=3.15">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -68,7 +68,7 @@
     <button class="tab-btn" data-tab="tab-monster-settings" id="tab-btn-monster-settings" data-i18n="tabMonsterSettings">Monster Setting</button>
     <button class="tab-btn" data-tab="tab-damage-analyst" id="tab-btn-damage-analyst" data-i18n="tabDamageAnalyst">Damage Analyst</button>
     <button class="tab-btn" data-tab="tab-persistent" id="tab-btn-persistent" data-i18n="tabPersistent">GaCy Save Manager</button>
-    <button class="tab-btn" data-tab="tab-exrank" id="tab-btn-exrank" data-i18n="tabExrank">Ex-Rank Skills</button>
+    <button class="tab-btn" data-tab="tab-exrank" id="tab-btn-exrank" data-i18n="tabExrank">Enhancements</button>
     <button class="tab-btn" data-tab="tab-json" data-i18n="tabJson">JSON Management</button>
     <button class="tab-btn" data-tab="tab-firefly-extras" id="tab-btn-firefly-extras" data-i18n="tabFireflyExtras" style="display: none;">FireflyGo controls</button>
     <button class="tab-btn" data-tab="tab-settings" data-i18n="tabSettings">Settings</button>
@@ -802,21 +802,46 @@
       </div>
     </section>
 
-    <!-- 5. Ex-Rank Tab -->
+    <!-- 5. Enhancements Tab (Ex-Rank & NovaFlare) -->
     <section id="tab-exrank" class="tab-content">
       <div class="page-head">
-        <h1 class="page-title" data-i18n="exrankTitle">Ex-Rank Skills System</h1>
+        <h1 class="page-title" data-i18n="exrankTitle">Enhancements</h1>
         <span class="page-summary" id="exrank-summary"></span>
       </div>
-      <p class="card-subtitle exrank-intro" data-i18n="exrankSubtitle">Toggle special Ex-Rank talents and perks in FreeSR (e.g. Jing Yuan CC immunity, Dan Heng IL, Acheron)</p>
-      <p class="card-subtitle" id="exrank-local-hint" data-i18n="exRankLocalHint" hidden></p>
-      <div class="exrank-toolbar">
-        <button class="btn btn-secondary" id="btn-exrank-enable-all" data-i18n="btnEnableAll">Enable All Ex-Ranks</button>
-        <button class="btn btn-secondary" id="btn-exrank-disable-all" data-i18n="btnDisableAll">Disable All Ex-Ranks</button>
+      <div class="enhance-subtabs" role="tablist">
+        <button type="button" class="btn btn-sm btn-primary active" id="btn-enhance-tab-exrank" data-enhance-tab="exrank" role="tab" aria-selected="true">
+          <span data-i18n="enhanceTabExrank">Ex-Rank</span>
+          <span class="enhance-tab-count" id="enhance-count-exrank"></span>
+        </button>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-enhance-tab-novaflare" data-enhance-tab="novaflare" role="tab" aria-selected="false">
+          <span data-i18n="enhanceTabNovaflare">NovaFlare</span>
+          <span class="enhance-tab-count" id="enhance-count-novaflare"></span>
+        </button>
       </div>
 
-      <div id="exrank-list" class="exrank-list">
-        <!-- Rendered by JS -->
+      <div id="enhance-panel-exrank" class="enhance-panel">
+        <p class="card-subtitle exrank-intro" data-i18n="exrankSubtitle">Toggle special Ex-Rank (Affinitive Eidolon) combat effects for supported characters (Jing Yuan, Dan Heng • Imbibitor Lunae, Acheron).</p>
+        <p class="card-subtitle" id="exrank-local-hint" data-i18n="exRankLocalHint" hidden></p>
+        <div class="exrank-toolbar">
+          <button class="btn btn-secondary" id="btn-exrank-enable-all" data-i18n="btnEnableAll">Enable All Ex-Ranks</button>
+          <button class="btn btn-secondary" id="btn-exrank-disable-all" data-i18n="btnDisableAll">Disable All Ex-Ranks</button>
+        </div>
+
+        <div id="exrank-list" class="exrank-list">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div id="enhance-panel-novaflare" class="enhance-panel" hidden>
+        <p class="card-subtitle exrank-intro" data-i18n="novaflareSubtitle">Toggle NovaFlare enhanced forms for supported characters (changes skills, Traces, and Eidolons).</p>
+        <div class="exrank-toolbar">
+          <button class="btn btn-secondary" id="btn-novaflare-enable-all" data-i18n="btnEnableAllNovaflare">Enable All NovaFlares</button>
+          <button class="btn btn-secondary" id="btn-novaflare-disable-all" data-i18n="btnDisableAllNovaflare">Disable All NovaFlares</button>
+        </div>
+
+        <div id="novaflare-list" class="exrank-list">
+          <!-- Rendered by JS -->
+        </div>
       </div>
     </section>
 
@@ -1348,6 +1373,7 @@
               <summary data-i18n="eidolonShowAll">Show all, E1 to E6</summary>
               <ol id="modal-eidolon-all"></ol>
             </details>
+            <div class="build-step-effect modal-exrank-box" id="modal-exrank-box" hidden></div>
           </section>
 
           <!-- Superimposition: the rank and the ability at that rank -->
@@ -1400,6 +1426,7 @@
                 <span class="overview-note" data-i18n="overviewStatsNote">Includes Lightcone &amp; Relic bonuses</span>
               </div>
               <div class="overview-stats" id="overview-stats-grid"></div>
+              <div class="overview-exrank-note" id="overview-exrank-note" hidden></div>
             </section>
 
             <div class="overview-gear">
@@ -2138,6 +2165,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.61"></script>
+  <script type="module" src="js/app.js?v=4.65"></script>
 </body>
 </html>

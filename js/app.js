@@ -8,11 +8,11 @@ import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './gu
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
 import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v=1';
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
-import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNanoka } from './skill-source.js?v=5';
+import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNanoka } from './skill-source.js?v=7';
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.12';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.15';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -32,10 +32,10 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=17';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=18';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
-import { localExRanks, setExRank } from './exrank.js?v=1';
+import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
 import {
   ENDGAME_MODES,
   FIREFLY_ENDGAME_CATALOG_URL,
@@ -319,11 +319,14 @@ const el = {
   btnInventoryPrev: document.getElementById('btn-inventory-prev'),
   btnInventoryNext: document.getElementById('btn-inventory-next'),
 
-  // Ex-Rank
+  // Enhancements (Ex-Rank & NovaFlare)
   tabBtnExrank: document.getElementById('tab-btn-exrank'),
   exrankList: document.getElementById('exrank-list'),
   btnExrankEnableAll: document.getElementById('btn-exrank-enable-all'),
   btnExrankDisableAll: document.getElementById('btn-exrank-disable-all'),
+  novaflareList: document.getElementById('novaflare-list'),
+  btnNovaflareEnableAll: document.getElementById('btn-novaflare-enable-all'),
+  btnNovaflareDisableAll: document.getElementById('btn-novaflare-disable-all'),
 
   // JSON Tab
   btnSelectFreesr: document.getElementById('btn-select-freesr'),
@@ -1967,9 +1970,10 @@ function applyTranslations() {
   renderTeamSynergy(state.statusData?.lineups);
 
   renderLineup(state.statusData?.lineups);
-  if (state.statusData?.ex_ranks) {
-    renderExRanks(state.statusData.ex_ranks);
+  if (state.serverMode !== 'gac' || state.statusData?.ex_ranks || !state.connected) {
+    renderExRanks(state.statusData?.ex_ranks);
   }
+  renderNovaFlares();
   if (state.avatarsList.length > 0) {
     renderAvatarsGrid();
   }
@@ -2038,6 +2042,7 @@ function refreshOpenAvatarDetailModal() {
   populateModalChangeLcDropdown(meta.path);
   updateModalLcFullView(activeLcId, selectedLcRank || equippedLc?.rank || 5, equippedLc?.level || 80);
   renderModalEidolonPips(state.selectedAvatarDetail.rank ?? 6);
+  renderModalExRank(aid);
 
   // Re-render every sub-tab so hidden tabs never keep strings from the old language.
   renderModalOverviewTab(aid);
@@ -4897,6 +4902,17 @@ function computeCombatStats(avatarId, lc, relics, level) {
     const values = cone.passive?.values?.[lc.rank - 1] || [];
     effects.push((cone.passive?.en || '').replace(/\{(\d+)\}/g, (match, index) => values[index] ?? match));
   }
+  // Include any future unconditional out-of-combat Ex-Rank panel stat bonus.
+  if (meta?.hasExRank && isExRankUnlocked(avatarId)) {
+    const ex = getExRankCatalogEntry(exRankId(avatarId), 'en');
+    if (ex && exRankPanelBonuses(ex.enDesc, ex.params).length) {
+      effects.push(ex.enDesc.replace(/#(\d+)\[[a-z0-9]+\](%?)/gi, (match, number, percent) => {
+        const value = ex.params?.[0]?.[Number(number) - 1];
+        if (value === undefined) return match;
+        return percent ? `${Math.round(value * 1000) / 10}%` : `${Math.round(value * 1e4) / 1e4}`;
+      }));
+    }
+  }
   const s = panelStats({
     character: meta?.enhanced?.traces && isNovaFlareOn(avatarId, av)
       ? { ...meta.stats, traces: meta.enhanced.traces }
@@ -4991,6 +5007,28 @@ function renderModalOverviewTab(avatarId) {
       ['IconStatusProbability', t('statEhr'), `${s.totalEhr}%`],
       ['IconStatusResistance', t('statRes'), `${s.totalRes}%`]
     ])}`;
+
+  const exNote = document.getElementById('overview-exrank-note');
+  if (exNote) {
+    if (!AVATAR_METADATA[aid]?.hasExRank) {
+      exNote.hidden = true;
+      exNote.textContent = '';
+    } else {
+      const unlocked = isExRankUnlocked(aid);
+      const exId = exRankId(aid);
+      const lang = getCurrentLanguage() || 'th';
+      const ex = getExRankCatalogEntry(exId, lang);
+      const name = ex?.name || t('exRankIdLabel', { id: exId });
+      const bonuses = ex ? exRankPanelBonuses(ex.enDesc, ex.params) : [];
+      exNote.hidden = false;
+      exNote.classList.toggle('is-on', unlocked);
+      exNote.textContent = unlocked
+        ? (bonuses.length
+          ? t('exRankOverviewStatsOn', { name, stats: formatExRankStatSummary(bonuses) })
+          : t('exRankOverviewCombatOn', { name }))
+        : t('exRankOverviewCombatOff', { name });
+    }
+  }
 }
 
 // Render Relics & Gear Tab (6 Slots + Equipped Lightcone)
@@ -6678,6 +6716,7 @@ function chooseModalEidolon(rank) {
 
 function renderModalEidolonPips(currentRank) {
   renderEidolonEffect(currentRank);
+  if (state.selectedAvatarDetail?.avatar_id) renderModalExRank(state.selectedAvatarDetail.avatar_id);
   el.modalCharEidolonBtns.innerHTML = '';
   for (let r = 0; r <= 6; r++) {
     const btn = document.createElement('button');
@@ -6721,24 +6760,31 @@ async function renderNovaFlareInfo() {
   box.dataset.request = request;
   box.hidden = true;
   if (!AVATAR_METADATA[avatarId]?.enhanced) return;
+  const bundled = getNovaFlareSummary(avatarId, language);
+  const paint = (lines, isTranslated) => {
+    const title = document.createElement('strong');
+    title.textContent = t('novaFlareAbout');
+    const list = document.createElement('ul');
+    for (const line of lines) {
+      const item = document.createElement('li');
+      item.textContent = line;
+      list.appendChild(item);
+    }
+    box.replaceChildren(title, list);
+    if (!isTranslated && language !== 'en') {
+      const note = document.createElement('small');
+      note.textContent = t('skillTextOtherLanguage');
+      box.appendChild(note);
+    }
+    box.hidden = false;
+  };
+  if (bundled?.lines?.length && bundled.translated) {
+    paint(bundled.lines, true);
+    return;
+  }
   const { summary = [] } = await loadNanokaSkillTexts(avatarId, language, true);
   if (box.dataset.request !== request || !summary.length) return;
-
-  const title = document.createElement('strong');
-  title.textContent = t('novaFlareAbout');
-  const list = document.createElement('ul');
-  for (const line of summary) {
-    const item = document.createElement('li');
-    item.textContent = line;
-    list.appendChild(item);
-  }
-  box.replaceChildren(title, list);
-  if (language !== 'en' && nanokaTextLang(language) === 'en') {
-    const note = document.createElement('small');
-    note.textContent = t('skillTextOtherLanguage');
-    box.appendChild(note);
-  }
-  box.hidden = false;
+  paint(summary, language === 'en' || nanokaTextLang(language) !== 'en');
 }
 
 function toggleNovaFlare() {
@@ -6908,6 +6954,7 @@ async function saveAvatarDetails(closeModal = true) {
   // Only write the form once there is something to say, so a save that never
   // mentioned it keeps each server's own default.
   if (enhanced || enhancedTouched || typeof av.enhanced_id === 'number') setEnhancedForm(av, aid, !!enhanced);
+  renderNovaFlares();
   const prefix = skillPrefix(aid, !!enhanced);
   av.data.skills[`${prefix}001`] = basicVal;
   av.data.skills[`${prefix}002`] = skillVal;
@@ -7200,7 +7247,7 @@ function renderShowcaseCard(avatarId) {
       <div class="showcase-name">${meta.name}</div>
       <span class="entry-hl"></span>
       <div class="showcase-marks">${getElementIconHtml(meta.element, 22)}${getPathIconHtml(meta.path, 22)}<span>LV ${level}</span></div>
-      <div class="showcase-eidolons">${[1, 2, 3, 4, 5, 6].map(e => `<span class="${rank >= e ? 'is-on' : ''}">E${e}</span>`).join('')}</div>
+      <div class="showcase-eidolons">${[1, 2, 3, 4, 5, 6].map(e => `<span class="${rank >= e ? 'is-on' : ''}">E${e}</span>`).join('')}${AVATAR_METADATA[aid]?.hasExRank ? `<span class="is-ex ${isExRankUnlocked(aid) ? 'is-on' : ''}">EX</span>` : ''}</div>
     </div>
     <div class="showcase-lc">
       <img src="${getLightconeIconSrc(lcId)}" onerror="handleLcImgError(this, ${lcId})" alt="">
@@ -11482,22 +11529,200 @@ function initTimeSettings() {
   syncTimeUi();
 }
 
-// Render Ex-Rank entries: one planner entry per character, a switch each.
+// Whether a character's Ex-Rank (Affinitive Eidolon) is currently enabled.
+function isExRankUnlocked(avatarId) {
+  const aid = Number(avatarId);
+  if (state.serverMode === 'gac') {
+    return !!state.statusData?.ex_ranks?.some(ex => Number(ex.avatar_id) === aid && ex.unlocked);
+  }
+  return !!state.fullFreesrData?.avatars?.[aid]?.data?.ex_rank_id_list?.includes(exRankId(aid));
+}
+
+function formatExRankStatSummary(bonuses) {
+  const labels = {
+    hp: t('statMaxHp'), atk: t('statAtk'), def: t('statDef'), spd: t('statSpd'), spdBase: t('statSpd'),
+    critRate: t('statCritRate'), critDmg: t('statCritDmg'), breakEffect: t('statBreakEffect'),
+    ehr: t('statEhr'), res: t('statRes'), energy: t('statEnergyRegen'), heal: t('statHealBoost')
+  };
+  return bonuses.map(([stat, value]) => {
+    const label = labels[stat] || translateElement(stat);
+    const sign = value >= 0 ? '+' : '';
+    const unit = stat === 'spdBase' ? '' : '%';
+    return `${label} ${sign}${value}${unit}`;
+  }).join(', ');
+}
+
+// Loads localized Ex-Rank details. Uses the bundled 13-language catalog
+// immediately and only fetches Firefly/Nanoka for unknown future Ex-Rank IDs.
+async function loadExRankDetail(avatarId, exId = exRankId(avatarId), language = getCurrentLanguage() || 'th') {
+  const bundled = getExRankCatalogEntry(exId, language);
+  if (bundled && bundled.hasLang) {
+    return { ...bundled, panelBonuses: exRankPanelBonuses(bundled.enDesc, bundled.params) };
+  }
+  const matchEx = (list) => (list || []).find(item => Number(item.id) === Number(exId)) || list?.[0] || null;
+  const firefly = matchEx((await loadFireflySkillTexts(avatarId, language, false)).exRanks);
+  if (firefly?.desc) {
+    const enDesc = bundled?.enDesc || (language === 'en' ? firefly.desc : '');
+    return { ...firefly, enDesc, panelBonuses: exRankPanelBonuses(enDesc, firefly.params) };
+  }
+  const nanoka = matchEx((await loadNanokaSkillTexts(avatarId, language, false)).exRanks);
+  if (nanoka?.desc) {
+    const enDesc = bundled?.enDesc || (nanokaTextLang(language) === 'en' ? nanoka.desc : '');
+    return { ...nanoka, enDesc, panelBonuses: exRankPanelBonuses(enDesc, nanoka.params) };
+  }
+  return bundled ? { ...bundled, panelBonuses: exRankPanelBonuses(bundled.enDesc, bundled.params) } : null;
+}
+
+function fillExRankDetailNode(host, detail) {
+  if (!detail?.desc) {
+    host.innerHTML = `<p class="exrank-desc">${escapeHtml(t('exRankDescMissing'))}</p>`;
+    return;
+  }
+  const bonuses = detail.panelBonuses ?? exRankPanelBonuses(detail.enDesc || detail.desc, detail.params);
+  const statsText = bonuses.length
+    ? t('exRankPanelStats', { stats: formatExRankStatSummary(bonuses) })
+    : t('exRankCombatOnly');
+  host.innerHTML = `
+    <div class="exrank-skill-head">
+      ${detail.icon ? `<img class="exrank-skill-icon" src="${localImage(detail.icon)}" alt="" onerror="this.remove()">` : ''}
+      <strong class="exrank-skill-name">${escapeHtml(detail.name || '')}</strong>
+      ${detail.tag ? `<span class="exrank-tag">${escapeHtml(detail.tag)}</span>` : ''}
+    </div>
+    <p class="exrank-desc">${formatSkillDesc(detail.desc, detail.params, 1)}</p>
+    <div class="exrank-stats-note${bonuses.length ? ' has-stats' : ''}">${escapeHtml(statsText)}</div>
+  `;
+}
+
+// Ex Eidolon box inside the character editor's Eidolon section.
+async function renderModalExRank(avatarId) {
+  const box = document.getElementById('modal-exrank-box');
+  if (!box) return;
+  const aid = Number(avatarId);
+  if (!AVATAR_METADATA[aid]?.hasExRank) {
+    box.hidden = true;
+    box.textContent = '';
+    return;
+  }
+  const lang = getCurrentLanguage() || 'th';
+  const exId = exRankId(aid);
+  const unlocked = isExRankUnlocked(aid);
+  const requestKey = `${aid}:${exId}:${lang}`;
+  box.dataset.request = requestKey;
+  box.hidden = false;
+  box.classList.toggle('is-on', unlocked);
+
+  const renderContent = (detail) => {
+    const canToggle = modeSupports('exranks', state.serverMode);
+    const info = getAvatarInfo(aid);
+    box.innerHTML = `
+      <div class="modal-exrank-head">
+        <div class="modal-exrank-title">
+          <span class="modal-exrank-badge">${escapeHtml(t('exRankBadge'))}</span>
+          <span class="entry-stats">${escapeHtml(t('exRankIdLabel', { id: exId }))}</span>
+        </div>
+        <div class="modal-exrank-control">
+          <span class="exrank-state">${escapeHtml(t(unlocked ? 'exRankEnabled' : 'exRankDisabled'))}</span>
+          ${canToggle ? `<label class="switch">
+            <input type="checkbox" class="exrank-toggle" data-avatar="${aid}" ${unlocked ? 'checked' : ''}
+                   aria-label="${escapeHtml(t('exRankToggleLabel', { name: info.name }))}">
+            <span class="slider"></span>
+          </label>` : ''}
+        </div>
+      </div>
+      <div class="modal-exrank-detail"></div>
+    `;
+    fillExRankDetailNode(box.querySelector('.modal-exrank-detail'), detail);
+    const input = box.querySelector('.exrank-toggle');
+    if (input) {
+      input.addEventListener('change', async () => {
+        const next = input.checked;
+        input.disabled = true;
+        const ok = await toggleSingleExRank(aid, next);
+        if (!ok) input.checked = !next;
+        input.disabled = false;
+      });
+    }
+  };
+
+  const bundled = getExRankCatalogEntry(exId, lang);
+  if (bundled) renderContent({ ...bundled, panelBonuses: exRankPanelBonuses(bundled.enDesc, bundled.params) });
+  if (!bundled || !bundled.hasLang) {
+    const detail = await loadExRankDetail(aid, exId, lang);
+    if (box.dataset.request !== requestKey) return;
+    renderContent(detail);
+  }
+}
+
+function refreshOpenExRankViews(targetAvatarId = null) {
+  const modal = document.getElementById('modal-avatar-detail');
+  const openAid = state.selectedAvatarDetail?.avatar_id;
+  if (!modal?.classList.contains('active') || !openAid) return;
+  if (targetAvatarId !== null && Number(targetAvatarId) !== Number(openAid)) return;
+  renderModalExRank(openAid);
+  renderModalOverviewTab(openAid);
+  renderShowcaseCard(openAid);
+}
+
+let activeEnhanceTab = 'exrank';
+let lastExRankSummaryText = '';
+let lastNovaFlareSummaryText = '';
+let exRankRenderSeq = 0;
+let novaFlareRenderSeq = 0;
+
+function updateEnhanceSummary() {
+  const summary = document.getElementById('exrank-summary');
+  if (!summary) return;
+  summary.textContent = activeEnhanceTab === 'novaflare' ? lastNovaFlareSummaryText : lastExRankSummaryText;
+}
+
+function switchEnhanceSubtab(tab) {
+  activeEnhanceTab = tab === 'novaflare' ? 'novaflare' : 'exrank';
+  const isNf = activeEnhanceTab === 'novaflare';
+  const btnEx = document.getElementById('btn-enhance-tab-exrank');
+  const btnNf = document.getElementById('btn-enhance-tab-novaflare');
+  const panelEx = document.getElementById('enhance-panel-exrank');
+  const panelNf = document.getElementById('enhance-panel-novaflare');
+  if (btnEx) {
+    btnEx.classList.toggle('active', !isNf);
+    btnEx.classList.toggle('btn-primary', !isNf);
+    btnEx.classList.toggle('btn-secondary', isNf);
+    btnEx.setAttribute('aria-selected', String(!isNf));
+  }
+  if (btnNf) {
+    btnNf.classList.toggle('active', isNf);
+    btnNf.classList.toggle('btn-primary', isNf);
+    btnNf.classList.toggle('btn-secondary', !isNf);
+    btnNf.setAttribute('aria-selected', String(isNf));
+  }
+  if (panelEx) panelEx.hidden = isNf;
+  if (panelNf) panelNf.hidden = !isNf;
+  if (isNf) renderNovaFlares();
+  updateEnhanceSummary();
+}
+
+// Render Ex-Rank entries: one planner entry per character, a switch each, with full skill details.
 function renderExRanks(exList) {
   if (!el.exrankList) return;
+  const seq = ++exRankRenderSeq;
+  const lang = getCurrentLanguage() || 'th';
   const local = state.serverMode !== 'gac';
-  if (local) exList = localExRanks(AVATAR_METADATA, state.fullFreesrData);
-  document.getElementById('exrank-local-hint').hidden = !local;
-  const summary = document.getElementById('exrank-summary');
+  const offlineFallback = !local && !state.connected && (!exList || exList.length === 0);
+  if (local || offlineFallback) exList = localExRanks(AVATAR_METADATA, state.fullFreesrData);
+  const localHint = document.getElementById('exrank-local-hint');
+  if (localHint) localHint.hidden = !local;
+  const countEl = document.getElementById('enhance-count-exrank');
   el.exrankList.innerHTML = '';
   if (!exList || exList.length === 0) {
-    if (summary) summary.textContent = '';
+    lastExRankSummaryText = '';
+    if (countEl) countEl.textContent = '';
+    updateEnhanceSummary();
     el.exrankList.innerHTML = `<div class="planner-empty">${t('exRankNoData')}</div>`;
     return;
   }
-  if (summary) {
-    summary.textContent = t('exRankSummary', { on: exList.filter(ex => ex.unlocked).length, total: exList.length });
-  }
+  const onCount = exList.filter(ex => ex.unlocked).length;
+  lastExRankSummaryText = t('exRankSummary', { on: onCount, total: exList.length });
+  if (countEl) countEl.textContent = `${onCount}/${exList.length}`;
+  updateEnhanceSummary();
 
   exList.forEach(ex => {
     const info = getAvatarInfo(ex.avatar_id);
@@ -11506,27 +11731,44 @@ function renderExRanks(exList) {
     item.className = 'exrank-entry' + (ex.unlocked ? ' is-on' : '');
     item.style.setProperty('--entry-hl', `var(--hl-${element}, var(--hl-physical))`);
     item.innerHTML = `
-      <span class="exrank-portrait">
-        <img src="${getAvatarIconSrc(ex.avatar_id)}" onerror="handleAvatarImgError(this, ${ex.avatar_id})" alt="">
-      </span>
-      <span class="exrank-body">
-        <span class="exrank-name">${escapeHtml(info.name)}</span>
-        <span class="entry-hl" aria-hidden="true"></span>
-        <span class="exrank-meta">
-          ${getElementIconHtml(info.element, 18)}
-          ${getPathIconHtml(info.path, 18)}
-          <span class="entry-stats">${t('exRankIdLabel', { id: ex.ex_rank_id })}</span>
+      <div class="exrank-head">
+        <span class="exrank-portrait">
+          <img src="${getAvatarIconSrc(ex.avatar_id)}" onerror="handleAvatarImgError(this, ${ex.avatar_id})" alt="">
         </span>
-      </span>
-      <span class="exrank-control">
-        <span class="exrank-state">${t(ex.unlocked ? 'exRankEnabled' : 'exRankDisabled')}</span>
-        <label class="switch">
-          <input type="checkbox" class="exrank-toggle" data-avatar="${ex.avatar_id}" ${ex.unlocked ? 'checked' : ''}
-                 aria-label="${escapeHtml(t('exRankToggleLabel', { name: info.name }))}">
-          <span class="slider"></span>
-        </label>
-      </span>
+        <span class="exrank-body">
+          <span class="exrank-name">${escapeHtml(info.name)}</span>
+          <span class="entry-hl" aria-hidden="true"></span>
+          <span class="exrank-meta">
+            ${getElementIconHtml(info.element, 18)}
+            ${getPathIconHtml(info.path, 18)}
+            <span class="entry-stats">${t('exRankIdLabel', { id: ex.ex_rank_id })}</span>
+          </span>
+        </span>
+        <span class="exrank-control">
+          <span class="exrank-state">${t(ex.unlocked ? 'exRankEnabled' : 'exRankDisabled')}</span>
+          <label class="switch">
+            <input type="checkbox" class="exrank-toggle" data-avatar="${ex.avatar_id}" ${ex.unlocked ? 'checked' : ''}
+                   aria-label="${escapeHtml(t('exRankToggleLabel', { name: info.name }))}">
+            <span class="slider"></span>
+          </label>
+        </span>
+      </div>
+      <div class="exrank-detail"></div>
     `;
+
+    const detailHost = item.querySelector('.exrank-detail');
+    const bundled = getExRankCatalogEntry(ex.ex_rank_id, lang);
+    if (bundled) {
+      fillExRankDetailNode(detailHost, { ...bundled, panelBonuses: exRankPanelBonuses(bundled.enDesc, bundled.params) });
+    } else {
+      detailHost.innerHTML = `<p class="exrank-desc">${escapeHtml(t('skillTextLoading'))}</p>`;
+    }
+    if (!bundled || !bundled.hasLang) {
+      loadExRankDetail(ex.avatar_id, ex.ex_rank_id, lang).then(detail => {
+        if (seq !== exRankRenderSeq) return;
+        fillExRankDetailNode(detailHost, detail);
+      });
+    }
 
     const input = item.querySelector('.exrank-toggle');
     input.addEventListener('change', async () => {
@@ -11540,6 +11782,159 @@ function renderExRanks(exList) {
 
     el.exrankList.appendChild(item);
   });
+}
+
+// Render NovaFlare enhanced form entries with summaries and trace-stat diff notes.
+function renderNovaFlares() {
+  if (!el.novaflareList) return;
+  const seq = ++novaFlareRenderSeq;
+  const lang = getCurrentLanguage() || 'th';
+  const nfList = localNovaFlares(AVATAR_METADATA, state.fullFreesrData, (id, av) => isNovaFlareOn(id, av));
+  const countEl = document.getElementById('enhance-count-novaflare');
+  el.novaflareList.innerHTML = '';
+  if (!nfList.length) {
+    lastNovaFlareSummaryText = '';
+    if (countEl) countEl.textContent = '';
+    updateEnhanceSummary();
+    el.novaflareList.innerHTML = `<div class="planner-empty">${t('exRankNoData')}</div>`;
+    return;
+  }
+  const onCount = nfList.filter(nf => nf.unlocked).length;
+  lastNovaFlareSummaryText = t('novaflareSummary', { on: onCount, total: nfList.length });
+  if (countEl) countEl.textContent = `${onCount}/${nfList.length}`;
+  updateEnhanceSummary();
+
+  nfList.forEach(nf => {
+    const info = getAvatarInfo(nf.avatar_id);
+    const meta = AVATAR_METADATA[nf.avatar_id];
+    const element = normalizeElement(info.rawElement || info.element).toLowerCase();
+    const diff = novaFlareTraceDiff(meta?.stats?.traces, meta?.enhanced?.traces);
+    const hasDiff = diff.removed.length > 0 || diff.added.length > 0;
+    const diffEntries = [
+      ...diff.removed.map(([stat, val]) => [stat, -val]),
+      ...diff.added
+    ];
+    const statsNoteHtml = hasDiff
+      ? `<div class="exrank-stats-note">${escapeHtml(t('novaflareTraceDiff', { stats: formatExRankStatSummary(diffEntries) }))}</div>`
+      : '';
+
+    const item = document.createElement('div');
+    item.className = 'exrank-entry' + (nf.unlocked ? ' is-on' : '');
+    item.style.setProperty('--entry-hl', `var(--hl-${element}, var(--hl-physical))`);
+    item.innerHTML = `
+      <div class="exrank-head">
+        <span class="exrank-portrait">
+          <img src="${getAvatarIconSrc(nf.avatar_id)}" onerror="handleAvatarImgError(this, ${nf.avatar_id})" alt="">
+        </span>
+        <span class="exrank-body">
+          <span class="exrank-name">${escapeHtml(info.name)}</span>
+          <span class="entry-hl" aria-hidden="true"></span>
+          <span class="exrank-meta">
+            ${getElementIconHtml(info.element, 18)}
+            ${getPathIconHtml(info.path, 18)}
+            <span class="novaflare-tag">${escapeHtml(t('enhanceTabNovaflare'))}</span>
+          </span>
+        </span>
+        <span class="exrank-control">
+          <span class="exrank-state">${t(nf.unlocked ? 'exRankEnabled' : 'exRankDisabled')}</span>
+          <label class="switch">
+            <input type="checkbox" class="novaflare-toggle" data-avatar="${nf.avatar_id}" ${nf.unlocked ? 'checked' : ''}
+                   aria-label="${escapeHtml(t('novaflareToggleLabel', { name: info.name }))}">
+            <span class="slider"></span>
+          </label>
+        </span>
+      </div>
+      <div class="exrank-detail">
+        <div class="novaflare-summary-host">
+          <p class="exrank-desc">${escapeHtml(t('skillTextLoading'))}</p>
+        </div>
+        ${statsNoteHtml}
+      </div>
+    `;
+
+    const summaryHost = item.querySelector('.novaflare-summary-host');
+    const paintSummary = (lines, isTranslated) => {
+      if (!lines.length) {
+        summaryHost.innerHTML = `<p class="exrank-desc">${escapeHtml(t('novaflareSummaryMissing'))}</p>`;
+        return;
+      }
+      const list = document.createElement('ul');
+      list.className = 'novaflare-summary-list';
+      for (const line of lines) {
+        const li = document.createElement('li');
+        li.textContent = line;
+        list.appendChild(li);
+      }
+      summaryHost.replaceChildren(list);
+      if (!isTranslated && lang !== 'en') {
+        const note = document.createElement('small');
+        note.className = 'novaflare-lang-note';
+        note.textContent = t('skillTextOtherLanguage');
+        summaryHost.appendChild(note);
+      }
+    };
+    const bundledNf = getNovaFlareSummary(nf.avatar_id, lang);
+    if (bundledNf?.lines?.length && bundledNf.translated) {
+      paintSummary(bundledNf.lines, true);
+    } else {
+      loadNanokaSkillTexts(nf.avatar_id, lang, true).then(({ summary = [] }) => {
+        if (seq !== novaFlareRenderSeq) return;
+        paintSummary(summary.length ? summary : (bundledNf?.lines || []), summary.length > 0 && (lang === 'en' || nanokaTextLang(lang) !== 'en'));
+      }).catch(() => {
+        if (seq !== novaFlareRenderSeq) return;
+        paintSummary(bundledNf?.lines || [], false);
+      });
+    }
+
+    const input = item.querySelector('.novaflare-toggle');
+    input.addEventListener('change', async () => {
+      const enable = input.checked;
+      input.disabled = true;
+      await toggleSingleNovaFlare(nf.avatar_id, enable);
+      input.disabled = false;
+    });
+
+    el.novaflareList.appendChild(item);
+  });
+}
+
+async function saveNovaFlareForms(avatarIds, enabled) {
+  state.fullFreesrData ??= { avatars: {}, lightcones: [], relics: [] };
+  const avatars = state.fullFreesrData.avatars ??= {};
+  for (const id of avatarIds) {
+    if (!avatars[id]) {
+      if (!enabled) continue;
+      avatars[id] = unbuiltAvatar(id, avatarPath(id));
+    }
+    setEnhancedForm(avatars[id], id, enabled);
+  }
+  await saveFreesrCache(state.fullFreesrData);
+  const sent = await tryPushOrCacheFreesr();
+  renderNovaFlares();
+  if (state.avatarsList.length > 0) renderAvatarsGrid();
+  const openAid = state.selectedAvatarDetail?.avatar_id;
+  if (openAid && avatarIds.some(id => Number(id) === Number(openAid))) {
+    state.selectedAvatarDetail.enhanced = enabled;
+    renderNovaFlareToggle();
+    renderModalOverviewTab(openAid);
+    renderModalSkillsTab(openAid);
+    renderShowcaseCard(openAid);
+  }
+  return sent;
+}
+
+async function toggleSingleNovaFlare(avatarId, enabled) {
+  const sent = await saveNovaFlareForms([avatarId], enabled);
+  const status = t(enabled ? 'enabled' : 'disabled');
+  showToast(t(sent ? 'novaflareToggleSuccess' : 'exRankSavedNotSent', { name: getAvatarInfo(avatarId).name, status }), sent ? 'success' : 'warning');
+  return true;
+}
+
+async function toggleAllNovaFlares(enabled) {
+  const ids = localNovaFlares(AVATAR_METADATA, state.fullFreesrData).map(nf => nf.avatar_id);
+  const sent = await saveNovaFlareForms(ids, enabled);
+  const status = t(enabled ? 'enabled' : 'disabled');
+  showToast(t(sent ? 'novaflareAllSuccess' : 'exRankSavedNotSent', { status }), sent ? 'success' : 'warning');
 }
 
 // Push-only servers have no Ex-Rank API: write the save, then sync it.
@@ -11565,13 +11960,15 @@ async function toggleAllExRanks(unlocked) {
   if (state.serverMode !== 'gac') {
     const ids = localExRanks(AVATAR_METADATA, state.fullFreesrData).map(ex => ex.avatar_id);
     const sent = await saveLocalExRanks(ids, unlocked);
+    refreshOpenExRankViews();
     showToast(t(sent ? 'exrankAllSuccess' : 'exRankSavedNotSent', { status }), sent ? 'success' : 'warning');
     return;
   }
   try {
     await apiCall('/api/exrank/toggle', 'POST', { all: true, unlocked });
     showToast(t('exrankAllSuccess', { status }), 'success');
-    refreshStatus();
+    await refreshStatus();
+    refreshOpenExRankViews();
   } catch (err) {
     showError(err);
   }
@@ -11580,6 +11977,7 @@ async function toggleAllExRanks(unlocked) {
 async function toggleSingleExRank(avatarId, unlock) {
   if (state.serverMode !== 'gac') {
     const sent = await saveLocalExRanks([avatarId], unlock);
+    refreshOpenExRankViews(avatarId);
     const status = t(unlock ? 'enabled' : 'disabled');
     showToast(t(sent ? 'exrankToggleSuccess' : 'exRankSavedNotSent', { name: getAvatarInfo(avatarId).name, status }), sent ? 'success' : 'warning');
     return true;
@@ -11590,7 +11988,8 @@ async function toggleSingleExRank(avatarId, unlock) {
       name: getAvatarInfo(avatarId).name,
       status: t(unlock ? 'enabled' : 'disabled')
     }), 'success');
-    refreshStatus();
+    await refreshStatus();
+    refreshOpenExRankViews(avatarId);
     return true;
   } catch (err) {
     showError(err);
@@ -13113,9 +13512,13 @@ function setupEvents() {
   el.avatarFilterPath?.addEventListener('change', renderAvatarsGrid);
   el.btnReloadAvatars.addEventListener('click', loadAvatars);
 
-  // Ex-Rank All Controls
-  el.btnExrankEnableAll.addEventListener('click', () => toggleAllExRanks(true));
-  el.btnExrankDisableAll.addEventListener('click', () => toggleAllExRanks(false));
+  // Enhancements Sub-Tabs & Bulk Controls
+  document.getElementById('btn-enhance-tab-exrank')?.addEventListener('click', () => switchEnhanceSubtab('exrank'));
+  document.getElementById('btn-enhance-tab-novaflare')?.addEventListener('click', () => switchEnhanceSubtab('novaflare'));
+  el.btnExrankEnableAll?.addEventListener('click', () => toggleAllExRanks(true));
+  el.btnExrankDisableAll?.addEventListener('click', () => toggleAllExRanks(false));
+  el.btnNovaflareEnableAll?.addEventListener('click', () => toggleAllNovaFlares(true));
+  el.btnNovaflareDisableAll?.addEventListener('click', () => toggleAllNovaFlares(false));
 
   // JSON Tab Controls
   el.btnSelectFreesr?.addEventListener('click', () => loadJsonData('freesr'));
