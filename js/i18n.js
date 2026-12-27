@@ -6448,11 +6448,11 @@ const UI_COMPLETION_TRANSLATIONS = {
 const GLOBAL_UI_LABEL_TRANSLATIONS = {
   th: {
     apiSettingsTooltip: 'คลิกเพื่อตั้งค่าการเชื่อมต่อ API', languageSelectorTitle: 'เลือกภาษา', branchTooltip: 'สาขา Git ที่ใช้งาน', apiLive: 'API ทำงานอยู่',
-    persistentDescription: 'เซิร์ฟเวอร์ GaCy GO จัดเก็บทีมใน persistent.json (รองรับโหมดสร้างสรรค์) • FireflyGo จัดเก็บใน freesr-data.json', languageChanged: 'เปลี่ยนภาษาเป็น {language} แล้ว'
+    persistentDescription: 'เซิร์ฟเวอร์ GaCy GO จัดเก็บทีมใน persistent.json (รองรับโหมดสร้างสรรค์) • เซิร์ฟเวอร์อื่นซิงค์ข้อมูลตัวละครผ่าน freesr-data.json (จัดทีมในเกม)', languageChanged: 'เปลี่ยนภาษาเป็น {language} แล้ว'
   },
   en: {
     apiSettingsTooltip: 'Click to configure the API connection', languageSelectorTitle: 'Choose language', branchTooltip: 'Active Git branch', apiLive: 'API Live',
-    persistentDescription: 'GaCy stores the lineup in persistent.json (including Creative Mode) • FireflyGo stores it in freesr-data.json', languageChanged: 'Language changed to {language}'
+    persistentDescription: 'GaCy GO stores the lineup in persistent.json (including Creative Mode) • Other servers only sync character data via freesr-data.json (edit your team in-game)', languageChanged: 'Language changed to {language}'
   },
   'zh-CN': {
     apiSettingsTooltip: '点击设置 API 连接', languageSelectorTitle: '选择语言', branchTooltip: '当前 Git 分支', apiLive: 'API 运行中',
@@ -7333,6 +7333,7 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
     toastFourStarsE6: "ตั้งตัวละคร 4 ดาวเป็น E6 แล้ว {count} ตัว",
     updateLogTitle: "ประวัติอัปเดต",
     updateLogSubtitle: "สิ่งที่เปลี่ยนในแต่ละเวอร์ชัน",
+    updateLog_1_6_18: "เพิ่มอนิเมชันเปิดหน้าต่างตัวละครแบบพิเศษสำหรับผู้บุกเบิก (Finality) และอัปเกรดเอฟเฟกต์ของ Firefly • Afterflare พร้อมฉากนาฬิกาทราย Finality\nซ่อนหน้าแดชบอร์ดและจัดทีมในโหมด FireflyGo, RobinSR และ March7thHoney ที่เซิร์ฟเวอร์ไม่รองรับการจัดทีมผ่านเว็บ",
     updateLog_1_6_17: "GaCy GO: หน้าไอเทมมีของใหม่ใน 4.8.51 แล้ว เพิ่ม 357 รายการพร้อมชื่อและรูป",
     updateLog_1_6_16: "GaCy GO: คำสั่ง /cw แสดงชื่อจริงของไอเทม Currency Wars รวมของใหม่ใน 4.8.51",
     updateLog_1_6_15: "RobinSR/ppSR: เลือกคู่เต้นรำ (Dance Partner) ของ Dahlia ได้ที่ Talent โดยไม่ต้องเปิดเทคนิค\nกรวยแสง Never Forget Her Flame เลือกคนเปิดการต่อสู้ได้ด้วย",
@@ -8040,6 +8041,7 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
     toastFourStarsE6: "Set {count} 4-star characters to E6",
     updateLogTitle: "Update log",
     updateLogSubtitle: "What changed in each version",
+    updateLog_1_6_18: "Added a custom Finality entrance animation for Trailblazer (Finality) and upgraded Firefly • Afterflare with the 3D Finality Hourglass transition\nHid the Dashboard & Party tab on FireflyGo, RobinSR, and March7thHoney where web lineup editing is unsupported",
     updateLog_1_6_17: "GaCy GO: the item list has what is new in 4.8.51, 357 more items with names and pictures",
     updateLog_1_6_16: "GaCy GO: the /cw commands show the real names of Currency Wars items, those new in 4.8.51 included",
     updateLog_1_6_15: "RobinSR and ppSR: choose Dahlia's Dance Partner at her Talent, with or without her technique\nThe Light Cone Never Forget Her Flame can also be told who opens the battle",

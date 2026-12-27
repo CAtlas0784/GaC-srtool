@@ -53,11 +53,64 @@ test('the erasing hand goes from twelve to six without turning back', async () =
 test('every drawing of the clock is well formed', async () => {
   const read = name => import(pathToFileURL(path.join(__dirname, '../js', name)).href);
   const scene = await read('afterflare-scene.js');
-  const drawings = { ...await read('finality-clock.js'), ...scene, ...Object.fromEntries(scene.PETALS.map((petal, index) => [`petal ${index}`, petal[3]])) };
+  const vfx = await read('finality-vfx.js');
+  const drawings = { ...await read('finality-clock.js'), ...scene, ...vfx, ...Object.fromEntries(scene.PETALS.map((petal, index) => [`petal ${index}`, petal[3]])) };
   for (const [name, markup] of Object.entries(drawings).filter(([, value]) => typeof value === 'string')) {
     assert.doesNotMatch(markup, /NaN|undefined|null/, name);
     assert.equal((markup.match(/<g\b/g) || []).length, (markup.match(/<\/g>/g) || []).length, name);
   }
+});
+
+test('vfx SVG IDs stay unique across modules and simulations are deterministic', async () => {
+  const fs = require('node:fs');
+  const read = name => import(pathToFileURL(path.join(__dirname, '../js', name)).href);
+  const clock = await read('finality-clock.js');
+  const scene = await read('afterflare-scene.js');
+  const vfx = await read('finality-vfx.js');
+
+  const uniqueDrawings = {
+    FRAME: clock.FRAME,
+    DIAL: clock.DIAL,
+    ERASER: clock.ERASER,
+    KEEPER: clock.KEEPER,
+    GOLDEN: clock.GOLDEN,
+    SHATTER: clock.SHATTER,
+    BONE_HAND: scene.BONE_HAND,
+    WING: scene.WING,
+    GROVE: scene.GROVE,
+    FINALITY_OUTER_CLOCK: vfx.FINALITY_OUTER_CLOCK,
+    MC_ABYSS_BACKDROP: vfx.MC_ABYSS_BACKDROP
+  };
+  const seenIds = new Map();
+  for (const [name, markup] of Object.entries(uniqueDrawings)) {
+    for (const match of markup.matchAll(/\bid="([^"]+)"/g)) {
+      const id = match[1];
+      assert.equal(seenIds.has(id), false, `duplicate SVG id "${id}" in ${name} and ${seenIds.get(id)}`);
+      seenIds.set(id, name);
+    }
+  }
+
+  const hg = vfx.buildHgSimulation();
+  assert.equal(hg.sparks.length, 48);
+  assert.equal(hg.wisps.length, 12);
+  assert.deepEqual(hg, vfx.buildHgSimulation());
+
+  const mc = vfx.buildMcSimulation();
+  assert.equal(mc.maelstrom.length, 65);
+  assert.equal(mc.billboards.length, 28);
+  assert.equal(mc.curtain.length, 24);
+  assert.equal(mc.embers.length, 112);
+  assert.deepEqual(mc, vfx.buildMcSimulation());
+
+  const af = vfx.buildAfSimulation();
+  assert.equal(af.mist.length, 56);
+  assert.equal(af.fireflies.length, 88);
+  assert.equal(af.flock.length, 22);
+  assert.deepEqual(af, vfx.buildAfSimulation());
+
+  const app = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
+  assert.match(app, /const FINALITY_MC = new Set\(\[8011, 8012\]\);/);
+  assert.match(app, /isFinalityMc\s*=\s*FINALITY_MC\.has\(/);
 });
 
 test('touch screens and narrow pages get the light clock', async () => {

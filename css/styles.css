@@ -7280,6 +7280,98 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
   radial-gradient(circle at 58% 66%, #ffe27a 0 5px, transparent 12px), radial-gradient(circle at 67% 34%, #fffbd8 0 4px, transparent 10px), radial-gradient(circle at 79% 56%, #ffe27a 0 5px, transparent 12px),
   linear-gradient(90deg, rgba(255, 246, 190, 0.95), rgba(255, 206, 60, 0.6) 26%, rgba(220, 160, 30, 0.3) 62%, transparent); }
 
+/* Finality MC & Afterflare volumetric layers (js/finality-vfx.js). */
+.card-wipe-mc-void,
+.card-wipe-mc-scene {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+.card-wipe-mc-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.card-wipe-mc-heroine > img:not(.avatar-img) {
+  filter: drop-shadow(0 0 28px rgba(154, 96, 255, 0.62)) drop-shadow(0 0 12px rgba(96, 210, 255, 0.32));
+}
+.card-wipe-af-heroine > img:not(.avatar-img) {
+  filter: drop-shadow(0 0 26px rgba(100, 255, 214, 0.58)) drop-shadow(0 0 12px rgba(255, 224, 118, 0.42));
+}
+.card-wipe-af-petals {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.card-wipe-grove.is-v2 {
+  filter: blur(4.5px) brightness(0.82) saturate(1.18);
+}
+.card-wipe-mc-void {
+  filter: blur(2.5px) brightness(0.92);
+}
+.card-wipe-af-petals .card-wipe-petal > svg {
+  opacity: 0.9;
+  filter: drop-shadow(0 0 16px rgba(76, 245, 220, 0.72));
+}
+.card-wipe-hg-ring {
+  position: absolute;
+  top: -600px;
+  left: -600px;
+  width: 1200px;
+  height: 1200px;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.card-wipe-hg-ring > svg {
+  filter: drop-shadow(0 0 18px rgba(132, 92, 255, 0.65));
+}
+.card-wipe-hg-wash {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.card-wipe-hg-wash.is-mc {
+  background: radial-gradient(closest-side, rgba(255, 250, 224, 0.92), rgba(255, 214, 110, 0.68) 26%, rgba(148, 76, 255, 0.48) 58%, rgba(34, 18, 96, 0.22) 86%, transparent);
+}
+.card-wipe-hg-wash.is-af {
+  background: radial-gradient(closest-side, rgba(255, 252, 226, 0.92), rgba(255, 222, 122, 0.68) 28%, rgba(74, 238, 196, 0.46) 58%, rgba(12, 68, 78, 0.22) 86%, transparent);
+}
+.card-wipe-hg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.card-wipe-hand.is-static {
+  opacity: 0.92;
+}
+.card-wipe-hg-sparks {
+  position: absolute;
+  top: -500px;
+  left: -500px;
+  width: 1000px;
+  height: 1000px;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 31% 34%, #ffffff 0 3px, rgba(132, 224, 255, 0.7) 5px, transparent 14px),
+    radial-gradient(circle at 69% 29%, #ffe6ff 0 3.5px, rgba(196, 108, 255, 0.65) 6px, transparent 16px),
+    radial-gradient(circle at 74% 66%, #9ef2ff 0 3px, rgba(84, 178, 255, 0.68) 5px, transparent 15px),
+    radial-gradient(circle at 26% 68%, #f4d8ff 0 3.5px, rgba(176, 86, 255, 0.65) 6px, transparent 16px),
+    radial-gradient(circle at 50% 22%, #fff8d8 0 2.5px, rgba(255, 214, 102, 0.55) 5px, transparent 14px),
+    radial-gradient(circle at 52% 78%, #8ef4ff 0 2.5px, rgba(92, 186, 255, 0.55) 5px, transparent 14px),
+    radial-gradient(circle at 22% 50%, #e4b8ff 0 2.8px, rgba(164, 78, 255, 0.52) 5px, transparent 13px),
+    radial-gradient(circle at 78% 48%, #e4fbff 0 2.8px, rgba(88, 198, 255, 0.52) 5px, transparent 13px),
+    conic-gradient(from 0deg, transparent, rgba(124, 186, 255, 0.34) 45deg, transparent 90deg, rgba(210, 118, 255, 0.36) 165deg, transparent 215deg, rgba(108, 224, 255, 0.3) 285deg, transparent 340deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 34%, #000 50%, #000 84%, transparent);
+  mask: radial-gradient(closest-side, transparent 34%, #000 50%, #000 84%, transparent);
+}
+
 /* Update log in Settings: the newest version is open. */
 .update-log { max-height: 26rem; overflow-y: auto; }
 .update-log details { border-top: 1px solid var(--rule); }

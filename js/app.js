@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.10';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.12';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
@@ -20,9 +20,9 @@ import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExt
 import { monsterUsage, pickMonster } from './monster-picker.js?v=4';
 import { listStages, pickStage } from './stage-picker.js?v=2';
 import { pickScene, sceneById, sceneName } from './scene-picker.js?v=4';
-import { playCardWipe } from './card-wipe.js?v=14';
+import { playCardWipe } from './card-wipe.js?v=15';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
-import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=6';
+import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=7';
 import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=20';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
@@ -32,7 +32,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=16';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=17';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { localExRanks, setExRank } from './exrank.js?v=1';
@@ -180,6 +180,7 @@ const el = {
   // Mini Battle Summary & Team Stats
   cardBattleSummary: document.getElementById('card-battle-summary'),
   cardLineup: document.getElementById('card-lineup'),
+  tabBtnDashboard: document.getElementById('tab-btn-dashboard'),
   cardServerStatus: document.getElementById('card-server-status'),
   badgeMiniBattleStatus: document.getElementById('badge-mini-battle-status'),
   miniTotalDmg: document.getElementById('mini-total-dmg'),
@@ -2113,6 +2114,8 @@ function applyModeDisplay(mode) {
   // The Monster Setting tab doubles as the FireflyGo endgame room picker, so
   // it stays visible for either capability.
   const monsterTabVisible = caps.monsterSettings || caps.fireflyEndgame;
+  const dashboardTabVisible = caps.lineup || caps.sceneCard || caps.battleSummary || caps.gmConsole;
+  setVisible(el.tabBtnDashboard, dashboardTabVisible);
   setVisible(el.tabBtnInventory, caps.inventory);
   setVisible(el.tabBtnMonsterSettings, monsterTabVisible);
   setVisible(el.tabBtnDamageAnalyst, caps.damageAnalyst);
@@ -2124,6 +2127,7 @@ function applyModeDisplay(mode) {
   renderSyncStatus();
 
   // Cards/panels driven by GaCy-only endpoints.
+  setVisible(el.cardLineup, caps.lineup);
   setVisible(el.cardServerStatus, caps.sceneCard);
   setVisible(el.cardGmConsole, caps.gmConsole);
   setVisible(el.cardBattleSummary, caps.battleSummary);
@@ -2154,6 +2158,7 @@ function applyModeDisplay(mode) {
 
   // Never leave a hidden tab selected.
   const hiddenTabs = [];
+  if (!dashboardTabVisible) hiddenTabs.push('tab-dashboard');
   if (!caps.inventory) hiddenTabs.push('tab-inventory');
   if (!monsterTabVisible) hiddenTabs.push('tab-monster-settings');
   if (!caps.damageAnalyst) hiddenTabs.push('tab-damage-analyst');
@@ -6551,17 +6556,22 @@ const motionOn = () => document.documentElement.dataset.motion === 'on';
 const HEARTHLORN = 1602;
 // Hers goes on past the clock.
 const AFTERFLARE = 1601;
+// Trailblazer (Path of Finality) gets a custom volumetric entrance.
+const FINALITY_MC = new Set([8011, 8012]);
 
 // Between a card in the character list and the editor, when animations are on.
 function wipeAvatarDetail(avatarId, closing = false) {
   if (!motionOn()) return Promise.resolve();
   const page = el.modalAvatarDetail;
+  const id = Number(avatarId);
+  const isFinalityMc = FINALITY_MC.has(id);
   page.classList.add('is-wiping');
   return playCardWipe({
     card: el.avatarsGrid.querySelector(`[data-avatar-id="${avatarId}"] .avatar-img`),
     page, closing, art: el.overviewPortraitImg, icon: el.modalCharImg, artSrc: getAvatarSplashSrc(avatarId),
-    isFinality: AVATAR_METADATA[avatarId]?.path === 'Finality' || Number(avatarId) === HEARTHLORN,
-    isAfterflare: Number(avatarId) === AFTERFLARE
+    isFinality: AVATAR_METADATA[avatarId]?.path === 'Finality' || id === HEARTHLORN || isFinalityMc,
+    isAfterflare: id === AFTERFLARE,
+    isFinalityMc
   }).finally(() => page.classList.remove('is-wiping'));
 }
 
@@ -7537,7 +7547,7 @@ async function exportShowcaseImage(avatarId) {
 
 // Server Lineup Persistence Manager (GaC Persistent vs FireflyGo data-in-game vs FreeSR)
 async function saveLineupToServer(lineupData) {
-  if (!lineupData) return;
+  if (!lineupData || !modeSupports('lineup', state.serverMode)) return;
 
   // 1. GaC server handles lineups in persistent
   if (state.serverMode === 'gac') {
@@ -13534,7 +13544,7 @@ function setupEvents() {
 // Browser Tab Title
 // ==========================================
 
-function updateDocumentTitle(tabId = state.activeTab || 'tab-dashboard') {
+function updateDocumentTitle(tabId = state.activeTab || 'tab-avatars') {
   const tabNames = {
     'tab-dashboard': `GaCy-Srtool — ${t('appSubtitle')}`,
     'tab-avatars': `${t('tabAvatars')} | GaCy-Srtool`,

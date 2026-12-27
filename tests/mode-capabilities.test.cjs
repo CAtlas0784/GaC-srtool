@@ -14,7 +14,7 @@ test('GaCy GO keeps every tool feature', async () => {
   const { modeCapabilities } = await load();
   const caps = modeCapabilities('gac');
   for (const feature of [
-    'saveManager', 'exranks', 'inventory', 'monsterSettings', 'damageAnalyst',
+    'saveManager', 'lineup', 'exranks', 'inventory', 'monsterSettings', 'damageAnalyst',
     'sceneCard', 'gmConsole', 'battleSummary', 'toolSession'
   ]) {
     assert.equal(caps[feature], true, `${feature} must be available on GaCy GO`);
@@ -29,7 +29,7 @@ test('FireflyGo hides every GaCy-only feature and exposes extra_data', async () 
   const { modeCapabilities, modeSupports } = await load();
   const caps = modeCapabilities('firefly');
   for (const feature of [
-    'saveManager', 'inventory', 'monsterSettings', 'damageAnalyst',
+    'saveManager', 'lineup', 'inventory', 'monsterSettings', 'damageAnalyst',
     'sceneCard', 'gmConsole', 'battleSummary', 'toolSession'
   ]) {
     assert.equal(caps[feature], false, `${feature} must be hidden on FireflyGo`);
@@ -46,6 +46,7 @@ test('FireflyGo hides every GaCy-only feature and exposes extra_data', async () 
   // RobinSR-style servers read the same battle_config, so they share the picker.
   assert.equal(modeSupports('fireflyEndgame', 'robin'), true);
   assert.equal(modeSupports('extraData', 'robin'), false);
+  assert.equal(modeSupports('lineup', 'robin'), false);
 });
 
 test('March7thHoney is push-only, needs a login and has no extra_data', async () => {
@@ -57,6 +58,7 @@ test('March7thHoney is push-only, needs a login and has no extra_data', async ()
   assert.equal(modeSupports('extraData', 'march7th'), false);
   // battle_config travels in the snapshot, so the endgame room picker is offered.
   assert.equal(modeSupports('fireflyEndgame', 'march7th'), true);
+  assert.equal(modeSupports('lineup', 'march7th'), false);
   assert.equal(modeSupports('needsLogin', 'robin'), false);
   assert.deepEqual(modeCapabilities('march7th').jsonModes, ['freesr']);
 });
@@ -144,7 +146,7 @@ test('app.js does not use the undeclared AVATARS_DATA name', () => {
 test('mode-gated DOM hooks exist in index.html', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
   for (const id of [
-    'tab-btn-inventory', 'tab-btn-monster-settings', 'tab-btn-persistent', 'tab-btn-exrank',
+    'tab-btn-dashboard', 'tab-btn-inventory', 'tab-btn-monster-settings', 'tab-btn-persistent', 'tab-btn-exrank',
     'card-lineup', 'card-server-status', 'card-firefly-extras', 'api-url-mode-hint',
     'enka-uid-input', 'enka-import-mode', 'btn-enka-fetch', 'enka-import-status',
     'enka-paste-input', 'btn-enka-paste',
@@ -163,4 +165,13 @@ test('mode-gated DOM hooks exist in index.html', () => {
   ]) {
     assert.ok(html.includes(`id="${id}"`), `index.html must contain #${id}`);
   }
+});
+
+test('dashboard tab and lineup card are gated by lineup capability', () => {
+  const app = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
+  assert.match(app, /const dashboardTabVisible = caps\.lineup \|\| caps\.sceneCard \|\| caps\.battleSummary \|\| caps\.gmConsole;/);
+  assert.match(app, /setVisible\(el\.tabBtnDashboard, dashboardTabVisible\);/);
+  assert.match(app, /setVisible\(el\.cardLineup, caps\.lineup\);/);
+  assert.match(app, /if \(!dashboardTabVisible\) hiddenTabs\.push\('tab-dashboard'\);/);
+  assert.match(app, /async function saveLineupToServer\(lineupData\) \{\s*if \(!lineupData \|\| !modeSupports\('lineup', state\.serverMode\)\) return;/);
 });

@@ -18,6 +18,10 @@ export const MODE_LABELS = {
 export const MODE_CAPABILITIES = {
   gac: {
     saveManager: true,
+    // Only GaCy GO's /api/persistent updates the in-game party lineup.
+    // Push-only servers only accept freesr-data.json snapshots, where lineup
+    // edits either are not sent or are not read for the party.
+    lineup: true,
     exranks: true,
     inventory: true,
     monsterSettings: true,
@@ -39,6 +43,7 @@ export const MODE_CAPABILITIES = {
   },
   firefly: {
     saveManager: false,
+    lineup: false,
     exranks: true,
     inventory: false,
     monsterSettings: false,
@@ -55,6 +60,7 @@ export const MODE_CAPABILITIES = {
   },
   robin: {
     saveManager: false,
+    lineup: false,
     exranks: true,
     inventory: false,
     monsterSettings: false,
@@ -74,6 +80,7 @@ export const MODE_CAPABILITIES = {
   // endgame room picker and Custom Enemy like the other push-only servers.
   march7th: {
     saveManager: false,
+    lineup: false,
     exranks: true,
     inventory: false,
     monsterSettings: false,

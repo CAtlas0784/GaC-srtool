@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.11">
+  <link rel="stylesheet" href="css/styles.css?v=3.12">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -62,7 +62,7 @@
   <!-- Navigation Bar -->
   <nav class="nav-tabs">
     <button class="tab-btn active" data-tab="tab-avatars" data-i18n="tabAvatars">Characters</button>
-    <button class="tab-btn" data-tab="tab-dashboard" data-i18n="tabDashboard">Dashboard &amp; Party</button>
+    <button class="tab-btn" data-tab="tab-dashboard" id="tab-btn-dashboard" data-i18n="tabDashboard">Dashboard &amp; Party</button>
     <button class="tab-btn" data-tab="tab-equipment" data-i18n="tabEquipment">Lightcones &amp; Relics</button>
     <button class="tab-btn" data-tab="tab-inventory" id="tab-btn-inventory" data-i18n="tabInventory">Inventory</button>
     <button class="tab-btn" data-tab="tab-monster-settings" id="tab-btn-monster-settings" data-i18n="tabMonsterSettings">Monster Setting</button>
@@ -1156,7 +1156,7 @@
                   <span class="settings-row-title" data-i18n="lblPersistenceInfo">Server save file &amp; data management</span>
                   <span id="badge-persistence-mode" class="badge-super-tag" data-i18n="badgePersistenceGaC">GaCy: persistent.json (/api/persistent)</span>
                 </div>
-                <div class="settings-row-desc" id="desc-persistence-mode" data-i18n="persistentDescription">GaCy stores the lineup in persistent.json (including Creative Mode) • FireflyGo stores it in freesr-data.json</div>
+                <div class="settings-row-desc" id="desc-persistence-mode" data-i18n="persistentDescription">GaCy GO stores the lineup in persistent.json (including Creative Mode) • Other servers only sync character data via freesr-data.json (edit your team in-game)</div>
               </div>
 
               <!-- Auto-Sync Toggle -->
@@ -2138,6 +2138,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.59"></script>
+  <script type="module" src="js/app.js?v=4.61"></script>
 </body>
 </html>
