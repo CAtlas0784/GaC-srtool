@@ -1,7 +1,7 @@
 # FireflyGO Endgame Room Picker — สถานะงานและคู่มือเทคนิค
 
 > อัปเดต: 2026-11-04
-> ขอบเขต: งานเพิ่มโหมดเชื่อมต่อ FireflyGO (Firefly_Srtools) ใน GaCy-Srtool และหน้าตั้งค่าห้อง Endgame ให้เหมือนต้นฉบับ `https://srtools.punklorde.org`
+> ขอบเขต: งานเพิ่มโหมดเชื่อมต่อ FireflyGO (Firefly_Srtools) ใน GaCy-Srtool เพื่อขยายขอบเขตการใช้งานเว็บของเราและชาว FFGO [punklorde Source](https://git.kain.io.vn/Firefly-Shelter/Firefly_Srtools) | [Kain srtools](https://srtools.punklorde.org/)
 
 ---
 
