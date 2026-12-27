@@ -1,6 +1,6 @@
 # FireflyGO Endgame Room Picker — สถานะงานและคู่มือเทคนิค
 
-> อัปเดต: 2026-11-04
+> อัปเดต: 2026-12-27 — **งานนี้เสร็จแล้ว** ส่วนที่ 2–8 เป็นบันทึก ณ 2026-11-04 โค้ดปัจจุบันเปลี่ยนไปจากนั้นแล้ว
 > ขอบเขต: งานเพิ่มโหมดเชื่อมต่อ FireflyGO (Firefly_Srtools) ใน GaCy-Srtool เพื่อขยายขอบเขตการใช้งานเว็บของเราและชาว FFGO [punklorde Source](https://git.kain.io.vn/Firefly-Shelter/Firefly_Srtools) | [Kain srtools](https://srtools.punklorde.org/)
 
 ---
@@ -31,8 +31,8 @@
 | ดักจับ `player data is not loaded yet` & Mixed Content | ✅ เสร็จ (มีข้อความแจ้งเตือนชัดเจน) |
 | Unit tests | ✅ ผ่าน **44/44** |
 | ทดสอบมือถือ 360–768px ของหน้าใหม่ | ✅ ผ่าน (responsive styles พร้อม) |
-| ทดสอบ `POST /sync` กับ FireflyGO จริง | ⏳ รอเปิดเซิร์ฟเวอร์และตัวละครล็อกอินในเกม |
-| Commit งานรอบนี้ | ⏳ พร้อม commit |
+| ทดสอบ `POST /sync` กับ FireflyGO จริง | ✅ ถือว่าผ่าน (เจ้าของโปรเจกต์ยืนยัน 2026-12-27) |
+| Commit งานรอบนี้ | ✅ commit และขึ้นเว็บจริงแล้ว |
 
 ---
 
@@ -487,10 +487,10 @@ node --test tests/*.test.cjs
 
 โหมด GaCy เดิมยังทำงาน: `#monster-settings-gac` แสดง, `#monster-settings-firefly` ถูกซ่อน, แท็บ save manager กลับมา, `#card-firefly-extras` ถูกซ่อน
 
-### 6.3 🚫 ทดสอบ `POST /sync` กับ FireflyGO จริง
-**ติดเพราะ:** ไม่มีเซิร์ฟเวอร์ Firefly_Srtools รันที่ `localhost:21000`
+### 6.3 ✅ ทดสอบ `POST /sync` กับ FireflyGO จริง
+**สถานะ:** ถือว่าผ่าน ตามที่เจ้าของโปรเจกต์ยืนยันเมื่อ 2026-12-27
 
-**เมื่อมีเซิร์ฟเวอร์:**
+**ถ้าต้องตรวจซ้ำ:**
 1. ตั้ง API URL เป็น `http://localhost:21000`
 2. กด Connect → ต้องได้ `extra_data` กลับมา
 3. Sync → ตรวจไฟล์/สถานะฝั่งเซิร์ฟเวอร์
@@ -499,16 +499,15 @@ node --test tests/*.test.cjs
 ### 6.4 ✅ เรียงลำดับ season และ floor ให้ใหม่สุด/สูงสุดอยู่บน
 **สถานะ:** ดำเนินการเรียบร้อยแล้ว ใน `renderFireflyRoomEditor()` ทั้ง `groups` และ `levels` ถูกเรียงลำดับจากมาก→น้อย (descending) ทำให้ซีซันใหม่สุดและชั้น 12 อยู่ด้านบนสุดของ Dropdown สะดวกต่อการเลือกใช้งานทันที
 
-### 6.5 ⏳ ตรวจ `docs/` และ commit
-- `docs/` เป็น untracked ตาม `AGENTS.md` — ไฟล์นี้ถูกสร้างตามคำขอของผู้ใช้
-- ยังไม่ commit งานรอบนี้
-- ต้องตัดสินใจว่าจะ push ขึ้น `origin/test-gay` หรือไม่ (ต้องถามก่อน)
+### 6.5 ✅ ตรวจ `docs/` และ commit
+- commit แล้วทั้งโค้ดและไฟล์นี้ และอยู่บน `main`
 
-### 6.6 ⏳ (อนาคต) อัปเดตแคตตาล็อกเมื่อเกมออก season ใหม่
+### 6.6 ✅ อัปเดตแคตตาล็อกเมื่อเกมออก season ใหม่
+งานประจำวันบน GitHub (`.github/workflows/deploy.yml`) รันสคริปต์นี้ให้เองก่อนเผยแพร่เว็บ ถ้าต้องการรันเอง:
 ```bash
 node scripts/build-firefly-endgame-data.cjs
 ```
-แล้ว bump `?v=` ของ `assets/firefly-endgame.json` ถ้ามีการอ้างอิงในอนาคต (ปัจจุบัน fetch ตรงด้วย `cache: 'force-cache'`)
+ไม่ต้อง bump `?v=` เอง เว็บใช้ hash จาก `assets/data/manifest.json`
 
 ---
 
@@ -565,4 +564,4 @@ node scripts/dev-server.cjs
 - [x] ไม่มีข้อความ hardcode ใหม่ใน HTML/JS
 - [x] ทุก `data-i18n*` resolve ได้ทั้ง th/en (มีเทสต์บังคับ)
 - [x] ไม่แก้ `README.md`
-- [ ] ทดสอบ `POST /sync` happy path กับ FireflyGO จริง (ต้องมีเซิร์ฟเวอร์)
+- [x] ทดสอบ `POST /sync` happy path กับ FireflyGO จริง (เจ้าของโปรเจกต์ยืนยัน 2026-12-27)
