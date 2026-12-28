@@ -1,4 +1,4 @@
-import { getCurrentLanguage, t, translatePath } from './i18n.js?v=3.21';
+import { getCurrentLanguage, t, translatePath } from './i18n.js?v=3.22';
 import { assetVersion } from './game-data.js?v=1';
 import { localImage } from './local-images.js?v=2';
 

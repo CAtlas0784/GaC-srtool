@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.52';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.56';
-import { initializeItemCatalog } from './item-catalog.js?v=40';
-import { initializeUnstuck } from './unstuck.js?v=32';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.53';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.57';
+import { initializeItemCatalog } from './item-catalog.js?v=41';
+import { initializeUnstuck } from './unstuck.js?v=33';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,15 +12,15 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.21';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.22';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
-import { monsterUsage, pickMonster } from './monster-picker.js?v=6';
+import { monsterUsage, pickMonster } from './monster-picker.js?v=7';
 import { hangsGame, loadMonsterList, withAllMonsters } from './monster-list.js?v=2';
-import { bringsOwnMonsters, listStages, pickStage } from './stage-picker.js?v=3';
-import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=5';
+import { bringsOwnMonsters, listStages, pickStage } from './stage-picker.js?v=4';
+import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=6';
 import { createToolSession } from './tool-session.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=15';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
@@ -34,7 +34,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=24';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=25';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -8813,12 +8813,14 @@ function renderAddLcVisualGrid() {
 function renderAddRelicSetGrid() {
   const grid = document.getElementById('add-relic-set-grid');
   const query = document.getElementById('add-relic-search')?.value.trim().toLowerCase() || '';
+  // The ID of one piece (61011) names its set (101) too.
+  const pieceSet = /^\d{5}$/.test(query) ? Math.floor((Number(query) % 10000) / 10) : 0;
   if (!grid) return;
   grid.replaceChildren();
   for (const option of el.addRelicSet.options) {
     const id = Number(option.value);
     const info = getRelicSetInfo(id);
-    if (query && !`${info.name} ${id}`.toLowerCase().includes(query)) continue;
+    if (query && id !== pieceSet && !`${info.name} ${id}`.toLowerCase().includes(query)) continue;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'add-relic-set-card' + (el.addRelicSet.value === option.value ? ' selected' : '');
@@ -9193,7 +9195,7 @@ function makeMonsterIdentity(monsterId, variant = '', catalog = state.monsterSet
 }
 
 const monsterModeLabels = () => [
-  ['moc', t('monsterModeMoc')], ['pf', t('monsterModePf')], ['as', t('monsterModeAs')], ['aa', t('monsterModeAa')]
+  ['moc', t('monsterModeMoc')], ['pf', t('monsterModePf')], ['as', t('monsterModeAs')], ['aa', t('monsterModeAa')], ['story', t('stageStory')]
 ];
 
 const openMonsterPicker = (catalog, currentId) => pickMonster({
@@ -9223,6 +9225,7 @@ function makeStageChoice(catalog, stageId, defaultLabel, onPick) {
       wrapper.querySelector('button').focus();
     });
     wrapper.replaceChildren(button);
+    if (stage?.mode === 'story') wrapper.append(monsterElement('p', 'stage-choice-warning', t('stageStoryNote')));
     if (bringsOwnMonsters(stage)) wrapper.append(monsterElement('p', 'stage-choice-warning', t('stageOwnMonsters')));
     if (id > 0 && !stage && !isOdysseyStage(id)) wrapper.append(monsterElement('p', 'stage-choice-warning', t('stagePickerUnknown')));
   };

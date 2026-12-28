@@ -73,6 +73,13 @@ export const node = (tag, className, text) => {
   return element;
 };
 
+/** Uses the number typed in the search box as it is. */
+export function useIdButton(typed, choose, t) {
+  const use = node('button', 'btn btn-primary', t('monsterPickerUseId', { id: typed }));
+  use.addEventListener('click', () => choose(Number(typed)));
+  return use;
+}
+
 /**
  * A dialog with a search box, one button per mode (if any) and a grid of tiles. It
  * resolves with what a tile chose, or null when closed. `fill(query, mode,
@@ -173,13 +180,9 @@ export function pickMonster({ catalog, currentId = 0, nameOf, t }) {
       const found = filterMonsters(groups, query);
       const tiles = found.map(entry => tileOf(entry, typed, choose));
       if (!found.length) {
-        tiles.push(node('p', 'monster-picker-empty', t('monsterPickerEmpty')));
         if (/^\d{1,10}$/.test(typed) && Number(typed) > 0) {
-          const use = node('button', 'btn btn-secondary', t('monsterPickerUseId', { id: typed }));
-          use.addEventListener('click', () => choose(Number(typed)));
-          if (catalog.listed) tiles.push(node('p', 'monster-picker-empty stage-choice-warning', t('monsterHangs')));
-          tiles.push(use);
-        }
+          tiles.push(useIdButton(typed, choose, t), node('p', 'monster-picker-note', t(catalog.listed ? 'monsterHangs' : 'monsterPickerEmpty')));
+        } else tiles.push(node('p', 'monster-picker-empty', t('monsterPickerEmpty')));
       }
       return { count: t('monsterPickerCount', { count: found.length }), tiles };
     }

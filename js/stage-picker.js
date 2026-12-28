@@ -2,10 +2,15 @@
 // enemy or number. The number stands for a battle's rules. It does not choose
 // the scene: the game's stage table names none, and takes it from the map.
 import { localImage } from './local-images.js?v=2';
-import { node, openPicker, tileIcons } from './monster-picker.js?v=6';
+import { node, openPicker, tileIcons, useIdButton } from './monster-picker.js?v=7';
+
+// Story battles, for the monsters only they can start (StageConfig of 4.8.51).
+// Of the stages that differ in level alone, the highest.
+const STORY_STAGES = [{ stageId: 204810706, level: 88, monsterId: 4034020 }];
 
 /**
- * Every room of the catalog, in its order and without repeats:
+ * Every room of the catalog, in its order and without repeats, then the story
+ * battles of the monsters it offers:
  * { stageId, mode, names, level, monsterId, search }.
  */
 export function listStages(catalog) {
@@ -29,6 +34,11 @@ export function listStages(catalog) {
       }
     }
   }
+  for (const story of STORY_STAGES) {
+    if (rooms.has(story.stageId) || !catalog?.monster_ids?.includes(story.monsterId)) continue;
+    const names = catalog.monsters?.[String(story.monsterId)]?.names || {};
+    rooms.set(story.stageId, { ...story, mode: 'story', names, search: [story.stageId, ...Object.values(names)].join(' ').toLowerCase() });
+  }
   return [...rooms.values()];
 }
 
@@ -45,7 +55,8 @@ export function filterStages(stages, query = '', mode = '') {
 
 /** Resolves with a stage_id, 0 for the default, or null when closed. */
 export function pickStage({ catalog, currentId = 0, modes, defaultLabel, nameOf, monsterName, t }) {
-  const stages = listStages(catalog).filter((stage) => !bringsOwnMonsters(stage));
+  const rooms = listStages(catalog);
+  const stages = rooms.filter((stage) => !bringsOwnMonsters(stage));
   const tile = (icon, lines, id, choose) => {
     const button = node('button', 'stage-picker-tile');
     if (id === Number(currentId)) button.setAttribute('aria-current', 'true');
@@ -79,9 +90,8 @@ export function pickStage({ catalog, currentId = 0, modes, defaultLabel, nameOf,
       const typed = query.trim();
       const isNumber = /^\d{1,10}$/.test(typed) && Number(typed) > 0 && Number(typed) <= 0xFFFFFFFF;
       if (isNumber && !stages.some(({ stageId }) => stageId === Number(typed))) {
-        const use = node('button', 'btn btn-secondary', t('monsterPickerUseId', { id: typed }));
-        use.addEventListener('click', () => choose(Number(typed)));
-        tiles.push(node('p', 'monster-picker-empty', t('stagePickerUnknown')), use);
+        const own = rooms.some(({ stageId }) => stageId === Number(typed));
+        tiles.unshift(useIdButton(typed, choose, t), node('p', 'monster-picker-note', t(own ? 'stageOwnMonsters' : 'stagePickerUnknown')));
       } else if (!found.length) tiles.push(node('p', 'monster-picker-empty', t('stagePickerEmpty')));
       return { count: t('stagePickerCount', { count: found.length }), tiles };
     }

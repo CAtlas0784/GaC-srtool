@@ -7334,6 +7334,7 @@ button.guide-pick:focus-visible { outline: 2px solid var(--ink); outline-offset:
 .monster-custom-field > .monster-choice-button { flex: none; max-width: 560px; min-height: 48px; padding-left: 0.85rem; }
 .stage-choice-warning { margin: 0.4rem 0 0; color: var(--danger); font-size: 0.84rem; }
 .monster-picker-empty { grid-column: 1 / -1; margin: 1.5rem 0 0; color: var(--ink-2); text-align: center; }
+.monster-picker-note { grid-column: 1 / -1; margin: 0 0 0.5rem; color: var(--danger); font-size: 0.84rem; text-align: center; }
 .monster-picker-grid > .btn { grid-column: 1 / -1; justify-self: center; }
 
 /* Animations, switched on in Settings. Only opacity and movement are animated,
