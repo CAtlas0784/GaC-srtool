@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.50';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.54';
-import { initializeItemCatalog } from './item-catalog.js?v=38';
-import { initializeUnstuck } from './unstuck.js?v=30';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.51';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.55';
+import { initializeItemCatalog } from './item-catalog.js?v=39';
+import { initializeUnstuck } from './unstuck.js?v=31';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,19 +12,19 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.19';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.20';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=6';
 import { hangsGame, loadMonsterList, withAllMonsters } from './monster-list.js?v=2';
-import { listStages, pickStage } from './stage-picker.js?v=2';
-import { pickScene, sceneById, sceneName } from './scene-picker.js?v=4';
+import { bringsOwnMonsters, listStages, pickStage } from './stage-picker.js?v=3';
+import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=5';
 import { playCardWipe } from './card-wipe.js?v=15';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=7';
-import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=22';
+import { buildRobinPayload, classifyRobinReply, ROBIN_DEFAULT_STAGE_ID, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=22';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=2';
@@ -33,7 +33,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=22';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=23';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -132,7 +132,7 @@ const state = {
   inventorySaved: {},
   inventoryDraft: {},
   inventoryPage: 0,
-  monsterSettings: { activeMode: 'moc', catalog: null, groupId: '', stageId: '', customStage: '', waves: [], savedFingerprint: '', ready: false, canEdit: false, aaRoundSelection: null, aaRoundSelectionLoaded: false, aaRoundSelectionBusy: false, aaRoundSelectionError: '', aaRoundSelectionErrorKey: '' },
+  monsterSettings: { activeMode: 'moc', catalog: null, groupId: '', stageId: '', customStage: '', customScene: 0, waves: [], savedFingerprint: '', ready: false, canEdit: false, aaRoundSelection: null, aaRoundSelectionLoaded: false, aaRoundSelectionBusy: false, aaRoundSelectionError: '', aaRoundSelectionErrorKey: '' },
   // PUT/GET /api/endgame/catalog. phase: idle | checking | pushing | synced |
   // unsupported | offline | rejected | error.
   endgameSync: { phase: 'idle', status: null, errors: [], error: '', local: null, pushedAt: null, inFlight: null, openGroups: new Set() },
@@ -2300,6 +2300,7 @@ async function refreshStatus({ ask = false } = {}) {
   try {
     let data;
     if (state.serverMode === 'gac') {
+      const isNewest = freesrFetch();
       const [status, freesr] = await Promise.all([
         apiCall('/api/status', 'GET', null, { ask }),
         apiCall('/api/freesr', 'GET', null, { ask }).catch(() => null)
@@ -2308,7 +2309,7 @@ async function refreshStatus({ ask = false } = {}) {
       // GAC status contains persistent settings and lineup only. Refresh the
       // FreeSR snapshot separately so the avatar editor shows the server's
       // latest skills/Trace values instead of a stale browser cache.
-      if (freesr?.data) {
+      if (freesr?.data && isNewest()) {
         state.fullFreesrData = freesr.data;
         resetReceivedBuilds();
         await saveFreesrCache(freesr.data);
@@ -8155,8 +8156,28 @@ function setAutoSync(on) {
 const sendBuildsNow = () => saveFreesrChangesToServer().catch(() => {});
 
 // Push local freesr changes to server and save to local browser cache
+// A save that is fetched while another one is being sent is older than the edit:
+// using it would undo the edit, and send the old values as if they were new.
+let freesrSaves = 0;
+let freesrSaving = 0;
+/** Call before fetching the save; the result tells whether the answer is still the newest. */
+function freesrFetch() {
+  const started = freesrSaving ? -1 : freesrSaves;
+  return () => started === freesrSaves;
+}
+
 async function saveFreesrChangesToServer() {
   if (!state.fullFreesrData) return;
+  freesrSaves += 1;
+  freesrSaving += 1;
+  try {
+    await sendFreesr();
+  } finally {
+    freesrSaving -= 1;
+  }
+}
+
+async function sendFreesr() {
   state.fullFreesrData = withRealEnergy(repairTechniques(state.fullFreesrData), maxEnergyOf);
   await saveFreesrCache(state.fullFreesrData);
   const retry = sendBuildsNow;
@@ -9205,6 +9226,7 @@ function makeStageChoice(catalog, stageId, defaultLabel, onPick) {
       wrapper.querySelector('button').focus();
     });
     wrapper.replaceChildren(button);
+    if (bringsOwnMonsters(stage)) wrapper.append(monsterElement('p', 'stage-choice-warning', t('stageOwnMonsters')));
     if (id > 0 && !stage && !isOdysseyStage(id)) wrapper.append(monsterElement('p', 'stage-choice-warning', t('stagePickerUnknown')));
   };
   show(Number(stageId) || 0);
@@ -9507,7 +9529,8 @@ function readMonsterWaves(waves) {
 }
 
 function monsterWavesFingerprint() {
-  return JSON.stringify(state.monsterSettings.waves);
+  const { waves, customStage, customScene } = state.monsterSettings;
+  return JSON.stringify([waves, customStage, customScene]);
 }
 
 function updateMonsterEditorControls() {
@@ -9593,6 +9616,43 @@ function renderMonsterCustomWaves() {
   updateMonsterEditorControls();
 }
 
+function showMonsterCustomChange() {
+  const saved = monsterWavesFingerprint() === state.monsterSettings.savedFingerprint;
+  setMonsterEditorStatus(saved ? 'monsterCustomSaved' : 'monsterCustomUnsaved', saved ? 'saved' : 'unsaved');
+  updateMonsterEditorControls();
+}
+
+// The background of the custom battle, which GaCy GO reads from the save.
+function makeGacSceneChoice() {
+  const editor = state.monsterSettings;
+  const scene = sceneById(editor.customScene);
+  const button = monsterElement('button', 'monster-choice-button');
+  button.type = 'button';
+  button.disabled = !editor.canEdit || !editor.ready;
+  button.append(monsterElement('span', '', scene ? sceneName(scene, getCurrentLanguage(), t) : t('sceneGacDefault')),
+    monsterElement('span', 'monster-choice-change', t(scene ? 'monsterPickerChange' : 'monsterPickerOpen')));
+  button.addEventListener('click', async () => {
+    const picked = await pickScene({ currentId: editor.customScene, language: getCurrentLanguage(), t, gac: true });
+    if (picked === null) return;
+    editor.customScene = picked;
+    const next = makeGacSceneChoice();
+    button.replaceWith(next);
+    next.focus();
+    showMonsterCustomChange();
+  });
+  return button;
+}
+
+// The two parts of the save's battle_config the Custom page edits beside the enemies.
+// An empty stage is stored as an ordinary Calyx stage: servers before the one that
+// reads 0 as "the Calyx's own" would start a battle without a stage.
+function readCustomBattleSettings(config) {
+  const editor = state.monsterSettings;
+  const stage = Number(config?.stage_id) || 0;
+  editor.customStage = stage && stage !== ROBIN_DEFAULT_STAGE_ID ? String(stage) : '';
+  editor.customScene = isGacScene(config?.battle_scene_id) ? Number(config.battle_scene_id) : 0;
+}
+
 function renderMonsterCustomEditor() {
   const root = document.getElementById('monster-settings-view');
   const editor = state.monsterSettings;
@@ -9605,12 +9665,15 @@ function renderMonsterCustomEditor() {
   const list = monsterElement('div', 'monster-custom-wave-list');
   list.id = 'monster-custom-wave-list';
   card.append(list);
-  // The custom battle reports this StageID; none keeps the saved stage.
+  const sceneField = monsterElement('div', 'monster-custom-field');
+  sceneField.append(monsterElement('span', '', t('sceneTitle')), makeGacSceneChoice());
+  card.append(sceneField, monsterElement('p', 'card-subtitle', t('sceneGacHint')));
+  // The custom battle reports this StageID; none is an ordinary Calyx stage.
   const stageRow = monsterElement('details', 'monster-custom-advanced');
   stageRow.append(monsterElement('summary', '', t('monsterCustomAdvanced')));
   const stageField = monsterElement('div', 'monster-custom-field');
   stageField.append(monsterElement('span', '', t('monsterCustomStage')),
-    makeStageChoice(editor.catalog, editor.customStage, t('monsterCustomStageKeep'), (id) => { editor.customStage = id ? String(id) : ''; }));
+    makeStageChoice(editor.catalog, editor.customStage, t('monsterCustomStageCalyx'), (id) => { editor.customStage = id ? String(id) : ''; showMonsterCustomChange(); }));
   stageRow.append(stageField, monsterElement('p', 'card-subtitle', t('monsterCustomStageHint')));
   card.append(stageRow);
 
@@ -9749,7 +9812,7 @@ async function loadMonsterSettings() {
     } catch (_) { /* Keep the view read-only when no cache exists. */ }
   }
   editor.waves = readMonsterWaves(data?.battle_config?.monsters);
-  editor.customStage = data?.battle_config?.stage_id ? String(data.battle_config.stage_id) : '';
+  readCustomBattleSettings(data?.battle_config);
   editor.savedFingerprint = monsterWavesFingerprint();
   editor.canEdit = loadedFromServer && state.serverMode === 'gac' && state.isConnected;
   editor.ready = Boolean(data);
@@ -10272,12 +10335,11 @@ function setupMonsterSettingsEvents() {
     const config = state.fullFreesrData.battle_config || (state.fullFreesrData.battle_config = {});
     const previous = config.monsters;
     const previousStageId = config.stage_id;
+    const previousScene = config.battle_scene_id;
     config.monsters = normalized;
-    // An empty stage field keeps the saved StageID; a number overrides it.
-    const stageId = Number(editor.customStage);
-    if (Number.isInteger(stageId) && stageId > 0 && stageId <= 4294967295) {
-      config.stage_id = stageId;
-    }
+    config.stage_id = Number(editor.customStage) || ROBIN_DEFAULT_STAGE_ID;
+    if (editor.customScene) config.battle_scene_id = editor.customScene;
+    else delete config.battle_scene_id;
     button.disabled = true;
     try {
       await saveFreesrChangesToServer();
@@ -10291,6 +10353,8 @@ function setupMonsterSettingsEvents() {
       else config.monsters = previous;
       if (previousStageId === undefined) delete config.stage_id;
       else config.stage_id = previousStageId;
+      if (previousScene === undefined) delete config.battle_scene_id;
+      else config.battle_scene_id = previousScene;
       await saveFreesrCache(state.fullFreesrData).catch(() => {});
       setMonsterEditorStatus('monsterCustomSaveError', 'error', { error: error.message });
       showToast(t('toastErrorMessage', { message: error.message }), 'error');

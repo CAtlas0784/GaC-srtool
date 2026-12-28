@@ -32,6 +32,12 @@ export function listStages(catalog) {
   return [...rooms.values()];
 }
 
+/**
+ * Whether the game fills this room with monsters of its own, whatever a custom
+ * battle asks for: Pure Fiction and Anomaly Arbitration (StageInfiniteGroup).
+ */
+export const bringsOwnMonsters = (stage) => stage?.mode === 'pf' || stage?.mode === 'aa';
+
 export function filterStages(stages, query = '', mode = '') {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return stages.filter((stage) => (!mode || stage.mode === mode) && words.every((word) => stage.search.includes(word)));
@@ -39,7 +45,7 @@ export function filterStages(stages, query = '', mode = '') {
 
 /** Resolves with a stage_id, 0 for the default, or null when closed. */
 export function pickStage({ catalog, currentId = 0, modes, defaultLabel, nameOf, monsterName, t }) {
-  const stages = listStages(catalog);
+  const stages = listStages(catalog).filter((stage) => !bringsOwnMonsters(stage));
   const tile = (icon, lines, id, choose) => {
     const button = node('button', 'stage-picker-tile');
     if (id === Number(currentId)) button.setAttribute('aria-current', 'true');

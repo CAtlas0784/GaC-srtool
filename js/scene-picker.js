@@ -109,7 +109,17 @@ const SCENES = [
   [1002, "Special", "Phainon's Ultimate arena", "Phainon's Ultimate arena", ""]
 ].map(([id, world, en, th, kind]) => ({ id, world, names: { en, th }, kind }));
 
-// Seen to change the background in the game.
+// The ones with a file of their own: all GaCy GO can set (its BattleScenes.json).
+// It does so by itself, with battle_config.battle_scene_id.
+const GAC_SCENES = new Set([
+  1002, 1030701, 1040101, 1040102, 1040201, 1040401, 1050101, 2031301, 2033201, 2033202, 2033203, 2041101, 2041102, 2041103,
+  2042101, 2042102, 2042303, 2042401, 2043101, 2043102, 2043103, 2043201, 2043202, 2046101, 2046201, 2048101, 2048102, 2048103,
+  2048104, 2048105, 2050101, 2050301, 2051101, 2051102, 2051301, 2052101, 2052102, 2053101, 2053102, 2054101, 2054102, 2054103,
+  2055101, 2056101, 2057101, 2057102, 2057201, 2058101
+]);
+export const isGacScene = (id) => GAC_SCENES.has(Number(id));
+
+// Seen to change the background in the game, with the helper.
 const TESTED = new Set([1002, 1040201]);
 
 export const sceneById = (id) => SCENES.find((scene) => scene.id === Number(id));
@@ -129,8 +139,9 @@ export function filterScenes(query = '', world = '') {
   });
 }
 
-/** Resolves with a scene ID, 0 for the map's own, or null when closed. */
-export function pickScene({ currentId = 0, language, t }) {
+/** Resolves with a scene ID, 0 for the map's own, or null when closed. `gac` lists what GaCy GO can set. */
+export function pickScene({ currentId = 0, language, t, gac = false }) {
+  const offered = (list) => (gac ? list.filter(({ id }) => isGacScene(id)) : list);
   const worldName = (world) => (world === 'Special' ? t('sceneSpecial') : world);
   const tile = (id, title, detail, choose) => {
     const button = node('button', 'stage-picker-tile');
@@ -144,10 +155,10 @@ export function pickScene({ currentId = 0, language, t }) {
   };
   return openPicker({
     t, title: t('sceneTitle'), searchLabel: t('sceneSearch'), gridClass: 'stage-picker-grid',
-    modes: [...new Set(SCENES.map(({ world }) => world))].map((world) => [world, worldName(world)]),
+    modes: [...new Set(offered(SCENES).map(({ world }) => world))].map((world) => [world, worldName(world)]),
     fill(query, world, choose) {
-      const found = filterScenes(query, world);
-      const tiles = found.map((scene) => tile(scene.id, sceneName(scene, language, t), [worldName(scene.world), scene.id, TESTED.has(scene.id) ? '' : t('sceneUntested')].filter(Boolean).join(' · '), choose));
+      const found = offered(filterScenes(query, world));
+      const tiles = found.map((scene) => tile(scene.id, sceneName(scene, language, t), [worldName(scene.world), scene.id, !gac && TESTED.has(scene.id) ? '' : t('sceneUntested')].filter(Boolean).join(' · '), choose));
       if (!query.trim() && !world) tiles.unshift(tile(0, t('sceneDefault'), '', choose));
       if (!found.length) tiles.push(node('p', 'monster-picker-empty', t('sceneEmpty')));
       return { count: t('sceneCount', { count: found.length }), tiles };
