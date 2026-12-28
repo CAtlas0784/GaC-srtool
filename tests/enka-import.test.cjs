@@ -180,3 +180,11 @@ test('mergeFreeSR works without an existing document', async () => {
     monsters: []
   });
 });
+
+test('an import keeps the technique and energy a character has, and gives a new one its technique', async () => {
+  const { mergeFreeSR } = await load();
+  const base = { avatars: { 1506: { avatar_id: 1506, techniques: [], sp_value: 60, sp_max: 60, data: { rank: 0, ex_rank_id_list: [5501] } } } };
+  const { avatars } = mergeFreeSR(base, { avatars: { 1506: { avatar_id: 1506, level: 80, data: { rank: 6 } }, 1313: { avatar_id: 1313, level: 80, data: { rank: 0 } } } });
+  assert.deepEqual(avatars[1506], { avatar_id: 1506, level: 80, techniques: [], sp_value: 60, sp_max: 60, data: { rank: 6, ex_rank_id_list: [5501] } });
+  assert.deepEqual(avatars[1313].techniques, [131301]);
+});

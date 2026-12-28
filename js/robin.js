@@ -8,7 +8,7 @@
 // Reference: https://git.neonteam.dev/amizing/robinsr (sdkserver/src/services/sr_tools.rs)
 
 import { buildSyncPayload, relicSetIdFromRelicId } from './firefly.js?v=5';
-import { withOpener } from './techniques.js?v=7';
+import { withOpener } from './techniques.js?v=8';
 import { SKILL_POINT_ANCHORS, skillPointMaxLevel } from './skills.js?v=3';
 
 export const ROBIN_SRTOOLS_PATH = '/srtools';
@@ -215,6 +215,13 @@ export function buildRobinPayload(freesr, { opener = 0, scene = 0 } = {}) {
       battle_type: 'DEFAULT', blessings: [], cycle_count: 0, stage_id: ROBIN_DEFAULT_STAGE_ID, path_resonance_id: 0,
       monsters: ROBIN_DEFAULT_WAVES.map((wave) => wave.map((monster) => ({ ...monster })))
     });
+  }
+  const odyssey = sourceConfig.isees_odyssey;
+  if (odyssey && isOdysseyStage(battleConfig.stage_id)) {
+    const list = (buffs) => (Array.isArray(buffs) ? buffs : [])
+      .map((buff) => ({ avatar_id: u32(buff?.avatar_id), level: u32(buff?.level, 1), buff_id: u32(buff?.buff_id) }))
+      .filter((buff) => buff.avatar_id && buff.buff_id);
+    battleConfig.isees_odyssey = { benedictions: list(odyssey.benedictions), fortunes: list(odyssey.fortunes) };
   }
   if (u32(scene) > 0) battleConfig.battle_area_id = u32(scene);
   const lineup = robinLineup(sourceConfig.custom_battle_lineup ?? source.custom_battle_lineup);

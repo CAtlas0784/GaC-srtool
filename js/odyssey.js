@@ -74,6 +74,38 @@ export function withOdyssey(freesr, pack, skip = []) {
   return { ...freesr, avatars, battle_config: { ...config, blessings } };
 }
 
+/**
+ * The save as RobinSR and ppSR read it, in the format of their own SrTools: a
+ * DPS enhancement and Fortune are listed per character in `isees_odyssey`, and
+ * what is for the whole team is a blessing. Fortune is fixed by the season, so
+ * every character who has it is listed. Without a team here, the enhancements
+ * already in the save stay. The input is not changed.
+ */
+export function withIseesOdyssey(freesr, group, team = []) {
+  const config = freesr?.battle_config;
+  if (!config || !group) return freesr;
+  const entry = (id, tier) => ({ avatar_id: Number(id), level: tier.level, buff_id: tier.id });
+  const fortunes = Object.keys(group.lucky || {}).flatMap((id) => {
+    const { fortune } = memberTiers(group, { id, role: roleOf(id) });
+    return fortune ? [entry(id, fortune)] : [];
+  });
+  let blessings = config.blessings || [];
+  let benedictions = config.isees_odyssey?.benedictions || [];
+  if (team.length) {
+    const own = Object.values({ ...group.roleBuffs, lucky: Object.values(group.luckyBuffs || {}).flat() }).flat().map((tier) => tier.id);
+    blessings = blessings.filter((buff) => !own.includes(Number(buff?.id)));
+    benedictions = [];
+    for (const member of team) {
+      const { enhancement } = memberTiers(group, member);
+      if (!enhancement) continue;
+      // The same blessing twice would count once, so the second goes by character.
+      if (isShared(enhancement) && !blessings.some((buff) => buff.id === enhancement.id)) blessings.push({ id: enhancement.id, level: 1 });
+      else benedictions.push(entry(member.id, enhancement));
+    }
+  }
+  return { ...freesr, battle_config: { ...config, blessings, isees_odyssey: { benedictions, fortunes } } };
+}
+
 /** A save read back from a server, without the enhancements that were sent with it. */
 export function withoutOdyssey(freesr) {
   const own = (id) => !(id > 3035000 && id < 3036000);

@@ -1,6 +1,6 @@
 // A server only applies a technique in battle when the save lists its maze
 // buffs under `techniques`.
-import { CONDITIONAL_TECHNIQUE_BUFFS, TECHNIQUE_BUFFS } from './technique-table.js?v=3';
+import { CONDITIONAL_TECHNIQUE_BUFFS, TECHNIQUE_BUFFS } from './technique-table.js?v=4';
 
 /** In the game this buff only comes to a battle the technique itself led into. */
 export const isConditionalTechnique = (avatarId) => Number(avatarId) in CONDITIONAL_TECHNIQUE_BUFFS;
@@ -61,6 +61,13 @@ function guessed(id) {
   return String((id >= 8001 && id % 2 === 0 ? id - 1 : id) * 100 + 1);
 }
 
+// Lists this site saved until 1.6.20: a part was missing, or held an effect of
+// Simulated Universe or every one of several one-of-these results.
+const OLD_LISTS = {
+  1220: [122001], 1303: [130301, 130303], 1304: [130401, 130402, 130403], 1401: [140101, 140102],
+  1407: [140703], 1506: [150602], 1514: [151402], 8009: [800901, 800902], 8010: [800901, 800902]
+};
+
 /** The save with old guesses replaced; the input is not changed. */
 export function repairTechniques(freesr) {
   const avatars = {};
@@ -69,7 +76,8 @@ export function repairTechniques(freesr) {
     const id = Number(key);
     const table = TECHNIQUE_BUFFS[id] && techniqueBuffIds(id);
     const saved = (avatar.techniques || []).join();
-    const wrong = table && saved === guessed(id) && saved !== table.join();
+    const wrong = table && saved !== table.join()
+      && (saved === guessed(id) || [...(avatar.techniques || [])].sort().join() === OLD_LISTS[id]?.join());
     avatars[key] = wrong ? { ...avatar, techniques: [...table] } : avatar;
     if (wrong) repaired += 1;
   }

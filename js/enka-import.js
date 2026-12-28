@@ -3,6 +3,8 @@
 // The field mapping mirrors Firefly_Srtools' converter so the resulting file is
 // accepted verbatim by FireflyGo (POST /sync) as well as by GaCy's /api/freesr.
 
+import { techniqueBuffIds } from './techniques.js?v=8';
+
 export const ENKA_UID_PATTERN = /^\d{8,10}$/;
 
 export const FREE_SR_DEFAULT_BATTLE_CONFIG = {
@@ -14,10 +16,6 @@ export const FREE_SR_DEFAULT_BATTLE_CONFIG = {
   path_resonance_id: 0,
   monsters: []
 };
-
-// Meta-game defaults used when Enka does not expose the value.
-const DEFAULT_SP_MAX = 140;
-const DEFAULT_SP_VALUE = 70;
 
 const ANCHOR_BY_SUFFIX = {
   '001': '1', // basic attack
@@ -85,6 +83,7 @@ export function enkaAvatarToFreeSR(avatar, ownerUid = 0) {
   if (!avatarId) return null;
 
   const { skills, skillsByAnchorType } = skillMapsFromEnka(avatar.skillTreeList);
+  // Enka does not say anything about techniques and energy; mergeFreeSR adds them.
   return {
     avatar: {
       owner_uid: toNumber(ownerUid),
@@ -95,10 +94,7 @@ export function enkaAvatarToFreeSR(avatar, ownerUid = 0) {
         skills_by_anchor_type: skillsByAnchorType
       },
       level: toNumber(avatar.level, 1),
-      promotion: toNumber(avatar.promotion),
-      techniques: [],
-      sp_value: DEFAULT_SP_VALUE,
-      sp_max: DEFAULT_SP_MAX
+      promotion: toNumber(avatar.promotion)
     }
   };
 }
@@ -221,7 +217,11 @@ export function mergeFreeSR(base, incoming, mode = 'merge') {
   next.lightcones = next.lightcones.filter((lc) => !incomingIds.has(Number(lc?.equip_avatar)));
   next.relics = next.relics.filter((relic) => !incomingIds.has(Number(relic?.equip_avatar)));
 
-  Object.assign(next.avatars, incomingAvatars);
+  for (const [id, avatar] of Object.entries(incomingAvatars)) {
+    // What the import does not say stays as the character has it.
+    const saved = next.avatars[id] || {};
+    next.avatars[id] = { techniques: techniqueBuffIds(id), sp_value: 70, sp_max: 140, ...saved, ...avatar, data: { ...saved.data, ...avatar.data } };
+  }
   next.lightcones = next.lightcones.concat(incoming?.lightcones || []);
   next.relics = next.relics.concat(incoming?.relics || []);
 

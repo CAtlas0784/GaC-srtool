@@ -3,14 +3,16 @@
 // character the app knows.
 
 import { maxAvatarSkills } from './skills.js?v=3';
+import { techniqueBuffIds } from './techniques.js?v=8';
 
-// Level 80, no Eidolons or gear; points at maximum so it is playable as is.
+// Level 80, no Eidolons or gear; points at maximum and the technique on, as in
+// the saves that come with ppSR, so it is playable as is.
 export const unbuiltAvatar = (id, path = '') => ({
   owner_uid: 0,
   avatar_id: id,
   level: 80,
   promotion: 6,
-  techniques: [],
+  techniques: techniqueBuffIds(id),
   sp_max: 140,
   sp_value: 70,
   data: maxAvatarSkills({ rank: 0 }, id, path)

@@ -3,7 +3,7 @@
 // The file is the one from its "Save data" button: every relic with its stat
 // values, and the characters with the relics and Light Cone they wear.
 
-import { unbuiltAvatar } from './fill-roster.js?v=1';
+import { unbuiltAvatar } from './fill-roster.js?v=2';
 import { setExRank } from './exrank.js?v=4';
 import { isEnhancedForm, setEnhancedForm } from './skills.js?v=3';
 

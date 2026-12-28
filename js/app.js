@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.47';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.51';
-import { initializeItemCatalog } from './item-catalog.js?v=35';
-import { initializeUnstuck } from './unstuck.js?v=27';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.48';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.52';
+import { initializeItemCatalog } from './item-catalog.js?v=36';
+import { initializeUnstuck } from './unstuck.js?v=28';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,10 +12,10 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.16';
-import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=1';
-import { fribbelsToFreeSR } from './fribbels-import.js?v=2';
-import { hoyolabToFreeSR } from './hoyolab-import.js?v=1';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.17';
+import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
+import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
+import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=4';
 import { listStages, pickStage } from './stage-picker.js?v=2';
@@ -23,16 +23,16 @@ import { pickScene, sceneById, sceneName } from './scene-picker.js?v=4';
 import { playCardWipe } from './card-wipe.js?v=15';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=7';
-import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=20';
+import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=21';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
-import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=1';
+import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=2';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
 import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
-import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withOdyssey, withoutOdyssey } from './odyssey.js?v=2';
+import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=19';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=20';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -54,7 +54,7 @@ import {
   challengeCatalogFromEndgame,
   mergeChallengeCatalogs
 } from './endgame.js?v=10';
-import { isConditionalTechnique, openerUses, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=7';
+import { isConditionalTechnique, openerUses, repairTechniques, techniqueBuffIds, techniquesFor } from './techniques.js?v=8';
 import {
   ENDGAME_CATALOG_PATH,
   ENDGAME_PLACEMENTS_URL,
@@ -906,10 +906,22 @@ async function chooseOpener(avatarId, title, use) {
   if (await tryPushOrCacheFreesr() && state.autoSync) showToast(t('openerSaved'), 'success');
 }
 
+// The save as RobinSR and ppSR read it. An Odyssey stage brings the season's
+// Fortune and the enhancements of the team; without the tables it is sent as it is.
+async function robinSave(freesr, options) {
+  const stage = Number(freesr?.battle_config?.stage_id);
+  if (isOdysseyStage(stage)) {
+    const catalog = await ensureFireflyEndgameCatalog();
+    const group = catalog?.modes?.horiz?.groups?.find((entry) => entry.levels.some((level) => level.sides.some((side) => side.stageId === stage)));
+    freesr = withIseesOdyssey(freesr, group, savedOdyssey()?.team);
+  }
+  return buildRobinPayload(freesr, options);
+}
+
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
 async function pushRobinSync({ silent = false } = {}) {
   try {
-    const result = await robinRequest({ data: buildRobinPayload(withTeamBuffs(outgoingFreesr().freesr), { opener: battleOpener(), scene: battleScene() }) });
+    const result = await robinRequest({ data: await robinSave(outgoingFreesr().freesr, { opener: battleOpener(), scene: battleScene() }) });
     setRobinConnected(true);
     if (!silent) showToast(t('robinSyncSuccess'), 'success');
     return result;
@@ -3801,7 +3813,7 @@ async function setAvatarE0S1(avatarId) {
       avatar_id: aid,
       level: 80,
       promotion: 6,
-      techniques: [],
+      techniques: techniqueBuffIds(aid),
       sp_max: 140,
       sp_value: 70,
       data: { rank: 0, skills: {}, skills_by_anchor_type: {} }
@@ -3881,7 +3893,7 @@ async function setAvatarE6S5(avatarId) {
       avatar_id: aid,
       level: 80,
       promotion: 6,
-      techniques: [],
+      techniques: techniqueBuffIds(aid),
       sp_max: 140,
       sp_value: 70,
       data: { rank: 6, skills: {}, skills_by_anchor_type: {} }
@@ -5878,6 +5890,14 @@ function renderLightconePickerGrid() {
   });
 }
 
+const nextConeUid = () => (state.fullFreesrData?.lightcones || []).reduce((max, lc) => Math.max(max, Number(lc.internal_uid) || 0), 0) + 1;
+
+// Takes one item out of its list. Files can give several items the same number.
+function removeItem(list, item) {
+  const at = list.includes(item) ? list.indexOf(item) : list.findIndex((other) => other.internal_uid === item.internal_uid);
+  if (at >= 0) list.splice(at, 1);
+}
+
 // Equip Lightcone directly to Avatar
 async function equipLightconeToAvatar(avatarId, lcId, rank = 5, level = 80) {
   const aid = parseInt(avatarId, 10);
@@ -5896,28 +5916,21 @@ async function equipLightconeToAvatar(avatarId, lcId, rank = 5, level = 80) {
   // 2. Find or create lightcone entry
   let targetLc = state.fullFreesrData.lightcones.find(lc => lc.item_id === id && (!lc.equip_avatar || lc.equip_avatar === 0));
   if (!targetLc) {
-    targetLc = state.fullFreesrData.lightcones.find(lc => lc.item_id === id);
-    if (targetLc) {
-      targetLc.equip_avatar = aid;
-      targetLc.rank = rank;
-      targetLc.level = level;
-      targetLc.promotion = 6;
-    } else {
-      let maxUid = 1000;
-      state.fullFreesrData.lightcones.forEach(l => {
-        if (l.unique_id >= maxUid) maxUid = l.unique_id + 1;
-      });
-      targetLc = {
-        unique_id: maxUid,
-        internal_uid: state.fullFreesrData.lightcones.length,
-        item_id: id,
-        level: level,
-        rank: rank,
-        promotion: 6,
-        equip_avatar: aid
-      };
-      state.fullFreesrData.lightcones.push(targetLc);
-    }
+    // Every copy is worn: make a new one, never take it from its wearer.
+    let maxUid = 1000;
+    state.fullFreesrData.lightcones.forEach(l => {
+      if (l.unique_id >= maxUid) maxUid = l.unique_id + 1;
+    });
+    targetLc = {
+      unique_id: maxUid,
+      internal_uid: nextConeUid(),
+      item_id: id,
+      level: level,
+      rank: rank,
+      promotion: 6,
+      equip_avatar: aid
+    };
+    state.fullFreesrData.lightcones.push(targetLc);
   } else {
     targetLc.equip_avatar = aid;
     targetLc.rank = rank;
@@ -6007,7 +6020,7 @@ async function quickSetAllAvatarsE0S1() {
           avatar_id: aid,
           level: 80,
           promotion: 6,
-          techniques: [],
+          techniques: techniqueBuffIds(aid),
           sp_max: 140,
           sp_value: 70,
           data: {
@@ -6037,7 +6050,7 @@ async function quickSetAllAvatarsE0S1() {
       } else {
         state.fullFreesrData.lightcones.push({
           unique_id: nextUniqueId++,
-          internal_uid: state.fullFreesrData.lightcones.length,
+          internal_uid: nextConeUid(),
           item_id: sigLcId,
           level: 80,
           promotion: 6,
@@ -6543,7 +6556,7 @@ function openAvatarDetailModal(avatarItem) {
     // On means the save lists the buffs; a character not saved yet starts on.
     const usable = techniqueBuffIds(aid).length > 0;
     el.checkTraceTechnique.disabled = !usable;
-    el.checkTraceTechnique.checked = usable && (av ? av.techniques?.length > 0 : !isConditionalTechnique(aid));
+    el.checkTraceTechnique.checked = usable && (av ? av.techniques?.length > 0 : true);
     renderOpenerChoices(aid);
     const note = document.getElementById('technique-note');
     const noteKey = !usable ? 'noteNoBattleTechnique' : isConditionalTechnique(aid) ? 'noteConditionalTechnique' : '';
@@ -6920,7 +6933,7 @@ async function saveAvatarDetails(closeModal = true) {
       avatar_id: aid,
       level,
       promotion,
-      techniques: [],
+      techniques: techniqueBuffIds(aid),
       sp_value: currentSp,
       sp_max: maxSp,
       data: {
@@ -7012,7 +7025,7 @@ async function saveAvatarDetails(closeModal = true) {
       state.fullFreesrData.lightcones[existingLcIndex].promotion = lcProm;
     } else {
       state.fullFreesrData.lightcones.push({
-        internal_uid: state.fullFreesrData.lightcones.length,
+        internal_uid: nextConeUid(),
         item_id: lcId,
         equip_avatar: aid,
         level: lcLevel,
@@ -7699,7 +7712,7 @@ async function quickUnlockAllAvatars() {
           avatar_id: aid,
           level: 80,
           promotion: 6,
-          techniques: [],
+          techniques: techniqueBuffIds(aid),
           sp_max: 140,
           sp_value: 70, // 50% standard starting energy
           data: {
@@ -7884,7 +7897,7 @@ async function maxAllAvatars({ englishOnly = false } = {}) {
 
   for (const aid of Object.keys(AVATAR_METADATA).map(Number)) {
     const av = data.avatars[aid] = data.avatars[aid]
-      || { owner_uid: 0, avatar_id: aid, techniques: [], sp_max: 140, sp_value: 70 };
+      || { owner_uid: 0, avatar_id: aid, techniques: techniqueBuffIds(aid), sp_max: 140, sp_value: 70 };
     av.level = 80;
     av.promotion = 6;
     av.data = av.data || { skills: {}, skills_by_anchor_type: {} };
@@ -8489,7 +8502,7 @@ function showLcInspector(lc) {
     const newAvatarId = parseInt(document.getElementById('sel-inspector-wearer').value, 10);
     if (newAvatarId !== 0 && state.fullFreesrData?.lightcones) {
       state.fullFreesrData.lightcones.forEach(otherLc => {
-        if (otherLc.equip_avatar === newAvatarId && otherLc.internal_uid !== lc.internal_uid) {
+        if (otherLc.equip_avatar === newAvatarId && otherLc !== lc) {
           otherLc.equip_avatar = 0;
         }
       });
@@ -8504,7 +8517,7 @@ function showLcInspector(lc) {
   document.getElementById('btn-inspector-delete')?.addEventListener('click', async () => {
     if (!confirm(t('confirmDeleteLightCone', { name: lcInfo.name }))) return;
     if (state.fullFreesrData?.lightcones) {
-      state.fullFreesrData.lightcones = state.fullFreesrData.lightcones.filter(l => l.internal_uid !== lc.internal_uid);
+      removeItem(state.fullFreesrData.lightcones, lc);
       await pushOrCacheFreesr();
       el.eqInspectorCard.style.display = 'none';
       showToast(t('toastItemDeleted'), 'info');
@@ -8613,7 +8626,7 @@ function showRelicInspector(relic) {
     if (newAvatarId !== 0 && state.fullFreesrData?.relics) {
       state.fullFreesrData.relics.forEach(otherR => {
         const otherSlot = (otherR.relic_id % 10) || 1;
-        if (otherR.equip_avatar === newAvatarId && otherSlot === slotNum && otherR.internal_uid !== relic.internal_uid) {
+        if (otherR.equip_avatar === newAvatarId && otherSlot === slotNum && otherR !== relic) {
           otherR.equip_avatar = 0;
         }
       });
@@ -8628,7 +8641,7 @@ function showRelicInspector(relic) {
   document.getElementById('btn-inspector-delete')?.addEventListener('click', async () => {
     if (!confirm(t('confirmDeleteRelic', { name: rInfo.name }))) return;
     if (state.fullFreesrData?.relics) {
-      state.fullFreesrData.relics = state.fullFreesrData.relics.filter(r => r.internal_uid !== relic.internal_uid);
+      removeItem(state.fullFreesrData.relics, relic);
       await pushOrCacheFreesr();
       el.eqInspectorCard.style.display = 'none';
       showToast(t('toastItemDeleted'), 'info');
@@ -13542,7 +13555,7 @@ function setupEvents() {
     if (!jsonLoadPending) el.btnJsonSave.disabled = !el.jsonEditor.value.trim();
   });
 
-  el.btnJsonDownload.addEventListener('click', () => {
+  el.btnJsonDownload.addEventListener('click', async () => {
     let text = el.jsonEditor.value;
     let added = 0;
     if (state.currentJsonMode === 'freesr') {
@@ -13551,7 +13564,7 @@ function setupEvents() {
         added = result.added;
         // The file is copied straight into the server's folder, so it needs the
         // same complete fields as a sync.
-        const file = state.serverMode === 'robin' ? { ...result.freesr, ...buildRobinPayload(result.freesr) } : result.freesr;
+        const file = state.serverMode === 'robin' ? { ...result.freesr, ...await robinSave(result.freesr) } : result.freesr;
         if (file !== result.freesr || added) text = JSON.stringify(file, null, 2);
       } catch {
         // Unfinished edits are downloaded as typed.

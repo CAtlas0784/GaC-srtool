@@ -19,9 +19,11 @@ const rowsOf = (table) => [`${table}.json`, `${table}LD.json`]
 // A buff belongs to the character whose model its modifier is named after. Both
 // Trailblazer models use the buffs named after the male one.
 const buffsByModel = new Map();
+const keyOf = new Map();
 for (const row of rowsOf('AvatarMazeBuff')) {
+  keyOf.set(row.ID, row.InBattleBindingKey || '');
   if (!row.UseType || row.InBattleBindingKey !== 'SkillMaze') continue; // map-only effect
-  const model = /^ADV_StageAbility_Maze_(.+?)(?:_00)?$/.exec(row.ModifierName)?.[1];
+  const model = /^ADV_StageAbility_Maze_(.+?)(?:_00)?(?:_Attack)?$/.exec(row.ModifierName)?.[1];
   if (model) buffsByModel.set(model, [...new Set([...(buffsByModel.get(model) || []), row.ID])]);
 }
 const modelById = new Map(rowsOf('AdventurePlayer').map((row) => [
@@ -29,12 +31,27 @@ const modelById = new Map(rowsOf('AdventurePlayer').map((row) => [
   /LocalPlayer_(.+?)(?:_00)?_Config/.exec(row.PlayerJsonPath || '')?.[1].replace('PlayerGirl', 'PlayerBoy')
 ]));
 
+// What the scripts can add is not what one battle gets:
+// - "InRougeLevel" works in Simulated and Divergent Universe only (The Herta's
+//   takes 99% of the enemies' HP);
+// - "InLevel_00", "_01", "_02" and "_Small", "_Big" are one-of-these results, so
+//   only the best one stays;
+// - the script of an attack technique can hold just its map part. The buff that
+//   acts in battle (bound to SkillMaze) then comes from the model.
+function battleBuffs(id, listed) {
+  const grade = (buff) => /SkillMazeInLevel_(\d+|Small|Big)$/.exec(keyOf.get(buff))?.[1].replace('Small', '0').replace('Big', '1');
+  const best = Math.max(...listed.map(grade).filter(Boolean).map(Number));
+  const kept = listed.filter((buff) => !/InRougeLevel/.test(keyOf.get(buff)) && (!grade(buff) || Number(grade(buff)) === best));
+  if (kept.some((buff) => keyOf.get(buff) === 'SkillMaze')) return kept;
+  return [...new Set([...(buffsByModel.get(modelById.get(id)) || []), ...kept])];
+}
+
 // Added to any battle once the technique was used, and only to a battle the
 // technique itself led into.
 const always = [];
 const conditional = [];
 for (const [id, entry] of Object.entries(techniques)) {
-  always.push([id, entry.has_battle_buff ? entry.buff_ids : []]);
+  always.push([id, entry.has_battle_buff ? battleBuffs(id, entry.buff_ids) : []]);
   if (entry.has_battle_buff) continue;
   const attack = [...(entry.reason || '').matchAll(/buff (\d+) is attack-only/g)].map((match) => match[1]);
   const buffs = attack.length ? attack : buffsByModel.get(modelById.get(id)) || [];

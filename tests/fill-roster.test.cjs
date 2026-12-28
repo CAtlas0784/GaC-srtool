@@ -14,6 +14,7 @@ test('adds every missing character and leaves the saved ones alone', async () =>
   assert.deepEqual(Object.keys(freesr.avatars).sort(), ['1313', '8001', '8005']);
   assert.equal(freesr.avatars[8005], save.avatars[8005]);
   assert.equal(freesr.avatars[1313].data.rank, 0);
+  assert.deepEqual(freesr.avatars[1313].techniques, [131301]);
   assert.ok(Object.keys(freesr.avatars[1313].data.skills).length > 0);
   assert.deepEqual(Object.keys(save.avatars), ['8005']);
 });

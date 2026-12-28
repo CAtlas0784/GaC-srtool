@@ -16,27 +16,39 @@ test('own effects stay with their character, team effects reach everyone', async
   ]);
 });
 
-test('RobinSR gets the enhancements on the characters, only in an Odyssey room', async () => {
-  const { packOdyssey, withOdyssey } = await load();
+test('RobinSR and ppSR get the enhancements in the format of their own SrTools', async () => {
+  const { withIseesOdyssey } = await load();
   const { buildRobinPayload } = await import('../js/robin.js');
-  const odyssey = packOdyssey(group, team);
-  const avatar = (id) => ({ avatar_id: id, level: 80, promotion: 6, techniques: [id * 100 + 1], data: { rank: 0, skills: {} } });
   const save = (stage) => ({
-    avatars: { 1602: avatar(1602), 1510: avatar(1510), 1005: avatar(1005) }, lightcones: [], relics: [],
+    avatars: { 1602: { avatar_id: 1602, techniques: [160201], data: {} } }, lightcones: [], relics: [],
     battle_config: { battle_type: 'DEFAULT', stage_id: stage, cycle_count: 5, monsters: [[{ monster_id: 1002020, level: 60 }]], blessings: [{ id: 3035017, level: 1 }, { id: 3035132, level: 1 }] }
   });
   const room = save(group.levels[0].sides[0].stageId);
   const before = JSON.stringify(room);
-  const sent = buildRobinPayload(withOdyssey(room, odyssey));
-  assert.deepEqual(sent.avatars[1510].techniques, [151001, 3035132, 3035120]);
-  assert.deepEqual(sent.avatars[1602].techniques, [160201, 3035145]);
-  assert.deepEqual(sent.avatars[1005].techniques, [100501]);
-  assert.deepEqual(sent.battle_config.blessings.map((buff) => buff.id), [3035017]);
+  const members = [...team, { id: 1202, role: 'Assist', level: 2 }, { id: 1005, role: 'DPS', level: 0 }];
+  const { avatars, battle_config: config } = buildRobinPayload(withIseesOdyssey(room, group, members));
+  // For the team: a blessing. A second one of the same level and a DPS one: per character.
+  assert.deepEqual(config.blessings.map((buff) => buff.id), [3035017, 3035145]);
+  assert.deepEqual(config.isees_odyssey.benedictions, [{ avatar_id: 1510, level: 4, buff_id: 3035132 }, { avatar_id: 1202, level: 2, buff_id: 3035145 }]);
+  // Fortune comes with the season, for characters outside the team as well.
+  assert.equal(config.isees_odyssey.fortunes.length, Object.keys(group.lucky).length);
+  assert.deepEqual(config.isees_odyssey.fortunes.find((buff) => buff.avatar_id === 1222), { avatar_id: 1222, level: 1, buff_id: 3035126 });
+  assert.deepEqual(avatars[1602].techniques, [160201]);
   assert.equal(JSON.stringify(room), before);
   // The game limits the cycles of these stages itself; other rooms keep theirs.
-  assert.equal(sent.battle_config.cycle_count, 0);
-  assert.equal(buildRobinPayload(save(30129121)).battle_config.cycle_count, 5);
-  assert.deepEqual(buildRobinPayload(withOdyssey(save(30129121), odyssey)).avatars[1510].techniques, [151001]);
+  assert.equal(config.cycle_count, 0);
+  const other = buildRobinPayload(withIseesOdyssey(save(30129121), group, members)).battle_config;
+  assert.equal(other.cycle_count, 5);
+  assert.equal('isees_odyssey' in other, false);
+});
+
+test('without a team the enhancements of the save stay', async () => {
+  const { withIseesOdyssey } = await load();
+  const benedictions = [{ avatar_id: 1510, level: 2, buff_id: 3035130 }];
+  const config = { stage_id: group.levels[0].sides[0].stageId, blessings: [{ id: 3035148, level: 1 }], isees_odyssey: { benedictions, fortunes: [] } };
+  const sent = withIseesOdyssey({ battle_config: config }, group).battle_config;
+  assert.deepEqual(sent.blessings, config.blessings);
+  assert.deepEqual(sent.isees_odyssey.benedictions, benedictions);
 });
 
 test('a stage has as many levels as the run could have given', async () => {

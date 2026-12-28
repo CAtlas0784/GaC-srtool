@@ -2,8 +2,8 @@
 // copies the reply of their own page (game_record/hkrpg/api/avatar/info), so no
 // login, cookie or token ever comes near this site.
 
-import { MAIN_STATS, SUBSTATS, levelOf, promotionFor, rollsForValue } from './fribbels-import.js?v=2';
-import { unbuiltAvatar } from './fill-roster.js?v=1';
+import { MAIN_STATS, SUBSTATS, levelOf, promotionFor, rollsForValue } from './fribbels-import.js?v=3';
+import { unbuiltAvatar } from './fill-roster.js?v=2';
 import { skillPointMaxLevel } from './skills.js?v=3';
 
 // `property_type` is the game's AvatarPropertyType. A flat or base value and its

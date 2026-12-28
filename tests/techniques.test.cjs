@@ -8,7 +8,9 @@ const load = () => import(pathToFileURL(path.join(__dirname, '../js/techniques.j
 test('technique buffs come from the game table', async () => {
   const { isConditionalTechnique, techniqueBuffIds, techniquesFor } = await load();
   assert.deepStrictEqual(techniqueBuffIds(1308), [130803]);
-  assert.deepStrictEqual(techniqueBuffIds(1407), [140703]);
+  assert.deepStrictEqual(techniqueBuffIds(1407), [140701, 140703]);
+  // Simulated Universe effects and all but one of the one-of-these results stay out.
+  assert.deepStrictEqual([1303, 1304, 1401, 8009].map(techniqueBuffIds), [[130301], [130403], [140101], [800901]]);
   assert.deepStrictEqual(techniqueBuffIds(1601), [160101]);
   assert.deepStrictEqual(techniqueBuffIds(1602), [160201]);
   assert.deepStrictEqual(techniqueBuffIds(1312), [131201]);
@@ -33,6 +35,12 @@ test('guessed IDs are repaired and other lists are left alone', async () => {
   assert.deepStrictEqual(avatars[1408].techniques, [140801]);
   assert.deepStrictEqual(avatars[1310].techniques, [131002, 131001]);
   assert.deepStrictEqual(save.avatars[1308].techniques, [130801]);
+});
+
+test('lists the site saved before 1.6.21 are repaired', async () => {
+  const { repairTechniques } = await load();
+  const { avatars } = repairTechniques({ avatars: { 1401: { techniques: [140102, 140101] }, 1304: { techniques: [130401, 130402, 130403] }, 1407: { techniques: [140703] }, 1506: { techniques: [] } } });
+  assert.deepStrictEqual(Object.values(avatars).map((avatar) => avatar.techniques), [[130403], [140101], [140701, 140703], []]);
 });
 
 // Save Character once threw on a variable that had been removed.
