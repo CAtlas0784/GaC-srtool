@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.49';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.53';
-import { initializeItemCatalog } from './item-catalog.js?v=37';
-import { initializeUnstuck } from './unstuck.js?v=29';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.50';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.54';
+import { initializeItemCatalog } from './item-catalog.js?v=38';
+import { initializeUnstuck } from './unstuck.js?v=30';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,13 +12,13 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.18';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.19';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
-import { monsterUsage, pickMonster } from './monster-picker.js?v=5';
-import { loadMonsterList, withAllMonsters } from './monster-list.js?v=1';
+import { monsterUsage, pickMonster } from './monster-picker.js?v=6';
+import { hangsGame, loadMonsterList, withAllMonsters } from './monster-list.js?v=2';
 import { listStages, pickStage } from './stage-picker.js?v=2';
 import { pickScene, sceneById, sceneName } from './scene-picker.js?v=4';
 import { playCardWipe } from './card-wipe.js?v=15';
@@ -33,7 +33,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=21';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=22';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -9248,6 +9248,8 @@ function makeMonsterChoice(monsterId, catalog, pickData, fieldData, disabled = f
     field.append(select);
     wrapper.append(field);
   }
+  if (id > 0 && hangsGame(catalog, id)) wrapper.append(monsterElement('p', 'stage-choice-warning', t('monsterHangs')));
+  else if (id === 4034020) wrapper.append(monsterElement('p', 'stage-choice-warning', t('monsterNoAttack')));
   return wrapper;
 }
 
@@ -9686,7 +9688,7 @@ async function loadMonsterSettings() {
 
   // The web's own rooms are shown at once; the server only adds to them.
   const [web, everyMonster] = await Promise.all([ensureWebChallengeCatalog(), loadMonsterList()]);
-  editor.catalog = withAllMonsters(web, everyMonster);
+  editor.catalog = withAllMonsters(web, everyMonster, { story: true });
   if (web.version) {
     renderMonsterSettings();
     setMonsterSettingsStatus('monsterSettingsWebLoaded', 'info', { version: web.version });
@@ -9697,7 +9699,7 @@ async function loadMonsterSettings() {
   if (state.isConnected && state.serverMode === 'gac') {
     await loadGameClock();
     try {
-      editor.catalog = withAllMonsters(mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog')), everyMonster);
+      editor.catalog = withAllMonsters(mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog')), everyMonster, { story: true });
     } catch (error) { catalogError = error; }
     try {
       const result = await apiCall('/api/monster-settings/aa-round');
@@ -9881,7 +9883,7 @@ async function refreshMonsterCatalogAfterSync() {
   if (state.serverMode !== 'gac' || !state.isConnected || !(editor.catalog || editor.ready)) return;
   try {
     const web = await ensureWebChallengeCatalog();
-    editor.catalog = withAllMonsters(mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog')), await loadMonsterList());
+    editor.catalog = withAllMonsters(mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog')), await loadMonsterList(), { story: true });
   } catch (error) {
     console.warn('Monster settings catalog refresh failed:', error);
     return;

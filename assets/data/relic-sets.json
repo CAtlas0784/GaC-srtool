@@ -1749,11 +1749,11 @@
       "de": "Garde der Kaiserin, Hüter ihrer Träume",
       "pt": "Guarda Onírica Leal da Imperatriz"
     },
-    "desc2": "Increases SPD by 6%.",
+    "desc2": "SPD increases by 6%.",
     "desc4": "The wearer's Contra-Break DMG ignores 15% of the enemy target's DEF. After the wearer deals Contra-Break DMG, Break Effect increases by 45% for 2 turn(s). This effect can trigger at most once per turn.",
     "descI18n": {
       "2": {
-        "en": "Increases SPD by 6%.",
+        "en": "SPD increases by 6%.",
         "zh-CN": "速度提高6%。",
         "ja": "速度+6%。",
         "ko": "속도 6% 증가"

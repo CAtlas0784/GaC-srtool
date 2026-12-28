@@ -11496,7 +11496,7 @@
     "names": {
       "en": "Thus Does Life Shine",
       "zh-CN": "生命是这般发光",
-      "ja": "生はいかに輝くか",
+      "ja": "生のなんと輝くことか",
       "ko": "이토록 빛나는 생명"
     },
     "rarity": 5,
@@ -11606,8 +11606,8 @@
     "names": {
       "en": "Voyage Begins Where Roads End",
       "zh-CN": "始于末路的启程",
-      "ja": "末路から始まる旅立ち",
-      "ko": "말로에서 시작되는 여정"
+      "ja": "末路からの旅立ち",
+      "ko": "말로에서 시작하는 여정"
     },
     "rarity": 5,
     "path": "Finality",

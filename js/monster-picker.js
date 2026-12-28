@@ -177,6 +177,7 @@ export function pickMonster({ catalog, currentId = 0, nameOf, t }) {
         if (/^\d{1,10}$/.test(typed) && Number(typed) > 0) {
           const use = node('button', 'btn btn-secondary', t('monsterPickerUseId', { id: typed }));
           use.addEventListener('click', () => choose(Number(typed)));
+          if (catalog.listed) tiles.push(node('p', 'monster-picker-empty stage-choice-warning', t('monsterHangs')));
           tiles.push(use);
         }
       }

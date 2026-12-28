@@ -4,7 +4,7 @@
 // The save and the battle have no field for a background and the game picks it by
 // itself, so the choice travels as battle_config.battle_area_id for a helper
 // beside the game to apply. A server alone does nothing with it.
-import { node, openPicker } from './monster-picker.js?v=5';
+import { node, openPicker } from './monster-picker.js?v=6';
 
 // [ID, world, English name, Thai name, "boss" / "day" / "night" / "fog" / number]
 const SCENES = [

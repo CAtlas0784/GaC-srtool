@@ -7,7 +7,7 @@ export const fullVersion = (version) => (/^\d+\.\d+$/.test(version) ? `${version
 const byVersion = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 
 /**
- * One entry per monster name: { name, icon, rank, since, ids }, newest first.
+ * One entry per monster name: { name, icon, rank, since, ids, story? }, newest first.
  *
  * `since` is the version the monster first appeared in. IDs do not follow time,
  * so it is only taken from comparing game data: `previous` (the last list)
@@ -21,10 +21,15 @@ const byVersion = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 export function buildMonsterList({ versions, details, previous = [], nameOf }) {
   const groups = new Map();
   for (const [id, monster] of Object.entries(versions.at(-1)[1])) {
-    const ids = [...new Set([Number(id), ...(monster.child || []).map(Number)])];
+    // A battle needs one of the IDs under `child`: the client hangs on a black
+    // screen with any other. A monster without them is only for a server that
+    // knows how to start it (story).
+    const story = !monster.child?.length;
+    const ids = story ? [Number(id)] : monster.child.map(Number);
     const key = monster.en || `#${id}`;
-    if (!groups.has(key)) groups.set(key, { name: {}, icon: '', rank: 0, since: '', ids: [], templates: [] });
+    if (!groups.has(key)) groups.set(key, { name: {}, icon: '', rank: 0, since: '', ids: [], story: true, templates: [] });
     const group = groups.get(key);
+    if (!story) group.story = false;
     group.ids.push(...ids);
     group.templates.push(id);
     group.rank = Math.max(group.rank, RANKS.indexOf(monster.rank));
@@ -45,6 +50,7 @@ export function buildMonsterList({ versions, details, previous = [], nameOf }) {
       group.since = first > 0 ? fullVersion(versions[first][0]) : '';
     }
     delete group.templates;
+    if (!group.story) delete group.story;
   }
   return [...groups.values()].sort((a, b) => byVersion(b.since, a.since) || b.rank - a.rank
     || (a.name.en || '~').localeCompare(b.name.en || '~') || a.ids[0] - b.ids[0]);

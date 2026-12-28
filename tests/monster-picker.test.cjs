@@ -51,9 +51,8 @@ test('every monster is listed, the newest version and its bosses first', async (
   for (const { ids } of list.monsters) for (const id of ids) assert.ok(all.monsters[id].names.en);
   assert.deepEqual(groups.slice(0, 5).map(entry => entry.since), Array(5).fill(list.monsters[0].since));
   assert.ok(groups[0].rank >= 3);
-  // Unknown versions after the known ones, the nameless ID last.
+  // Unknown versions after the known ones.
   const firstUnknown = groups.findIndex(entry => !entry.since);
   assert.ok(groups.slice(firstUnknown).every(entry => !entry.since));
-  assert.deepEqual(groups.at(-1).ids, [77]);
   assert.equal(catalog.monster_ids.length, 4);
 });
