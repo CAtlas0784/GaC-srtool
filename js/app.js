@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.51';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.55';
-import { initializeItemCatalog } from './item-catalog.js?v=39';
-import { initializeUnstuck } from './unstuck.js?v=31';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.52';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.56';
+import { initializeItemCatalog } from './item-catalog.js?v=40';
+import { initializeUnstuck } from './unstuck.js?v=32';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.20';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.21';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -21,6 +21,7 @@ import { monsterUsage, pickMonster } from './monster-picker.js?v=6';
 import { hangsGame, loadMonsterList, withAllMonsters } from './monster-list.js?v=2';
 import { bringsOwnMonsters, listStages, pickStage } from './stage-picker.js?v=3';
 import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=5';
+import { createToolSession } from './tool-session.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=15';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=7';
@@ -33,7 +34,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=23';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=24';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -1141,42 +1142,35 @@ async function runApiCheck() {
   if (button) button.disabled = false;
 }
 
-// Explicit, expiring custom-battle connection. The backend returns its TTL.
-let toolSessionTimer = null;
-let toolSessionConnected = false;
-let toolSessionGeneration = 0;
 // The endgame catalog is checked once per connection, not on every lease renewal.
 let endgameCheckedThisConnection = false;
-async function syncToolSession(connected, { renew = false } = {}) {
-  // Only the GaCy GO gateway implements /api/tool-session.
-  if (!modeSupports('toolSession', state.serverMode)) {
-    toolSessionConnected = connected;
-    return;
-  }
-  if (!connected) endgameCheckedThisConnection = false;
-  const generation = ++toolSessionGeneration;
-  if (toolSessionTimer) { clearTimeout(toolSessionTimer); toolSessionTimer = null; }
-  toolSessionConnected = connected;
-  try {
-    const result = await apiCall('/api/tool-session', 'POST', { connected, client: 'GaC-Srtool' }, { ask: false });
-    if (generation === toolSessionGeneration && connected && toolSessionConnected && Number(result.lease_seconds) > 0) {
-      toolSessionTimer = setTimeout(() => syncToolSession(true, { renew: true }), Number(result.lease_seconds) * 1000 / 3);
-    }
-    if (generation === toolSessionGeneration && connected && !renew && !endgameCheckedThisConnection) {
+// Lets GaCy GO use the custom battle for as long as this page is open.
+const toolSession = createToolSession({
+  post: async () => {
+    const result = await apiCall('/api/tool-session', 'POST', { connected: true, client: 'GaC-Srtool' }, { ask: false });
+    if (!endgameCheckedThisConnection) {
       endgameCheckedThisConnection = true;
       syncEndgameCatalog({ auto: true });
     }
-  } catch (error) {
-    if (generation === toolSessionGeneration) toolSessionConnected = false;
-    // Older backends remain usable, but cannot enable the custom encounter lease.
-    console.warn('Tool session unavailable:', error.message);
-  }
-}
-window.addEventListener('pagehide', () => {
-  if (!toolSessionConnected || !modeSupports('toolSession', state.serverMode)) return;
-  const base = state.apiUrl.replace(/\/+$/, '');
-  navigator.sendBeacon(`${base}/api/tool-session`, JSON.stringify({ connected: false, client: 'GaC-Srtool' }));
+    return result;
+  },
+  end: (base) => navigator.sendBeacon(`${base}/api/tool-session`, JSON.stringify({ connected: false, client: 'GaC-Srtool' })),
+  onChange: () => document.getElementById('monster-custom-session')?.replaceWith(makeCustomSessionStatus())
 });
+window.addEventListener('pagehide', () => toolSession.close());
+// A browser slows down or stops the timers of a page behind a full-screen game.
+const renewWhenVisible = () => { if (!document.hidden) toolSession.renew(); };
+document.addEventListener('visibilitychange', renewWhenVisible);
+// Back from the browser's page cache, where leaving had ended the session.
+window.addEventListener('pageshow', (event) => { if (event.persisted) refreshStatus(); });
+
+function makeCustomSessionStatus() {
+  const on = toolSession.status === 'on';
+  const line = monsterElement('p', on ? 'custom-session' : 'custom-session stage-choice-warning', t(on ? 'customSessionOn' : toolSession.status === 'unsupported' ? 'customSessionUnsupported' : 'customSessionOff'));
+  line.id = 'monster-custom-session';
+  line.setAttribute('role', 'status');
+  return line;
+}
 
 // One push status shared by every server mode. The header chip reads it, so a
 // failed push stays visible (with Retry) after its toast has faded. Declared
@@ -1201,7 +1195,10 @@ document.querySelectorAll('.bulk-menu button').forEach(btn => {
 // Update connection status UI
 function setConnectionStatus(connected, extraText = '') {
   const connectionChanged = state.isConnected !== connected;
-  if (connected !== toolSessionConnected) syncToolSession(connected);
+  // Only the GaCy GO gateway has it.
+  if (!modeSupports('toolSession', state.serverMode)) toolSession.close();
+  else if (connected) toolSession.open(state.apiUrl.replace(/\/+$/, ''));
+  else toolSession.lost();
   state.isConnected = connected;
   if (connectionChanged && !connected) {
     endgameCheckedThisConnection = false;
@@ -9662,6 +9659,7 @@ function renderMonsterCustomEditor() {
   card.append(monsterElement('p', 'card-subtitle', t('monsterCustomDescription')));
   card.append(monsterElement('div', 'monster-settings-rule', t('monsterCustomCalyxOnly')));
   card.append(monsterElement('div', 'monster-settings-source', t(state.isConnected ? 'monsterCustomConnected' : 'monsterCustomConnect')));
+  if (state.isConnected) card.append(makeCustomSessionStatus());
   const list = monsterElement('div', 'monster-custom-wave-list');
   list.id = 'monster-custom-wave-list';
   card.append(list);
@@ -10343,6 +10341,7 @@ function setupMonsterSettingsEvents() {
     button.disabled = true;
     try {
       await saveFreesrChangesToServer();
+      toolSession.renew();
       editor.waves = readMonsterWaves(normalized);
       editor.savedFingerprint = monsterWavesFingerprint();
       renderMonsterCustomEditor();
