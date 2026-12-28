@@ -19,7 +19,6 @@ test('a monster is listed once, with every ID and a picture from any of them', a
   const cocolia = groupMonsters(catalog).find(entry => entry.names.en === 'Cocolia');
   assert.deepEqual(cocolia.ids, [1004010, 100401003]);
   assert.equal(cocolia.icon, 'c.webp');
-  assert.deepEqual([...cocolia.modes], ['as']);
   assert.equal(groupMonsters(catalog).length, 3);
 });
 
@@ -33,13 +32,28 @@ test('a full figure is swapped for the small icon, with the figure as fallback',
   assert.deepEqual(tileIcons(''), []);
 });
 
-test('monsters are found by part of a name in any language, by ID and by mode', async () => {
+test('monsters are found by part of a name in any language, and by ID', async () => {
   const { groupMonsters, filterMonsters } = await load();
   const groups = groupMonsters(catalog);
-  const ids = (query, mode) => filterMonsters(groups, query, mode).map(entry => entry.ids[0]);
+  const ids = (query) => filterMonsters(groups, query).map(entry => entry.ids[0]);
   assert.deepEqual(ids('cannon silver'), [1002030]);
   assert.deepEqual(ids('カカ'), [1004010]);
   assert.deepEqual(ids('100401003'), [1004010]);
-  assert.deepEqual(ids('', 'moc'), [1002030]);
   assert.deepEqual(ids('nobody'), []);
+});
+
+test('every monster is listed, the newest version and its bosses first', async () => {
+  const { groupMonsters, sortNewest } = await load();
+  const { withAllMonsters } = await import('../js/monster-list.js');
+  const list = require('../assets/data/monsters.json');
+  const all = withAllMonsters(catalog, list);
+  const groups = sortNewest(groupMonsters(all));
+  for (const { ids } of list.monsters) for (const id of ids) assert.ok(all.monsters[id].names.en);
+  assert.deepEqual(groups.slice(0, 5).map(entry => entry.since), Array(5).fill(list.monsters[0].since));
+  assert.ok(groups[0].rank >= 3);
+  // Unknown versions after the known ones, the nameless ID last.
+  const firstUnknown = groups.findIndex(entry => !entry.since);
+  assert.ok(groups.slice(firstUnknown).every(entry => !entry.since));
+  assert.deepEqual(groups.at(-1).ids, [77]);
+  assert.equal(catalog.monster_ids.length, 4);
 });

@@ -159,9 +159,10 @@ function robinLineup(value) {
  * structs accept. Starts from the FireflyGo payload (same FreeSR family) and
  * fixes every field whose type or shape differs. `opener` is the character to
  * mark as the one who starts battles, or 0. `scene` is a battle background
- * (js/scene-picker.js), or 0. The server skips it; a helper beside the game reads it.
+ * (js/scene-picker.js), or 0. `bossRoom` is what a save without enemies gets
+ * (js/monster-list.js); without it, an ordinary battle. The server skips it; a helper beside the game reads it.
  */
-export function buildRobinPayload(freesr, { opener = 0, scene = 0 } = {}) {
+export function buildRobinPayload(freesr, { opener = 0, scene = 0, bossRoom = null } = {}) {
   const source = freesr && typeof freesr === 'object' ? freesr : {};
   const base = buildSyncPayload(source);
 
@@ -211,9 +212,11 @@ export function buildRobinPayload(freesr, { opener = 0, scene = 0 } = {}) {
   // A battle with no monsters cannot start either. The whole room is replaced then:
   // what is left of another one can ask for more waves than there are.
   if (battleConfig.monsters.length === 0) {
+    const monsters = robinWaves((bossRoom?.waves || []).map((wave) => wave.map((id) => ({ monster_id: id, level: bossRoom.level }))));
     Object.assign(battleConfig, {
-      battle_type: 'DEFAULT', blessings: [], cycle_count: 0, stage_id: ROBIN_DEFAULT_STAGE_ID, path_resonance_id: 0,
-      monsters: ROBIN_DEFAULT_WAVES.map((wave) => wave.map((monster) => ({ ...monster })))
+      battle_type: 'DEFAULT', blessings: [], cycle_count: 0, path_resonance_id: 0,
+      stage_id: monsters.length ? u32(bossRoom.stage_id) : ROBIN_DEFAULT_STAGE_ID,
+      monsters: monsters.length ? monsters : ROBIN_DEFAULT_WAVES.map((wave) => wave.map((monster) => ({ ...monster })))
     });
   }
   const odyssey = sourceConfig.isees_odyssey;

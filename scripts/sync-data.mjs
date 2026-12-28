@@ -31,6 +31,7 @@ import {
   pickBuild, sortById
 } from './lib/sync-core.mjs';
 import { GACHABASE_LANGS, parseEnumCatalog } from './lib/game-enums.mjs';
+import { buildMonsterList, newestBossRoom } from './lib/monsters.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dataDir = resolve(root, 'assets/data');
@@ -212,6 +213,33 @@ const nanokaNames = (entry) => localize(entry, NANOKA_LANGS);
 const punklordeNames = (entry) => localize(entry?.Name, PUNKLORDE_LANGS);
 const stableJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const sha = (text) => createHash('sha256').update(text).digest('hex').slice(0, 12);
+
+/**
+ * Every monster of the game, and the room for a RobinSR save without enemies. The
+ * published list comes in as well: it knows the versions monsters came in with
+ * even when this checkout is older. Without the sources the last list stays.
+ */
+async function syncMonsters(game) {
+  const kept = await readJson(resolve(dataDir, 'monsters.json'), null);
+  try {
+    const published = await getOptionalJson(`${PUBLISHED}/data/monsters.json`, 'published monster list');
+    const versions = await Promise.all([...new Set([...(game.available || []), game.latest])]
+      .map(async (version) => [version, await getJson(`${NANOKA}/hsr/${version}/monster.json`)]));
+    const list = buildMonsterList({
+      versions,
+      details: await getOptionalJson(`${PUNKLORDE}/monster`, 'punklorde monster') || {},
+      previous: [...(published?.monsters || []), ...(kept?.monsters || [])],
+      nameOf: (monster, detail) => mergeTexts(nanokaNames(monster), punklordeNames(detail))
+    });
+    if (kept && list.length < kept.monsters.length * 0.9) throw new Error(`only ${list.length} of ${kept.monsters.length} monsters`);
+    const live = versions.find(([version]) => version === game.live)?.[1] || {};
+    const catalog = await readJson(resolve(root, 'assets/firefly-endgame.json'), {});
+    return { bossRoom: newestBossRoom(list, catalog, live) || kept?.bossRoom || null, monsters: list };
+  } catch (error) {
+    warn(`Monster list not refreshed: ${error.message}`);
+    return kept;
+  }
+}
 
 async function main() {
   const existing = await loadExisting();
@@ -489,6 +517,8 @@ async function main() {
     'builds.json': stableJson(sortById(builds)),
     'enums.json': stableJson(enums)
   };
+  const monsters = await syncMonsters(game);
+  if (monsters) files['monsters.json'] = `${JSON.stringify(monsters).replaceAll('{"name"', '\n{"name"')}\n`;
   const hashes = Object.fromEntries(Object.entries(files).map(([name, text]) => [name, sha(text)]));
   const assets = {};
   for (const name of TRACKED_ASSETS) {

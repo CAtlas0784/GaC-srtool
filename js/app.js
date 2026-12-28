@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.48';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.52';
-import { initializeItemCatalog } from './item-catalog.js?v=36';
-import { initializeUnstuck } from './unstuck.js?v=28';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.49';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.53';
+import { initializeItemCatalog } from './item-catalog.js?v=37';
+import { initializeUnstuck } from './unstuck.js?v=29';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,18 +12,19 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.17';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.18';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
-import { monsterUsage, pickMonster } from './monster-picker.js?v=4';
+import { monsterUsage, pickMonster } from './monster-picker.js?v=5';
+import { loadMonsterList, withAllMonsters } from './monster-list.js?v=1';
 import { listStages, pickStage } from './stage-picker.js?v=2';
 import { pickScene, sceneById, sceneName } from './scene-picker.js?v=4';
 import { playCardWipe } from './card-wipe.js?v=15';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
 import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=7';
-import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=21';
+import { buildRobinPayload, classifyRobinReply, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=22';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=2';
@@ -32,7 +33,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=20';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=21';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -915,7 +916,8 @@ async function robinSave(freesr, options) {
     const group = catalog?.modes?.horiz?.groups?.find((entry) => entry.levels.some((level) => level.sides.some((side) => side.stageId === stage)));
     freesr = withIseesOdyssey(freesr, group, savedOdyssey()?.team);
   }
-  return buildRobinPayload(freesr, options);
+  const { bossRoom } = await loadMonsterList();
+  return buildRobinPayload(freesr, { ...options, bossRoom });
 }
 
 // Push the local FreeSR snapshot to RobinSR (POST /srtools).
@@ -9177,7 +9179,7 @@ const monsterModeLabels = () => [
 ];
 
 const openMonsterPicker = (catalog, currentId) => pickMonster({
-  catalog, currentId, t, modes: monsterModeLabels(),
+  catalog, currentId, t,
   nameOf: entry => monsterLocalizedText(entry.names) || `Monster ${entry.ids[0]}`
 });
 
@@ -9683,8 +9685,8 @@ async function loadMonsterSettings() {
   setMonsterSettingsStatus('monsterSettingsLoading', 'loading');
 
   // The web's own rooms are shown at once; the server only adds to them.
-  const web = await ensureWebChallengeCatalog();
-  editor.catalog = web;
+  const [web, everyMonster] = await Promise.all([ensureWebChallengeCatalog(), loadMonsterList()]);
+  editor.catalog = withAllMonsters(web, everyMonster);
   if (web.version) {
     renderMonsterSettings();
     setMonsterSettingsStatus('monsterSettingsWebLoaded', 'info', { version: web.version });
@@ -9695,7 +9697,7 @@ async function loadMonsterSettings() {
   if (state.isConnected && state.serverMode === 'gac') {
     await loadGameClock();
     try {
-      editor.catalog = mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog'));
+      editor.catalog = withAllMonsters(mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog')), everyMonster);
     } catch (error) { catalogError = error; }
     try {
       const result = await apiCall('/api/monster-settings/aa-round');
@@ -9879,7 +9881,7 @@ async function refreshMonsterCatalogAfterSync() {
   if (state.serverMode !== 'gac' || !state.isConnected || !(editor.catalog || editor.ready)) return;
   try {
     const web = await ensureWebChallengeCatalog();
-    editor.catalog = mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog'));
+    editor.catalog = withAllMonsters(mergeChallengeCatalogs(web, await apiCall('/api/monster-settings/catalog')), await loadMonsterList());
   } catch (error) {
     console.warn('Monster settings catalog refresh failed:', error);
     return;
@@ -10416,6 +10418,7 @@ async function ensureFireflyEndgameCatalog({ force = false } = {}) {
       const res = await fetch(`${FIREFLY_ENDGAME_CATALOG_URL}?v=${assetVersion('firefly-endgame.json')}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const catalog = await res.json();
+      editor.everyMonster = await loadMonsterList();
       editor.catalog = catalog;
       editor.catalogState = 'ready';
       for (const mode of ENDGAME_MODES) {
@@ -10962,7 +10965,7 @@ function renderFireflyCustomEditor(root) {
 
   root.append(monsterElement('p', 'card-subtitle', t(endgameTextKey('CustomDescription'))));
 
-  const pickerCatalog = challengeCatalogFromEndgame(catalog);
+  const pickerCatalog = withAllMonsters(challengeCatalogFromEndgame(catalog), editor.everyMonster);
   const list = monsterElement('div', 'ff-endgame-custom-waves');
   selection.customWaves.forEach((wave, waveIndex) => {
     const card = monsterElement('article', 'monster-settings-battle');
@@ -11052,7 +11055,7 @@ async function handleFireflyCustomAction(button) {
   const current = action === 'pick-monster' ? wave?.[monsterIndex] : null;
   let picked = null;
   if (['add-wave', 'add-monster', 'pick-monster'].includes(action)) {
-    picked = await openMonsterPicker(challengeCatalogFromEndgame(state.fireflyEndgame.catalog), current?.monster_id);
+    picked = await openMonsterPicker(withAllMonsters(challengeCatalogFromEndgame(state.fireflyEndgame.catalog), state.fireflyEndgame.everyMonster), current?.monster_id);
     if (!picked) return;
   }
   const enemy = { monster_id: String(picked), level: selection.customWaves.flat().at(-1)?.level || '80', amount: '1' };

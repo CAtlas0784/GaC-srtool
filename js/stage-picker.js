@@ -2,7 +2,7 @@
 // enemy or number. The number stands for a battle's rules. It does not choose
 // the scene: the game's stage table names none, and takes it from the map.
 import { localImage } from './local-images.js?v=2';
-import { node, openPicker, tileIcons } from './monster-picker.js?v=4';
+import { node, openPicker, tileIcons } from './monster-picker.js?v=5';
 
 /**
  * Every room of the catalog, in its order and without repeats:

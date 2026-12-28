@@ -26,20 +26,20 @@ export function monsterUsage(catalog) {
   return usage;
 }
 
-/** One entry per monster name: { names, icon, ids, modes, search }. */
+/** One entry per monster name: { names, icon, ids, rank, since, search }. */
 export function groupMonsters(catalog) {
-  const usage = monsterUsage(catalog);
   const groups = new Map();
   for (const id of catalog?.monster_ids || []) {
     const monster = catalog.monsters?.[String(id)] || {};
     const names = monster.names || {};
     const key = names.en || names.zh || `#${id}`;
-    if (!groups.has(key)) groups.set(key, { names: {}, icon: '', ids: [], modes: new Set() });
+    if (!groups.has(key)) groups.set(key, { names: {}, icon: '', ids: [], rank: 0, since: '' });
     const entry = groups.get(key);
     entry.ids.push(Number(id));
     entry.names = { ...names, ...entry.names };
     entry.icon ||= monster.icon_url || '';
-    for (const { mode } of usage.get(Number(id)) || []) entry.modes.add(mode);
+    entry.rank = Math.max(entry.rank, monster.rank || 0);
+    entry.since ||= monster.since || '';
   }
   for (const entry of groups.values()) {
     // The lowest ID is the plain monster; the longer ones are room versions.
@@ -49,9 +49,20 @@ export function groupMonsters(catalog) {
   return [...groups.values()];
 }
 
-export function filterMonsters(groups, query = '', mode = '') {
+export function filterMonsters(groups, query = '') {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return groups.filter(entry => (!mode || entry.modes.has(mode)) && words.every(word => entry.search.includes(word)));
+  return groups.filter(entry => words.every(word => entry.search.includes(word)));
+}
+
+/**
+ * The newest version first and bosses first within it. A monster whose version is
+ * not known comes after those, and one without a name, only useful to someone who
+ * knows the ID, last.
+ */
+export function sortNewest(groups) {
+  const plain = entry => (entry.name || entry.names.en || '').replace(/["“”]/g, '');
+  return groups.sort((a, b) => !a.names.en - !b.names.en || b.since.localeCompare(a.since, 'en', { numeric: true })
+    || b.rank - a.rank || plain(a).localeCompare(plain(b)));
 }
 
 export const node = (tag, className, text) => {
@@ -63,11 +74,11 @@ export const node = (tag, className, text) => {
 };
 
 /**
- * A dialog with a search box, one button per mode and a grid of tiles. It
+ * A dialog with a search box, one button per mode (if any) and a grid of tiles. It
  * resolves with what a tile chose, or null when closed. `fill(query, mode,
  * choose)` returns { count, tiles }; `modes` is [[key, label], ...].
  */
-export function openPicker({ t, title, searchLabel, modes, fill, gridClass = '' }) {
+export function openPicker({ t, title, searchLabel, modes = [], fill, gridClass = '' }) {
   return new Promise(resolve => {
     const dialog = node('dialog', 'monster-picker');
     dialog.setAttribute('aria-label', title);
@@ -98,7 +109,8 @@ export function openPicker({ t, title, searchLabel, modes, fill, gridClass = '' 
       grid.replaceChildren(...found.tiles);
     };
 
-    for (const [key, label] of [['', t('monsterPickerAll')], ...modes]) {
+    // Nothing to choose from: no row of buttons.
+    for (const [key, label] of modes.length ? [['', t('monsterPickerAll')], ...modes] : []) {
       const chip = node('button', 'monster-picker-mode', label);
       chip.setAttribute('aria-pressed', String(key === mode));
       chip.addEventListener('click', () => {
@@ -114,7 +126,7 @@ export function openPicker({ t, title, searchLabel, modes, fill, gridClass = '' 
     dialog.addEventListener('click', event => { if (event.target === dialog) choose(null); });
     // Escape closes the dialog by itself.
     dialog.addEventListener('close', () => choose(null), { once: true });
-    dialog.append(head, search, chips, count, grid);
+    dialog.append(head, search, ...(modes.length ? [chips] : []), count, grid);
     document.body.append(dialog);
     render();
     dialog.showModal();
@@ -126,12 +138,9 @@ export function openPicker({ t, title, searchLabel, modes, fill, gridClass = '' 
  * Resolves with the chosen monster ID, or null when closed. `nameOf(entry)`
  * gives the name to show.
  */
-export function pickMonster({ catalog, currentId = 0, modes, nameOf, t }) {
+export function pickMonster({ catalog, currentId = 0, nameOf, t }) {
   const groups = groupMonsters(catalog).map(entry => ({ ...entry, name: nameOf(entry) }));
-  // Monsters people meet in the endgame first; the unnamed ones, only useful to
-  // someone who knows the ID, last.
-  const plain = name => name.replace(/["“”]/g, '');
-  groups.sort((a, b) => !a.names.en - !b.names.en || !a.modes.size - !b.modes.size || plain(a.name).localeCompare(plain(b.name)));
+  sortNewest(groups);
 
   const tileOf = (entry, typed, choose) => {
     const tile = node('button', 'monster-picker-tile');
@@ -151,6 +160,7 @@ export function pickMonster({ catalog, currentId = 0, modes, nameOf, t }) {
       art.append(image);
     }
     tile.append(art, node('span', 'monster-picker-name', entry.name));
+    if (entry.since) tile.append(node('span', 'monster-picker-since', entry.since));
     // A search for one exact version picks that version.
     const exact = entry.ids.find(id => String(id) === typed);
     tile.addEventListener('click', () => choose(exact || entry.ids[0]));
@@ -158,10 +168,9 @@ export function pickMonster({ catalog, currentId = 0, modes, nameOf, t }) {
   };
   return openPicker({
     t, title: t('monsterPickerTitle'), searchLabel: t('monsterPickerSearch'),
-    modes: modes.filter(([key]) => groups.some(entry => entry.modes.has(key))),
-    fill(query, mode, choose) {
+    fill(query, _mode, choose) {
       const typed = query.trim();
-      const found = filterMonsters(groups, query, mode);
+      const found = filterMonsters(groups, query);
       const tiles = found.map(entry => tileOf(entry, typed, choose));
       if (!found.length) {
         tiles.push(node('p', 'monster-picker-empty', t('monsterPickerEmpty')));

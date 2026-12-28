@@ -1,6 +1,6 @@
 {
-  "version": "9124781b5c92",
-  "updatedAt": "2026-12-28T08:51:38.704Z",
+  "version": "a52059fd4ecb",
+  "updatedAt": "2026-12-28T10:32:39.218Z",
   "game": {
     "live": "4.8",
     "latest": "4.8.51"
@@ -15,7 +15,8 @@
     "lightcones.json": "917b8f0fe221",
     "relic-sets.json": "43feda98dd99",
     "builds.json": "f193e0717416",
-    "enums.json": "d9981b0b7e4f"
+    "enums.json": "d9981b0b7e4f",
+    "monsters.json": "01eb7717a343"
   },
   "assets": {
     "firefly-endgame.json": "74957d72951e",
