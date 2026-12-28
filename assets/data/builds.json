@@ -56,18 +56,21 @@
     "usage": {
       "sample": 2,
       "mode": "Memory of Chaos",
-      "cavern": null,
+      "cavern": {
+        "id": 128,
+        "usage": 83.33
+      },
       "planar": {
-        "id": 320,
-        "usage": 71.43
+        "id": 317,
+        "usage": 83.33
       },
       "lightcone": {
-        "id": 23051,
-        "usage": 71.43
+        "id": 23005,
+        "usage": 83.33
       },
       "body": {
         "id": 3,
-        "usage": 64.29
+        "usage": 72.67
       },
       "feet": {
         "id": 4,
@@ -79,7 +82,7 @@
       },
       "rope": {
         "id": 2,
-        "usage": 64.29
+        "usage": 72.67
       }
     }
   },
@@ -154,11 +157,11 @@
       },
       "body": {
         "id": 4,
-        "usage": 100
+        "usage": 91.67
       },
       "feet": {
         "id": 4,
-        "usage": 100
+        "usage": 75
       },
       "sphere": {
         "id": 8,
@@ -166,7 +169,7 @@
       },
       "rope": {
         "id": 2,
-        "usage": 100
+        "usage": 75
       }
     }
   },
@@ -226,35 +229,35 @@
       ]
     },
     "usage": {
-      "sample": 9,
+      "sample": 7,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 119,
-        "usage": 47.37
+        "usage": 78.6
       },
       "planar": {
         "id": 316,
-        "usage": 31.58
+        "usage": 59.53
       },
       "lightcone": {
         "id": 21045,
-        "usage": 47.37
+        "usage": 78.6
       },
       "body": {
-        "id": 1,
-        "usage": 31.58
+        "id": 4,
+        "usage": 59.53
       },
       "feet": {
-        "id": 2,
-        "usage": 52.63
+        "id": 4,
+        "usage": 59.53
       },
       "sphere": {
         "id": 2,
-        "usage": 52.63
+        "usage": 38.14
       },
       "rope": {
-        "id": 4,
-        "usage": 52.63
+        "id": 1,
+        "usage": 40.47
       }
     }
   },
@@ -314,35 +317,35 @@
       ]
     },
     "usage": {
-      "sample": 249,
+      "sample": 292,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 110,
-        "usage": 79.73
+        "usage": 79.91
       },
       "planar": {
         "id": 308,
-        "usage": 63.49
+        "usage": 63.42
       },
       "lightcone": {
         "id": 21015,
-        "usage": 34.87
+        "usage": 32.12
       },
       "body": {
-        "id": 7,
-        "usage": 36.44
+        "id": 4,
+        "usage": 38.63
       },
       "feet": {
         "id": 4,
-        "usage": 95.8
+        "usage": 93.96
       },
       "sphere": {
         "id": 10,
-        "usage": 32.1
+        "usage": 38.68
       },
       "rope": {
         "id": 2,
-        "usage": 82.46
+        "usage": 81.44
       }
     }
   },
@@ -401,35 +404,35 @@
       ]
     },
     "usage": {
-      "sample": 1717,
+      "sample": 1876,
       "mode": "Pure Fiction",
       "cavern": {
         "id": 110,
-        "usage": 86.48
+        "usage": 81.82
       },
       "planar": {
         "id": 317,
-        "usage": 75.52
+        "usage": 70.57
       },
       "lightcone": {
         "id": 22000,
-        "usage": 75.85
+        "usage": 61.81
       },
       "body": {
         "id": 2,
-        "usage": 66.43
+        "usage": 65.95
       },
       "feet": {
         "id": 4,
-        "usage": 98.71
+        "usage": 98.09
       },
       "sphere": {
         "id": 7,
-        "usage": 72.47
+        "usage": 71.56
       },
       "rope": {
         "id": 2,
-        "usage": 87.23
+        "usage": 84.49
       }
     }
   },
@@ -488,35 +491,35 @@
       ]
     },
     "usage": {
-      "sample": 78,
+      "sample": 92,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 110,
-        "usage": 50.04
+        "usage": 57.54
       },
       "planar": {
         "id": 308,
-        "usage": 32.28
+        "usage": 39.53
       },
       "lightcone": {
         "id": 22000,
-        "usage": 31.13
+        "usage": 30.7
       },
       "body": {
         "id": 4,
-        "usage": 46.36
+        "usage": 41.47
       },
       "feet": {
         "id": 4,
-        "usage": 90.28
+        "usage": 95.64
       },
       "sphere": {
         "id": 9,
-        "usage": 44.59
+        "usage": 44.2
       },
       "rope": {
         "id": 2,
-        "usage": 88.42
+        "usage": 87.93
       }
     }
   },
@@ -639,15 +642,36 @@
       ]
     },
     "usage": {
-      "sample": 2,
-      "mode": "Pure Fiction",
-      "cavern": null,
-      "planar": null,
-      "lightcone": null,
-      "body": null,
-      "feet": null,
-      "sphere": null,
-      "rope": null
+      "sample": 1,
+      "mode": "Memory of Chaos",
+      "cavern": {
+        "id": 114,
+        "usage": 100
+      },
+      "planar": {
+        "id": 308,
+        "usage": 100
+      },
+      "lightcone": {
+        "id": 21018,
+        "usage": 100
+      },
+      "body": {
+        "id": 1,
+        "usage": 100
+      },
+      "feet": {
+        "id": 4,
+        "usage": 100
+      },
+      "sphere": {
+        "id": 5,
+        "usage": 100
+      },
+      "rope": {
+        "id": 2,
+        "usage": 100
+      }
     }
   },
   "1013": {
@@ -707,35 +731,35 @@
       ]
     },
     "usage": {
-      "sample": 23,
+      "sample": 19,
       "mode": "Pure Fiction",
       "cavern": {
         "id": 115,
-        "usage": 42.62
+        "usage": 40.41
       },
       "planar": {
         "id": 306,
-        "usage": 49.32
+        "usage": 40.41
       },
       "lightcone": {
         "id": 23000,
-        "usage": 28.86
+        "usage": 34.88
       },
       "body": {
         "id": 4,
-        "usage": 69.84
+        "usage": 63.18
       },
       "feet": {
         "id": 4,
-        "usage": 48
+        "usage": 48.84
       },
       "sphere": {
         "id": 6,
-        "usage": 82.75
+        "usage": 80.24
       },
       "rope": {
         "id": 4,
-        "usage": 69.19
+        "usage": 82.56
       }
     }
   },
@@ -795,35 +819,35 @@
       ]
     },
     "usage": {
-      "sample": 988,
+      "sample": 1004,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 126,
-        "usage": 41.87
+        "usage": 38.57
       },
       "planar": {
         "id": 328,
-        "usage": 47.79
+        "usage": 52.34
       },
       "lightcone": {
         "id": 23045,
-        "usage": 89.44
+        "usage": 93.99
       },
       "body": {
         "id": 5,
-        "usage": 56.69
+        "usage": 55.01
       },
       "feet": {
         "id": 4,
-        "usage": 62.34
+        "usage": 60.85
       },
       "sphere": {
         "id": 8,
-        "usage": 87.18
+        "usage": 86.83
       },
       "rope": {
         "id": 4,
-        "usage": 94.71
+        "usage": 94
       }
     }
   },
@@ -883,35 +907,35 @@
       ]
     },
     "usage": {
-      "sample": 1256,
-      "mode": "Apocalyptic Shadow",
+      "sample": 1195,
+      "mode": "Memory of Chaos",
       "cavern": {
         "id": 108,
-        "usage": 78.13
+        "usage": 79.37
       },
       "planar": {
-        "id": 324,
-        "usage": 49.65
+        "id": 309,
+        "usage": 48.72
       },
       "lightcone": {
         "id": 23046,
-        "usage": 89.29
+        "usage": 89.54
       },
       "body": {
         "id": 4,
-        "usage": 77.76
+        "usage": 78.7
       },
       "feet": {
         "id": 2,
-        "usage": 97.76
+        "usage": 96.52
       },
       "sphere": {
         "id": 9,
-        "usage": 88.91
+        "usage": 89.03
       },
       "rope": {
         "id": 4,
-        "usage": 85.38
+        "usage": 84.46
       }
     }
   },
@@ -968,31 +992,31 @@
       ]
     },
     "usage": {
-      "sample": 12,
+      "sample": 17,
       "mode": "Memory of Chaos",
       "cavern": {
-        "id": 114,
-        "usage": 31.87
+        "id": 121,
+        "usage": 36.79
       },
       "planar": {
         "id": 310,
-        "usage": 51.21
+        "usage": 39.44
       },
       "lightcone": {
         "id": 23003,
-        "usage": 71.56
+        "usage": 72.84
       },
       "body": {
         "id": 5,
-        "usage": 90.53
+        "usage": 79.49
       },
       "feet": {
         "id": 4,
-        "usage": 80.94
+        "usage": 87.78
       },
       "sphere": {
         "id": 1,
-        "usage": 45.33
+        "usage": 55.18
       },
       "rope": {
         "id": 2,
@@ -1056,35 +1080,35 @@
       ]
     },
     "usage": {
-      "sample": 79,
-      "mode": "Apocalyptic Shadow",
+      "sample": 69,
+      "mode": "Memory of Chaos",
       "cavern": {
         "id": 108,
-        "usage": 70.08
+        "usage": 71.11
       },
       "planar": {
         "id": 309,
-        "usage": 51.26
+        "usage": 43.42
       },
       "lightcone": {
         "id": 23001,
-        "usage": 59.45
+        "usage": 80.04
       },
       "body": {
         "id": 5,
-        "usage": 51.14
+        "usage": 61.33
       },
       "feet": {
         "id": 2,
-        "usage": 81.39
+        "usage": 84.25
       },
       "sphere": {
         "id": 9,
-        "usage": 70.13
+        "usage": 73.88
       },
       "rope": {
         "id": 4,
-        "usage": 83.89
+        "usage": 90.03
       }
     }
   },
@@ -1146,13 +1170,34 @@
     "usage": {
       "sample": 1,
       "mode": "Pure Fiction",
-      "cavern": null,
-      "planar": null,
-      "lightcone": null,
-      "body": null,
-      "feet": null,
-      "sphere": null,
-      "rope": null
+      "cavern": {
+        "id": 117,
+        "usage": 100
+      },
+      "planar": {
+        "id": 309,
+        "usage": 100
+      },
+      "lightcone": {
+        "id": 23018,
+        "usage": 100
+      },
+      "body": {
+        "id": 4,
+        "usage": 100
+      },
+      "feet": {
+        "id": 4,
+        "usage": 100
+      },
+      "sphere": {
+        "id": 7,
+        "usage": 100
+      },
+      "rope": {
+        "id": 4,
+        "usage": 100
+      }
     }
   },
   "1104": {
@@ -1209,18 +1254,18 @@
       ]
     },
     "usage": {
-      "sample": 2,
+      "sample": 1,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 128,
         "usage": 100
       },
       "planar": {
-        "id": 304,
+        "id": 317,
         "usage": 100
       },
       "lightcone": {
-        "id": 23005,
+        "id": 21053,
         "usage": 100
       },
       "body": {
@@ -1296,14 +1341,17 @@
     },
     "usage": {
       "sample": 1,
-      "mode": "Memory of Chaos",
-      "cavern": null,
+      "mode": "Apocalyptic Shadow",
+      "cavern": {
+        "id": 101,
+        "usage": 100
+      },
       "planar": {
-        "id": 302,
+        "id": 316,
         "usage": 100
       },
       "lightcone": {
-        "id": 21021,
+        "id": 21000,
         "usage": 100
       },
       "body": {
@@ -1459,19 +1507,19 @@
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 124,
-        "usage": 93.75
+        "usage": 94.64
       },
       "planar": {
         "id": 315,
-        "usage": 90.18
+        "usage": 94.64
       },
       "lightcone": {
         "id": 23030,
-        "usage": 36.61
+        "usage": 83.93
       },
       "body": {
         "id": 4,
-        "usage": 70.36
+        "usage": 68.81
       },
       "feet": {
         "id": 2,
@@ -1479,7 +1527,7 @@
       },
       "sphere": {
         "id": 4,
-        "usage": 100
+        "usage": 94.64
       },
       "rope": {
         "id": 4,
@@ -1539,36 +1587,15 @@
       ]
     },
     "usage": {
-      "sample": 3,
+      "sample": 2,
       "mode": "Memory of Chaos",
-      "cavern": {
-        "id": 116,
-        "usage": 100
-      },
-      "planar": {
-        "id": 322,
-        "usage": 100
-      },
-      "lightcone": {
-        "id": 21008,
-        "usage": 100
-      },
-      "body": {
-        "id": 2,
-        "usage": 100
-      },
-      "feet": {
-        "id": 4,
-        "usage": 100
-      },
-      "sphere": {
-        "id": 8,
-        "usage": 100
-      },
-      "rope": {
-        "id": 4,
-        "usage": 100
-      }
+      "cavern": null,
+      "planar": null,
+      "lightcone": null,
+      "body": null,
+      "feet": null,
+      "sphere": null,
+      "rope": null
     }
   },
   "1109": {
@@ -1625,15 +1652,36 @@
       ]
     },
     "usage": {
-      "sample": 2,
+      "sample": 3,
       "mode": "Memory of Chaos",
-      "cavern": null,
-      "planar": null,
-      "lightcone": null,
-      "body": null,
-      "feet": null,
-      "sphere": null,
-      "rope": null
+      "cavern": {
+        "id": 122,
+        "usage": 50
+      },
+      "planar": {
+        "id": 301,
+        "usage": 50
+      },
+      "lightcone": {
+        "id": 23044,
+        "usage": 50
+      },
+      "body": {
+        "id": 4,
+        "usage": 35.72
+      },
+      "feet": {
+        "id": 4,
+        "usage": 35.72
+      },
+      "sphere": {
+        "id": 5,
+        "usage": 50
+      },
+      "rope": {
+        "id": 4,
+        "usage": 35.72
+      }
     }
   },
   "1110": {
@@ -1689,8 +1737,8 @@
       ]
     },
     "usage": {
-      "sample": 0,
-      "mode": "",
+      "sample": 1,
+      "mode": "Pure Fiction",
       "cavern": null,
       "planar": null,
       "lightcone": null,
@@ -1753,15 +1801,36 @@
       ]
     },
     "usage": {
-      "sample": 2,
+      "sample": 3,
       "mode": "Memory of Chaos",
-      "cavern": null,
-      "planar": null,
-      "lightcone": null,
-      "body": null,
-      "feet": null,
-      "sphere": null,
-      "rope": null
+      "cavern": {
+        "id": 116,
+        "usage": 100
+      },
+      "planar": {
+        "id": 322,
+        "usage": 100
+      },
+      "lightcone": {
+        "id": 21008,
+        "usage": 100
+      },
+      "body": {
+        "id": 2,
+        "usage": 66.66
+      },
+      "feet": {
+        "id": 4,
+        "usage": 83.34
+      },
+      "sphere": {
+        "id": 4,
+        "usage": 83.34
+      },
+      "rope": {
+        "id": 4,
+        "usage": 66.66
+      }
     }
   },
   "1112": {
@@ -1819,35 +1888,35 @@
       ]
     },
     "usage": {
-      "sample": 23,
+      "sample": 20,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 115,
-        "usage": 100
+        "usage": 74.2
       },
       "planar": {
         "id": 315,
-        "usage": 100
+        "usage": 51.71
       },
       "lightcone": {
         "id": 23016,
-        "usage": 100
+        "usage": 96.48
       },
       "body": {
         "id": 5,
-        "usage": 65.97
+        "usage": 55.42
       },
       "feet": {
         "id": 4,
-        "usage": 70.84
+        "usage": 61.67
       },
       "sphere": {
         "id": 5,
-        "usage": 95.14
+        "usage": 96.94
       },
       "rope": {
         "id": 4,
-        "usage": 86.11
+        "usage": 88.61
       }
     }
   },
@@ -1905,35 +1974,35 @@
       ]
     },
     "usage": {
-      "sample": 8,
+      "sample": 9,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 108,
-        "usage": 100
+        "usage": 72.22
       },
       "planar": {
         "id": 324,
-        "usage": 100
+        "usage": 83.33
       },
       "lightcone": {
-        "id": 21034,
-        "usage": 100
+        "id": 23061,
+        "usage": 44.44
       },
       "body": {
         "id": 5,
-        "usage": 52.22
+        "usage": 80.56
       },
       "feet": {
-        "id": 4,
-        "usage": 64.45
+        "id": 2,
+        "usage": 100
       },
       "sphere": {
-        "id": 2,
-        "usage": 52.22
+        "id": 9,
+        "usage": 86.46
       },
       "rope": {
         "id": 4,
-        "usage": 95.56
+        "usage": 97.92
       }
     }
   },
@@ -1989,15 +2058,36 @@
       ]
     },
     "usage": {
-      "sample": 2,
-      "mode": "Apocalyptic Shadow",
-      "cavern": null,
-      "planar": null,
-      "lightcone": null,
-      "body": null,
-      "feet": null,
-      "sphere": null,
-      "rope": null
+      "sample": 1,
+      "mode": "Memory of Chaos",
+      "cavern": {
+        "id": 133,
+        "usage": 100
+      },
+      "planar": {
+        "id": 310,
+        "usage": 100
+      },
+      "lightcone": {
+        "id": 21046,
+        "usage": 100
+      },
+      "body": {
+        "id": 5,
+        "usage": 100
+      },
+      "feet": {
+        "id": 4,
+        "usage": 100
+      },
+      "sphere": {
+        "id": 3,
+        "usage": 100
+      },
+      "rope": {
+        "id": 2,
+        "usage": 100
+      }
     }
   },
   "1203": {
@@ -2054,35 +2144,35 @@
       ]
     },
     "usage": {
-      "sample": 38,
-      "mode": "Anomaly Arbitration",
+      "sample": 46,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 125,
-        "usage": 35.35
+        "usage": 38.3
       },
       "planar": {
         "id": 310,
-        "usage": 40.11
+        "usage": 43.94
       },
       "lightcone": {
-        "id": 21014,
-        "usage": 34.55
+        "id": 23008,
+        "usage": 45.41
       },
       "body": {
         "id": 6,
-        "usage": 75.94
+        "usage": 76.12
       },
       "feet": {
         "id": 4,
-        "usage": 87.9
+        "usage": 88.57
       },
       "sphere": {
         "id": 2,
-        "usage": 83.15
+        "usage": 84.33
       },
       "rope": {
-        "id": 4,
-        "usage": 47.88
+        "id": 2,
+        "usage": 55.37
       }
     }
   },
@@ -2140,35 +2230,35 @@
       ]
     },
     "usage": {
-      "sample": 63,
-      "mode": "Memory of Chaos",
+      "sample": 137,
+      "mode": "Anomaly Arbitration",
       "cavern": {
         "id": 115,
-        "usage": 100
+        "usage": 94.68
       },
       "planar": {
         "id": 318,
-        "usage": 94.45
+        "usage": 89.46
       },
       "lightcone": {
         "id": 23010,
-        "usage": 94.45
+        "usage": 85.91
       },
       "body": {
         "id": 4,
-        "usage": 51
+        "usage": 54.55
       },
       "feet": {
         "id": 4,
-        "usage": 73.55
+        "usage": 68.08
       },
       "sphere": {
         "id": 7,
-        "usage": 70.16
+        "usage": 69.04
       },
       "rope": {
         "id": 4,
-        "usage": 96.6
+        "usage": 94.98
       }
     }
   },
@@ -2228,35 +2318,35 @@
       ]
     },
     "usage": {
-      "sample": 33,
+      "sample": 26,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 113,
-        "usage": 49.21
+        "usage": 61.24
       },
       "planar": {
         "id": 319,
-        "usage": 69.84
+        "usage": 85.02
       },
       "lightcone": {
         "id": 23009,
-        "usage": 88.36
+        "usage": 96.88
       },
       "body": {
         "id": 5,
-        "usage": 91.62
+        "usage": 97.82
       },
       "feet": {
-        "id": 4,
-        "usage": 53.14
+        "id": 1,
+        "usage": 59.25
       },
       "sphere": {
         "id": 8,
-        "usage": 88.13
+        "usage": 83.39
       },
       "rope": {
         "id": 3,
-        "usage": 97.96
+        "usage": 95.31
       }
     }
   },
@@ -2318,34 +2408,13 @@
     "usage": {
       "sample": 1,
       "mode": "Memory of Chaos",
-      "cavern": {
-        "id": 119,
-        "usage": 100
-      },
-      "planar": {
-        "id": 316,
-        "usage": 100
-      },
-      "lightcone": {
-        "id": 23027,
-        "usage": 100
-      },
-      "body": {
-        "id": 1,
-        "usage": 100
-      },
-      "feet": {
-        "id": 4,
-        "usage": 100
-      },
-      "sphere": {
-        "id": 10,
-        "usage": 100
-      },
-      "rope": {
-        "id": 1,
-        "usage": 100
-      }
+      "cavern": null,
+      "planar": null,
+      "lightcone": null,
+      "body": null,
+      "feet": null,
+      "sphere": null,
+      "rope": null
     }
   },
   "1207": {
@@ -2467,32 +2536,32 @@
       ]
     },
     "usage": {
-      "sample": 51,
+      "sample": 59,
       "mode": "Memory of Chaos",
       "cavern": null,
       "planar": {
         "id": 310,
-        "usage": 47.02
+        "usage": 50.86
       },
       "lightcone": {
         "id": 23011,
-        "usage": 64.89
+        "usage": 83.49
       },
       "body": {
         "id": 1,
-        "usage": 77.67
+        "usage": 74.87
       },
       "feet": {
         "id": 4,
-        "usage": 69.91
+        "usage": 72.98
       },
       "sphere": {
         "id": 1,
-        "usage": 86.71
+        "usage": 84.43
       },
       "rope": {
-        "id": 3,
-        "usage": 53.14
+        "id": 2,
+        "usage": 53.58
       }
     }
   },
@@ -2551,13 +2620,34 @@
     "usage": {
       "sample": 3,
       "mode": "Memory of Chaos",
-      "cavern": null,
-      "planar": null,
-      "lightcone": null,
-      "body": null,
-      "feet": null,
-      "sphere": null,
-      "rope": null
+      "cavern": {
+        "id": 122,
+        "usage": 100
+      },
+      "planar": {
+        "id": 309,
+        "usage": 100
+      },
+      "lightcone": {
+        "id": 23020,
+        "usage": 100
+      },
+      "body": {
+        "id": 5,
+        "usage": 100
+      },
+      "feet": {
+        "id": 2,
+        "usage": 75
+      },
+      "sphere": {
+        "id": 6,
+        "usage": 100
+      },
+      "rope": {
+        "id": 4,
+        "usage": 100
+      }
     }
   },
   "1210": {
@@ -2678,15 +2768,18 @@
     },
     "usage": {
       "sample": 2,
-      "mode": "Anomaly Arbitration",
-      "cavern": null,
+      "mode": "Apocalyptic Shadow",
+      "cavern": {
+        "id": 110,
+        "usage": 70.27
+      },
       "planar": {
-        "id": 310,
-        "usage": 61.54
+        "id": 308,
+        "usage": 70.27
       },
       "lightcone": {
-        "id": 21021,
-        "usage": 42.31
+        "id": 21048,
+        "usage": 70.27
       },
       "body": {
         "id": 6,
@@ -2702,7 +2795,7 @@
       },
       "rope": {
         "id": 2,
-        "usage": 61.54
+        "usage": 100
       }
     }
   },
@@ -2762,31 +2855,31 @@
       ]
     },
     "usage": {
-      "sample": 41,
+      "sample": 44,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 122,
-        "usage": 100
+        "usage": 90.08
       },
       "planar": {
         "id": 319,
-        "usage": 83.33
+        "usage": 80.16
       },
       "lightcone": {
         "id": 23014,
-        "usage": 100
+        "usage": 87.1
       },
       "body": {
         "id": 1,
-        "usage": 88.44
+        "usage": 84.81
       },
       "feet": {
         "id": 1,
-        "usage": 54.5
+        "usage": 61.36
       },
       "sphere": {
         "id": 6,
-        "usage": 66.69
+        "usage": 65.97
       },
       "rope": {
         "id": 3,
@@ -2849,35 +2942,35 @@
       ]
     },
     "usage": {
-      "sample": 50,
-      "mode": "Memory of Chaos",
+      "sample": 259,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
-        "id": 124,
-        "usage": 33.33
+        "id": 134,
+        "usage": 72.66
       },
       "planar": {
         "id": 324,
-        "usage": 47.92
+        "usage": 54.22
       },
       "lightcone": {
         "id": 23015,
-        "usage": 85.42
+        "usage": 85.2
       },
       "body": {
         "id": 5,
-        "usage": 89.36
+        "usage": 62.57
       },
       "feet": {
         "id": 2,
-        "usage": 90.73
+        "usage": 94.25
       },
       "sphere": {
         "id": 10,
-        "usage": 77.08
+        "usage": 76.32
       },
       "rope": {
         "id": 4,
-        "usage": 88.62
+        "usage": 84.7
       }
     }
   },
@@ -2946,7 +3039,7 @@
       },
       "planar": {
         "id": 316,
-        "usage": 100
+        "usage": 85.71
       },
       "lightcone": {
         "id": 23025,
@@ -2954,19 +3047,19 @@
       },
       "body": {
         "id": 4,
-        "usage": 71.67
+        "usage": 80
       },
       "feet": {
         "id": 4,
-        "usage": 90
+        "usage": 68.57
       },
       "sphere": {
         "id": 2,
-        "usage": 68.33
+        "usage": 74.29
       },
       "rope": {
         "id": 1,
-        "usage": 96.67
+        "usage": 94.29
       }
     }
   },
@@ -3086,35 +3179,35 @@
       ]
     },
     "usage": {
-      "sample": 479,
-      "mode": "Memory of Chaos",
+      "sample": 546,
+      "mode": "Pure Fiction",
       "cavern": {
         "id": 125,
-        "usage": 60.39
+        "usage": 59.24
       },
       "planar": {
-        "id": 302,
-        "usage": 24.82
+        "id": 317,
+        "usage": 26.96
       },
       "lightcone": {
         "id": 23017,
-        "usage": 43.1
+        "usage": 48.01
       },
       "body": {
         "id": 6,
-        "usage": 86.39
+        "usage": 87.34
       },
       "feet": {
         "id": 4,
-        "usage": 95.84
+        "usage": 96.71
       },
       "sphere": {
         "id": 1,
-        "usage": 93.96
+        "usage": 95.26
       },
       "rope": {
         "id": 2,
-        "usage": 93.99
+        "usage": 94.29
       }
     }
   },
@@ -3170,35 +3263,35 @@
       ]
     },
     "usage": {
-      "sample": 42,
+      "sample": 55,
       "mode": "Pure Fiction",
       "cavern": {
         "id": 116,
-        "usage": 58.09
+        "usage": 45.24
       },
       "planar": {
-        "id": 322,
-        "usage": 36.32
+        "id": 308,
+        "usage": 48.11
       },
       "lightcone": {
         "id": 23029,
-        "usage": 86.34
+        "usage": 89.58
       },
       "body": {
         "id": 7,
-        "usage": 89.33
+        "usage": 77.7
       },
       "feet": {
         "id": 4,
-        "usage": 96.35
+        "usage": 92.56
       },
       "sphere": {
         "id": 5,
-        "usage": 73.92
+        "usage": 82.43
       },
       "rope": {
         "id": 2,
-        "usage": 81.27
+        "usage": 83.79
       }
     }
   },
@@ -3257,35 +3350,35 @@
       ]
     },
     "usage": {
-      "sample": 147,
+      "sample": 134,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 110,
-        "usage": 66.22
+        "usage": 62.9
       },
       "planar": {
         "id": 315,
-        "usage": 95.45
+        "usage": 94.61
       },
       "lightcone": {
         "id": 23031,
-        "usage": 81.08
+        "usage": 91.73
       },
       "body": {
         "id": 4,
-        "usage": 69.31
+        "usage": 66.06
       },
       "feet": {
         "id": 2,
-        "usage": 54.15
+        "usage": 54.21
       },
       "sphere": {
         "id": 8,
-        "usage": 88.87
+        "usage": 89.35
       },
       "rope": {
         "id": 4,
-        "usage": 98.79
+        "usage": 99.38
       }
     }
   },
@@ -3345,35 +3438,35 @@
       ]
     },
     "usage": {
-      "sample": 29,
+      "sample": 27,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 120,
-        "usage": 100
+        "usage": 90.93
       },
       "planar": {
         "id": 315,
-        "usage": 80.36
+        "usage": 85.2
       },
       "lightcone": {
         "id": 23030,
-        "usage": 92.2
+        "usage": 100
       },
       "body": {
         "id": 4,
-        "usage": 80.4
+        "usage": 72.54
       },
       "feet": {
         "id": 2,
-        "usage": 96.06
+        "usage": 100
       },
       "sphere": {
         "id": 4,
-        "usage": 90.11
+        "usage": 90.44
       },
       "rope": {
         "id": 4,
-        "usage": 61.67
+        "usage": 67.54
       }
     }
   },
@@ -3430,35 +3523,35 @@
       ]
     },
     "usage": {
-      "sample": 215,
+      "sample": 219,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 119,
-        "usage": 76.98
+        "usage": 75.8
       },
       "planar": {
         "id": 316,
-        "usage": 85.15
+        "usage": 84.58
       },
       "lightcone": {
         "id": 23032,
-        "usage": 47.6
+        "usage": 51.7
       },
       "body": {
         "id": 6,
-        "usage": 79.21
+        "usage": 82.62
       },
       "feet": {
         "id": 4,
-        "usage": 97.52
+        "usage": 98.62
       },
       "sphere": {
         "id": 2,
-        "usage": 89.16
+        "usage": 88.55
       },
       "rope": {
         "id": 2,
-        "usage": 60.95
+        "usage": 64.13
       }
     }
   },
@@ -3517,15 +3610,36 @@
       ]
     },
     "usage": {
-      "sample": 0,
-      "mode": "",
-      "cavern": null,
-      "planar": null,
-      "lightcone": null,
-      "body": null,
-      "feet": null,
-      "sphere": null,
-      "rope": null
+      "sample": 1,
+      "mode": "Anomaly Arbitration",
+      "cavern": {
+        "id": 110,
+        "usage": 100
+      },
+      "planar": {
+        "id": 312,
+        "usage": 100
+      },
+      "lightcone": {
+        "id": 21010,
+        "usage": 100
+      },
+      "body": {
+        "id": 4,
+        "usage": 100
+      },
+      "feet": {
+        "id": 4,
+        "usage": 100
+      },
+      "sphere": {
+        "id": 2,
+        "usage": 100
+      },
+      "rope": {
+        "id": 2,
+        "usage": 100
+      }
     }
   },
   "1224": {
@@ -3582,29 +3696,35 @@
       ]
     },
     "usage": {
-      "sample": 10,
+      "sample": 9,
       "mode": "Memory of Chaos",
-      "cavern": null,
-      "planar": null,
+      "cavern": {
+        "id": 102,
+        "usage": 53.67
+      },
+      "planar": {
+        "id": 308,
+        "usage": 57.98
+      },
       "lightcone": {
         "id": 24001,
-        "usage": 100
+        "usage": 54.7
       },
       "body": {
         "id": 4,
-        "usage": 57.14
+        "usage": 61.71
       },
       "feet": {
         "id": 4,
-        "usage": 100
+        "usage": 84.25
       },
       "sphere": {
         "id": 10,
-        "usage": 57.14
+        "usage": 64.44
       },
       "rope": {
-        "id": 2,
-        "usage": 42.86
+        "id": 4,
+        "usage": 64.44
       }
     }
   },
@@ -3661,35 +3781,35 @@
       ]
     },
     "usage": {
-      "sample": 676,
+      "sample": 631,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 119,
-        "usage": 71.84
+        "usage": 70.27
       },
       "planar": {
         "id": 316,
-        "usage": 78.4
+        "usage": 73.49
       },
       "lightcone": {
         "id": 23035,
-        "usage": 47.17
+        "usage": 54.8
       },
       "body": {
         "id": 7,
-        "usage": 89.33
+        "usage": 88.47
       },
       "feet": {
         "id": 4,
-        "usage": 98.95
+        "usage": 99.08
       },
       "sphere": {
         "id": 1,
-        "usage": 60.97
+        "usage": 58.65
       },
       "rope": {
         "id": 1,
-        "usage": 51.67
+        "usage": 50.05
       }
     }
   },
@@ -3746,35 +3866,35 @@
       ]
     },
     "usage": {
-      "sample": 8,
-      "mode": "Memory of Chaos",
+      "sample": 13,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 125,
-        "usage": 34.06
+        "usage": 43.21
       },
       "planar": {
-        "id": 316,
-        "usage": 34.91
+        "id": 310,
+        "usage": 28.6
       },
       "lightcone": {
         "id": 21021,
-        "usage": 25.35
+        "usage": 28.52
       },
       "body": {
         "id": 6,
-        "usage": 85.11
+        "usage": 88.29
       },
       "feet": {
         "id": 4,
-        "usage": 98.71
+        "usage": 98.17
       },
       "sphere": {
         "id": 1,
-        "usage": 53.57
+        "usage": 67.08
       },
       "rope": {
         "id": 2,
-        "usage": 82.53
+        "usage": 92.58
       }
     }
   },
@@ -3838,31 +3958,31 @@
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 110,
-        "usage": 60
+        "usage": 61.69
       },
       "planar": {
-        "id": 313,
-        "usage": 40
+        "id": 306,
+        "usage": 51.95
       },
       "lightcone": {
         "id": 23018,
-        "usage": 60
+        "usage": 51.95
       },
       "body": {
-        "id": 4,
-        "usage": 33.33
+        "id": 2,
+        "usage": 45.83
       },
       "feet": {
-        "id": 4,
-        "usage": 66.67
+        "id": 2,
+        "usage": 63.89
       },
       "sphere": {
         "id": 4,
-        "usage": 50
+        "usage": 63.89
       },
       "rope": {
         "id": 2,
-        "usage": 66.67
+        "usage": 62.88
       }
     }
   },
@@ -3921,35 +4041,35 @@
       ]
     },
     "usage": {
-      "sample": 255,
-      "mode": "Apocalyptic Shadow",
+      "sample": 251,
+      "mode": "Memory of Chaos",
       "cavern": {
         "id": 118,
-        "usage": 56.93
+        "usage": 58.83
       },
       "planar": {
         "id": 308,
-        "usage": 63.68
+        "usage": 64.29
       },
       "lightcone": {
         "id": 23019,
-        "usage": 50.41
+        "usage": 57.64
       },
       "body": {
         "id": 1,
-        "usage": 65.42
+        "usage": 65.8
       },
       "feet": {
         "id": 4,
-        "usage": 82.9
+        "usage": 84.89
       },
       "sphere": {
         "id": 1,
-        "usage": 56.41
+        "usage": 58.41
       },
       "rope": {
         "id": 2,
-        "usage": 81.24
+        "usage": 78.45
       }
     }
   },
@@ -4009,35 +4129,35 @@
       ]
     },
     "usage": {
-      "sample": 154,
-      "mode": "Memory of Chaos",
+      "sample": 162,
+      "mode": "Pure Fiction",
       "cavern": {
         "id": 128,
-        "usage": 62.65
+        "usage": 46.56
       },
       "planar": {
         "id": 310,
-        "usage": 49.04
+        "usage": 42.69
       },
       "lightcone": {
         "id": 23023,
-        "usage": 76.94
+        "usage": 83.05
       },
       "body": {
         "id": 3,
-        "usage": 53.67
+        "usage": 55.7
       },
       "feet": {
         "id": 4,
-        "usage": 71.86
+        "usage": 66.86
       },
       "sphere": {
         "id": 3,
-        "usage": 85.2
+        "usage": 87.88
       },
       "rope": {
         "id": 5,
-        "usage": 89.36
+        "usage": 88.53
       }
     }
   },
@@ -4095,35 +4215,35 @@
       ]
     },
     "usage": {
-      "sample": 17,
+      "sample": 14,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 117,
-        "usage": 68.33
+        "usage": 78.18
       },
       "planar": {
         "id": 315,
-        "usage": 56.11
+        "usage": 54.55
       },
       "lightcone": {
         "id": 23020,
-        "usage": 100
+        "usage": 81.82
       },
       "body": {
-        "id": 5,
-        "usage": 54.18
+        "id": 4,
+        "usage": 47.02
       },
       "feet": {
         "id": 4,
-        "usage": 73.46
+        "usage": 77.11
       },
       "sphere": {
         "id": 10,
-        "usage": 67.61
+        "usage": 53.6
       },
       "rope": {
         "id": 4,
-        "usage": 73.25
+        "usage": 60.93
       }
     }
   },
@@ -4180,35 +4300,35 @@
       ]
     },
     "usage": {
-      "sample": 1408,
+      "sample": 1416,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 121,
-        "usage": 44.92
+        "usage": 41.95
       },
       "planar": {
         "id": 317,
-        "usage": 43.19
+        "usage": 39.14
       },
       "lightcone": {
         "id": 21018,
-        "usage": 54.53
+        "usage": 54.02
       },
       "body": {
         "id": 5,
-        "usage": 97.76
+        "usage": 97.69
       },
       "feet": {
         "id": 4,
-        "usage": 99.48
+        "usage": 99.46
       },
       "sphere": {
         "id": 1,
-        "usage": 53.52
+        "usage": 52.51
       },
       "rope": {
         "id": 2,
-        "usage": 98.64
+        "usage": 98.2
       }
     }
   },
@@ -4265,35 +4385,35 @@
       ]
     },
     "usage": {
-      "sample": 1006,
+      "sample": 1068,
       "mode": "Pure Fiction",
       "cavern": {
         "id": 116,
-        "usage": 99.37
+        "usage": 99.03
       },
       "planar": {
         "id": 322,
-        "usage": 85.15
+        "usage": 83.54
       },
       "lightcone": {
         "id": 23022,
-        "usage": 39.57
+        "usage": 45.78
       },
       "body": {
         "id": 7,
-        "usage": 69.19
+        "usage": 68.54
       },
       "feet": {
         "id": 2,
-        "usage": 52.97
+        "usage": 50.61
       },
       "sphere": {
         "id": 8,
-        "usage": 87.18
+        "usage": 85.35
       },
       "rope": {
         "id": 4,
-        "usage": 97.95
+        "usage": 97.48
       }
     }
   },
@@ -4353,35 +4473,35 @@
       ]
     },
     "usage": {
-      "sample": 1196,
-      "mode": "Memory of Chaos",
+      "sample": 2254,
+      "mode": "Anomaly Arbitration",
       "cavern": {
-        "id": 117,
-        "usage": 54.44
+        "id": 110,
+        "usage": 77.65
       },
       "planar": {
         "id": 314,
-        "usage": 91.56
+        "usage": 90.25
       },
       "lightcone": {
         "id": 23024,
-        "usage": 95.92
+        "usage": 92.51
       },
       "body": {
         "id": 4,
-        "usage": 60.46
+        "usage": 68.48
       },
       "feet": {
         "id": 2,
-        "usage": 87.83
+        "usage": 90.06
       },
       "sphere": {
         "id": 2,
-        "usage": 68.98
+        "usage": 67.72
       },
       "rope": {
         "id": 4,
-        "usage": 99.56
+        "usage": 99.57
       }
     }
   },
@@ -4438,32 +4558,32 @@
       ]
     },
     "usage": {
-      "sample": 227,
+      "sample": 220,
       "mode": "Memory of Chaos",
       "cavern": null,
       "planar": {
         "id": 308,
-        "usage": 65.9
+        "usage": 67.7
       },
       "lightcone": {
         "id": 23026,
-        "usage": 72.41
+        "usage": 79.16
       },
       "body": {
         "id": 2,
-        "usage": 97.93
+        "usage": 97.78
       },
       "feet": {
         "id": 2,
-        "usage": 95.11
+        "usage": 94.66
       },
       "sphere": {
         "id": 2,
-        "usage": 85.24
+        "usage": 86.92
       },
       "rope": {
         "id": 2,
-        "usage": 92.41
+        "usage": 93.16
       }
     }
   },
@@ -4519,35 +4639,35 @@
       ]
     },
     "usage": {
-      "sample": 2653,
+      "sample": 2560,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 119,
-        "usage": 99.65
+        "usage": 99.93
       },
       "planar": {
         "id": 316,
-        "usage": 99.49
+        "usage": 99.51
       },
       "lightcone": {
         "id": 23025,
-        "usage": 77.1
+        "usage": 82.41
       },
       "body": {
         "id": 2,
-        "usage": 99.47
+        "usage": 99.59
       },
       "feet": {
         "id": 4,
-        "usage": 96.15
+        "usage": 96.4
       },
       "sphere": {
         "id": 2,
-        "usage": 98.43
+        "usage": 98.2
       },
       "rope": {
         "id": 1,
-        "usage": 99.63
+        "usage": 99.77
       }
     }
   },
@@ -4681,35 +4801,35 @@
       ]
     },
     "usage": {
-      "sample": 958,
+      "sample": 971,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 121,
-        "usage": 95.16
+        "usage": 94.61
       },
       "planar": {
         "id": 317,
-        "usage": 83.85
+        "usage": 82.39
       },
       "lightcone": {
         "id": 23034,
-        "usage": 85.41
+        "usage": 86.82
       },
       "body": {
         "id": 5,
-        "usage": 99.05
+        "usage": 99.15
       },
       "feet": {
         "id": 4,
-        "usage": 97.92
+        "usage": 97.5
       },
       "sphere": {
         "id": 1,
-        "usage": 57.22
+        "usage": 57.53
       },
       "rope": {
         "id": 2,
-        "usage": 98.59
+        "usage": 97.85
       }
     }
   },
@@ -4768,35 +4888,35 @@
       ]
     },
     "usage": {
-      "sample": 65,
+      "sample": 69,
       "mode": "Pure Fiction",
       "cavern": {
         "id": 124,
-        "usage": 39.73
+        "usage": 36.68
       },
       "planar": {
         "id": 315,
-        "usage": 63.73
+        "usage": 63.95
       },
       "lightcone": {
         "id": 23028,
-        "usage": 70.52
+        "usage": 79.47
       },
       "body": {
         "id": 4,
-        "usage": 59.44
+        "usage": 56.48
       },
       "feet": {
         "id": 2,
-        "usage": 93.03
+        "usage": 93.37
       },
       "sphere": {
         "id": 9,
-        "usage": 87.66
+        "usage": 86.55
       },
       "rope": {
         "id": 4,
-        "usage": 96.12
+        "usage": 93.52
       }
     }
   },
@@ -4853,35 +4973,35 @@
       ]
     },
     "usage": {
-      "sample": 77,
+      "sample": 75,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 119,
-        "usage": 54.62
+        "usage": 63.44
       },
       "planar": {
         "id": 316,
-        "usage": 63.82
+        "usage": 64.44
       },
       "lightcone": {
         "id": 23027,
-        "usage": 91.74
+        "usage": 97.12
       },
       "body": {
         "id": 1,
-        "usage": 32.49
+        "usage": 33.74
       },
       "feet": {
         "id": 4,
-        "usage": 96.79
+        "usage": 98.8
       },
       "sphere": {
         "id": 1,
-        "usage": 44.87
+        "usage": 32.19
       },
       "rope": {
         "id": 1,
-        "usage": 98.15
+        "usage": 99.6
       }
     }
   },
@@ -4939,35 +5059,35 @@
       ]
     },
     "usage": {
-      "sample": 114,
+      "sample": 115,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 119,
-        "usage": 98.47
+        "usage": 95.29
       },
       "planar": {
         "id": 316,
-        "usage": 67.07
+        "usage": 63.49
       },
       "lightcone": {
         "id": 23033,
-        "usage": 91.57
+        "usage": 97.28
       },
       "body": {
         "id": 2,
-        "usage": 97.91
+        "usage": 97.51
       },
       "feet": {
         "id": 4,
-        "usage": 97.38
+        "usage": 99.67
       },
       "sphere": {
         "id": 2,
-        "usage": 96.73
+        "usage": 89.81
       },
       "rope": {
         "id": 1,
-        "usage": 80.06
+        "usage": 87.16
       }
     }
   },
@@ -5025,35 +5145,35 @@
       ]
     },
     "usage": {
-      "sample": 1063,
+      "sample": 991,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 119,
-        "usage": 93.39
+        "usage": 92.84
       },
       "planar": {
         "id": 316,
-        "usage": 92.28
+        "usage": 89.38
       },
       "lightcone": {
         "id": 23050,
-        "usage": 79.54
+        "usage": 82.23
       },
       "body": {
         "id": 1,
-        "usage": 58.34
+        "usage": 57.64
       },
       "feet": {
         "id": 4,
-        "usage": 99.35
+        "usage": 99
       },
       "sphere": {
         "id": 1,
-        "usage": 54.17
+        "usage": 55.09
       },
       "rope": {
         "id": 1,
-        "usage": 69.2
+        "usage": 68.5
       }
     }
   },
@@ -5113,35 +5233,35 @@
       ]
     },
     "usage": {
-      "sample": 561,
+      "sample": 606,
       "mode": "Pure Fiction",
       "cavern": {
         "id": 122,
-        "usage": 97.07
+        "usage": 97.3
       },
       "planar": {
         "id": 314,
-        "usage": 77.09
+        "usage": 77.92
       },
       "lightcone": {
         "id": 23037,
-        "usage": 86.5
+        "usage": 90.25
       },
       "body": {
         "id": 4,
-        "usage": 59.15
+        "usage": 60.3
       },
       "feet": {
         "id": 2,
-        "usage": 76.96
+        "usage": 77.46
       },
       "sphere": {
         "id": 6,
-        "usage": 85.1
+        "usage": 87.94
       },
       "rope": {
         "id": 4,
-        "usage": 96.66
+        "usage": 96.4
       }
     }
   },
@@ -5200,35 +5320,35 @@
       ]
     },
     "usage": {
-      "sample": 178,
+      "sample": 174,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 123,
-        "usage": 93.68
+        "usage": 96.72
       },
       "planar": {
         "id": 318,
-        "usage": 96.62
+        "usage": 92.1
       },
       "lightcone": {
         "id": 23036,
-        "usage": 92.26
+        "usage": 95.67
       },
       "body": {
         "id": 4,
-        "usage": 87.39
+        "usage": 91.77
       },
       "feet": {
         "id": 4,
-        "usage": 82.83
+        "usage": 85.48
       },
       "sphere": {
         "id": 7,
-        "usage": 95.62
+        "usage": 98.09
       },
       "rope": {
         "id": 4,
-        "usage": 67.48
+        "usage": 65.77
       }
     }
   },
@@ -5286,35 +5406,35 @@
       ]
     },
     "usage": {
-      "sample": 1462,
+      "sample": 1597,
       "mode": "Pure Fiction",
       "cavern": {
         "id": 124,
-        "usage": 72.42
+        "usage": 70.34
       },
       "planar": {
         "id": 319,
-        "usage": 64.92
+        "usage": 65.58
       },
       "lightcone": {
         "id": 21018,
-        "usage": 73.17
+        "usage": 68.17
       },
       "body": {
         "id": 5,
-        "usage": 50.76
+        "usage": 48.49
       },
       "feet": {
         "id": 1,
-        "usage": 76.63
+        "usage": 75.46
       },
       "sphere": {
         "id": 1,
-        "usage": 85.85
+        "usage": 86.39
       },
       "rope": {
         "id": 2,
-        "usage": 84.17
+        "usage": 83.26
       }
     }
   },
@@ -5374,35 +5494,35 @@
       ]
     },
     "usage": {
-      "sample": 179,
-      "mode": "Anomaly Arbitration",
+      "sample": 205,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 122,
-        "usage": 86.45
+        "usage": 85.28
       },
       "planar": {
         "id": 319,
-        "usage": 94.66
+        "usage": 97.34
       },
       "lightcone": {
         "id": 23039,
-        "usage": 97.3
+        "usage": 98
       },
       "body": {
         "id": 5,
-        "usage": 84.17
+        "usage": 81.17
       },
       "feet": {
         "id": 1,
-        "usage": 68.29
+        "usage": 64.1
       },
       "sphere": {
         "id": 10,
-        "usage": 70
+        "usage": 66.41
       },
       "rope": {
         "id": 3,
-        "usage": 99.55
+        "usage": 99.78
       }
     }
   },
@@ -5463,35 +5583,35 @@
       ]
     },
     "usage": {
-      "sample": 337,
+      "sample": 318,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 108,
-        "usage": 38.06
+        "usage": 33.7
       },
       "planar": {
         "id": 309,
-        "usage": 86.18
+        "usage": 83.66
       },
       "lightcone": {
         "id": 23041,
-        "usage": 65.76
+        "usage": 70.97
       },
       "body": {
         "id": 4,
-        "usage": 76.64
+        "usage": 77.25
       },
       "feet": {
         "id": 4,
-        "usage": 50.37
+        "usage": 52.39
       },
       "sphere": {
         "id": 2,
-        "usage": 61.41
+        "usage": 59.19
       },
       "rope": {
         "id": 4,
-        "usage": 93.92
+        "usage": 88.97
       }
     }
   },
@@ -5549,35 +5669,35 @@
       ]
     },
     "usage": {
-      "sample": 154,
+      "sample": 157,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 117,
-        "usage": 47.39
+        "usage": 56.8
       },
       "planar": {
         "id": 317,
-        "usage": 47.19
+        "usage": 47.75
       },
       "lightcone": {
         "id": 23043,
-        "usage": 74.54
+        "usage": 72.73
       },
       "body": {
         "id": 5,
-        "usage": 67.11
+        "usage": 66.9
       },
       "feet": {
         "id": 4,
-        "usage": 98.79
+        "usage": 98.88
       },
       "sphere": {
         "id": 9,
-        "usage": 58.56
+        "usage": 61.08
       },
       "rope": {
         "id": 4,
-        "usage": 69.87
+        "usage": 70.97
       }
     }
   },
@@ -5634,35 +5754,35 @@
       ]
     },
     "usage": {
-      "sample": 4666,
-      "mode": "Anomaly Arbitration",
+      "sample": 5456,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 124,
-        "usage": 99.15
+        "usage": 98.9
       },
       "planar": {
         "id": 319,
-        "usage": 99.56
+        "usage": 99.71
       },
       "lightcone": {
         "id": 23040,
-        "usage": 95.01
+        "usage": 96.49
       },
       "body": {
         "id": 5,
-        "usage": 97.03
+        "usage": 96.84
       },
       "feet": {
         "id": 1,
-        "usage": 99.9
+        "usage": 99.93
       },
       "sphere": {
         "id": 1,
-        "usage": 80.19
+        "usage": 79.23
       },
       "rope": {
         "id": 3,
-        "usage": 99.71
+        "usage": 99.77
       }
     }
   },
@@ -5720,35 +5840,35 @@
       ]
     },
     "usage": {
-      "sample": 1968,
+      "sample": 1851,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 126,
-        "usage": 82.09
+        "usage": 79.98
       },
       "planar": {
         "id": 321,
-        "usage": 83.9
+        "usage": 86.09
       },
       "lightcone": {
         "id": 23044,
-        "usage": 97.6
+        "usage": 97.34
       },
       "body": {
         "id": 4,
-        "usage": 73.83
+        "usage": 72.97
       },
       "feet": {
         "id": 2,
-        "usage": 95.63
+        "usage": 96.13
       },
       "sphere": {
         "id": 4,
-        "usage": 94.51
+        "usage": 94.76
       },
       "rope": {
         "id": 4,
-        "usage": 99.88
+        "usage": 99.91
       }
     }
   },
@@ -5805,35 +5925,35 @@
       ]
     },
     "usage": {
-      "sample": 3489,
-      "mode": "Memory of Chaos",
+      "sample": 3811,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 125,
-        "usage": 96.86
+        "usage": 96.73
       },
       "planar": {
         "id": 320,
-        "usage": 97.94
+        "usage": 97.61
       },
       "lightcone": {
         "id": 23042,
-        "usage": 87.1
+        "usage": 88.91
       },
       "body": {
         "id": 6,
-        "usage": 93.21
+        "usage": 93.17
       },
       "feet": {
         "id": 4,
-        "usage": 99.7
+        "usage": 99.69
       },
       "sphere": {
         "id": 1,
-        "usage": 99.05
+        "usage": 98.68
       },
       "rope": {
         "id": 2,
-        "usage": 92.4
+        "usage": 91.43
       }
     }
   },
@@ -5892,35 +6012,35 @@
       ]
     },
     "usage": {
-      "sample": 1595,
+      "sample": 1670,
       "mode": "Pure Fiction",
       "cavern": {
         "id": 116,
-        "usage": 99.67
+        "usage": 99.53
       },
       "planar": {
         "id": 322,
-        "usage": 98.78
+        "usage": 98.4
       },
       "lightcone": {
         "id": 23047,
-        "usage": 59.12
+        "usage": 60.26
       },
       "body": {
         "id": 7,
-        "usage": 71.59
+        "usage": 73.56
       },
       "feet": {
         "id": 2,
-        "usage": 68.74
+        "usage": 64.65
       },
       "sphere": {
         "id": 4,
-        "usage": 83.76
+        "usage": 81.87
       },
       "rope": {
         "id": 4,
-        "usage": 83.92
+        "usage": 82
       }
     }
   },
@@ -5978,35 +6098,35 @@
       ]
     },
     "usage": {
-      "sample": 588,
+      "sample": 518,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 121,
-        "usage": 91.09
+        "usage": 90.37
       },
       "planar": {
         "id": 317,
-        "usage": 78.51
+        "usage": 77.17
       },
       "lightcone": {
         "id": 23048,
-        "usage": 38.1
+        "usage": 46.73
       },
       "body": {
         "id": 2,
-        "usage": 96.82
+        "usage": 97.23
       },
       "feet": {
         "id": 4,
-        "usage": 64.68
+        "usage": 65.62
       },
       "sphere": {
         "id": 2,
-        "usage": 96.13
+        "usage": 95.64
       },
       "rope": {
         "id": 2,
-        "usage": 56.47
+        "usage": 55.46
       }
     }
   },
@@ -6066,35 +6186,35 @@
       ]
     },
     "usage": {
-      "sample": 3771,
-      "mode": "Anomaly Arbitration",
+      "sample": 4112,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 127,
-        "usage": 99.45
+        "usage": 99.37
       },
       "planar": {
         "id": 319,
-        "usage": 96.78
+        "usage": 96.21
       },
       "lightcone": {
         "id": 23049,
-        "usage": 78.39
+        "usage": 80.68
       },
       "body": {
         "id": 5,
-        "usage": 97.13
+        "usage": 96.92
       },
       "feet": {
         "id": 1,
-        "usage": 73.3
+        "usage": 71.9
       },
       "sphere": {
         "id": 6,
-        "usage": 60
+        "usage": 60.2
       },
       "rope": {
         "id": 3,
-        "usage": 89.11
+        "usage": 89.1
       }
     }
   },
@@ -6150,35 +6270,35 @@
       ]
     },
     "usage": {
-      "sample": 1088,
+      "sample": 1107,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 128,
-        "usage": 94.52
+        "usage": 93.2
       },
       "planar": {
         "id": 317,
-        "usage": 93.55
+        "usage": 92.52
       },
       "lightcone": {
         "id": 23051,
-        "usage": 39.63
+        "usage": 46.17
       },
       "body": {
         "id": 2,
-        "usage": 97.8
+        "usage": 98.24
       },
       "feet": {
         "id": 4,
-        "usage": 86.2
+        "usage": 85.15
       },
       "sphere": {
         "id": 2,
-        "usage": 97.73
+        "usage": 98.43
       },
       "rope": {
         "id": 2,
-        "usage": 81.75
+        "usage": 81.78
       }
     }
   },
@@ -6236,35 +6356,35 @@
       ]
     },
     "usage": {
-      "sample": 4007,
-      "mode": "Memory of Chaos",
+      "sample": 4364,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 127,
-        "usage": 77.76
+        "usage": 79.61
       },
       "planar": {
         "id": 323,
-        "usage": 77
+        "usage": 77.95
       },
       "lightcone": {
         "id": 23052,
-        "usage": 59.76
+        "usage": 66.2
       },
       "body": {
         "id": 5,
-        "usage": 83.09
+        "usage": 83.42
       },
       "feet": {
         "id": 4,
-        "usage": 99.69
+        "usage": 99.63
       },
       "sphere": {
         "id": 1,
-        "usage": 62.82
+        "usage": 63.35
       },
       "rope": {
         "id": 3,
-        "usage": 98.13
+        "usage": 98.11
       }
     }
   },
@@ -6321,35 +6441,35 @@
       ]
     },
     "usage": {
-      "sample": 3062,
-      "mode": "Memory of Chaos",
+      "sample": 2995,
+      "mode": "Pure Fiction",
       "cavern": {
         "id": 129,
-        "usage": 98.43
+        "usage": 96.13
       },
       "planar": {
         "id": 324,
-        "usage": 88.66
+        "usage": 86.13
       },
       "lightcone": {
         "id": 23053,
-        "usage": 69.33
+        "usage": 75.16
       },
       "body": {
         "id": 4,
-        "usage": 93.79
+        "usage": 93.58
       },
       "feet": {
         "id": 2,
-        "usage": 54.57
+        "usage": 57.95
       },
       "sphere": {
         "id": 2,
-        "usage": 96.86
+        "usage": 96.31
       },
       "rope": {
         "id": 4,
-        "usage": 63.14
+        "usage": 63.78
       }
     }
   },
@@ -6405,35 +6525,35 @@
       ]
     },
     "usage": {
-      "sample": 4069,
-      "mode": "Memory of Chaos",
+      "sample": 4274,
+      "mode": "Pure Fiction",
       "cavern": {
         "id": 130,
-        "usage": 97.98
+        "usage": 97.61
       },
       "planar": {
         "id": 317,
-        "usage": 67.12
+        "usage": 60.89
       },
       "lightcone": {
         "id": 23054,
-        "usage": 60.33
+        "usage": 64.21
       },
       "body": {
         "id": 4,
-        "usage": 67.97
+        "usage": 66.88
       },
       "feet": {
         "id": 4,
-        "usage": 99.89
+        "usage": 99.79
       },
       "sphere": {
         "id": 1,
-        "usage": 59.04
+        "usage": 59.2
       },
       "rope": {
         "id": 2,
-        "usage": 99.04
+        "usage": 98.79
       }
     }
   },
@@ -6489,35 +6609,35 @@
       ]
     },
     "usage": {
-      "sample": 2475,
-      "mode": "Memory of Chaos",
+      "sample": 2684,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 133,
-        "usage": 74.99
+        "usage": 72.92
       },
       "planar": {
         "id": 308,
-        "usage": 81.79
+        "usage": 83.38
       },
       "lightcone": {
         "id": 21064,
-        "usage": 72.92
+        "usage": 69.31
       },
       "body": {
         "id": 6,
-        "usage": 63.54
+        "usage": 64.6
       },
       "feet": {
         "id": 4,
-        "usage": 98.95
+        "usage": 99.09
       },
       "sphere": {
         "id": 3,
-        "usage": 97.93
+        "usage": 98.02
       },
       "rope": {
         "id": 2,
-        "usage": 97.39
+        "usage": 96.87
       }
     }
   },
@@ -6578,35 +6698,35 @@
       ]
     },
     "usage": {
-      "sample": 1413,
-      "mode": "Memory of Chaos",
+      "sample": 1421,
+      "mode": "Pure Fiction",
       "cavern": {
         "id": 115,
-        "usage": 87.65
+        "usage": 79.8
       },
       "planar": {
         "id": 326,
-        "usage": 71.47
+        "usage": 71.48
       },
       "lightcone": {
         "id": 23056,
-        "usage": 47.97
+        "usage": 50.54
       },
       "body": {
         "id": 4,
-        "usage": 92.33
+        "usage": 91.54
       },
       "feet": {
         "id": 4,
-        "usage": 59.61
+        "usage": 60.47
       },
       "sphere": {
         "id": 7,
-        "usage": 64.81
+        "usage": 65.47
       },
       "rope": {
         "id": 4,
-        "usage": 86.16
+        "usage": 84.28
       }
     }
   },
@@ -6667,35 +6787,35 @@
       ]
     },
     "usage": {
-      "sample": 2371,
+      "sample": 2511,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 129,
-        "usage": 99.66
+        "usage": 99.74
       },
       "planar": {
         "id": 325,
-        "usage": 99.56
+        "usage": 99.59
       },
       "lightcone": {
         "id": 23058,
-        "usage": 79.2
+        "usage": 78.52
       },
       "body": {
         "id": 5,
-        "usage": 93
+        "usage": 92.74
       },
       "feet": {
         "id": 2,
-        "usage": 55.68
+        "usage": 55.55
       },
       "sphere": {
         "id": 4,
-        "usage": 44.98
+        "usage": 45.25
       },
       "rope": {
         "id": 2,
-        "usage": 95.96
+        "usage": 95.35
       }
     }
   },
@@ -6754,35 +6874,35 @@
       ]
     },
     "usage": {
-      "sample": 5666,
-      "mode": "Memory of Chaos",
+      "sample": 6156,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 129,
-        "usage": 99.62
+        "usage": 99.54
       },
       "planar": {
         "id": 325,
-        "usage": 99.88
+        "usage": 99.8
       },
       "lightcone": {
         "id": 23057,
-        "usage": 88.63
+        "usage": 91.29
       },
       "body": {
         "id": 4,
-        "usage": 83.21
+        "usage": 83.12
       },
       "feet": {
         "id": 4,
-        "usage": 99.9
+        "usage": 99.85
       },
       "sphere": {
         "id": 1,
-        "usage": 49.59
+        "usage": 50.54
       },
       "rope": {
         "id": 3,
-        "usage": 51.4
+        "usage": 51.51
       }
     }
   },
@@ -6843,35 +6963,35 @@
       ]
     },
     "usage": {
-      "sample": 2806,
-      "mode": "Memory of Chaos",
+      "sample": 3008,
+      "mode": "Pure Fiction",
       "cavern": {
         "id": 132,
-        "usage": 77.66
+        "usage": 70.45
       },
       "planar": {
-        "id": 319,
-        "usage": 51.44
+        "id": 308,
+        "usage": 48
       },
       "lightcone": {
-        "id": 23059,
-        "usage": 37.29
+        "id": 22000,
+        "usage": 38.6
       },
       "body": {
         "id": 4,
-        "usage": 83.22
+        "usage": 82.38
       },
       "feet": {
         "id": 4,
-        "usage": 91
+        "usage": 91.16
       },
       "sphere": {
         "id": 1,
-        "usage": 82.69
+        "usage": 82.35
       },
       "rope": {
         "id": 2,
-        "usage": 65.91
+        "usage": 68.28
       }
     }
   },
@@ -6932,35 +7052,35 @@
       ]
     },
     "usage": {
-      "sample": 932,
-      "mode": "Apocalyptic Shadow",
+      "sample": 843,
+      "mode": "Memory of Chaos",
       "cavern": {
         "id": 108,
-        "usage": 63.75
+        "usage": 63.46
       },
       "planar": {
         "id": 324,
-        "usage": 35.11
+        "usage": 35.83
       },
       "lightcone": {
         "id": 23061,
-        "usage": 51.98
+        "usage": 57.42
       },
       "body": {
         "id": 4,
-        "usage": 88.33
+        "usage": 87.53
       },
       "feet": {
         "id": 4,
-        "usage": 86.86
+        "usage": 85.96
       },
       "sphere": {
         "id": 9,
-        "usage": 74.19
+        "usage": 75.8
       },
       "rope": {
         "id": 4,
-        "usage": 50.34
+        "usage": 51.79
       }
     }
   },
@@ -7021,35 +7141,35 @@
       ]
     },
     "usage": {
-      "sample": 633,
+      "sample": 593,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 122,
-        "usage": 85.57
+        "usage": 83.36
       },
       "planar": {
         "id": 328,
-        "usage": 82.86
+        "usage": 82.62
       },
       "lightcone": {
         "id": 23062,
-        "usage": 66.05
+        "usage": 71.59
       },
       "body": {
         "id": 4,
-        "usage": 85.03
+        "usage": 84.5
       },
       "feet": {
         "id": 2,
-        "usage": 76.68
+        "usage": 78.41
       },
       "sphere": {
         "id": 7,
-        "usage": 86.3
+        "usage": 87.39
       },
       "rope": {
         "id": 4,
-        "usage": 89.06
+        "usage": 88.96
       }
     }
   },
@@ -7110,35 +7230,35 @@
       ]
     },
     "usage": {
-      "sample": 2418,
+      "sample": 2373,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 131,
-        "usage": 97.94
+        "usage": 98.17
       },
       "planar": {
         "id": 327,
-        "usage": 94.68
+        "usage": 95.34
       },
       "lightcone": {
         "id": 23060,
-        "usage": 80.82
+        "usage": 81.08
       },
       "body": {
         "id": 4,
-        "usage": 81.78
+        "usage": 81.4
       },
       "feet": {
         "id": 2,
-        "usage": 88.46
+        "usage": 88.71
       },
       "sphere": {
         "id": 2,
-        "usage": 60.76
+        "usage": 59.51
       },
       "rope": {
         "id": 4,
-        "usage": 84.84
+        "usage": 84.51
       }
     }
   },
@@ -7255,35 +7375,35 @@
       ]
     },
     "usage": {
-      "sample": 2295,
+      "sample": 2138,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 127,
-        "usage": 96.9
+        "usage": 96.84
       },
       "planar": {
         "id": 323,
-        "usage": 79.91
+        "usage": 77.84
       },
       "lightcone": {
         "id": 24005,
-        "usage": 34.79
+        "usage": 33.82
       },
       "body": {
         "id": 1,
-        "usage": 73.86
+        "usage": 76.8
       },
       "feet": {
         "id": 4,
-        "usage": 92.73
+        "usage": 91.8
       },
       "sphere": {
         "id": 1,
-        "usage": 94.12
+        "usage": 94.41
       },
       "rope": {
         "id": 2,
-        "usage": 87.22
+        "usage": 87.5
       }
     }
   },
@@ -7340,35 +7460,35 @@
       ]
     },
     "usage": {
-      "sample": 1285,
+      "sample": 1276,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 129,
-        "usage": 96.85
+        "usage": 96.22
       },
       "planar": {
         "id": 325,
-        "usage": 99.57
+        "usage": 99.47
       },
       "lightcone": {
         "id": 23064,
-        "usage": 45.46
+        "usage": 52.13
       },
       "body": {
         "id": 4,
-        "usage": 79.76
+        "usage": 79.79
       },
       "feet": {
         "id": 4,
-        "usage": 99.81
+        "usage": 99.89
       },
       "sphere": {
         "id": 9,
-        "usage": 35.8
+        "usage": 36.58
       },
       "rope": {
         "id": 2,
-        "usage": 93.99
+        "usage": 94.37
       }
     }
   },
@@ -7909,34 +8029,34 @@
     },
     "usage": {
       "sample": 52,
-      "mode": "Memory of Chaos",
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 118,
-        "usage": 80.49
+        "usage": 76.86
       },
       "planar": {
-        "id": 307,
-        "usage": 34.78
+        "id": 308,
+        "usage": 35.66
       },
       "lightcone": {
         "id": 21018,
-        "usage": 81.64
+        "usage": 78.9
       },
       "body": {
         "id": 1,
-        "usage": 45.17
+        "usage": 49.51
       },
       "feet": {
         "id": 4,
-        "usage": 98.31
+        "usage": 98.48
       },
       "sphere": {
         "id": 1,
-        "usage": 53.11
+        "usage": 53.51
       },
       "rope": {
         "id": 2,
-        "usage": 52.2
+        "usage": 48.74
       }
     }
   },
@@ -7994,34 +8114,34 @@
     },
     "usage": {
       "sample": 52,
-      "mode": "Memory of Chaos",
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 118,
-        "usage": 80.49
+        "usage": 76.86
       },
       "planar": {
-        "id": 307,
-        "usage": 34.78
+        "id": 308,
+        "usage": 35.66
       },
       "lightcone": {
         "id": 21018,
-        "usage": 81.64
+        "usage": 78.9
       },
       "body": {
         "id": 1,
-        "usage": 45.17
+        "usage": 49.51
       },
       "feet": {
         "id": 4,
-        "usage": 98.31
+        "usage": 98.48
       },
       "sphere": {
         "id": 1,
-        "usage": 53.11
+        "usage": 53.51
       },
       "rope": {
         "id": 2,
-        "usage": 52.2
+        "usage": 48.74
       }
     }
   },
@@ -8078,35 +8198,35 @@
       ]
     },
     "usage": {
-      "sample": 148,
-      "mode": "Memory of Chaos",
+      "sample": 200,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 127,
-        "usage": 34.51
+        "usage": 34.08
       },
       "planar": {
         "id": 317,
-        "usage": 39.15
+        "usage": 39.62
       },
       "lightcone": {
         "id": 22006,
-        "usage": 71.49
+        "usage": 71.46
       },
       "body": {
         "id": 5,
-        "usage": 93.44
+        "usage": 93.91
       },
       "feet": {
         "id": 4,
-        "usage": 99.26
+        "usage": 98.97
       },
       "sphere": {
         "id": 1,
-        "usage": 39.52
+        "usage": 41.91
       },
       "rope": {
         "id": 2,
-        "usage": 92.43
+        "usage": 93.76
       }
     }
   },
@@ -8163,35 +8283,35 @@
       ]
     },
     "usage": {
-      "sample": 148,
-      "mode": "Memory of Chaos",
+      "sample": 200,
+      "mode": "Apocalyptic Shadow",
       "cavern": {
         "id": 127,
-        "usage": 34.51
+        "usage": 34.08
       },
       "planar": {
         "id": 317,
-        "usage": 39.15
+        "usage": 39.62
       },
       "lightcone": {
         "id": 22006,
-        "usage": 71.49
+        "usage": 71.46
       },
       "body": {
         "id": 5,
-        "usage": 93.44
+        "usage": 93.91
       },
       "feet": {
         "id": 4,
-        "usage": 99.26
+        "usage": 98.97
       },
       "sphere": {
         "id": 1,
-        "usage": 39.52
+        "usage": 41.91
       },
       "rope": {
         "id": 2,
-        "usage": 92.43
+        "usage": 93.76
       }
     }
   },
@@ -8251,35 +8371,35 @@
       ]
     },
     "usage": {
-      "sample": 469,
+      "sample": 317,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 130,
-        "usage": 43.45
+        "usage": 49.98
       },
       "planar": {
-        "id": 308,
-        "usage": 44.52
+        "id": 317,
+        "usage": 46.14
       },
       "lightcone": {
         "id": 24006,
-        "usage": 87.97
+        "usage": 80.12
       },
       "body": {
         "id": 4,
-        "usage": 63.07
+        "usage": 60.97
       },
       "feet": {
         "id": 4,
-        "usage": 98.23
+        "usage": 96.45
       },
       "sphere": {
         "id": 2,
-        "usage": 51.57
+        "usage": 54.99
       },
       "rope": {
         "id": 2,
-        "usage": 94.1
+        "usage": 90.34
       }
     }
   },
@@ -8339,35 +8459,35 @@
       ]
     },
     "usage": {
-      "sample": 469,
+      "sample": 317,
       "mode": "Memory of Chaos",
       "cavern": {
         "id": 130,
-        "usage": 43.45
+        "usage": 49.98
       },
       "planar": {
-        "id": 308,
-        "usage": 44.52
+        "id": 317,
+        "usage": 46.14
       },
       "lightcone": {
         "id": 24006,
-        "usage": 87.97
+        "usage": 80.12
       },
       "body": {
         "id": 4,
-        "usage": 63.07
+        "usage": 60.97
       },
       "feet": {
         "id": 4,
-        "usage": 98.23
+        "usage": 96.45
       },
       "sphere": {
         "id": 2,
-        "usage": 51.57
+        "usage": 54.99
       },
       "rope": {
         "id": 2,
-        "usage": 94.1
+        "usage": 90.34
       }
     }
   },

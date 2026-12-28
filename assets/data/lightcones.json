@@ -5408,6 +5408,9 @@
     "beta": true,
     "passive": {
       "en": "Increases the wearer's CRIT Rate by {0}%. During Finality Chorus, increases the CRIT DMG of Contra-Time DMG dealt by all allies by {1}%.",
+      "zh-CN": "使装备者的暴击率提高{0}%。终末巡唱期间，我方全体造成的逆时伤害的暴击伤害提高{1}%。",
+      "ja": "装備キャラの会心率+{0}%。終焉の巡唱期間中、味方全体が与える遡時ダメージの会心ダメージ+{1}%。",
+      "ko": "장착한 캐릭터의 치명타 확률이 {0}% 증가한다. 종말의 순회가 동안 모든 아군이 가하는 시간 역행 피해의 치명타 피해가 {1}% 증가한다",
       "values": [
         [
           12,
@@ -5646,6 +5649,9 @@
     "beta": true,
     "passive": {
       "en": "During Finality Chorus, increases the wearer's CRIT DMG by {0}%. If the wearer is the Finality Leader when this Chorus begins, additionally increases CRIT DMG by {1}%.",
+      "zh-CN": "终末巡唱期间，装备者的暴击伤害提高{0}%。若装备者在该次巡唱开启时为终末领队，暴击伤害额外提高{1}%。",
+      "ja": "終焉の巡唱期間中、装備キャラの会心ダメージ+{0}%。その回の巡唱開始時に装備キャラが終焉リーダーである場合、さらに会心ダメージ+{1}%。",
+      "ko": "종말의 순회가 동안 장착한 캐릭터의 치명타 피해가 {0}% 증가한다. 만약 장착한 캐릭터가 이번 종말의 순회가 활성화 시 종말의 지도자일 경우, 치명타 피해가 추가로 {1}% 증가한다",
       "values": [
         [
           20,
@@ -11435,10 +11441,10 @@
     "passive": {
       "th": "ทำให้ ATK ของผู้สวมใส่เพิ่มขึ้น {0}% หลังจากผู้สวมใส่ปล่อยท่าไม้ตาย จะทำให้ฝ่ายเราทั้งหมด เร่งแอ็กชัน {1}% ขณะเดียวกัน ผู้สวมใส่จะได้รับ \"ท่วงทำนองของเธอและฉัน\" ซึ่งทำให้ DMG คริติคอลของฝ่ายเราทั้งหมด เพิ่มขึ้น {2}% เป็นเวลา {3} เทิร์น",
       "en": "Increases the wearer's ATK by {0}%. After the wearer uses their Ultimate, advances all allies' actions by {1}%. At the same time, this unit gains \"Our Melody,\" which increases all allies' CRIT DMG by {2}%, lasting for {3} turn(s).",
-      "zh-CN": "使装备者的攻击力提高{0}%，装备者施放终结技后，使我方全体行动提前{1}%，同时装备者获得【你我的旋律】，使我方全体的暴击伤害提高{2}%，持续{3}回合。",
+      "zh-CN": "使装备者的攻击力提高{0}%，装备者施放终结技后，使我方全体行动提前{1}%，同时自身获得【你我的旋律】，使我方全体的暴击伤害提高{2}%，持续{3}回合。",
       "zh-TW": "使裝備者的攻擊力提高{0}%，裝備者施放終結技後，使我方全體行動提前{1}%，同服裝備者獲得【你我的旋律】，使我方全體的暴擊傷害提高{2}%，持續{3}回合。",
-      "ja": "装備キャラの攻撃力+{0}%。装備キャラが必殺技を発動した後、味方全体の行動順を{1}%早める。同時に装備キャラは「貴方と私のメロディー」を獲得し、味方全体の会心ダメージ+{2}%、{3}ターン継続。",
-      "ko": "장착한 캐릭터의 공격력이 {0}% 증가하고, 장착한 캐릭터가 필살기 발동 후 모든 아군의 행동 게이지가 {1}% 증가하며, 동시에 장착한 캐릭터는 [너와 나의 선율]을 획득하여 모든 아군의 치명타 피해를 {2}% 증가시킨다, 지속 시간: {3}턴",
+      "ja": "装備キャラの攻撃力+{0}%。装備キャラが必殺技を発動した後、味方全体の行動順を{1}%早める。同時に自身は「貴方と私のメロディー」を獲得し、味方全体の会心ダメージ+{2}%、{3}ターン継続。",
+      "ko": "장착한 캐릭터의 공격력이 {0}% 증가하고, 장착한 캐릭터가 필살기 발동 후 모든 아군의 행동 게이지가 {1}% 증가하며, 동시에 자신은 [너와 나의 선율]을 획득하여 모든 아군의 치명타 피해를 {2}% 증가시킨다, 지속 시간: {3}턴",
       "ru": "Повышает силу атаки владельца на {0}%. После применения сверхспособности владельцем действия всех союзников продвигаются вперёд на {1}%, а владелец получает статус Наша мелодия, повышающий крит. урон всех союзников на {2}% на {3} хода.",
       "vi": "Khiến Tấn Công của người trang bị tăng {0}%, sau khi người trang bị thi triển Tuyệt Kỹ, khiến toàn bộ phe ta Ưu Tiên Hành Động {1}%, đồng thời người trang bị nhận được \"Giai Điệu Của Bạn Và Tôi\", khiến Sát Thương Bạo Kích của toàn bộ phe ta tăng {2}%, duy trì {3} hiệp.",
       "id": "Meningkatkan {0}% ATK pengguna. Setelah pengguna melancarkan Ultimate, akan mendahulukan aksi seluruh rekan tim sebesar {1}%. Pada saat ini, pengguna akan memperoleh \"Our Melody\" yang meningkatkan {2}% CRIT DMG seluruh rekan tim selama {3} giliran.",
@@ -11498,6 +11504,9 @@
     "beta": true,
     "passive": {
       "en": "Increases the wearer's CRIT DMG by {0}%. When the wearer is the Finality Leader, increases their Weakness Break Efficiency by {1}%. Finality: Contra-Break: When the wearer is the Finality Leader, the Weakness Break Efficiency Boost effect applies to all allies. After an ally target deals Contra-Break DMG, the wearer gains \"Dawnlight.\" While in possession of \"Dawnlight,\" the wearer ignores {2}% of the target's DEF when dealing DMG. \"Dawnlight\" is removed when the Finality: Contra-Break state ends.",
+      "zh-CN": "使装备者的暴击伤害提高{0}%，装备者为终末领队时，自身弱点击破效率提高{1}%。 终末•逆击破：装备者为终末领队时，弱点击破效率提高效果对我方全体生效，当我方目标造成逆击破伤害后，装备者获得【曦光】，持有【曦光】时，装备者造成伤害时无视目标{2}%的防御力，【曦光】在终末•逆击破状态结束时移除。",
+      "ja": "装備キャラの会心ダメージ+{0}%。装備キャラが終焉リーダーである場合、自身の弱点撃破効率+{1}%。 終焉・逆撃破：装備キャラが終焉リーダーである場合、弱点撃破効率アップ効果が味方全体に付与される。味方が逆撃破ダメージを与えた後、装備キャラは「暁光」を獲得する。「暁光」を保有している場合、装備キャラがダメージを与える時、ターゲットの防御力を{2}%無視する。「暁光」は終焉・逆撃破状態が終了した時にクリアされる。",
+      "ko": "장착한 캐릭터의 치명타 피해가 {0}% 증가하며, 장착한 캐릭터가 종말의 지도자인 경우 자신의 약점 격파 효율이 {1}% 증가한다. 종말•역격파: 장착한 캐릭터가 종말의 지도자인 경우 약점 격파 효율 증가 효과가 모든 아군에게 적용되며, 아군이 역격파 피해를 가한 후 장착한 캐릭터가 [아침 햇살]을 획득한다. [아침 햇살] 보유 시, 장착한 캐릭터가 피해를 가할 시 목표의 방어력을 {2}% 무시하며, [아침 햇살]은 종말•역격파 상태 종료 시 해제된다",
       "values": [
         [
           30,
@@ -11545,6 +11554,9 @@
     "beta": true,
     "passive": {
       "en": "Increases the wearer's CRIT DMG by {0}%. When the wearer uses their Skill to attack enemy targets, inflicts \"Vortex\" on all enemies. Targets with \"Vortex\" take {1}% increased DMG for {2} turn(s). This effect is not stackable. If there are no Finality characters on the team, increases the Skill DMG dealt by all allies by {3}%. If there are Finality characters on the team, increases the Finality Energy Acquisition Rate of all allies by {4}%.",
+      "zh-CN": "使装备者的暴击伤害提高{0}%。 装备者施放战技攻击敌方目标时，使敌方全体获得【漩涡】。持有【漩涡】的目标受到的伤害提高{1}%，持续{2}回合，该效果不可叠加。 若队伍中不存在「终末」命途角色，我方全体造成的战技伤害提高{3}%； 若队伍中存在「终末」命途角色，我方全体的终末能获取效率提高{4}%。",
+      "ja": "装備キャラの会心ダメージ+{0}%。 装備キャラが戦闘スキルを発動して敵を攻撃する時、敵全体に「渦潮」を付与する。「渦潮」を持つターゲットの受けるダメージ+{1}%、{2}ターン継続、この効果は累積できない。 パーティに「終焉」の運命を歩むキャラがいない場合、味方全体の与える戦闘スキルダメージ+{3}%。 パーティに「終焉」の運命を歩むキャラがいる場合、味方全体の終焉エネルギーの獲得効率+{4}%。",
+      "ko": "장착한 캐릭터의 치명타 피해가 {0}% 증가한다. 장착한 캐릭터가 전투 스킬을 발동하여 적 공격 시, 모든 적이 [소용돌이]를 획득한다. [소용돌이]를 보유한 목표가 받는 피해가 {1}% 증가한다, 지속 시간: {2}턴, 해당 효과는 중첩 불가하다. 파티에 「종말」 운명의 길 캐릭터가 없을 경우, 모든 아군이 가하는 전투 스킬 피해가 {3}% 증가한다. 파티에 「종말」 운명의 길 캐릭터가 있을 경우, 모든 아군의 종말 에너지 획득 효율이 {4}% 증가한다",
       "values": [
         [
           30,
@@ -11602,6 +11614,9 @@
     "beta": true,
     "passive": {
       "en": "The wearer's Break Effect increases by {0}%. When equipped by Trailblazer: Finality, gains the following effects: The Trailblazer and the Finality Leader gain a {4}% Contra-Break DMG Boost. Upon entering combat and when Finality Chorus begins, the Trailblazer regenerates a fixed {2} Energy. Finality: Contra-Break: The Trailblazer and Firefly: Final Light additionally gain \"Crosslume\": Break DMG dealt increases by {1}%, and Break DMG dealt by Joint Follow-Up ATKs additionally increases by {3}%. The amount of Joint Follow-Up ATK Charge gained by Firefly • Afterflare in the team is doubled.",
+      "zh-CN": "使装备者的击破特攻提高{0}%。开拓者•终末装备时获得以下效果： 开拓者和终末领队获得{4}%逆击破伤害加成。在进入战斗和终末巡唱开始时，开拓者固定恢复{2}点能量。 终末•逆击破：开拓者和流萤•末光额外获得【交辉】：造成的击破伤害提高{1}%，连携追加攻击造成的击破伤害额外提高{3}%。 队伍中的流萤•末光获得的连携追加攻击充能数量翻倍。",
+      "ja": "装備キャラの撃破特効+{0}%。開拓者・終焉が装備している時、以下の効果を獲得する。 開拓者と終焉リーダーが{4}%の逆撃破ダメージ増幅を獲得する。戦闘に入る時、または終焉の巡唱が開始する時、開拓者はEPを固定で{2}回復する。 終焉・逆撃破：開拓者とホタル・燐光が追加で「交差する光」を獲得する。「交差する光」：与える弱点撃破ダメージ+{1}%、連携追加攻撃で与える弱点撃破ダメージがさらに+{3}%。 パーティ内のホタル・燐光が獲得する連携追加攻撃のチャージ数は2倍になる。",
+      "ko": "장착한 캐릭터의 격파 특수효과가 {0}% 증가한다. 개척자•종말이 장착 시 아래 효과를 획득한다. 개척자와 종말의 지도자가 {4}% 역격파 피해 보너스를 획득한다. 전투 진입 및 종말의 순회가 시작 시, 개척자는 고정으로 에너지를 {2}pt 회복한다. 종말•역격파: 개척자와 반디•끝빛이 추가로 [교차하는 빛]을 획득한다. [교차하는 빛]: 가하는 격파 피해가 {1}% 증가하고, 연계 추가 공격이 가하는 격파 피해가 추가로 {3}% 증가한다. 파티 내 반디•끝빛이 획득하는 연계 추가 공격 충전 수량이 2배가 된다",
       "values": [
         [
           40,
