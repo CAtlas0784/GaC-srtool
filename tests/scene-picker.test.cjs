@@ -38,3 +38,9 @@ test('a GaCy GO background stays out of the saves of other servers', async () =>
   const save = { battle_config: { battle_scene_id: 1040201, stage_id: 5, monsters: [[{ monster_id: 7, level: 80 }]] } };
   for (const build of [buildRobinPayload, buildSyncPayload]) assert.equal('battle_scene_id' in build(save).battle_config, false);
 });
+
+test('the background of the Khaslana fight is told apart from the others of its map', async () => {
+  const { filterScenes, sceneById, sceneName } = await import('../js/scene-picker.js');
+  assert.deepEqual(filterScenes('khaslana').map(({ id }) => id), [2048103]);
+  assert.match(sceneName(sceneById(2048103), 'en', (key, vars) => (vars ? `${vars.name} fight` : key)), /Khaslana fight$/);
+});

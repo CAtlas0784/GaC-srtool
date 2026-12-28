@@ -1,8 +1,8 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
-import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.53';
-import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.57';
-import { initializeItemCatalog } from './item-catalog.js?v=41';
-import { initializeUnstuck } from './unstuck.js?v=33';
+import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.54';
+import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.58';
+import { initializeItemCatalog } from './item-catalog.js?v=42';
+import { initializeUnstuck } from './unstuck.js?v=34';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.22';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.23';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -20,7 +20,8 @@ import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExt
 import { monsterUsage, pickMonster } from './monster-picker.js?v=7';
 import { hangsGame, loadMonsterList, withAllMonsters } from './monster-list.js?v=2';
 import { bringsOwnMonsters, listStages, pickStage } from './stage-picker.js?v=4';
-import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=6';
+import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=7';
+import { readVoracity, sameVoracity, voracityRequest } from './voracity.js?v=1';
 import { createToolSession } from './tool-session.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=15';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
@@ -34,7 +35,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=25';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=26';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -9018,18 +9019,102 @@ async function handleAddRelicSubmit(e) {
   showToast(t('toastRelicAdded'), 'success');
 }
 
+function setAhaHelpStatus(stateName, message, vars) {
+  const status = document.getElementById('aha-help-status');
+  const text = document.getElementById('aha-help-status-text');
+  if (status) status.dataset.state = stateName;
+  if (text) text.textContent = t(message, vars);
+}
+
+/** One card to choose: { value, title, detail, type }. */
+function makeAhaOption({ value, title, detail, type }, selected = false) {
+  const button = monsterElement('button', `aha-help-option${selected ? ' is-selected' : ''}`);
+  button.type = 'button';
+  button.dataset.value = value;
+  button.dataset.kind = type;
+  button.setAttribute('aria-pressed', String(selected));
+  const mark = monsterElement('span', 'aha-help-option-check');
+  mark.setAttribute('aria-hidden', 'true');
+  button.append(monsterElement('span', 'aha-help-option-title', title), monsterElement('span', 'aha-help-option-detail', detail), mark);
+  return button;
+}
+
+// Set while the server has the two modes: { saved, draft, voracityLevels, helpLevels }.
+let voracityEditor = null;
+
+function renderVoracity() {
+  const root = document.getElementById('voracity-settings');
+  root.hidden = !voracityEditor;
+  document.getElementById('aha-help-options').hidden = Boolean(voracityEditor);
+  setI18nText(document.getElementById('aha-help-title'), voracityEditor ? 'voracityTitle' : 'ahaHelpTitle');
+  setI18nText(document.getElementById('aha-help-description'), voracityEditor ? 'voracityDescription' : 'ahaHelpDescription');
+  root.replaceChildren();
+  if (!voracityEditor) return;
+  const { saved, draft, voracityLevels, helpLevels } = voracityEditor;
+  const group = (title, field, choices, disabled = false) => {
+    const box = monsterElement('div', 'aha-help-options');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', title);
+    for (const choice of choices) {
+      const button = makeAhaOption(choice, choice.value === draft[field]);
+      button.disabled = disabled;
+      button.addEventListener('click', () => {
+        draft[field] = choice.value;
+        renderVoracity();
+        root.querySelector(`[data-field="${field}"] .is-selected`)?.focus();
+      });
+      box.append(button);
+    }
+    box.dataset.field = field;
+    return box;
+  };
+  root.append(group(t('voracityMode'), 'mode', [
+    { value: 'game', title: t('voracityGame'), detail: t('voracityGameDetail'), type: 'mode' },
+    { value: 'custom', title: t('voracityCustom'), detail: t('voracityCustomDetail'), type: 'mode' }
+  ]));
+  if (draft.mode === 'custom') {
+    root.append(monsterElement('h4', 'voracity-heading', t('voracityLevel')), group(t('voracityLevel'), 'voracity', [
+      { value: 0, title: t('voracityNone'), detail: t('voracityNoneDetail'), type: 'off' },
+      ...voracityLevels.map(({ Level }) => ({ value: Level, title: `LV ${Level}`, detail: '', type: 'level' }))
+    ]));
+    // Aha only helps against the Corrosion.
+    const off = draft.voracity === 0;
+    root.append(monsterElement('h4', 'voracity-heading', t('ahaHelpTitle')), group(t('ahaHelpTitle'), 'help', [
+      { value: 0, title: t('ahaHelpOffTitle'), detail: t('ahaHelpOffDescription'), type: 'off' },
+      ...helpLevels.map(({ BuffLevel }) => ({ value: BuffLevel, title: `LV ${BuffLevel}`, detail: '', type: 'level' }))
+    ], off));
+    if (off) root.append(monsterElement('p', 'card-subtitle', t('voracityHelpNeeds')));
+  }
+  const same = sameVoracity(saved, draft);
+  document.getElementById('btn-save-aha-help').disabled = same;
+  if (!draft.mode) setAhaHelpStatus('unsaved', 'voracityChoose');
+  else setAhaHelpStatus(same ? 'saved' : 'unsaved', same ? 'ahaHelpStatusSaved' : 'ahaHelpStatusUnsaved');
+}
+
+async function saveVoracity() {
+  const button = document.getElementById('btn-save-aha-help');
+  const editor = voracityEditor;
+  const sent = { ...editor.draft };
+  button.disabled = true;
+  try {
+    await apiCall('/api/aha-help', 'POST', voracityRequest(sent));
+    editor.saved = sent;
+    showToast(t('voracitySaved'), 'success');
+    if (editor === voracityEditor) renderVoracity();
+  } catch (err) {
+    button.disabled = false;
+    setAhaHelpStatus('error', 'ahaHelpStatusSaveError', { error: err.message });
+    showError(err);
+  }
+}
+
 async function loadAhaHelpSettings() {
   const select = document.getElementById('aha-help-level');
   const save = document.getElementById('btn-save-aha-help');
   if (!select || !save) return;
   const options = document.getElementById('aha-help-options');
-  const status = document.getElementById('aha-help-status');
-  const statusText = document.getElementById('aha-help-status-text');
   const canRenderOptions = typeof options?.replaceChildren === 'function';
-  const setStatus = (stateName, message, vars) => {
-    if (status?.dataset) status.dataset.state = stateName;
-    if (statusText) statusText.textContent = t(message, vars);
-  };
+  const setStatus = setAhaHelpStatus;
   const renderOptions = (levels, legacyEnabled) => {
     if (!canRenderOptions) return;
     const choices = [
@@ -9054,23 +9139,7 @@ async function loadAhaHelpSettings() {
     ];
     options.replaceChildren();
     for (const choice of choices) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'aha-help-option';
-      button.dataset.value = choice.value;
-      button.dataset.kind = choice.type;
-      button.setAttribute('aria-pressed', 'false');
-      const title = document.createElement('span');
-      title.className = 'aha-help-option-title';
-      title.textContent = choice.title;
-      const detail = document.createElement('span');
-      detail.className = 'aha-help-option-detail';
-      detail.textContent = choice.detail;
-      const selectedMark = document.createElement('span');
-      selectedMark.className = 'aha-help-option-check';
-      selectedMark.setAttribute('aria-hidden', 'true');
-      button.append(title, detail, selectedMark);
-      options.append(button);
+      options.append(makeAhaOption(choice));
     }
     const syncSelection = () => {
       for (const button of options.querySelectorAll('.aha-help-option')) {
@@ -9093,6 +9162,8 @@ async function loadAhaHelpSettings() {
   select.disabled = true;
   save.disabled = true;
   if (canRenderOptions) options.replaceChildren();
+  voracityEditor = null;
+  renderVoracity();
   if (state.serverMode !== 'gac' || !state.isConnected) {
     select.replaceChildren(new Option(t('ahaHelpConnect'), ''));
     setStatus('unavailable', 'ahaHelpConnect');
@@ -9103,6 +9174,12 @@ async function loadAhaHelpSettings() {
   try {
     const result = await apiCall('/api/aha-help');
     if (!Array.isArray(result.levels) || result.levels.length === 0) throw new Error(t('ahaHelpNoLevels'));
+    const voracity = readVoracity(result);
+    if (voracity) {
+      voracityEditor = { saved: voracity, draft: { ...voracity }, voracityLevels: result.voracity_levels || [], helpLevels: result.levels };
+      renderVoracity();
+      return;
+    }
     const legacyLabel = t('ahaHelpLegacyTitle');
     select.replaceChildren(new Option(legacyLabel, ''), new Option(t('ahaHelpOffTitle'), '0'));
     for (const row of result.levels) select.add(new Option(`LV ${row.BuffLevel}`, String(row.BuffLevel)));
@@ -13457,6 +13534,7 @@ function setupEvents() {
     }
   });
   document.getElementById('btn-save-aha-help')?.addEventListener('click', async () => {
+    if (voracityEditor) { await saveVoracity(); return; }
     const select = document.getElementById('aha-help-level');
     const button = document.getElementById('btn-save-aha-help');
     if (!select || !button || select.disabled) return;

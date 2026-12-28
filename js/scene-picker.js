@@ -121,6 +121,10 @@ export const isGacScene = (id) => GAC_SCENES.has(Number(id));
 
 // Seen to change the background in the game, with the helper.
 const TESTED = new Set([1002, 1040201]);
+// The same, set by GaCy GO.
+const GAC_TESTED = new Set([2048104, 2048105]);
+// Whose story battle is fought there, for maps that share one name (StoryMonsters.json of GaCy GO).
+const FIGHTS = { 2048103: 'Khaslana' };
 
 export const sceneById = (id) => SCENES.find((scene) => scene.id === Number(id));
 
@@ -128,13 +132,14 @@ export const sceneById = (id) => SCENES.find((scene) => scene.id === Number(id))
 export function sceneName(scene, language, t) {
   const words = scene.kind.split(' ').filter(Boolean)
     .map((word) => ({ boss: t('sceneBoss'), day: t('sceneDay'), night: t('sceneNight'), fog: t('sceneFog') })[word] || word);
-  return [scene.names[language] || scene.names.en, words.join(' ')].filter(Boolean).join(' · ');
+  const fight = FIGHTS[scene.id] ? t('sceneFight', { name: FIGHTS[scene.id] }) : '';
+  return [scene.names[language] || scene.names.en, words.join(' '), fight].filter(Boolean).join(' · ');
 }
 
 export function filterScenes(query = '', world = '') {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return SCENES.filter((scene) => {
-    const text = [scene.id, scene.world, scene.names.en, scene.names.th, scene.kind].join(' ').toLowerCase();
+    const text = [scene.id, scene.world, scene.names.en, scene.names.th, scene.kind, FIGHTS[scene.id]].join(' ').toLowerCase();
     return (!world || scene.world === world) && words.every((word) => text.includes(word));
   });
 }
@@ -158,7 +163,7 @@ export function pickScene({ currentId = 0, language, t, gac = false }) {
     modes: [...new Set(offered(SCENES).map(({ world }) => world))].map((world) => [world, worldName(world)]),
     fill(query, world, choose) {
       const found = offered(filterScenes(query, world));
-      const tiles = found.map((scene) => tile(scene.id, sceneName(scene, language, t), [worldName(scene.world), scene.id, !gac && TESTED.has(scene.id) ? '' : t('sceneUntested')].filter(Boolean).join(' · '), choose));
+      const tiles = found.map((scene) => tile(scene.id, sceneName(scene, language, t), [worldName(scene.world), scene.id, (gac ? GAC_TESTED : TESTED).has(scene.id) ? '' : t('sceneUntested')].filter(Boolean).join(' · '), choose));
       if (!query.trim() && !world) tiles.unshift(tile(0, t('sceneDefault'), '', choose));
       if (!found.length) tiles.push(node('p', 'monster-picker-empty', t('sceneEmpty')));
       return { count: t('sceneCount', { count: found.length }), tiles };
