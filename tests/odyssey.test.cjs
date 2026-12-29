@@ -57,7 +57,30 @@ test('a stage has as many levels as the run could have given', async () => {
   const last = group.levels.filter((level) => level.floor > 400);
   assert.equal(limit(101), 3);
   assert.equal(limit(103), 5);
-  assert.equal(limit(last.at(-1).floor), 3 + last.filter((level) => !/^Final Trial/.test(level.name.en)).length);
+  // Journey 07 parts in two and a run takes one side, so 9 stages come before a Final Trial.
+  assert.equal(limit(408), limit(407));
+  assert.equal(limit(409), 10);
+  assert.equal(limit(last.at(-1).floor), 12);
+});
+
+test('the map follows the way of the game', async () => {
+  const { odysseyRoute } = await load();
+  const { layoutRoute, stageMark } = await import('../js/odyssey-map.js');
+  const of = (number) => group.levels.filter((level) => Math.floor(level.floor / 100) === number);
+  const kinds = (number) => odysseyRoute(of(number)).map((stop) => stop.kind[0]).join('');
+  assert.deepEqual([1, 2, 3, 4].map(kinds), ['ssht', 'sshsht', 'sshshhtt', 'sshshshhhhttt']);
+  const route = odysseyRoute(of(4));
+  assert.deepEqual(route[8].from, [407, 408]);
+  assert.deepEqual(route.slice(-3).map((stop) => stop.from), [[410], [410], [410]]);
+  assert.deepEqual(of(4).slice(5, 11).map(stageMark), ['6', '7-1', '7-2', '8', '9', 'I']);
+  for (const number of [1, 2, 3, 4]) {
+    const { stops, width } = layoutRoute(of(number));
+    assert.equal(new Set(stops.map(({ x, y }) => `${x},${y}`)).size, stops.length);
+    assert.ok(stops.every(({ x }) => x > 0 && x < width - 40));
+  }
+  // A season whose way is not known yet is one line, and none of it is called hard.
+  const plain = of(4).slice(0, 5).map(({ after, ...level }) => level);
+  assert.deepEqual(odysseyRoute(plain).map((stop) => stop.kind), ['stage', 'stage', 'stage', 'stage', 'trial']);
 });
 
 test('characters a server overrides are left alone, and what comes back is clean', async () => {

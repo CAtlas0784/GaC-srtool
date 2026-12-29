@@ -32,15 +32,44 @@ export function effectsOn(group, team, id) {
     .map((tier) => ({ from: member.id, tier })));
 }
 
+// The hard stages (a diamond on the map) of each difficulty, by their place in it:
+// ChallengeHorizStructure of client 4.8.51. No table on the web has them. They
+// count only while the difficulty has as many stages as it had there.
+const HARD = { 1: { of: 4, places: [3] }, 2: { of: 6, places: [3, 5] }, 3: { of: 8, places: [3, 5, 6] }, 4: { of: 13, places: [3, 5, 7, 8, 9, 10] } };
+export const SAILING = { hardest: 4 };
+
+/**
+ * The way through one difficulty: [{ level, step, from, kind }]. `from` is the
+ * floors a stage opens after, any one of them being enough, `step` how many stages
+ * are cleared by then. The stages nothing comes after are the Final Trials.
+ */
+export function odysseyRoute(levels) {
+  const sorted = levels.slice().sort((a, b) => a.floor - b.floor);
+  const known = sorted.every((level) => Array.isArray(level.after));
+  const route = [];
+  for (const [index, level] of sorted.entries()) {
+    const base = level.floor - (level.floor % 100);
+    const from = (known ? level.after.map((place) => base + place) : index ? [sorted[index - 1].floor] : [])
+      .filter((floor) => route.some((stop) => stop.level.floor === floor));
+    const step = from.length ? 1 + Math.max(...from.map((floor) => route.find((stop) => stop.level.floor === floor).step)) : 0;
+    route.push({ level, step, from });
+  }
+  const hard = HARD[Math.floor(sorted[0]?.floor / 100)];
+  return route.map((stop) => {
+    const last = !route.some((other) => other.from.includes(stop.level.floor));
+    const place = stop.level.floor % 100;
+    return { ...stop, kind: last ? 'trial' : hard?.of === sorted.length && hard.places.includes(place) ? 'hard' : 'stage' };
+  });
+}
+
 /**
  * The most levels a team can have on entering a stage: 3 at the start of a run,
- * as players report, and 1 for every stage cleared before it that is not a Final
- * Trial, as the game's own text says.
+ * as players report, and 1 for every stage cleared on the way, as the game's own
+ * text says. Where the way parts a run takes one side only.
  */
 export function enhancementLimit(group, level) {
-  const difficulty = Math.floor(level.floor / 100);
-  return 3 + group.levels.filter((other) => Math.floor(other.floor / 100) === difficulty
-    && other.floor < level.floor && !/^Final Trial/.test(other.name?.en || '')).length;
+  const same = group.levels.filter((other) => Math.floor(other.floor / 100) === Math.floor(level.floor / 100));
+  return 3 + odysseyRoute(same).find((stop) => stop.level.floor === level.floor).step;
 }
 
 /** What a sync needs later without the endgame tables: { team, buffs, stages, all }. */

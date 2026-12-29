@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.26';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.27';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -32,10 +32,11 @@ import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoi
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=2';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
 import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
-import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
+import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=4';
+import { renderVoyage, showStop } from './odyssey-map.js?v=1';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=29';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=30';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -10755,7 +10756,7 @@ function renderFireflyRoomEditor(root, mode) {
   }
   season.value = selection.groupId == null ? '' : String(selection.groupId);
   seasonField.append(season);
-  picker.append(seasonField);
+  if (mode !== 'horiz') picker.append(seasonField);
 
   if (mode === 'peak') {
     const stages = Array.isArray(group?.stages) ? group.stages : [];
@@ -10785,15 +10786,13 @@ function renderFireflyRoomEditor(root, mode) {
     picker.append(stageField);
   } else {
     const levels = (Array.isArray(group?.levels) ? group.levels : []).slice().sort((a, b) => Number(b.floor || b.id) - Number(a.floor || a.id));
-    if (mode === 'horiz') picker.append(renderOdysseyDifficulty(levels, selection));
     const levelField = monsterElement('label', 'ff-field');
-    levelField.append(monsterElement('span', 'form-label', t(mode === 'horiz' ? 'ffEndgameStage' : 'ffEndgameFloor')));
+    levelField.append(monsterElement('span', 'form-label', t('ffEndgameFloor')));
     const levelSelect = monsterElement('select', 'form-input ff-endgame-select');
     levelSelect.id = 'ff-endgame-level';
     levelSelect.dataset.ffEndgameLevel = 'true';
     levelSelect.setAttribute('aria-label', t('ffEndgameFloor'));
-    const shown = levels.find((entry) => Number(entry.id) === Number(selection.levelId)) || levels[0];
-    for (const level of mode === 'horiz' ? levels.filter((entry) => sameDifficulty(entry, shown)).reverse() : levels) {
+    for (const level of levels) {
       const option = document.createElement('option');
       option.value = String(level.id);
       option.textContent = fireflyEndgameLevelLabel(level);
@@ -10804,7 +10803,8 @@ function renderFireflyRoomEditor(root, mode) {
     selection.levelId = level ? Number(level.id) : null;
     levelSelect.value = selection.levelId == null ? '' : String(selection.levelId);
     levelField.append(levelSelect);
-    picker.append(levelField);
+    // Isee's Odyssey picks its stage on the map instead.
+    if (mode !== 'horiz') picker.append(levelField);
 
     const sides = Array.isArray(level?.sides) ? level.sides : [];
     if (!sides.some((side) => side.side === selection.side)) {
@@ -10830,7 +10830,23 @@ function renderFireflyRoomEditor(root, mode) {
     picker.append(sideField);
   }
 
-  root.append(picker);
+  if (mode === 'horiz' && resolved.level) {
+    const voyage = renderVoyage({
+      levels: group.levels, current: resolved.level, text: fireflyLocalizedText, t, season: seasonField, rules: renderOdysseySeason(group),
+      label: (level) => fireflyEndgameLevelLabel(level),
+      pick(id, focus) {
+        selection.levelId = id;
+        editor.voyageFocus = focus;
+        renderFireflyEndgame();
+      }
+    });
+    root.append(voyage);
+    // The panel is measured once it is on the page.
+    requestAnimationFrame(() => {
+      showStop(voyage, editor.voyageFocus);
+      editor.voyageFocus = '';
+    });
+  } else root.append(picker);
 
   const toggles = monsterElement('div', 'ff-endgame-toggles');
   if (selection.mode === 'peak' && resolved.stage?.buffOptions?.length) {
@@ -10867,36 +10883,40 @@ function renderFireflyRoomEditor(root, mode) {
   root.append(renderFireflyEndgamePreview(resolved, selection));
 }
 
-// The hundreds of `floor` are the difficulty, the rest the stage.
-const sameDifficulty = (a, b) => Math.floor(a.floor / 100) === Math.floor(b.floor / 100);
-
-function renderOdysseyDifficulty(levels, selection) {
-  const current = levels.find((level) => Number(level.id) === Number(selection.levelId)) || levels[0];
-  const field = monsterElement('label', 'ff-field');
-  field.append(monsterElement('span', 'form-label', t('odysseyDifficulty')));
-  const select = monsterElement('select', 'form-input ff-endgame-select');
-  // Picking a difficulty opens its first stage.
-  select.dataset.ffEndgameLevel = 'true';
-  for (const level of levels.filter((entry) => entry.floor % 100 === 1).reverse()) {
-    const option = new Option(fireflyLocalizedText(level.map), String(level.id));
-    option.selected = sameDifficulty(level, current);
-    select.add(option);
-  }
-  field.append(select);
-  return field;
+/** Who the season keeps out, who may come in spite of it, and who has a Fortune. */
+function renderOdysseySeason(group) {
+  const list = monsterElement('dl', 'voyage-rules');
+  const row = (label, content) => {
+    const cell = monsterElement('dd');
+    cell.append(...content);
+    list.append(monsterElement('dt', '', label), cell);
+  };
+  const faces = (ids, note = () => '') => ids.map((id) => {
+    const { name } = getAvatarInfo(Number(id));
+    const face = monsterElement('span', 'voyage-face');
+    face.title = [name, note(id)].filter(Boolean).join(' · ');
+    face.setAttribute("role", "img");
+    face.setAttribute("aria-label", face.title);
+    face.innerHTML = characterFace(Number(id));
+    if (note(id)) face.append(monsterElement('small', '', String(group.lucky[id])));
+    return face;
+  });
+  const banned = [...group.elements.map(translateElement), ...group.paths.map(translatePath)];
+  if (banned.length) row(t('odysseyBanned'), banned.map((name) => monsterElement('span', 'voyage-ban', name)));
+  if (group.guests.length) row(t('odysseyExempt'), faces(group.guests));
+  const lucky = Object.keys(group.lucky || {});
+  if (lucky.length) row(t('odysseyFortuneFaces'), faces(lucky, (id) => t('skillLevelShort', { level: group.lucky[id] })));
+  return list;
 }
 
 function renderOdysseyRules(group, level) {
   const section = monsterElement('section', 'ff-journey');
-  section.append(monsterElement('h3', 'monster-settings-picker-title', t('odysseyRules')));
+  section.append(monsterElement('h3', 'monster-settings-picker-title', fireflyEndgameLevelLabel(level)));
   const boss = mainMonsterId(state.fireflyEndgame.catalog, level.sides[0]);
   if (boss) section.append(makeFireflyMonsterChip(state.fireflyEndgame.catalog, boss));
   const list = monsterElement('ul', 'import-steps');
-  const names = (ids) => ids.map((id) => getAvatarInfo(Number(id)).name).join(', ');
   const lines = [
     t('odysseyParty', { min: level.party[0], max: level.party[1] }),
-    t('odysseySeasonRule', { rule: [...group.paths.map(translatePath), ...group.elements.map(translateElement)].join(' / ') }),
-    group.guests.length && t('odysseyGuests', { names: names(group.guests) }),
     level.weak.length && t('odysseyWeak', { elements: level.weak.map(translateElement).join(', ') }),
     ...level.goals.map((goal) => t('odysseyGoal', { goal: fireflyLocalizedText(goal) })),
     level.buffs.length && t('odysseyStageBuffs', { names: level.buffs.map((buff) => fireflyLocalizedText(buff.name)).join(', ') }),

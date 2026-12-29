@@ -125,6 +125,8 @@ function mergeSeason(mode, old, fresh, note) {
     }
     if (mode !== 'horiz') continue;
     if (updateText(level, 'name', next.name.en)) say(`name -> ${next.name.en}`);
+    // Which stages of its difficulty it opens after.
+    if (next.after) level.after = next.after;
     if (!same(level.weak, next.weak)) { say(`weakness -> ${next.weak}`); level.weak = next.weak; }
     next.goals.forEach((goal, index) => {
       if (level.goals[index]?.en !== goal.en) { say(`goal -> ${goal.en}`); level.goals[index] = goal; }
@@ -145,6 +147,7 @@ function odysseyFromNanoka(detail) {
       const stage = level.event_id_list?.[0];
       return {
         id: Number(level.id), name: { en: describe(level.name) }, weak: elementNames(level.damage_type),
+        ...(Array.isArray(level.pre_order) && { after: level.pre_order.map(Number) }),
         goals: [level.target, level.challenge_target].filter((goal) => goal?.name).map((goal) => ({ en: describe(goal.name, [goal.param]) })),
         buffs: buffs([...(level.buff || []), ...(level.debuff || [])]),
         sides: stage ? [{ side: 'firstNode', stageId: Number(stage.stage_id), level: Number(stage.level), waves: wavesOf(stage) }] : []
