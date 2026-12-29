@@ -7774,8 +7774,13 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .voyage-roads { position: absolute; inset: 0; pointer-events: none; }
 .voyage-roads path { fill: none; stroke: #3a3363; stroke-width: 2.5; stroke-dasharray: 0.1 6; stroke-linecap: round; }
 .voyage-roads .gate { stroke: #b8283f; stroke-dasharray: none; }
-.voyage-stop { position: absolute; display: flex; align-items: center; margin: 0; padding: 0; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; transform: translate(-29px, -50%); }
-.voyage-shape { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 58px; height: 58px; }
+.voyage-stop { position: absolute; display: flex; align-items: center; margin: 0; padding: 0; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; transform: translate(-37px, -50%); }
+.voyage-shape { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 74px; height: 74px; }
+.voyage-shape.has-boss svg { display: none; }
+.voyage-boss { position: absolute; z-index: 1; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: cover; }
+.is-stage .voyage-boss { border-radius: 50%; }
+.is-hard .voyage-boss { inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.is-trial .voyage-boss { inset: 9px 12px 6px; width: calc(100% - 24px); height: calc(100% - 15px); object-position: 50% 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .voyage-shape::before { content: ""; position: absolute; inset: 5px; border: 2px solid #aaa0f0; background: var(--deep); }
 .voyage-shape svg { position: relative; width: 34px; height: 34px; fill: #cfc8ff; }
 .is-stage .voyage-shape::before { border-radius: 50%; }
@@ -7790,6 +7795,7 @@ html[data-motion="on"] #modal-avatar-detail.is-wiping { pointer-events: none; }
 .is-trial .voyage-shape::before, .is-trial .voyage-shape::after { content: ""; position: absolute; inset: 0; border: 0; background: #e0596a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .is-trial .voyage-shape::after { inset: 7px 9px 4px; background: linear-gradient(#5e0d1c, #b3162e); }
 .is-trial .voyage-shape svg { z-index: 1; width: 44px; height: 44px; margin-top: 26px; fill: #22070f; }
+.is-trial .has-boss + .voyage-mark { text-shadow: 0 0 4px #22070f, 0 0 4px #22070f, 0 0 8px #22070f; }
 .is-trial .voyage-mark { position: absolute; z-index: 2; right: 26px; bottom: 5px; min-width: 0; margin: 0; padding: 0; background: none; font-size: 1.05rem; }
 .voyage-stop.is-trial:hover .voyage-mark { background: none; }
 .is-trial:hover .voyage-shape::after { background: linear-gradient(#7d1427, #d02540); }

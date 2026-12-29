@@ -10833,7 +10833,8 @@ function renderFireflyRoomEditor(root, mode) {
   if (mode === 'horiz' && resolved.level) {
     const voyage = renderVoyage({
       levels: group.levels, current: resolved.level, text: fireflyLocalizedText, t, season: seasonField, rules: renderOdysseySeason(group),
-      label: (level) => fireflyEndgameLevelLabel(level),
+      label: (level) => [fireflyEndgameLevelLabel(level), fireflyLocalizedText(monsterInfo(catalog, mainMonsterId(catalog, level.sides[0]))?.name)].filter(Boolean).join(' · '),
+      face: (level) => localImage(monsterInfo(catalog, mainMonsterId(catalog, level.sides[0]))?.icon || ''),
       pick(id, focus) {
         selection.levelId = id;
         editor.voyageFocus = focus;

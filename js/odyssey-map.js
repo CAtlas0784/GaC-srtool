@@ -4,7 +4,7 @@ import { SAILING, odysseyRoute } from './odyssey.js?v=4';
 // The two screens of Isee's Odyssey in the game on one panel: the difficulties
 // down the left, the route of the chosen one beside them. The game's own look
 // (client 4.8.51) in shapes drawn here: a ring for a stage, a diamond for a hard
-// one, a red triangle for a Final Trial.
+// one, a red triangle for a Final Trial. Each holds the face of its main enemy.
 const COLUMN = 148;
 const EDGE = 84;
 const HEIGHT = 340;
@@ -44,10 +44,10 @@ export function layoutRoute(levels) {
 }
 
 /**
- * `label(level)` names a stage in full, `pick(id)` opens it, `season` is the
+ * `label(level)` names a stage in full, `face(level)` is the address of its enemy's picture, `pick(id)` opens it, `season` is the
  * control for the season and `rules` what the season says about the party.
  */
-export function renderVoyage({ levels, current, label, text, t, pick, season, rules }) {
+export function renderVoyage({ levels, current, label, face, text, t, pick, season, rules }) {
   const root = node('section', 'voyage');
   const difficulty = (level) => Math.floor(level.floor / 100);
   const chosen = difficulty(current);
@@ -106,6 +106,17 @@ export function renderVoyage({ levels, current, label, text, t, pick, season, ru
     button.setAttribute('aria-pressed', String(active));
     const shape = svg(EMBLEM);
     shape.classList.add('voyage-shape');
+    const picture = face(level);
+    if (picture) {
+      const image = node('img', 'voyage-boss');
+      image.alt = '';
+      image.referrerPolicy = 'no-referrer';
+      // Without its picture a stage shows the emblem.
+      image.addEventListener('error', () => { image.remove(); shape.classList.remove('has-boss'); }, { once: true });
+      image.src = picture;
+      shape.classList.add('has-boss');
+      shape.append(image);
+    }
     button.append(shape, node('span', 'voyage-mark', stageMark(level)));
     button.addEventListener('click', () => pick(level.id, button.dataset.voyage));
     map.append(button);
