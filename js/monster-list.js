@@ -4,6 +4,9 @@ import { loadGameData } from './game-data.js?v=1';
 
 let loading = null;
 /** { bossRoom, monsters: [{ name, icon, rank, since, ids }] }; empty when the file cannot be read. */
+// The game and every server keep a monster's HP as a 32-bit whole number.
+export const MAX_MONSTER_HP = 4294967295;
+
 export const loadMonsterList = () => loading ||= loadGameData('monsters.json');
 
 /**

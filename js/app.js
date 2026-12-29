@@ -12,13 +12,13 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.23';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.24';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
 import { monsterUsage, pickMonster } from './monster-picker.js?v=7';
-import { hangsGame, loadMonsterList, withAllMonsters } from './monster-list.js?v=2';
+import { hangsGame, loadMonsterList, MAX_MONSTER_HP, withAllMonsters } from './monster-list.js?v=3';
 import { bringsOwnMonsters, listStages, pickStage } from './stage-picker.js?v=4';
 import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=7';
 import { readVoracity, sameVoracity, voracityRequest } from './voracity.js?v=1';
@@ -35,7 +35,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=26';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=27';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -9629,12 +9629,12 @@ function renderMonsterCustomWaves() {
   if (editor.waves.length === 0) list.append(monsterElement('div', 'monster-settings-empty', t('monsterCustomEmpty')));
 
   const disabled = !editor.canEdit || !editor.ready;
-  const makeInput = (waveIndex, monsterIndex, field, labelKey, value, options = {}) => {
+  const makeInput = (waveIndex, monsterIndex, field, label, value, options = {}) => {
     const wrapper = monsterElement('label', 'monster-custom-field');
-    wrapper.append(monsterElement('span', '', t(labelKey)));
+    wrapper.append(monsterElement('span', '', label));
     const input = monsterElement('input', 'form-input');
     input.type = 'number';
-    input.min = options.min || '1';
+    input.min = '1';
     input.max = '4294967295';
     input.step = '1';
     input.value = value;
@@ -9667,8 +9667,8 @@ function renderMonsterCustomWaves() {
         makeMonsterChoice(monster.monster_id, editor.catalog,
           { customAction: 'pick-monster', waveIndex, monsterIndex },
           { customField: 'monster_id', waveIndex, monsterIndex }, disabled),
-        makeInput(waveIndex, monsterIndex, 'level', 'monsterCustomLevel', monster.level),
-        makeInput(waveIndex, monsterIndex, 'max_hp', 'monsterCustomMaxHP', monster.max_hp, { min: '0', placeholder: 'monsterCustomNaturalHP' })
+        makeInput(waveIndex, monsterIndex, 'level', t('monsterCustomLevel'), monster.level),
+        limitMaxHp(makeInput(waveIndex, monsterIndex, 'max_hp', maxHpLabel(), monster.max_hp, { placeholder: 'monsterCustomNaturalHP' }))
       );
       const remove = monsterElement('button', 'btn btn-sm btn-secondary monster-custom-remove', '');
       remove.innerHTML = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -10403,7 +10403,7 @@ function setupMonsterSettingsEvents() {
         const maxHP = monster.max_hp === '' ? 0 : Number(monster.max_hp);
         if (!Number.isInteger(monsterId) || monsterId <= 0 || monsterId > 4294967295
           || !Number.isInteger(level) || level <= 0 || level > 4294967295
-          || !Number.isInteger(maxHP) || maxHP < 0 || maxHP > 4294967295) {
+          || !Number.isInteger(maxHP) || maxHP < 0 || maxHP > MAX_MONSTER_HP) {
           setMonsterEditorStatus('monsterCustomInvalidEntry', 'error'); return;
         }
         monsters.push({ monster_id: monsterId, level, max_hp: maxHP });
@@ -11066,6 +11066,20 @@ function renderFireflyEndgamePreview(resolved, selection) {
   return section;
 }
 
+// Says the highest HP in the name of the field, and brings a higher number down to it.
+const maxHpLabel = () => `${t('monsterCustomMaxHP')} · ${t('monsterMaxHpLimit', { max: MAX_MONSTER_HP.toLocaleString('en-US') })}`;
+
+function limitMaxHp(field) {
+  const input = field.querySelector('input');
+  Object.assign(input, { min: '0', max: String(MAX_MONSTER_HP) });
+  input.addEventListener('change', () => {
+    if (Number(input.value) <= MAX_MONSTER_HP) return;
+    input.value = String(MAX_MONSTER_HP);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  return field;
+}
+
 function makeFireflyCustomInput(field, waveIndex, monsterIndex, value, label, type = 'text') {
   const wrapper = monsterElement('label', 'ff-field');
   wrapper.append(monsterElement('span', 'form-label', label));
@@ -11130,9 +11144,9 @@ function renderFireflyCustomEditor(root) {
         { ffCustomField: 'monster_id', waveIndex, monsterIndex }));
       row.append(makeFireflyCustomInput('level', waveIndex, monsterIndex, monster.level, t('ffEndgameMonsterLevel'), 'number'));
       row.append(makeFireflyCustomInput('amount', waveIndex, monsterIndex, monster.amount, t('ffEndgameMonsterAmount'), 'number'));
-      const maxHp = makeFireflyCustomInput('max_hp', waveIndex, monsterIndex, monster.max_hp, t('monsterCustomMaxHP'), 'number');
-      Object.assign(maxHp.querySelector('input'), { min: '0', placeholder: t('monsterCustomNaturalHP') });
-      row.append(maxHp);
+      const maxHp = makeFireflyCustomInput('max_hp', waveIndex, monsterIndex, monster.max_hp, maxHpLabel(), 'number');
+      maxHp.querySelector('input').placeholder = t('monsterCustomNaturalHP');
+      row.append(limitMaxHp(maxHp));
       const remove = monsterElement('button', 'btn btn-secondary btn-sm ff-endgame-remove', '');
       remove.innerHTML = '<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
       remove.type = 'button';
