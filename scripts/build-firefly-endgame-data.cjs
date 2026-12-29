@@ -5,12 +5,15 @@
 // Those files are 2-14 MB each, so this script reduces them to the small subset
 // the UI needs (season -> floor -> side -> waves + monster names/icons) and
 // writes assets/firefly-endgame.json. Seasons it does not have yet come from
-// static.nanoka.cc (see lib/nanoka-endgame.cjs).
+// static.nanoka.cc, which also corrects the newest seasons when a beta changes
+// them (see lib/nanoka-endgame.cjs). Thai texts neither source has can be written
+// in data/endgame-th.json; "npm run untranslated" lists what is missing.
 //
 // Usage: node scripts/build-firefly-endgame-data.cjs [cacheDir]
 const fs = require('node:fs');
 const path = require('node:path');
-const { addNanokaSeasons, describe, fillPeakBuffOptions } = require('./lib/nanoka-endgame.cjs');
+const { addNanokaSeasons, describe, elementNames, fillPeakBuffOptions, PATH_NAMES, refreshSeasons, tierText } = require('./lib/nanoka-endgame.cjs');
+const { addThai, readThai } = require('./lib/endgame-thai.cjs');
 
 const root = path.resolve(__dirname, '..');
 const cacheDir = process.argv[2] || path.join(require('node:os').tmpdir(), 'ff-endgame-cache');
@@ -175,10 +178,6 @@ function buildPeak(data) {
 // cycle limit is not in the table; these are the numbers Firefly SrTools sends.
 const JOURNEY_CYCLES = { Points: 4, Waves: 5, Cycles: 5, Berserk: 0 };
 
-// The tables use the client's own names for a Path and for Lightning.
-const PATH_NAMES = { Warrior: 'Destruction', Rogue: 'Hunt', Mage: 'Erudition', Shaman: 'Harmony', Warlock: 'Nihility', Knight: 'Preservation', Priest: 'Abundance', Memory: 'Remembrance', Elation: 'Elation', Finality: 'Finality' };
-const elementNames = (list) => (list || []).map((name) => (name === 'Thunder' ? 'Lightning' : name));
-
 function journeyGoals(targets) {
   return (targets || []).map((target) => {
     const goal = pickName(target.Name);
@@ -193,7 +192,7 @@ function journeyTiers(table) {
     tiers.slice().sort((a, b) => a.Level - b.Level).filter((tier) => tier.MazeBuff?.ID).map((tier) => {
       const desc = pickName(tier.MazeBuff.Desc);
       for (const lang of Object.keys(desc)) {
-        desc[lang] = describe(desc[lang].replace(/\{C\d+#\([^)]*\)\}/g, ''), tier.MazeBuff.Param).replace(/\s+([.,])/g, '$1');
+        desc[lang] = tierText(desc[lang], tier.MazeBuff.Param);
       }
       return { level: tier.Level, id: Number(tier.MazeBuff.ID), desc };
     })]));
@@ -318,6 +317,19 @@ async function main() {
     } catch (_) {}
   }
 
+  let refreshed = { monster: () => null };
+  try {
+    refreshed = await refreshSeasons(modes, (id) => {
+      const entry = monsters[String(id)];
+      return entry ? { name: pickName(entry.Name) } : null;
+    }, getJson);
+    console.log(`Compared with ${refreshed.version}: ${refreshed.changed.length} changes`);
+    for (const line of refreshed.changed) console.log(`  ${line}`);
+  } catch (error) {
+    console.warn(`::warning::Seasons not compared with the beta: ${error.message}`);
+  }
+  addThai(modes, readThai());
+
   const monsterIds = new Set();
   for (const mode of Object.values(modes)) {
     for (const id of collectMonsterIds(mode.groups)) monsterIds.add(id);
@@ -328,7 +340,7 @@ async function main() {
   for (const id of [...monsterIds].sort((a, b) => a - b)) {
     const entry = monsters[String(id)];
     if (!entry) {
-      const found = extra.monster(id);
+      const found = extra.monster(id) || refreshed.monster(id);
       if (found) {
         const { tier, ...entryFromNanoka } = found;
         monsterIndex[id] = entryFromNanoka;

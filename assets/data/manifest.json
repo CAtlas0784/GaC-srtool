@@ -1,9 +1,9 @@
 {
-  "version": "df70f606bed9",
-  "updatedAt": "2026-12-28T11:32:58.702Z",
+  "version": "f3cb589de71e",
+  "updatedAt": "2026-12-29T14:37:28.749Z",
   "game": {
     "live": "4.8",
-    "latest": "4.8.51+17772778"
+    "latest": "4.8.52"
   },
   "counts": {
     "avatars": 105,
@@ -19,7 +19,7 @@
     "monsters.json": "bbd4e5090efe"
   },
   "assets": {
-    "firefly-endgame.json": "74957d72951e",
+    "firefly-endgame.json": "0c44cd4941ed",
     "item-catalog.json": "ac139efc6fed",
     "images/index.json": "34ac1f520d72"
   }

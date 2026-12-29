@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.24';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.25';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -35,7 +35,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=27';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=28';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';

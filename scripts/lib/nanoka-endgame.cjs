@@ -3,7 +3,9 @@
 // srtools.punklorde.org is updated by hand and can lag weeks behind;
 // static.nanoka.cc follows the game data, beta versions included. Only seasons
 // that are missing, or that are still nameless placeholders in the catalog,
-// are taken from nanoka. The rest keeps its Thai names and extra details.
+// are taken from nanoka whole. The newest of the others follow the beta too
+// (refreshSeasons): rooms, enemies and buffs are brought up to date in place,
+// while Thai names and details nanoka does not have stay.
 
 const NANOKA = 'https://static.nanoka.cc';
 // mode -> [season list, season details]
@@ -53,6 +55,159 @@ async function fillPeakBuffOptions(modes, getJson) {
   }
   return filled;
 }
+
+// A beta only touches seasons that are still to come, so only the newest are read.
+const REFRESHED_SEASONS = 4;
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// The two sources put spaces around the colour tags in different places.
+const unspaced = (value) => String(value ?? '').replace(/\s+/g, '');
+
+/**
+ * Brings an English text up to date. A Thai name stays; a Thai description of
+ * another text goes. Returns whether more than the spacing is different.
+ */
+function updateText(target, key, en, { keepThai = true } = {}) {
+  if (!en || target[key]?.en === en) return false;
+  const changed = unspaced(target[key]?.en) !== unspaced(en);
+  target[key] = keepThai || !changed ? { ...target[key], en } : { en };
+  return changed;
+}
+
+/** The new buffs in the shape of the old ones. A buff without a text keeps the text it had. */
+function mergeBuffs(old = [], fresh = []) {
+  return fresh.map((buff) => {
+    const known = old.find((entry) => entry.id === buff.id);
+    if (!known) return buff;
+    const merged = { ...known };
+    // An English name taken from another language, or an older one, is replaced.
+    updateText(merged, 'name', buff.name?.en);
+    if (known.desc || buff.desc?.en) updateText(merged, 'desc', buff.desc?.en, { keepThai: false });
+    return merged;
+  });
+}
+
+function mergeBattle(old, fresh, note) {
+  if (!fresh.waves.length) return;
+  for (const field of ['stageId', 'level', 'waves']) {
+    if (same(old[field], fresh[field])) continue;
+    note(`${field} ${JSON.stringify(old[field])} -> ${JSON.stringify(fresh[field])}`);
+    // The room is named after its main enemy, which may be another one now.
+    if (field === 'waves' && !same(old.waves.at(-1), fresh.waves.at(-1)) && fresh.name?.en) old.name = fresh.name;
+    old[field] = fresh[field];
+  }
+}
+
+/** Brings one season up to date in place. Nothing is ever removed because nanoka lacks it. */
+function mergeSeason(mode, old, fresh, note) {
+  const kind = (entry) => `${entry.id}/${entry.kind || ''}`;
+  for (const next of fresh.levels || fresh.stages) {
+    const level = (old.levels || old.stages).find((entry) => kind(entry) === kind(next));
+    if (!level) { note(`room ${next.id} is new and not added`); continue; }
+    const say = (text) => note(`${next.id}: ${text}`);
+    if (mode === 'peak') mergeBattle(level, next, say);
+    for (const side of next.sides || []) {
+      const known = level.sides.find((entry) => entry.side === side.side);
+      if (known) mergeBattle(known, side, say);
+      else { level.sides.push(side); say(`${side.side} added`); }
+    }
+    if (mode === 'moc' && next.turnLimit && next.turnLimit !== level.turnLimit) {
+      say(`cycles ${level.turnLimit} -> ${next.turnLimit}`);
+      level.turnLimit = next.turnLimit;
+    }
+    // Only these two lists carry buff IDs; a Pure Fiction or Apocalyptic Shadow
+    // season has just the name of its buff.
+    for (const list of mode === 'peak' ? ['buffs', 'buffOptions'] : mode === 'horiz' ? ['buffs'] : []) {
+      if (!next[list] || (!next[list].length && list === 'buffOptions')) continue;
+      const merged = mergeBuffs(level[list], next[list]);
+      if (unspaced(JSON.stringify(merged)) !== unspaced(JSON.stringify(level[list] || []))) say(`${list} ${(level[list] || []).map((buff) => buff.id)} -> ${merged.map((buff) => buff.id)}`);
+      level[list] = merged;
+    }
+    if (mode !== 'horiz') continue;
+    if (updateText(level, 'name', next.name.en)) say(`name -> ${next.name.en}`);
+    if (!same(level.weak, next.weak)) { say(`weakness -> ${next.weak}`); level.weak = next.weak; }
+    next.goals.forEach((goal, index) => {
+      if (level.goals[index]?.en !== goal.en) { say(`goal -> ${goal.en}`); level.goals[index] = goal; }
+    });
+  }
+}
+
+// The tables use the client's own names for a Path and for Lightning.
+const PATH_NAMES = { Warrior: 'Destruction', Rogue: 'Hunt', Mage: 'Erudition', Shaman: 'Harmony', Warlock: 'Nihility', Knight: 'Preservation', Priest: 'Abundance', Memory: 'Remembrance', Elation: 'Elation', Finality: 'Finality' };
+const elementNames = (list) => (list || []).map((name) => (name === 'Thunder' ? 'Lightning' : name));
+const tierText = (desc, params) => describe(String(desc ?? '').replace(/\{C\d+#\([^)]*\)\}/g, ''), params).replace(/\s+([.,])/g, '$1');
+
+/** Isee's Odyssey of nanoka: its rooms, and what the season says about the party. */
+function odysseyFromNanoka(detail) {
+  const buffs = (list) => (list || []).map((buff) => ({ id: Number(buff.id), name: { en: describe(buff.name) } }));
+  return {
+    levels: (detail.difficulty || []).flatMap((difficulty) => difficulty.level || []).map((level) => {
+      const stage = level.event_id_list?.[0];
+      return {
+        id: Number(level.id), name: { en: describe(level.name) }, weak: elementNames(level.damage_type),
+        goals: [level.target, level.challenge_target].filter((goal) => goal?.name).map((goal) => ({ en: describe(goal.name, [goal.param]) })),
+        buffs: buffs([...(level.buff || []), ...(level.debuff || [])]),
+        sides: stage ? [{ side: 'firstNode', stageId: Number(stage.stage_id), level: Number(stage.level), waves: wavesOf(stage) }] : []
+      };
+    }),
+    paths: (detail.ban_path || []).map((name) => PATH_NAMES[name] || name),
+    elements: elementNames(detail.ban_element),
+    guests: (detail.exempt_avatar || []).map(Number),
+    lucky: Object.fromEntries((detail.fortune_avatar || []).map(({ id, level }) => [id, level])),
+    tiers: new Map([...(detail.benediction || []), ...(detail.fortune || [])].map((buff) => [Number(buff.id), tierText(buff.desc, buff.param)]))
+  };
+}
+
+function mergeOdyssey(old, detail, note) {
+  const fresh = odysseyFromNanoka(detail);
+  mergeSeason('horiz', old, fresh, note);
+  for (const field of ['paths', 'elements', 'guests', 'lucky']) {
+    if (!Object.keys(fresh[field]).length || same(old[field], fresh[field])) continue;
+    note(`${field} -> ${JSON.stringify(fresh[field])}`);
+    old[field] = fresh[field];
+  }
+  for (const tier of [old.roleBuffs, old.luckyBuffs].flatMap((roles) => Object.values(roles || {}).flat())) {
+    if (updateText(tier, 'desc', fresh.tiers.get(tier.id), { keepThai: false })) note(`buff ${tier.id} -> ${tier.desc.en}`);
+  }
+}
+
+/**
+ * Brings the newest seasons of the catalog up to date in place. One that nanoka
+ * cannot serve stays as it is. Returns what changed, one line each.
+ */
+async function refreshSeasons(modes, knownMonster, getJson) {
+  const { latest } = (await getJson(`${NANOKA}/manifest.json`)).hsr;
+  const base = `${NANOKA}/hsr/${latest}`;
+  const monster = monsterLookup(await getJson(`${base}/monster.json`));
+  const lookup = bossLookup(knownMonster, monster);
+  const changed = [];
+  for (const mode of [...Object.keys(TABLES), 'horiz']) {
+    for (const group of (modes[mode]?.groups || []).slice(-REFRESHED_SEASONS)) {
+      const note = (text) => changed.push(`${mode} ${group.id} ${text}`);
+      const details = mode === 'horiz' ? 'odyssey' : TABLES[mode][1];
+      try {
+        const detail = await getJson(`${base}/en/${details}/${group.id}.json`);
+        // Without its buff lists a season would look as if it had lost every buff.
+        const rooms = mode === 'horiz' ? detail.difficulty.flatMap((difficulty) => difficulty.level) : mode === 'peak' ? [...detail.pre_level, detail.boss_level, detail.boss_config] : [];
+        if (!rooms.every((room) => Array.isArray(mode === 'horiz' ? room.buff && room.debuff : room.tag_list))) throw new Error('no buff lists');
+        if (mode === 'horiz') mergeOdyssey(group, detail, note);
+        else {
+          const season = seasonFromNanoka(mode, group.id, {}, detail, false, { boss: lookup, buff: () => null });
+          if (season) mergeSeason(mode, group, season, note);
+        }
+      } catch (error) {
+        console.warn(`${mode} ${group.id} not compared with the beta: ${error.message}`);
+      }
+    }
+  }
+  return { version: latest, changed, monster };
+}
+
+/** Names a room after the main enemy of its last wave. */
+const bossLookup = (knownMonster, monster) => (wave) => {
+  const id = [...wave].sort((a, b) => (monster(b)?.tier ?? -1) - (monster(a)?.tier ?? -1))[0];
+  return (knownMonster(id) || monster(id))?.name || {};
+};
 
 /** Seasons to add: { mode, id, entry } for every named one the catalog lacks. */
 function missingSeasons(modes, lists) {
@@ -148,10 +303,7 @@ async function addNanokaSeasons(modes, knownMonster, getJson) {
     .flatMap((group) => (group.levels || group.stages).flatMap((level) => level.buffs))
     .map((buff) => [buff.name.en, buff]));
   const lookup = {
-    boss: (wave) => {
-      const id = [...wave].sort((a, b) => (monster(b)?.tier ?? -1) - (monster(a)?.tier ?? -1))[0];
-      return (knownMonster(id) || monster(id))?.name || {};
-    },
+    boss: bossLookup(knownMonster, monster),
     buff: (name) => buffs.get(name) || null
   };
   const added = [];
@@ -167,4 +319,6 @@ async function addNanokaSeasons(modes, knownMonster, getJson) {
   return { added, monster, schedule };
 }
 
-module.exports = { addNanokaSeasons, describe, fillPeakBuffOptions, missingSeasons, monsterLookup, seasonFromNanoka };
+module.exports = {
+  addNanokaSeasons, describe, elementNames, fillPeakBuffOptions, missingSeasons, monsterLookup, PATH_NAMES, refreshSeasons, seasonFromNanoka, tierText
+};

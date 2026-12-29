@@ -1,6 +1,6 @@
 {
   "name": "gac-srtool",
-  "version": "1.6.28",
+  "version": "1.6.29",
   "description": "Companion Web Management Dashboard & FreeSR Tool for GaCy GO",
   "main": "index.html",
   "scripts": {
@@ -8,6 +8,7 @@
     "sync-build-guides": "node scripts/sync-build-guides.mjs",
     "sync-data": "(node scripts/build-firefly-endgame-data.cjs || echo Endgame rooms not refreshed) && node scripts/sync-data.mjs",
     "sync-images": "node scripts/sync-images.mjs",
+    "untranslated": "node scripts/list-untranslated.cjs",
     "sync-endgame": "node scripts/build-firefly-endgame-data.cjs",
     "test": "node --test tests/*.test.cjs",
     "dev": "node scripts/sync-branch.js && npx serve . -l 5173",
