@@ -123,8 +123,9 @@ export const isGacScene = (id) => GAC_SCENES.has(Number(id));
 const TESTED = new Set([1002, 1040201]);
 // The same, set by GaCy GO.
 const GAC_TESTED = new Set([2048104, 2048105]);
-// Whose story battle is fought there, for maps that share one name (StoryMonsters.json of GaCy GO).
-const FIGHTS = { 2048103: 'Khaslana' };
+// Whose story battle is fought there, with its monster and stage, which find the
+// background too (StoryBosses.json of GaCy GO). Only fights known for certain.
+const FIGHTS = { 2048103: { name: 'Khaslana', monsterId: 4034020, stageId: 204810706 } };
 
 export const sceneById = (id) => SCENES.find((scene) => scene.id === Number(id));
 
@@ -132,14 +133,14 @@ export const sceneById = (id) => SCENES.find((scene) => scene.id === Number(id))
 export function sceneName(scene, language, t) {
   const words = scene.kind.split(' ').filter(Boolean)
     .map((word) => ({ boss: t('sceneBoss'), day: t('sceneDay'), night: t('sceneNight'), fog: t('sceneFog') })[word] || word);
-  const fight = FIGHTS[scene.id] ? t('sceneFight', { name: FIGHTS[scene.id] }) : '';
+  const fight = FIGHTS[scene.id] ? t('sceneFight', { name: FIGHTS[scene.id].name }) : '';
   return [scene.names[language] || scene.names.en, words.join(' '), fight].filter(Boolean).join(' · ');
 }
 
 export function filterScenes(query = '', world = '') {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return SCENES.filter((scene) => {
-    const text = [scene.id, scene.world, scene.names.en, scene.names.th, scene.kind, FIGHTS[scene.id]].join(' ').toLowerCase();
+    const text = [scene.id, scene.world, scene.names.en, scene.names.th, scene.kind, ...Object.values(FIGHTS[scene.id] || {})].join(' ').toLowerCase();
     return (!world || scene.world === world) && words.every((word) => text.includes(word));
   });
 }

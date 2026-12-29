@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.25';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.26';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -20,7 +20,7 @@ import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExt
 import { monsterUsage, pickMonster } from './monster-picker.js?v=7';
 import { hangsGame, loadMonsterList, MAX_MONSTER_HP, withAllMonsters } from './monster-list.js?v=3';
 import { bringsOwnMonsters, listStages, pickStage } from './stage-picker.js?v=4';
-import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=7';
+import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=8';
 import { readVoracity, sameVoracity, voracityRequest } from './voracity.js?v=1';
 import { createToolSession } from './tool-session.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=15';
@@ -35,7 +35,7 @@ import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=3';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=28';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=29';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';

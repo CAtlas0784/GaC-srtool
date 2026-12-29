@@ -41,6 +41,6 @@ test('a GaCy GO background stays out of the saves of other servers', async () =>
 
 test('the background of the Khaslana fight is told apart from the others of its map', async () => {
   const { filterScenes, sceneById, sceneName } = await import('../js/scene-picker.js');
-  assert.deepEqual(filterScenes('khaslana').map(({ id }) => id), [2048103]);
+  for (const query of ['khaslana', '204810706', '4034020']) assert.deepEqual(filterScenes(query).map(({ id }) => id), [2048103], query);
   assert.match(sceneName(sceneById(2048103), 'en', (key, vars) => (vars ? `${vars.name} fight` : key)), /Khaslana fight$/);
 });
