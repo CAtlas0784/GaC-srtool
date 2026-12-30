@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.32';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.33';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -36,10 +36,11 @@ import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, labelIcon, membe
 import { renderVoyage, showStop, stageEmblem, stageStar } from './odyssey-map.js?v=2';
 import { damageByWave, damageOverTime, groupMonsters, parseFireflyReport, reportMonster } from './battle-report.js?v=2';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=33';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=34';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { checkSave, exportSave } from './export-save.js?v=1';
+import { DU_KINDS, DU_USABLE, battleId, describeBlessing, findEntries, maxLevel, withBlessing } from './divergent-universe.js?v=1';
 import { LISTS, compareLists, compareRecords, compareWords, gameVersions, getDetail, getList, inTurns, readRecord, sourceLanguage, targetFor } from './version-diff.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
 import {
@@ -137,7 +138,7 @@ const state = {
   inventorySaved: {},
   inventoryDraft: {},
   inventoryPage: 0,
-  monsterSettings: { activeMode: 'moc', catalog: null, groupId: '', stageId: '', customStage: '', customScene: 0, waves: [], savedFingerprint: '', ready: false, canEdit: false, aaRoundSelection: null, aaRoundSelectionLoaded: false, aaRoundSelectionBusy: false, aaRoundSelectionError: '', aaRoundSelectionErrorKey: '' },
+  monsterSettings: { activeMode: 'moc', catalog: null, groupId: '', stageId: '', customStage: '', customScene: 0, customBlessings: [], waves: [], savedFingerprint: '', ready: false, canEdit: false, aaRoundSelection: null, aaRoundSelectionLoaded: false, aaRoundSelectionBusy: false, aaRoundSelectionError: '', aaRoundSelectionErrorKey: '' },
   // PUT/GET /api/endgame/catalog. phase: idle | checking | pushing | synced |
   // unsupported | offline | rejected | error.
   endgameSync: { phase: 'idle', status: null, errors: [], error: '', local: null, pushedAt: null, inFlight: null, openGroups: new Set() },
@@ -9914,8 +9915,8 @@ function readMonsterWaves(waves) {
 }
 
 function monsterWavesFingerprint() {
-  const { waves, customStage, customScene } = state.monsterSettings;
-  return JSON.stringify([waves, customStage, customScene]);
+  const { waves, customStage, customScene, customBlessings } = state.monsterSettings;
+  return JSON.stringify([waves, customStage, customScene, customBlessings]);
 }
 
 function updateMonsterEditorControls() {
@@ -10028,7 +10029,7 @@ function makeGacSceneChoice() {
   return button;
 }
 
-// The two parts of the save's battle_config the Custom page edits beside the enemies.
+// The parts of the save's battle_config the Custom page edits beside the enemies.
 // An empty stage is stored as an ordinary Calyx stage: servers before the one that
 // reads 0 as "the Calyx's own" would start a battle without a stage.
 function readCustomBattleSettings(config) {
@@ -10036,6 +10037,7 @@ function readCustomBattleSettings(config) {
   const stage = Number(config?.stage_id) || 0;
   editor.customStage = stage && stage !== ROBIN_DEFAULT_STAGE_ID ? String(stage) : '';
   editor.customScene = isGacScene(config?.battle_scene_id) ? Number(config.battle_scene_id) : 0;
+  editor.customBlessings = (Array.isArray(config?.blessings) ? config.blessings : []).filter((item) => Number(item?.id) > 0);
 }
 
 function renderMonsterCustomEditor() {
@@ -10054,6 +10056,9 @@ function renderMonsterCustomEditor() {
   const sceneField = monsterElement('div', 'monster-custom-field');
   sceneField.append(monsterElement('span', '', t('sceneTitle')), makeGacSceneChoice());
   card.append(sceneField, monsterElement('p', 'card-subtitle', t('sceneGacHint')));
+  const blessings = monsterElement('section', 'du-chosen');
+  blessings.id = 'du-chosen';
+  card.append(blessings);
   // The custom battle reports this StageID; none is an ordinary Calyx stage.
   const stageRow = monsterElement('details', 'monster-custom-advanced');
   stageRow.append(monsterElement('summary', '', t('monsterCustomAdvanced')));
@@ -10082,6 +10087,145 @@ function renderMonsterCustomEditor() {
   card.append(toolbar);
   root.append(card);
   renderMonsterCustomWaves();
+  renderChosenBlessings();
+}
+
+// --- Divergent Universe (js/divergent-universe.js) ---
+let duData = null;
+let duLoading = null;
+const duBrowse = { kind: 'blessings', path: '', query: '' };
+
+function loadDivergentUniverse() {
+  duLoading ||= fetch(`assets/divergent-universe.json?v=${assetVersion('divergent-universe.json')}`).then((res) => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }).then((data) => { duData = data; return data; }).catch((error) => { duLoading = null; throw error; });
+  return duLoading;
+}
+
+// The table calls one Path by its longer name.
+const duPath = (path) => translatePath(path === 'The Hunt' ? 'Hunt' : path);
+
+// The lists with a search. With `onPick`, every entry has a button for each
+// level and `chosen()` gives the blessings the battle has now.
+function duBrowser({ kinds, chosen = null, onPick = null }) {
+  if (!kinds.includes(duBrowse.kind)) [duBrowse.kind] = kinds;
+  const root = monsterElement('div', 'du-browser');
+  const tabs = monsterElement('div', 'monster-picker-modes');
+  const tools = monsterElement('div', 'du-tools');
+  const search = monsterElement('input', 'form-input');
+  search.type = 'search';
+  search.value = duBrowse.query;
+  search.placeholder = t('duSearch');
+  search.setAttribute('aria-label', t('duSearch'));
+  const path = monsterElement('select', 'form-select');
+  path.setAttribute('aria-label', t('duPath'));
+  path.append(new Option(t('duAllPaths'), ''), ...[...new Set(duData.blessings.map((entry) => entry.path))].map((name) => new Option(duPath(name), name)));
+  path.value = duBrowse.path;
+  const count = monsterElement('p', 'monster-picker-count');
+  count.setAttribute('role', 'status');
+  const list = monsterElement('div', 'du-list');
+
+  const rowOf = (entry) => {
+    const { kind } = duBrowse;
+    const id = battleId(kind, entry);
+    const facts = [`ID ${entry.id}`, kind === 'equations' && t('duBuffId', { id }), entry.rarity && t(`duRarity_${entry.rarity}`), entry.path && duPath(entry.path),
+      entry.needs?.map((need) => `${duPath(need.path)} ${need.count}`).join(' + '),
+      entry.cards && t('duCards', { count: entry.cards }),
+      entry.masks && (entry.masks.length ? entry.masks.map((mask) => duData.masks.find((item) => item.id === mask)?.name || `#${mask}`).join(', ') : t('duAnyMask'))].filter(Boolean);
+    const texts = [entry.text].flat().filter(Boolean);
+    const level = onPick ? Number(chosen().find((item) => Number(item.id) === id)?.level) || 0 : 0;
+    const buttons = onPick ? Array.from({ length: maxLevel(kind, entry) }, (_, index) => `<button type="button" class="btn btn-sm ${level === index + 1 ? 'btn-primary' : 'btn-secondary'}" data-du-id="${id}" data-du-level="${index + 1}" aria-pressed="${level === index + 1}">${kind === 'equations' ? escapeHtml(t(level ? 'duRemove' : 'duAdd')) : `LV ${index + 1}`}</button>`).join('') : '';
+    return `<article class="du-row"><div><strong>${escapeHtml(entry.name)}</strong><small>${escapeHtml(facts.join(' · '))}</small>
+      ${texts.map((text, index) => `<p>${texts.length > 1 ? `<b>LV ${index + 1}</b> ` : ''}${escapeHtml(text)}</p>`).join('')}</div>${buttons && `<div class="du-row-buttons">${buttons}</div>`}</article>`;
+  };
+  const draw = () => {
+    const { kind } = duBrowse;
+    // Only blessings and Equations belong to a Path.
+    path.hidden = !DU_USABLE.includes(kind);
+    const found = findEntries(duData, kind, duBrowse.query, path.hidden ? '' : duBrowse.path);
+    for (const tab of tabs.children) tab.setAttribute('aria-pressed', String(tab.dataset.kind === kind));
+    count.textContent = [t('duCount', { count: found.length }), !DU_USABLE.includes(kind) && t('duListOnly')].filter(Boolean).join(' · ');
+    list.innerHTML = found.map(rowOf).join('') || `<p>${escapeHtml(t('duNone'))}</p>`;
+  };
+  for (const kind of kinds) {
+    const tab = monsterElement('button', 'monster-picker-mode', t(`duKind_${kind}`));
+    tab.type = 'button';
+    tab.dataset.kind = kind;
+    tab.addEventListener('click', () => { duBrowse.kind = kind; draw(); list.scrollTop = 0; });
+    tabs.append(tab);
+  }
+  search.addEventListener('input', () => { duBrowse.query = search.value; draw(); });
+  path.addEventListener('change', () => { duBrowse.path = path.value; draw(); });
+  list.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-du-id]');
+    if (!button) return;
+    const level = Number(button.dataset.duLevel);
+    onPick(Number(button.dataset.duId), button.getAttribute('aria-pressed') === 'true' ? 0 : level);
+    draw();
+    list.querySelector(`[data-du-id="${button.dataset.duId}"][data-du-level="${level}"]`)?.focus();
+  });
+  tools.append(search, path);
+  root.append(tabs, tools, count, list);
+  draw();
+  return root;
+}
+
+async function renderDivergentUniverse(root) {
+  if (!duData) {
+    root.replaceChildren(monsterElement('div', 'monster-settings-empty', t('duLoading')));
+    try {
+      await loadDivergentUniverse();
+    } catch (error) {
+      if (state.monsterSettings.activeMode === 'du') root.replaceChildren(monsterElement('div', 'monster-settings-empty', t('duFailed', { message: error.message })));
+      return;
+    }
+    if (state.monsterSettings.activeMode !== 'du') return;
+  }
+  const card = monsterElement('div', 'card monster-custom-card');
+  card.append(monsterElement('h3', '', t('duTitle')), monsterElement('p', 'card-subtitle', t('duDescription', { version: duData.version })),
+    duBrowser({ kinds: DU_KINDS }));
+  root.replaceChildren(card);
+}
+
+// The blessings of the custom battle. Those of another mode show their ID.
+function renderChosenBlessings() {
+  const box = document.getElementById('du-chosen');
+  if (!box) return;
+  const editor = state.monsterSettings;
+  const disabled = !editor.canEdit || !editor.ready;
+  if (!duData) loadDivergentUniverse().then(renderChosenBlessings).catch((error) => console.warn('Divergent Universe list unavailable:', error));
+  const items = editor.customBlessings;
+  box.innerHTML = `<span class="form-label">${escapeHtml(t('duChosenTitle'))}</span>
+    ${items.length ? `<ul class="diff-ids">${items.map(({ id, level }) => `<li>${escapeHtml((duData && describeBlessing(duData, id)?.entry.name) || `#${id}`)} <small>LV ${Number(level) || 1}</small><button type="button" class="btn btn-sm btn-secondary" data-du-remove="${Number(id)}"${disabled ? ' disabled' : ''}>${escapeHtml(t('duRemove'))}</button></li>`).join('')}</ul>` : ''}
+    <button type="button" class="btn btn-secondary" id="btn-du-choose"${disabled || !duData ? ' disabled' : ''}>${escapeHtml(t('duChoose'))}</button>
+    <p class="card-subtitle">${escapeHtml(t('duChosenHint'))}</p>
+    ${items.length && !editor.waves.length ? `<p class="du-warning" role="note">${escapeHtml(t('duNeedsWaves'))}</p>` : ''}`;
+  const change = (id, level) => {
+    editor.customBlessings = withBlessing(editor.customBlessings, id, level);
+    renderChosenBlessings();
+    showMonsterCustomChange();
+  };
+  box.querySelectorAll('[data-du-remove]').forEach((button) => button.addEventListener('click', () => change(Number(button.dataset.duRemove), 0)));
+  box.querySelector('#btn-du-choose').addEventListener('click', () => openBlessingPicker(change));
+}
+
+function openBlessingPicker(change) {
+  const dialog = monsterElement('dialog', 'monster-picker');
+  dialog.setAttribute('aria-label', t('duChoose'));
+  const head = monsterElement('header', 'monster-picker-head');
+  const close = monsterElement('button', 'btn btn-sm btn-primary', t('duDone'));
+  close.type = 'button';
+  close.addEventListener('click', () => dialog.close());
+  head.append(monsterElement('h3', '', t('duChoose')), close);
+  dialog.append(head, duBrowser({ kinds: DU_USABLE, chosen: () => state.monsterSettings.customBlessings, onPick: change }));
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    document.getElementById('btn-du-choose')?.focus();
+  }, { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 function renderMonsterSettings() {
@@ -10112,6 +10256,7 @@ function renderMonsterSettings() {
   else if (mode === 'su') {
     root.replaceChildren(monsterElement('div', 'monster-settings-empty', t('monsterSettingsSuReadOnly')));
   } else if (mode === 'horiz') renderGacOdyssey();
+  else if (mode === 'du') renderDivergentUniverse(root);
   else renderMonsterChallengeMode(mode);
   renderEndgameSyncPanel();
   if (state.monsterSettings.statusKey) setMonsterSettingsStatus(state.monsterSettings.statusKey, state.monsterSettings.statusState, state.monsterSettings.statusVars);
@@ -10722,10 +10867,12 @@ function setupMonsterSettingsEvents() {
     const previous = config.monsters;
     const previousStageId = config.stage_id;
     const previousScene = config.battle_scene_id;
+    const previousBlessings = config.blessings;
     config.monsters = normalized;
     config.stage_id = Number(editor.customStage) || ROBIN_DEFAULT_STAGE_ID;
     if (editor.customScene) config.battle_scene_id = editor.customScene;
     else delete config.battle_scene_id;
+    config.blessings = editor.customBlessings;
     button.disabled = true;
     try {
       await saveFreesrChangesToServer();
@@ -10742,6 +10889,8 @@ function setupMonsterSettingsEvents() {
       else config.stage_id = previousStageId;
       if (previousScene === undefined) delete config.battle_scene_id;
       else config.battle_scene_id = previousScene;
+      if (previousBlessings === undefined) delete config.blessings;
+      else config.blessings = previousBlessings;
       await saveFreesrCache(state.fullFreesrData).catch(() => {});
       setMonsterEditorStatus('monsterCustomSaveError', 'error', { error: error.message });
       showToast(t('toastErrorMessage', { message: error.message }), 'error');

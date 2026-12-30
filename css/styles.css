@@ -6344,6 +6344,24 @@ input:checked + .slider:before { background-color: var(--paper); }
 .diff-item del { color: var(--danger); }
 .diff-item ins { color: var(--received); text-decoration: none; font-weight: 600; }
 
+/* Divergent Universe lists */
+/* Every kind of battle in view: the last tabs were hidden behind the scroll. */
+@media (min-width: 769px) { #tab-monster-settings .monster-settings-tabs { flex-wrap: wrap; overflow-x: visible; } }
+.du-browser { display: flex; flex: 1; flex-direction: column; gap: 0.75rem; min-height: 0; }
+.du-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.du-tools .form-input { flex: 1 1 220px; width: auto; }
+.du-tools .form-select { flex: 0 1 auto; width: auto; }
+.du-list { flex: 1; min-height: 0; overflow-y: auto; }
+.card .du-list { max-height: 65vh; }
+.du-row { display: flex; align-items: start; justify-content: space-between; gap: 1rem; padding: 0.75rem 0.5rem 0.75rem 0; border-top: 1px solid var(--rule); }
+.du-row small { display: block; margin-top: 0.15rem; color: var(--ink-2); line-height: 1.5; }
+.du-row p { margin: 0.35rem 0 0; font-size: 0.88rem; line-height: 1.55; }
+.du-row-buttons { display: flex; flex: none; gap: 0.4rem; }
+.du-chosen { display: grid; justify-items: start; gap: 0.4rem; margin-top: 1rem; }
+.du-chosen .diff-ids { margin: 0; }
+.du-chosen .card-subtitle { margin: 0; }
+.du-warning { margin: 0; color: var(--danger); font-size: 0.88rem; }
+
 /* Builds for many characters */
 .build-picker { width: min(1060px, 96vw); max-width: 1060px; height: 90vh; display: flex; flex-direction: column; }
 .build-picker .modal-header h3 { margin: 0; font-weight: 700; }

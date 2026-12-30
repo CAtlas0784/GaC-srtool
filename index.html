@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.25">
+  <link rel="stylesheet" href="css/styles.css?v=3.26">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -516,6 +516,7 @@
           <button type="button" class="monster-settings-tab monster-settings-tab-aha" id="monster-mode-aha" role="tab" aria-selected="false" aria-controls="monster-settings-aha-help" data-monster-mode="aha" data-i18n="ahaHelpTitle">Aha’s Help</button>
           <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-monster-mode="custom" data-i18n="monsterModeCustom">Custom Enemy</button>
           <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-monster-mode="su" data-i18n="monsterModeSu">Simulated Universe</button>
+          <button type="button" class="monster-settings-tab" role="tab" aria-selected="false" data-monster-mode="du" data-i18n="duTitle">Divergent Universe</button>
         </div>
         <div id="monster-settings-status" class="monster-settings-status" role="status" aria-live="polite" data-i18n="monsterSettingsLoading">Reading stages from Client resources…</div>
         <div id="monster-settings-view" class="monster-settings-view" role="tabpanel" aria-live="polite"></div>
@@ -2253,6 +2254,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.83"></script>
+  <script type="module" src="js/app.js?v=4.84"></script>
 </body>
 </html>

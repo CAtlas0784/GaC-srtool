@@ -14,13 +14,13 @@ test('item book matches its pinned game and image catalog revisions', () => {
   assert.equal(catalog.items.filter(item => item.supported).length, catalog.counts.supported);
   assert.equal(catalog.items.filter(item => item.icon).length, catalog.counts.withImages);
   assert.equal(catalog.items.filter(item => !item.icon).length, catalog.counts.withoutConfiguredImage);
-  assert.equal(catalog.counts.total, 5771);
+  assert.equal(catalog.counts.total, 5773);
   // 5414 of the pinned revision, the rest added by scripts/update-item-catalog.mjs.
-  assert.deepEqual(catalog.source.additions, [{ version: '4.8.51', items: 357 }]);
+  assert.deepEqual(catalog.source.additions, [{ version: '4.8.51', items: 357 }, { version: '4.8.52', items: 2 }]);
   assert.equal(catalog.counts.definitionRows, 5472);
   assert.equal(catalog.counts.candidateTables, 26);
   assert.equal(catalog.counts.definitionTables, 18);
-  assert.equal(catalog.counts.supported, 3777);
+  assert.equal(catalog.counts.supported, 3779);
   assert.equal(catalog.counts.withImages, 5581);
   assert.equal(catalog.source.gameTables.length, catalog.counts.definitionTables);
   assert.ok(catalog.items.some(item => item.sourceTables.length > 1), 'overlapping IDs retain every source table');

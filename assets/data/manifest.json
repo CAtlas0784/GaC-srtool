@@ -1,5 +1,5 @@
 {
-  "version": "62bf78cd6592",
+  "version": "d9114e1224d1",
   "updatedAt": "2026-12-30T06:27:09.829Z",
   "game": {
     "live": "4.8",
@@ -20,7 +20,8 @@
   },
   "assets": {
     "firefly-endgame.json": "a71e856198e6",
-    "item-catalog.json": "ac139efc6fed",
+    "item-catalog.json": "7ed0c06f89d9",
+    "divergent-universe.json": "6bcf3b006f46",
     "images/index.json": "34ac1f520d72"
   }
 }
