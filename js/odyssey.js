@@ -38,6 +38,27 @@ export function effectsOn(group, team, id) {
 const HARD = { 1: { of: 4, places: [3] }, 2: { of: 6, places: [3, 5] }, 3: { of: 8, places: [3, 5, 6] }, 4: { of: 13, places: [3, 5, 7, 8, 9, 10] } };
 export const SAILING = { hardest: 4 };
 
+// What the game recommends for a stage, on its green label: ChallengeHorizMazeConfig
+// and RecommendLabelConfig of client 4.8.51, the same in 4.8.52. By stage ID, so a
+// new season has no label until its table is read.
+const STAGE_LABELS = {
+  400111: ['Ice'], 400112: ['AoE'], 400113: ['Remembrance'], 400114: ['Break', 'ContraBreak'],
+  400121: ['Ice'], 400122: ['AoE'], 400123: ['Remembrance'], 400124: ['Wind'], 400125: ['AoE'], 400126: ['Break', 'ContraBreak'],
+  400131: ['Ice'], 400132: ['Physical'], 400133: ['DoT'], 400134: ['AoE'], 400135: ['Remembrance'], 400136: ['AoE'], 400137: ['Elation'], 400138: ['ContraBreak'],
+  400141: ['Ice'], 400142: ['Physical'], 400143: ['DoT'], 400144: ['AoE'], 400145: ['Remembrance'], 400146: ['Lightning'], 400147: ['Fire'], 400148: ['Elation'],
+  400149: ['Break', 'ContraBreak'], 400150: ['BasicAtk'], 400151: ['Elation'], 400152: ['AoE'], 400153: ['ContraBreak']
+};
+export const stageLabels = (level) => STAGE_LABELS[level.id] || [];
+
+const ART = 'https://cdn.punklorde.org/asbres/spriteoutput';
+const LABEL_ICONS = { AoE: 'aoe', Break: 'breakdamage', ContraBreak: 'finalitybreak', DoT: 'dotdamage', Remembrance: 'memory', Elation: 'elation', BasicAtk: 'normalskill' };
+/** The icon of a label, or '' for an element, whose icon the site has. */
+export const labelIcon = (label) => (LABEL_ICONS[label] ? `${ART}/recommendlabelicon/iconlabel${LABEL_ICONS[label]}.webp` : '');
+/** The die of a difficulty, 1 to 4. */
+export const difficultyIcon = (number) => `${ART}/challengehoriz/stagedifficultyicon/challengehorizstagedifficultyicon_s_${String(number).padStart(2, '0')}.webp`;
+/** Every picture named here, for scripts/sync-images.mjs. */
+export const ODYSSEY_PICTURES = [...Object.keys(LABEL_ICONS).map(labelIcon), ...[1, 2, 3, 4].map(difficultyIcon)];
+
 /**
  * The way through one difficulty: [{ level, step, from, kind }]. `from` is the
  * floors a stage opens after, any one of them being enough, `step` how many stages

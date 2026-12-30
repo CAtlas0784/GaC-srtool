@@ -1,4 +1,4 @@
-import { localImage } from './local-images.js?v=2';
+import { localImage } from './local-images.js?v=3';
 
 // Choosing a monster by picture and name. The game has several IDs for one
 // monster (one per room it appears in), so they are listed once per name.

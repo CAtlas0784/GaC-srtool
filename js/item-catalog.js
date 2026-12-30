@@ -1,6 +1,6 @@
-import { getCurrentLanguage, t, translatePath } from './i18n.js?v=3.27';
+import { getCurrentLanguage, t, translatePath } from './i18n.js?v=3.28';
 import { assetVersion } from './game-data.js?v=1';
-import { localImage } from './local-images.js?v=2';
+import { localImage } from './local-images.js?v=3';
 
 // Versioned by content hash (see scripts/sync-data.mjs), not by hand.
 const CATALOG_URL = new URL(`../assets/item-catalog.json?v=${assetVersion('item-catalog.json')}`, import.meta.url);

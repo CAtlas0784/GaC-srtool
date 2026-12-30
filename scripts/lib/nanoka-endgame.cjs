@@ -153,6 +153,7 @@ function odysseyFromNanoka(detail) {
         sides: stage ? [{ side: 'firstNode', stageId: Number(stage.stage_id), level: Number(stage.level), waves: wavesOf(stage) }] : []
       };
     }),
+    icon: detail.icon ? `https://cdn.punklorde.org/asbres/${detail.icon.toLowerCase().replace(/\.png$/, '.webp')}` : '',
     paths: (detail.ban_path || []).map((name) => PATH_NAMES[name] || name),
     elements: elementNames(detail.ban_element),
     guests: (detail.exempt_avatar || []).map(Number),
@@ -164,7 +165,7 @@ function odysseyFromNanoka(detail) {
 function mergeOdyssey(old, detail, note) {
   const fresh = odysseyFromNanoka(detail);
   mergeSeason('horiz', old, fresh, note);
-  for (const field of ['paths', 'elements', 'guests', 'lucky']) {
+  for (const field of ['icon', 'paths', 'elements', 'guests', 'lucky']) {
     if (!Object.keys(fresh[field]).length || same(old[field], fresh[field])) continue;
     note(`${field} -> ${JSON.stringify(fresh[field])}`);
     old[field] = fresh[field];

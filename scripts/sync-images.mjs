@@ -17,6 +17,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageKey } from '../js/local-images.js';
 import { KNOWN_GACHABASE_ASSETS } from '../js/gachabase.js';
+import { ODYSSEY_PICTURES } from '../js/odyssey.js';
 import { skillTextsFromNanoka } from '../js/skill-source.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -90,7 +91,7 @@ const [avatars, lightcones, relicSets, catalog, endgame, manifest] = await Promi
   'data/avatars.json', 'data/lightcones.json', 'data/relic-sets.json', 'item-catalog.json', 'firefly-endgame.json', 'data/manifest.json'
 ].map(readLocal));
 
-for (const url of addresses([avatars, lightcones, relicSets, endgame, KNOWN_GACHABASE_ASSETS])) add(url);
+for (const url of addresses([avatars, lightcones, relicSets, endgame, KNOWN_GACHABASE_ASSETS, ODYSSEY_PICTURES])) add(url);
 for (const [id, { images }] of Object.entries(avatars)) {
   if (!images?.splash) add(`${STARRAIL}/image/character_portrait/${id}.png`);
 }

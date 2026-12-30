@@ -1,8 +1,8 @@
 // Choosing the stage_id of a hand-built battle from the endgame rooms, by room,
 // enemy or number. The number stands for a battle's rules. It does not choose
 // the scene: the game's stage table names none, and takes it from the map.
-import { localImage } from './local-images.js?v=2';
-import { node, openPicker, tileIcons, useIdButton } from './monster-picker.js?v=7';
+import { localImage } from './local-images.js?v=3';
+import { node, openPicker, tileIcons, useIdButton } from './monster-picker.js?v=8';
 
 // Story battles, for the monsters only they can start (StageConfig of 4.8.51).
 // Of the stages that differ in level alone, the highest.

@@ -65,7 +65,7 @@ test('a stage has as many levels as the run could have given', async () => {
 
 test('the map follows the way of the game', async () => {
   const { odysseyRoute } = await load();
-  const { layoutRoute, stageMark } = await import('../js/odyssey-map.js');
+  const { layoutRoute, passedFloors, stageMark } = await import('../js/odyssey-map.js');
   const of = (number) => group.levels.filter((level) => Math.floor(level.floor / 100) === number);
   const kinds = (number) => odysseyRoute(of(number)).map((stop) => stop.kind[0]).join('');
   assert.deepEqual([1, 2, 3, 4].map(kinds), ['ssht', 'sshsht', 'sshshhtt', 'sshshshhhhttt']);
@@ -78,6 +78,9 @@ test('the map follows the way of the game', async () => {
     assert.equal(new Set(stops.map(({ x, y }) => `${x},${y}`)).size, stops.length);
     assert.ok(stops.every(({ x }) => x > 0 && x < width - 40));
   }
+  // On the way to 08 either side of 07 may have been taken; on the way to 07-2 not the other side.
+  assert.deepEqual([...passedFloors(route, 409)].sort(), [401, 402, 403, 404, 405, 406, 407, 408]);
+  assert.deepEqual([...passedFloors(route, 408)].sort(), [401, 402, 403, 404, 405, 406]);
   // A season whose way is not known yet is one line, and none of it is called hard.
   const plain = of(4).slice(0, 5).map(({ after, ...level }) => level);
   assert.deepEqual(odysseyRoute(plain).map((stop) => stop.kind), ['stage', 'stage', 'stage', 'stage', 'trial']);
@@ -96,4 +99,27 @@ test('an enhancement does not count as a technique that needs an opener', async 
   const { withOpener } = await import('../js/techniques.js');
   const avatars = { 1602: { techniques: [3035145] }, 1005: { techniques: [] } };
   assert.equal(withOpener(avatars, 1005), avatars);
+});
+
+test('every stage of the known season has the label the game gives it', async () => {
+  const { stageLabels, labelIcon, difficultyIcon, ODYSSEY_PICTURES } = await load();
+  const { imageKey } = await import('../js/local-images.js');
+  const named = (name, difficulty) => group.levels.find((level) => level.name.en === name && Math.floor(level.floor / 100) === difficulty);
+  if (group.id === 4001) assert.ok(group.levels.every((level) => stageLabels(level).length));
+  assert.deepEqual(stageLabels(named('Final Trial II', 4)), ['AoE']);
+  assert.deepEqual(stageLabels(named('Final Trial III', 4)), ['ContraBreak']);
+  assert.deepEqual(stageLabels({ id: 1 }), []);
+  assert.equal(labelIcon('Fire'), '');
+  // sync-images can keep all of them.
+  assert.ok([...ODYSSEY_PICTURES, difficultyIcon(4), group.icon].every(imageKey));
+});
+
+test('the picture behind the map is whole for a route of any length', async () => {
+  const { drawScene } = await import('../js/odyssey-scene.js');
+  for (const [width, edge] of [[1700, 740], [2600, 1900]]) {
+    const picture = drawScene(width, 590, edge);
+    assert.doesNotMatch(picture, /NaN|undefined|Infinity/);
+    const ids = [...picture.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
+    for (const [, used] of picture.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(used), used);
+  }
 });

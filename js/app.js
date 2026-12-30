@@ -1,7 +1,7 @@
 import { COMMANDS, usage, inspectCommand, completeCommand, setCommandLanguage, describeCommand } from './command-assistant.mjs';
 import { AVATAR_METADATA, avatarMatches, getAvatarInfo, trailblazerForms } from './avatars-data.js?v=2.54';
 import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetInfo } from './equipment-data.js?v=2.58';
-import { initializeItemCatalog } from './item-catalog.js?v=42';
+import { initializeItemCatalog } from './item-catalog.js?v=43';
 import { initializeUnstuck } from './unstuck.js?v=34';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
 import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
@@ -12,15 +12,15 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.27';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.28';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
 import { buildSyncPayload, buildSyncExtraData, inspectFireflyReply, normalizeExtraData, fireflySyncUrl, FIREFLY_EXTRA_FALLBACK } from './firefly.js?v=5';
-import { monsterUsage, pickMonster } from './monster-picker.js?v=7';
+import { monsterUsage, pickMonster } from './monster-picker.js?v=8';
 import { hangsGame, loadMonsterList, MAX_MONSTER_HP, withAllMonsters } from './monster-list.js?v=3';
-import { bringsOwnMonsters, listStages, pickStage } from './stage-picker.js?v=4';
-import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=8';
+import { bringsOwnMonsters, listStages, pickStage } from './stage-picker.js?v=5';
+import { isGacScene, pickScene, sceneById, sceneName } from './scene-picker.js?v=9';
 import { readVoracity, sameVoracity, voracityRequest } from './voracity.js?v=1';
 import { createToolSession } from './tool-session.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=15';
@@ -32,8 +32,8 @@ import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoi
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=2';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
 import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
-import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, memberTiers, packOdyssey, roleOf, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=4';
-import { renderVoyage, showStop } from './odyssey-map.js?v=1';
+import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, labelIcon, memberTiers, odysseyRoute, packOdyssey, roleOf, stageLabels, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=4';
+import { renderVoyage, showStop, stageEmblem, stageStar } from './odyssey-map.js?v=1';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
 import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=30';
@@ -79,7 +79,7 @@ import {
   KNOWN_GACHABASE_ASSETS
 } from './gachabase.js?v=4';
 import { fixItemNumbers } from './item-numbers.js?v=1';
-import { localImage } from './local-images.js?v=2';
+import { localImage } from './local-images.js?v=3';
 
 // Expose image resolvers & error handlers to window for inline onclick/onerror attributes
 window.handleAvatarImgError = handleAvatarImgError;
@@ -10832,7 +10832,8 @@ function renderFireflyRoomEditor(root, mode) {
 
   if (mode === 'horiz' && resolved.level) {
     const voyage = renderVoyage({
-      levels: group.levels, current: resolved.level, text: fireflyLocalizedText, t, season: seasonField, rules: renderOdysseySeason(group),
+      levels: group.levels, current: resolved.level, text: fireflyLocalizedText, t, season: seasonField,
+      rules: renderOdysseySeason(group, resolved.level), stage: renderOdysseyStage(group, resolved.level), crest: localImage(group.icon || ''),
       label: (level) => [fireflyEndgameLevelLabel(level), fireflyLocalizedText(monsterInfo(catalog, mainMonsterId(catalog, level.sides[0]))?.name)].filter(Boolean).join(' · '),
       face: (level) => localImage(monsterInfo(catalog, mainMonsterId(catalog, level.sides[0]))?.icon || ''),
       pick(id, focus) {
@@ -10869,7 +10870,6 @@ function renderFireflyRoomEditor(root, mode) {
   }
 
   if (mode === 'horiz' && group) {
-    root.append(renderOdysseyRules(group, resolved.level));
     root.append(renderOdysseyTeam(group, resolved.level));
   }
 
@@ -10880,52 +10880,131 @@ function renderFireflyRoomEditor(root, mode) {
   if (!cyclesByGame) toggles.append(makeFireflyToggle('cycle', t('ffEndgameUseCycle'), selection.useCycle !== false));
   toggles.append(makeFireflyToggle('buff', t('ffEndgameUseBuff'), selection.useBuff !== false));
   root.append(toggles);
+  if (mode === 'horiz' && !cyclesByGame) root.append(monsterElement('p', 'form-hint', t('odysseyCycleNote')));
 
   root.append(renderFireflyEndgamePreview(resolved, selection));
 }
 
-/** Who the season keeps out, who may come in spite of it, and who has a Fortune. */
-function renderOdysseySeason(group) {
+/** Who the season keeps out, who may come in spite of it, who has a Fortune, and how a run starts. */
+function renderOdysseySeason(group, level) {
   const list = monsterElement('dl', 'voyage-rules');
-  const row = (label, content) => {
+  const row = (label, hint, content) => {
     const cell = monsterElement('dd');
     cell.append(...content);
-    list.append(monsterElement('dt', '', label), cell);
+    const term = monsterElement('dt', '', label);
+    if (hint) term.append(monsterElement('small', '', hint));
+    list.append(term, cell);
   };
   const faces = (ids, note = () => '') => ids.map((id) => {
     const { name } = getAvatarInfo(Number(id));
     const face = monsterElement('span', 'voyage-face');
     face.title = [name, note(id)].filter(Boolean).join(' · ');
-    face.setAttribute("role", "img");
-    face.setAttribute("aria-label", face.title);
+    face.setAttribute('role', 'img');
+    face.setAttribute('aria-label', face.title);
     face.innerHTML = characterFace(Number(id));
     if (note(id)) face.append(monsterElement('small', '', String(group.lucky[id])));
     return face;
   });
-  const banned = [...group.elements.map(translateElement), ...group.paths.map(translatePath)];
-  if (banned.length) row(t('odysseyBanned'), banned.map((name) => monsterElement('span', 'voyage-ban', name)));
-  if (group.guests.length) row(t('odysseyExempt'), faces(group.guests));
-  const lucky = Object.keys(group.lucky || {});
-  if (lucky.length) row(t('odysseyFortuneFaces'), faces(lucky, (id) => t('skillLevelShort', { level: group.lucky[id] })));
+  const ban = (name, icon) => {
+    const chip = monsterElement('span', 'voyage-ban');
+    chip.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M4.5 4.5l11 11"/></svg>${icon}<b>${escapeHtml(name)}</b>`;
+    return chip;
+  };
+  const banned = [
+    ...group.elements.map((name) => ban(translateElement(name), getElementIconHtml(name, 20))),
+    ...group.paths.map((name) => ban(translatePath(name), getPathIconHtml(name, 20)))
+  ];
+  if (banned.length) row(t('odysseyRulesTitle'), t('odysseyBanned'), banned);
+  if (group.guests.length) row(t('odysseySpecial'), t('odysseyExempt'), faces(group.guests));
+  const lucky = Object.keys(group.lucky || {}).sort((a, b) => group.lucky[a] - group.lucky[b]);
+  if (lucky.length) row(t('odysseyFortuneFaces'), t('odysseyFortuneHint'), faces(lucky, (id) => t('skillLevelShort', { level: group.lucky[id] })));
+  const notes = monsterElement('ul', 'voyage-notes');
+  notes.append(...[t('odysseyDeploy', { min: level.party[0] }), t('odysseyTwice'), t('odysseySupport')].map((line) => monsterElement('li', '', line)));
+  row(t('odysseyPrecautions'), '', [notes]);
   return list;
 }
 
-function renderOdysseyRules(group, level) {
-  const section = monsterElement('section', 'ff-journey');
-  section.append(monsterElement('h3', 'monster-settings-picker-title', fireflyEndgameLevelLabel(level)));
-  const boss = mainMonsterId(state.fireflyEndgame.catalog, level.sides[0]);
-  if (boss) section.append(makeFireflyMonsterChip(state.fireflyEndgame.catalog, boss));
-  const list = monsterElement('ul', 'import-steps');
-  const lines = [
-    t('odysseyParty', { min: level.party[0], max: level.party[1] }),
-    level.weak.length && t('odysseyWeak', { elements: level.weak.map(translateElement).join(', ') }),
-    ...level.goals.map((goal) => t('odysseyGoal', { goal: fireflyLocalizedText(goal) })),
-    level.buffs.length && t('odysseyStageBuffs', { names: level.buffs.map((buff) => fireflyLocalizedText(buff.name)).join(', ') }),
-    state.serverMode !== 'robin' && t('odysseyCycleNote')
-  ].filter(Boolean);
-  list.append(...lines.map((line) => monsterElement('li', '', line)));
-  section.append(list);
-  return section;
+const ODYSSEY_LABEL_KEYS = { AoE: 'odysseyLabelAoe', Break: 'odysseyLabelBreak', ContraBreak: 'odysseyLabelContraBreak', DoT: 'odysseyLabelDot', BasicAtk: 'odysseyLabelBasic' };
+
+/** The panel of the open stage: what it recommends, its enemies by wave, its goals. */
+function renderOdysseyStage(group, level) {
+  const { catalog } = state.fireflyEndgame;
+  const side = level.sides[0];
+  const { kind } = odysseyRoute(group.levels.filter((other) => Math.floor(other.floor / 100) === Math.floor(level.floor / 100))).find((stop) => stop.level.id === level.id);
+  const panel = monsterElement('aside', `voyage-stage is-${kind}`);
+  panel.setAttribute('aria-label', fireflyLocalizedText(level.name));
+
+  const head = monsterElement('header', 'voyage-stage-head');
+  const title = monsterElement('div');
+  title.append(monsterElement('h3', '', fireflyLocalizedText(level.name)), monsterElement('small', '', fireflyLocalizedText(level.type)));
+  head.append(stageEmblem(kind), title);
+  const labels = monsterElement('div', 'voyage-labels');
+  for (const label of stageLabels(level)) {
+    const name = ODYSSEY_LABEL_KEYS[label] ? t(ODYSSEY_LABEL_KEYS[label]) : labelIcon(label) ? translatePath(label) : translateElement(label);
+    const tag = monsterElement('span', 'voyage-label');
+    tag.innerHTML = labelIcon(label) ? `<img src="${localImage(labelIcon(label))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : getElementIconHtml(label, 18);
+    tag.append(name);
+    labels.append(tag);
+  }
+  panel.append(head);
+
+  const portrait = (id, className) => {
+    const info = monsterInfo(catalog, id);
+    const face = monsterElement('span', className);
+    face.title = `${fireflyLocalizedText(info?.name) || id} · ${id}`;
+    if (info?.icon) {
+      const image = document.createElement('img');
+      Object.assign(image, { src: localImage(info.icon), alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
+      image.addEventListener('error', () => image.remove(), { once: true });
+      face.append(image);
+    }
+    return face;
+  };
+  const weakIcons = (elements) => {
+    const icons = monsterElement('span', 'voyage-weak');
+    icons.innerHTML = elements.map((element) => getElementIconHtml(element, 20)).join('');
+    return icons;
+  };
+  if (level.weak.length) {
+    const weak = weakIcons(level.weak);
+    weak.prepend(monsterElement('small', '', t('odysseyWeakTitle')));
+    labels.append(weak);
+  }
+  if (labels.childElementCount) panel.append(labels);
+
+  const boss = mainMonsterId(catalog, side);
+  const bossInfo = monsterInfo(catalog, boss);
+  const card = monsterElement('div', 'voyage-enemy');
+  const copy = monsterElement('div');
+  copy.append(monsterElement('strong', '', fireflyLocalizedText(bossInfo?.name) || String(boss)), monsterElement('small', '', t('monsterSettingsLevel', { level: side.level })));
+  if (bossInfo?.weak?.length) copy.append(weakIcons(bossInfo.weak));
+  card.append(portrait(boss, 'voyage-enemy-face'), copy);
+  panel.append(card);
+
+  const block = (name, ...content) => {
+    const section = monsterElement('section', 'voyage-block');
+    section.append(monsterElement('h4', '', name), ...content);
+    panel.append(section);
+  };
+  block(t('odysseyEnemies'), ...side.waves.map((wave, index) => {
+    const row = monsterElement('div', 'voyage-wave');
+    row.append(monsterElement('span', '', t('monsterSettingsWave', { number: index + 1 })), ...wave.map((id) => {
+      const face = portrait(id, 'voyage-foe');
+      face.setAttribute('role', 'img');
+      face.setAttribute('aria-label', face.title);
+      return face;
+    }));
+    return row;
+  }));
+  const goals = monsterElement('ul', 'voyage-goals');
+  goals.append(...level.goals.map((goal) => {
+    const item = monsterElement('li');
+    item.append(stageStar(), fireflyLocalizedText(goal));
+    return item;
+  }));
+  if (level.goals.length) block(t('odysseyGoals'), goals);
+  if (level.buffs.length) block(t('odysseyEffects'), monsterElement('p', '', level.buffs.map((buff) => fireflyLocalizedText(buff.name)).join(', ')));
+  return panel;
 }
 
 // --- Isee's Odyssey: a team whose members carry their own enhancement ---
