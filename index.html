@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.24">
+  <link rel="stylesheet" href="css/styles.css?v=3.25">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -70,6 +70,7 @@
     <button class="tab-btn" data-tab="tab-persistent" id="tab-btn-persistent" data-i18n="tabPersistent">GaCy Save Manager</button>
     <button class="tab-btn" data-tab="tab-exrank" id="tab-btn-exrank" data-i18n="tabExrank">Enhancements</button>
     <button class="tab-btn" data-tab="tab-json" data-i18n="tabJson">JSON Management</button>
+    <button class="tab-btn" data-tab="tab-version-diff" data-i18n="tabVersionDiff">Version changes</button>
     <button class="tab-btn" data-tab="tab-firefly-extras" id="tab-btn-firefly-extras" data-i18n="tabFireflyExtras" style="display: none;">FireflyGo controls</button>
     <button class="tab-btn" data-tab="tab-settings" data-i18n="tabSettings">Settings</button>
     <button type="button" class="app-version" id="app-version" data-i18n-title="titleAppVersion" hidden></button>
@@ -872,6 +873,18 @@
             <button type="button" class="btn btn-primary" id="btn-build-picker" data-i18n="buildPickerOpen">Choose builds</button>
           </div>
 
+          <!-- Whole sets of builds, kept in this browser (js/profiles.js) -->
+          <div class="card" id="card-presets">
+            <h2 class="enka-title" data-i18n="presetTitle">Presets</h2>
+            <p class="card-subtitle" data-i18n="presetSubtitle">Keep the builds of every character as a set and switch between sets.</p>
+            <select id="preset-select" class="form-select" data-i18n-aria-label="presetTitle" aria-label="Presets"></select>
+            <div class="enka-actions">
+              <button type="button" class="btn btn-sm btn-primary" id="btn-preset-add" data-i18n="presetAdd">Save as a new preset</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-preset-rename" data-i18n="profileRename">Rename</button>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-preset-remove" data-i18n="profileRemove">Delete</button>
+            </div>
+          </div>
+
           <!-- One source at a time, so every one is a click away -->
           <div class="card" id="card-import">
             <h2 class="enka-title" data-i18n="importTitle">Import builds</h2>
@@ -894,7 +907,7 @@
                 <div class="enka-actions">
                   <select id="enka-import-mode" class="form-select">
                     <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
-                    <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
+                    <option value="replace" data-i18n="enkaModeReplace">Replace every character</option><option value="new" data-i18n="importModeNew">Save as a new preset</option>
                   </select>
                   <button type="button" class="btn btn-primary" id="btn-enka-fetch" data-i18n="btnEnkaFetch">Fetch from Enka</button>
                 </div>
@@ -924,7 +937,7 @@
             <div class="enka-actions">
               <select id="hoyolab-import-mode" class="form-select" data-i18n-aria-label="fribbelsModeLabel" aria-label="How to import">
                 <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
-                <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
+                <option value="replace" data-i18n="enkaModeReplace">Replace every character</option><option value="new" data-i18n="importModeNew">Save as a new preset</option>
               </select>
               <button type="button" class="btn btn-primary" id="btn-hoyolab-paste" data-i18n="btnHoyolabImport">Import</button>
             </div>
@@ -939,7 +952,7 @@
             <div class="enka-actions">
               <select id="fribbels-import-mode" class="form-select" data-i18n-aria-label="fribbelsModeLabel" aria-label="How to import">
                 <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
-                <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
+                <option value="replace" data-i18n="enkaModeReplace">Replace every character</option><option value="new" data-i18n="importModeNew">Save as a new preset</option>
               </select>
               <button type="button" class="btn btn-primary" id="btn-fribbels-file" data-i18n="btnFribbelsFile">Choose the save file</button>
               <input type="file" id="fribbels-file-input" accept=".json" hidden>
@@ -957,6 +970,7 @@
               <button class="btn btn-sm btn-secondary" id="btn-select-datagame" data-i18n="btnDataGame" style="display: none;">data-in-game.json</button>
             </div>
             <div class="json-actions">
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-json-undo" data-i18n="jsonUndo" disabled>Undo the last change</button>
               <button class="btn btn-sm btn-secondary" id="btn-json-beautify" data-i18n="btnBeautify">Beautify JSON</button>
               <button class="btn btn-sm btn-secondary" id="btn-json-download" data-i18n="btnDownload" data-i18n-title="btnDownloadTitle">Download this file</button>
               <label class="btn btn-sm btn-secondary json-upload">
@@ -967,7 +981,19 @@
             </div>
           </div>
   
+          <div class="json-check">
+            <label for="json-game-version" data-i18n="gameVersionLabel">Game version of your server</label>
+            <select id="json-game-version" class="form-select"></select>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-json-check" data-i18n="checkFile">Check the file</button>
+            <p class="card-subtitle" data-i18n="gameVersionHint">Leaves out what that version does not have.</p>
+            <div id="json-check-result" role="status" aria-live="polite"></div>
+          </div>
+
           <div class="json-editor-wrapper">
+            <div class="json-lock">
+              <span data-i18n="jsonLocked">Read only, so nothing is changed by accident</span>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-json-unlock" data-i18n="jsonUnlock">Edit this file</button>
+            </div>
             <textarea id="json-editor" class="json-textarea" spellcheck="false" placeholder="..."></textarea>
             <div class="json-statusbar">
               <span id="json-status-info" data-i18n="jsonStatusReady">Ready</span>
@@ -976,6 +1002,26 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- What changed between two game versions (js/version-diff.js) -->
+    <section id="tab-version-diff" class="tab-content">
+      <div class="page-head">
+        <h1 class="page-title" data-i18n="tabVersionDiff">Version changes</h1>
+      </div>
+      <div class="card">
+        <p class="card-subtitle" data-i18n="diffSubtitle">Compare the game data of two versions. New versions appear by themselves.</p>
+        <div class="diff-tools">
+          <label for="diff-from" data-i18n="diffFrom">From</label>
+          <select id="diff-from" class="form-select"></select>
+          <label for="diff-to" data-i18n="diffTo">to</label>
+          <select id="diff-to" class="form-select"></select>
+          <input type="search" id="diff-search" class="form-input" data-i18n-placeholder="diffSearch" data-i18n-aria-label="diffSearch" placeholder="Search by name or ID">
+          <button type="button" class="btn btn-secondary" id="btn-diff-all" data-i18n="diffAll">Check everything</button>
+        </div>
+        <p id="diff-status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="diff-result"></div>
     </section>
 
     <!-- FireflyGo controls: only offered while FireflyGo is the selected server -->
@@ -2218,6 +2264,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.82"></script>
+  <script type="module" src="js/app.js?v=4.83"></script>
 </body>
 </html>

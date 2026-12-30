@@ -6473,6 +6473,36 @@ input:checked + .slider:before { background-color: var(--paper); }
 .import-tabs .btn { flex: 1; }
 .import-panel .enka-title { font-size: 1rem; }
 
+.json-lock { display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--ink-2); font-size: 0.86rem; }
+.json-editor-wrapper:has(#json-editor:read-only) .json-lock { display: flex; }
+#json-editor:read-only { opacity: 0.8; }
+.json-check { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+.json-check .form-select { width: auto; }
+.json-check .card-subtitle, #json-check-result { flex: 1 1 100%; margin: 0; }
+.check-list { margin: 0.25rem 0 0; padding-left: 1.2rem; line-height: 1.6; font-size: 0.88rem; }
+.check-list .is-error { color: var(--danger); }
+.check-ok { color: var(--received); }
+
+/* Version changes */
+.diff-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.diff-tools .form-select { width: auto; }
+.diff-tools .form-input { flex: 1 1 180px; width: auto; }
+#diff-status { margin: 0.6rem 0 0; color: var(--ink-2); }
+#diff-result { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+#diff-result .card { margin: 0; min-width: 0; }
+.diff-ids { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.35rem 0 1rem; padding: 0; list-style: none; }
+.diff-ids li { display: flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); font-size: 0.86rem; }
+.diff-ids img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.diff-ids small, .diff-item small { color: var(--ink-2); }
+.diff-ids .is-new { border-color: var(--received); }
+.diff-ids .is-gone { border-color: var(--danger); }
+.diff-item { border-top: 1px solid var(--rule); padding: 0.6rem 0; }
+.diff-item summary { cursor: pointer; font-weight: 600; }
+.diff-item dt { margin-top: 0.7rem; font-weight: 600; font-size: 0.9rem; }
+.diff-item dd { margin: 0.2rem 0 0; line-height: 1.6; overflow-wrap: anywhere; }
+.diff-item del { color: var(--danger); }
+.diff-item ins { color: var(--received); text-decoration: none; font-weight: 600; }
+
 /* Builds for many characters */
 .build-picker { width: min(1060px, 96vw); max-width: 1060px; height: 90vh; display: flex; flex-direction: column; }
 .build-picker .modal-header h3 { margin: 0; font-weight: 700; }

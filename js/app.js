@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.31';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.32';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -29,16 +29,18 @@ import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './mo
 import { buildRobinPayload, classifyRobinReply, ROBIN_DEFAULT_STAGE_ID, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=22';
 import { buildMarch7thBody, inspectMarch7thCommand, inspectMarch7thReply, march7thConsoleUrl, march7thLineupCommand, march7thUrl, MARCH7TH_CATALOG_PATH } from './march7th.js?v=4';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
-import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=2';
+import { unbuiltAvatar } from './fill-roster.js?v=2';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
 import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, labelIcon, memberTiers, odysseyRoute, packOdyssey, roleOf, stageLabels, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=4';
 import { renderVoyage, showStop, stageEmblem, stageStar } from './odyssey-map.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=32';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=33';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
+import { checkSave, exportSave } from './export-save.js?v=1';
+import { LISTS, compareLists, compareRecords, compareWords, gameVersions, getDetail, getList, inTurns, readRecord, sourceLanguage, targetFor } from './version-diff.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
 import {
   ENDGAME_MODES,
@@ -814,10 +816,13 @@ async function probeRobin({ silent = false, auto = false, ask = !auto } = {}) {
 const maxEnergyOf = (avatarId) => AVATAR_METADATA[avatarId]?.stats?.energy;
 
 // What leaves the app (sync and download) carries every character.
-const outgoingFreesr = (freesr = state.fullFreesrData) => {
-  const all = withAllAvatars(repairTechniques(freesr), Object.keys(AVATAR_METADATA), avatarPath);
-  return { ...all, freesr: withRealEnergy(all.freesr, maxEnergyOf) };
-};
+const outgoingFreesr = (freesr = state.fullFreesrData) =>
+  exportSave(freesr, { avatars: AVATAR_METADATA, pathOf: avatarPath, target: gameTarget });
+
+// The IDs of the game version the visitor's server runs; null sends everything.
+const GAME_TARGET_KEY = 'gac_srtool_game_target';
+let gameTarget = null;
+try { gameTarget = JSON.parse(localStorage.getItem(GAME_TARGET_KEY)); } catch { /* unreadable: send everything */ }
 
 // RobinSR and ppSR start a Calyx battle without saying who opened it, so the
 // visitor picks that character. Kept in this browser: a save has no field for it.
@@ -1795,6 +1800,10 @@ async function saveDataGameCache(data) {
 async function loadCachedStorageData() {
   try {
     buildProfiles = await idbGet(PROFILES_KEY) || {};
+    buildPresets = await idbGet(PRESETS_KEY) || null;
+    jsonBackups = await idbGet(JSON_BACKUP_KEY) || {};
+    renderPresets();
+    renderJsonUndo();
     let cachedFreesr = await idbGet('gac_srtool_freesr_cache');
     if (!cachedFreesr) {
       const raw = localStorage.getItem('gac_srtool_freesr_cache');
@@ -2078,6 +2087,9 @@ function applyTranslations() {
   // The open build picker, or just the count on its button.
   if (document.getElementById('modal-build-picker').classList.contains('active')) renderBuildPicker();
   else updateBuildPickerCount();
+  renderPresets();
+  if (state.activeTab === 'tab-json') renderGameVersions();
+  if (state.activeTab === 'tab-version-diff') openVersionDiff();
 
   // Keep the camera panel (mode cards, distance readout, save state) translated.
   renderCameraModeOptions();
@@ -4546,6 +4558,7 @@ async function applyBuildPicks() {
   button.disabled = true;
   const preset = { E0S1: { rank: 0, cone: 1 }, E6S5: { rank: 6, cone: 5 } }[document.getElementById('build-picker-rank').value];
   const picked = [...buildPicks].filter(([, pick]) => pick.on);
+  await keepJsonBackup('freesr');
   try {
     const save = state.fullFreesrData ||= { avatars: {}, lightcones: [], relics: [] };
     save.avatars ||= {};
@@ -12538,9 +12551,12 @@ async function toggleSingleExRank(avatarId, unlock) {
 // Load and Switch JSON Tab Data
 let jsonLoadGeneration = 0;
 let jsonLoadPending = false;
+// The file opens read only; `#btn-json-unlock` lets it be edited until another one loads.
+let jsonUnlocked = false;
 async function loadJsonData(mode) {
   const generation = ++jsonLoadGeneration;
   jsonLoadPending = true;
+  jsonUnlocked = false;
   state.currentJsonMode = mode;
   // Never leave the previous file visible under the newly selected filename.
   el.jsonEditor.value = '';
@@ -12687,16 +12703,212 @@ async function loadJsonData(mode) {
   } finally {
     if (generation === jsonLoadGeneration) {
       jsonLoadPending = false;
-      el.jsonEditor.readOnly = false;
+      el.jsonEditor.readOnly = !jsonUnlocked;
       if (el.btnJsonSave) el.btnJsonSave.disabled = !el.jsonEditor.value.trim();
     }
   }
 }
 
 // Save JSON Tab Data
-async function saveJsonData() {
+// --- Guards of the JSON page: ask first, and keep the file as it was ---
+const JSON_BACKUP_KEY = 'gac_srtool_json_backup';
+const JSON_FILES = { freesr: 'freesr-data.json', persistent: 'persistent', datagame: 'data-in-game.json' };
+let jsonBackups = {};
+const jsonInMemory = (mode) => ({ freesr: state.fullFreesrData, persistent: state.persistentData, datagame: state.dataGameData }[mode]);
+
+async function keepJsonBackup(mode) {
+  const data = jsonInMemory(mode);
+  if (!data) return;
+  jsonBackups = { ...jsonBackups, [mode]: structuredClone(data) };
+  await idbSet(JSON_BACKUP_KEY, jsonBackups);
+  renderJsonUndo();
+}
+
+function renderJsonUndo() {
+  document.getElementById('btn-json-undo').disabled = !jsonBackups[state.currentJsonMode];
+}
+
+// Whether `next` may take the place of the file. A file without the parts the
+// game needs is refused; anything else is asked with what it would change.
+function allowJsonChange(mode, next) {
+  const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  const whole = isObject(next) && (mode !== 'freesr'
+    || (isObject(next.avatars) && Array.isArray(next.lightcones) && Array.isArray(next.relics)));
+  if (!whole) {
+    showToast(t('jsonShapeBad', { file: JSON_FILES[mode] }), 'error');
+    return false;
+  }
+  const current = jsonInMemory(mode);
+  const lines = [t('jsonSaveAsk', { file: JSON_FILES[mode] })];
+  if (mode === 'freesr') {
+    const [before, after] = [countFreeSRContent(current), countFreeSRContent(next)];
+    lines.push(...[['avatars', 'jsonCountAvatars'], ['lightcones', 'jsonCountCones'], ['relics', 'jsonCountRelics']]
+      .map(([key, label]) => `${t(label)}: ${before[key]} → ${after[key]}`));
+  }
+  const gone = Object.keys(current || {}).filter(key => !(key in next));
+  if (gone.length) lines.push(t('jsonKeysGone', { keys: gone.slice(0, 12).join(', ') }));
+  return window.confirm(lines.join('\n'));
+}
+
+function unlockJson() {
+  if (jsonLoadPending || jsonUnlocked || !window.confirm(t('jsonUnlockAsk', { file: JSON_FILES[state.currentJsonMode] }))) return;
+  jsonUnlocked = true;
+  el.jsonEditor.readOnly = false;
+  el.jsonEditor.focus();
+}
+
+async function undoJsonChange() {
+  const mode = state.currentJsonMode;
+  const kept = jsonBackups[mode];
+  if (!kept || !window.confirm(t('jsonUndoAsk', { file: JSON_FILES[mode] }))) return;
+  el.jsonEditor.value = JSON.stringify(kept, null, 2);
+  // Saving keeps the file of this moment, so a second press goes forward again.
+  await saveJsonData({ ask: false });
+  if (mode === 'freesr') renderAvatarsGrid();
+}
+
+// --- The check of a file before it leaves the site ---
+function checkLines(found) {
+  const name = (key, id) => {
+    if (key === 'unknownCones') return getLightconeInfo(id).name;
+    if (key === 'unknownSets') return getRelicSetInfo(id).name;
+    return id ? getAvatarInfo(id).name : '-';
+  };
+  return found.map(({ key, error, ids }) => ({
+    error, text: t(`check_${key}`, { count: ids.length, names: `${ids.slice(0, 5).map(id => name(key, id)).join(', ')}${ids.length > 5 ? ' …' : ''}` })
+  }));
+}
+
+function checkOutgoing(freesr) {
+  const { freesr: file, added } = outgoingFreesr(freesr);
+  const kept = gameTarget ? exportSave(freesr, { avatars: AVATAR_METADATA, pathOf: avatarPath }).freesr : null;
+  const leftOut = kept ? Object.keys(kept.avatars).length - Object.keys(file.avatars).length : 0;
+  // Gear left out on purpose is not lost, so only a full file is compared.
+  return { file, added, leftOut, found: checkSave(file, { avatars: AVATAR_METADATA, target: gameTarget, source: gameTarget ? null : freesr }) };
+}
+
+function showJsonCheck({ found, leftOut }) {
+  const lines = checkLines(found);
+  const errors = lines.filter(({ error }) => error).length;
+  document.getElementById('json-check-result').innerHTML = `
+    <strong class="${errors ? '' : 'check-ok'}">${escapeHtml(t(errors ? 'checkBad' : 'checkGood', { count: errors }))}</strong>
+    <ul class="check-list">${gameTarget ? `<li>${escapeHtml(t('checkLeftOut', { version: gameTarget.version, count: leftOut }))}</li>` : ''}
+    ${lines.map(({ error, text }) => `<li class="${error ? 'is-error' : ''}">${escapeHtml(text)}</li>`).join('')}</ul>`;
+  return lines.filter(({ error }) => error).map(({ text }) => text);
+}
+
+async function renderGameVersions() {
+  const select = document.getElementById('json-game-version');
+  const fill = (versions) => {
+    select.replaceChildren(new Option(t('gameVersionAll'), ''), ...versions.map(version => new Option(version, version)));
+    select.value = gameTarget?.version || '';
+  };
+  fill(gameTarget ? [gameTarget.version] : []);
   try {
-    const parsed = JSON.parse(el.jsonEditor.value);
+    const { available } = await gameVersions();
+    fill([...new Set([...available].reverse().concat(gameTarget?.version || []))]);
+  } catch (err) {
+    console.warn('Game versions unavailable:', err);
+  }
+}
+
+async function chooseGameVersion(version) {
+  try {
+    gameTarget = version ? await targetFor(version) : null;
+  } catch (err) {
+    showToast(t('gameVersionFailed'), 'error');
+    return renderGameVersions();
+  }
+  if (gameTarget) localStorage.setItem(GAME_TARGET_KEY, JSON.stringify(gameTarget));
+  else localStorage.removeItem(GAME_TARGET_KEY);
+  if (state.fullFreesrData) showJsonCheck(checkOutgoing(state.fullFreesrData));
+}
+
+function setupJsonGuards() {
+  const on = (id, type, run) => document.getElementById(id).addEventListener(type, run);
+  on('btn-json-unlock', 'click', unlockJson);
+  // Typing into the locked file asks as well; keys that only move or copy do not.
+  el.jsonEditor.addEventListener('keydown', event => {
+    if (jsonUnlocked || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key.length === 1 || ['Backspace', 'Delete', 'Enter'].includes(event.key)) { event.preventDefault(); unlockJson(); }
+  });
+  on('btn-json-undo', 'click', undoJsonChange);
+  on('json-game-version', 'change', event => chooseGameVersion(event.target.value));
+  on('btn-json-check', 'click', () => {
+    if (state.fullFreesrData) showJsonCheck(checkOutgoing(state.fullFreesrData));
+    else showToast(t('jsonDataUnavailable', { file: 'freesr-data.json' }), 'warning');
+  });
+  setupPresets();
+}
+
+// --- Presets: every character's build as one set (js/profiles.js) ---
+const PRESETS_KEY = 'gac_srtool_presets';
+let buildPresets = null;
+const openPresets = () => buildPresets || { active: 0, list: [{ name: t('presetNumbered', { number: 1 }), build: null }] };
+const presetContent = (save) => structuredClone({ avatars: save?.avatars || {}, lightcones: save?.lightcones || [], relics: save?.relics || [] });
+
+function renderPresets() {
+  const { active, list } = openPresets();
+  const select = document.getElementById('preset-select');
+  select.replaceChildren(...list.map(({ name }, index) => new Option(name, String(index))));
+  select.value = String(active);
+  document.getElementById('btn-preset-remove').disabled = list.length < 2;
+}
+
+async function keepPresets(entry) {
+  if (!await idbSet(PRESETS_KEY, entry)) throw new Error(t('presetNotKept'));
+  buildPresets = entry;
+  renderPresets();
+}
+
+// `change` gets the presets and the current builds, like changeProfiles.
+async function changePresets(change) {
+  try {
+    const { entry, build } = change(openPresets(), presetContent(state.fullFreesrData));
+    await keepPresets(entry);
+    if (!build) return;
+    const { error } = await putSave({ ...state.fullFreesrData, ...structuredClone(build) });
+    showToast(error ? t('enkaSyncFailed', { message: error.message }) : t('presetInUse', { name: entry.list[entry.active].name }), error ? 'warning' : 'success');
+  } catch (err) {
+    showError(err);
+    renderPresets();
+  }
+}
+
+const nextPresetName = () => t('presetNumbered', { number: openPresets().list.length + 1 });
+
+function setupPresets() {
+  const on = (id, type, run) => document.getElementById(id).addEventListener(type, run);
+  const askName = (current) => window.prompt(t('presetNameAsk'), current)?.trim().slice(0, 40);
+  on('preset-select', 'change', event => {
+    const index = Number(event.target.value);
+    changePresets((entry, build) => chooseProfile(entry, build, index));
+  });
+  on('btn-preset-add', 'click', () => {
+    const name = askName(nextPresetName());
+    if (name) changePresets((entry, build) => ({ entry: addProfile(entry, build, name) }));
+  });
+  on('btn-preset-rename', 'click', () => {
+    const { active, list } = openPresets();
+    const name = askName(list[active].name);
+    if (name) changePresets(entry => ({ entry: renameProfile(entry, name) }));
+  });
+  on('btn-preset-remove', 'click', () => {
+    const { active, list } = openPresets();
+    if (window.confirm(t('presetRemoveAsk', { name: list[active].name }))) changePresets(removeProfile);
+  });
+}
+async function saveJsonData({ ask = true } = {}) {
+  try {
+    let parsed;
+    try {
+      parsed = JSON.parse(el.jsonEditor.value);
+    } catch {
+      showToast(t('jsonInvalid'), 'error');
+      return;
+    }
+    if (ask !== false && !allowJsonChange(state.currentJsonMode, parsed)) return;
+    await keepJsonBackup(state.currentJsonMode);
     if (state.currentJsonMode === 'freesr') {
       state.fullFreesrData = parsed;
       await saveFreesrCache(parsed);
@@ -12845,8 +13057,11 @@ function setupTabs() {
         } else if (targetId === 'tab-persistent') {
           loadPersistentSettings();
         } else if (targetId === 'tab-json') {
-          loadJsonData(state.currentJsonMode);
+          loadJsonData(state.currentJsonMode).then(renderJsonUndo);
+          renderGameVersions();
           if (!localStorage.getItem(JSON_GUIDE_SEEN)) startJsonGuide();
+        } else if (targetId === 'tab-version-diff') {
+          openVersionDiff();
         } else if (targetId === 'tab-settings') {
           updateCacheUsageDisplay();
         }
@@ -13342,7 +13557,7 @@ async function applyEnkaImport(body, { uid = 0 } = {}) {
     throw new Error(err.message === 'ENKA_NO_AVATARS' ? t('enkaNoAvatars') : err.message);
   }
 
-  const mode = document.getElementById('enka-import-mode')?.value === 'replace' ? 'replace' : 'merge';
+  const mode = document.getElementById('enka-import-mode').value;
   const { counts, error } = await applyImportedBuilds(incoming, mode);
   if (error) setEnkaStatus('enkaSyncFailed', { message: error.message }, 'warning');
   else setEnkaStatus('enkaImportDone', counts, 'success');
@@ -13356,11 +13571,135 @@ function showFreesrInEditor() {
   if (el.jsonStatusInfo) el.jsonStatusInfo.textContent = t('jsonStatusMemory', { file: 'freesr-data.json' });
 }
 
+// ==========================================
+// What changed between two game versions (js/version-diff.js)
+// ==========================================
+let diffRun = 0;
+let diffShown = null;
+
+async function openVersionDiff() {
+  const [from, to] = ['diff-from', 'diff-to'].map(id => document.getElementById(id));
+  try {
+    const versions = await gameVersions();
+    if (!from.options.length) {
+      for (const select of [from, to]) select.replaceChildren(...versions.available.map(version => new Option(version, version)));
+      from.value = versions.live;
+      to.value = versions.latest;
+      // Right after a release both are the same version.
+      if (from.value === to.value) from.selectedIndex = Math.max(0, to.selectedIndex - 1);
+    }
+    await compareVersions();
+  } catch (err) {
+    document.getElementById('diff-status').textContent = t('diffFailed', { message: err.message });
+  }
+}
+
+const diffName = (kind, id, entry) => {
+  const own = { character: getAvatarInfo, lightcone: getLightconeInfo, relicset: getRelicSetInfo }[kind];
+  const known = { character: AVATAR_METADATA, lightcone: LIGHTCONE_METADATA, relicset: RELIC_SET_METADATA }[kind]?.[id];
+  return known ? own(id).name : entry?.[sourceLanguage(getCurrentLanguage())] || entry?.en || String(id);
+};
+const diffIcon = (kind, id) => {
+  if (kind === 'character' && AVATAR_METADATA[id]) return getAvatarIconSrc(id);
+  if (kind === 'lightcone' && LIGHTCONE_METADATA[id]) return getLightconeIconSrc(id);
+  if (kind === 'relicset' && RELIC_SET_METADATA[id]) return getRelicImage(id);
+  return '';
+};
+
+// Records are only read for what the source marks as touched, or all of them on
+// request: a full comparison is several hundred files.
+async function compareVersions({ all = false } = {}) {
+  const run = ++diffRun;
+  const status = document.getElementById('diff-status');
+  const [from, to] = ['diff-from', 'diff-to'].map(id => document.getElementById(id).value);
+  const language = sourceLanguage(getCurrentLanguage());
+  diffShown = null;
+  renderVersionDiff();
+  if (from === to) { status.textContent = t('diffSame'); return; }
+  status.textContent = t('diffLoading');
+  try {
+    const { new: marked = {} } = await gameVersions();
+    const shown = { all, failed: 0, kinds: {} };
+    const work = [];
+    for (const kind of LISTS) {
+      const [before, after] = await Promise.all([getList(from, kind), getList(to, kind)]);
+      const { added, removed } = compareLists(before, after);
+      shown.kinds[kind] = { before, after, added, removed, changed: [] };
+      if (kind === 'monster') continue;
+      const touched = new Set((marked[kind] || []).map(String));
+      for (const id of Object.keys(after)) {
+        if (before[id] && (all || touched.has(id) || JSON.stringify(before[id]) !== JSON.stringify(after[id]))) work.push([kind, id]);
+      }
+    }
+    let done = 0;
+    await inTurns(work, 6, async ([kind, id]) => {
+      if (run !== diffRun) return;
+      try {
+        const [before, after] = await Promise.all([from, to].map(version => getDetail(version, kind, id, language)));
+        const entries = compareRecords(readRecord(kind, before), readRecord(kind, after));
+        if (entries.length) shown.kinds[kind].changed.push({ id, entries });
+      } catch { shown.failed += 1; }
+      done += 1;
+      if (run === diffRun) status.textContent = t('diffProgress', { done, total: work.length });
+    });
+    if (run !== diffRun) return;
+    diffShown = shown;
+    const parts = [t(all ? 'diffDoneAll' : 'diffDoneSome', { from, to, total: work.length })];
+    if (shown.failed) parts.push(t('diffSkipped', { count: shown.failed }));
+    status.textContent = parts.join(' ');
+    renderVersionDiff();
+  } catch (err) {
+    if (run === diffRun) status.textContent = t('diffFailed', { message: err.message });
+  }
+}
+
+function renderVersionDiff() {
+  const box = document.getElementById('diff-result');
+  if (!diffShown) { box.innerHTML = ''; return; }
+  const search = document.getElementById('diff-search').value.trim().toLowerCase();
+  box.innerHTML = LISTS.map(kind => {
+    const { before, after, added, removed, changed } = diffShown.kinds[kind];
+    const label = id => diffName(kind, id, after[id] || before[id]);
+    const wanted = id => !search || String(id).includes(search) || label(id).toLowerCase().includes(search);
+    const chips = (ids, mark) => ids.filter(wanted).map(id => `<li class="${mark}">${diffIcon(kind, id) ? `<img src="${diffIcon(kind, id)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${escapeHtml(label(id))} <small>${id}</small></li>`).join('');
+    const news = chips(added, 'is-new');
+    const gone = chips(removed, 'is-gone');
+    const items = changed.filter(({ id }) => wanted(id)).sort((a, b) => b.id - a.id).map(({ id, entries }) => `
+      <details class="diff-item">
+        <summary>${escapeHtml(label(id))} <small>${id} · ${escapeHtml(t('diffCount', { count: entries.length }))}</small></summary>
+        <dl>${entries.map(entry => `<dt>${escapeHtml(entry.name || t('diffStats'))}${entry.enhanced ? ` <small>${escapeHtml(t('diffEnhanced'))}</small>` : ''}</dt><dd>${compareWords(entry.before, entry.after).map(({ kind: part, text }) => {
+          const tag = { old: 'del', new: 'ins' }[part];
+          return tag ? `<${tag}>${escapeHtml(text)}</${tag}>` : escapeHtml(text);
+        }).join('')}</dd>`).join('')}</dl>
+      </details>`).join('');
+    if (!news && !gone && !items) return '';
+    return `<section class="card"><h2 class="enka-title">${escapeHtml(t(`diffKind_${kind}`))}</h2>
+      ${news ? `<h3 class="form-label">${escapeHtml(t('diffNew'))}</h3><ul class="diff-ids">${news}</ul>` : ''}
+      ${gone ? `<h3 class="form-label">${escapeHtml(t('diffGone'))}</h3><ul class="diff-ids">${gone}</ul>` : ''}
+      ${items ? `<h3 class="form-label">${escapeHtml(t('diffChanged'))}</h3>${items}` : ''}</section>`;
+  }).join('') || `<p class="card">${escapeHtml(t('diffNothing'))}</p>`;
+}
+
+function setupVersionDiff() {
+  const on = (id, type, run) => document.getElementById(id).addEventListener(type, run);
+  on('diff-from', 'change', () => compareVersions());
+  on('diff-to', 'change', () => compareVersions());
+  on('diff-search', 'input', renderVersionDiff);
+  on('btn-diff-all', 'click', () => compareVersions({ all: true }));
+}
+
 // Merge imported characters into the save, redraw, and sync when that is on.
 // `error` is a failed sync; the import itself is kept in the browser.
 async function applyImportedBuilds(incoming, mode) {
   const base = state.fullFreesrData && typeof state.fullFreesrData === 'object' ? state.fullFreesrData : null;
-  const merged = mergeFreeSR(base, incoming, mode);
+  await keepJsonBackup('freesr');
+  // A new preset holds only what was imported; the current builds stay in theirs.
+  if (mode === 'new') await keepPresets(addProfile(openPresets(), presetContent(base), nextPresetName()));
+  return putSave(mergeFreeSR(base, incoming, mode === 'merge' ? 'merge' : 'replace'));
+}
+
+// Puts another save in place of the current one, redraws, and syncs.
+async function putSave(merged) {
   state.fullFreesrData = merged;
   await saveFreesrCache(merged);
 
@@ -13403,7 +13742,7 @@ async function runBuildImport(source, convert, content) {
     const { freesr, report } = convert(body, {
       base: state.fullFreesrData, avatars: AVATAR_METADATA, lightcones: LIGHTCONE_METADATA, relicSets: RELIC_SET_METADATA
     });
-    const mode = document.getElementById(`${source}-import-mode`).value === 'replace' ? 'replace' : 'merge';
+    const mode = document.getElementById(`${source}-import-mode`).value;
     const { error } = await applyImportedBuilds(freesr, mode);
     const notes = Object.entries(report).filter(([, count]) => count)
       .map(([key, count]) => t(`fribbelsNote_${key}`, { count }));
@@ -13485,6 +13824,8 @@ function setupEnkaImportEvents() {
   showImportPanel(importTabs[0]);
   document.getElementById('btn-json-guide').addEventListener('click', startJsonGuide);
   setupBuildPicker();
+  setupJsonGuards();
+  setupVersionDiff();
   document.getElementById('btn-hoyolab-paste').addEventListener('click', () => {
     runBuildImport('hoyolab', hoyolabToFreeSR, document.getElementById('hoyolab-paste-input').value);
   });
@@ -14092,9 +14433,9 @@ function setupEvents() {
   el.btnNovaflareDisableAll?.addEventListener('click', () => toggleAllNovaFlares(false));
 
   // JSON Tab Controls
-  el.btnSelectFreesr?.addEventListener('click', () => loadJsonData('freesr'));
-  el.btnSelectPersistent?.addEventListener('click', () => loadJsonData('persistent'));
-  el.btnSelectDatagame?.addEventListener('click', () => loadJsonData('datagame'));
+  el.btnSelectFreesr?.addEventListener('click', () => loadJsonData('freesr').then(renderJsonUndo));
+  el.btnSelectPersistent?.addEventListener('click', () => loadJsonData('persistent').then(renderJsonUndo));
+  el.btnSelectDatagame?.addEventListener('click', () => loadJsonData('datagame').then(renderJsonUndo));
   
   el.btnJsonBeautify.addEventListener('click', () => {
     try {
@@ -14106,7 +14447,7 @@ function setupEvents() {
     }
   });
 
-  el.btnJsonSave.addEventListener('click', saveJsonData);
+  el.btnJsonSave.addEventListener('click', () => saveJsonData());
   el.jsonEditor.addEventListener('input', () => {
     if (!jsonLoadPending) el.btnJsonSave.disabled = !el.jsonEditor.value.trim();
   });
@@ -14116,12 +14457,14 @@ function setupEvents() {
     let added = 0;
     if (state.currentJsonMode === 'freesr') {
       try {
-        const result = outgoingFreesr(JSON.parse(text));
+        const result = checkOutgoing(JSON.parse(text));
+        const problems = showJsonCheck(result);
+        if (problems.length && !window.confirm([t('checkDownloadAsk'), ...problems].join('\n'))) return;
         added = result.added;
         // The file is copied straight into the server's folder, so it needs the
         // same complete fields as a sync.
-        const file = state.serverMode === 'robin' ? { ...result.freesr, ...await robinSave(result.freesr) } : result.freesr;
-        if (file !== result.freesr || added) text = JSON.stringify(file, null, 2);
+        const file = state.serverMode === 'robin' ? { ...result.file, ...await robinSave(result.file) } : result.file;
+        text = JSON.stringify(file, null, 2);
       } catch {
         // Unfinished edits are downloaded as typed.
       }
@@ -14146,6 +14489,9 @@ function setupEvents() {
     reader.onload = async (event) => {
       try {
         const parsed = JSON.parse(event.target.result);
+        const mode = parsed?.avatars || parsed?.lightcones || parsed?.relics ? 'freesr' : state.currentJsonMode === 'freesr' ? 'freesr' : 'persistent';
+        if (!allowJsonChange(mode, parsed)) return;
+        await keepJsonBackup(mode);
         el.jsonEditor.value = JSON.stringify(parsed, null, 2);
         if (!jsonLoadPending) el.btnJsonSave.disabled = false;
 
@@ -14440,6 +14786,12 @@ function setupEvents() {
       localStorage.clear();
       await idbClear();
       buildProfiles = {};
+      buildPresets = null;
+      jsonBackups = {};
+      gameTarget = null;
+      renderPresets();
+      renderJsonUndo();
+      renderGameVersions();
       if (keepUrl) localStorage.setItem('gac_srtool_api_url', keepUrl);
       if (keepMode) localStorage.setItem('gac_srtool_mode', keepMode);
       if (keepLang) localStorage.setItem('gac_srtool_lang', keepLang);
@@ -14460,6 +14812,12 @@ function setupEvents() {
       localStorage.clear();
       await idbClear();
       buildProfiles = {};
+      buildPresets = null;
+      jsonBackups = {};
+      gameTarget = null;
+      renderPresets();
+      renderJsonUndo();
+      renderGameVersions();
       state.fullFreesrData = null;
       state.persistentData = null;
       state.apiUrl = 'http://localhost:21000';
@@ -14528,6 +14886,7 @@ function updateDocumentTitle(tabId = state.activeTab || 'tab-avatars') {
     'tab-damage-analyst': `${t('tabDamageAnalyst')} | GaCy-Srtool`,
     'tab-persistent': `${t('tabPersistent')} | GaCy-Srtool`,
     'tab-exrank': `${t('tabExrank')} | GaCy-Srtool`,
+    'tab-version-diff': `${t('tabVersionDiff')} | GaCy-Srtool`,
     'tab-json': `${t('tabJson')} | GaCy-Srtool`,
     'tab-firefly-extras': `${t('tabFireflyExtras')} | GaCy-Srtool`,
     'tab-settings': `${t('tabSettings')} | GaCy-Srtool`
