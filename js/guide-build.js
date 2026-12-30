@@ -51,3 +51,21 @@ export function slotsToReplace(relics, choice, before) {
     return !sameCavern(choice.cavern, before.cavern) && choice.cavern[slot - 1] !== setOf(relic);
   });
 }
+
+/**
+ * What a character can pick: the recommended build first, then the game's own
+ * list, then what players use. `usage` is { lc, cavern, planar } lists of IDs.
+ */
+export function buildOptions(build, record = {}, usage = {}) {
+  const asSlots = (value) => (Array.isArray(value) ? value : [value, value, value, value]);
+  const unique = (values) => [...new Set(values.filter(Boolean))];
+  const cavern = [];
+  for (const value of [build.cavern, ...(record.ingame?.cavern || []), ...(usage.cavern || [])]) {
+    if (value && !cavern.some((known) => sameCavern(asSlots(known), asSlots(value)))) cavern.push(value);
+  }
+  return {
+    lc: unique([record.signature, ...(record.lightcones || []), ...(usage.lc || [])]),
+    cavern,
+    planar: unique([build.planar, ...(record.ingame?.planar || []), ...(usage.planar || [])])
+  };
+}

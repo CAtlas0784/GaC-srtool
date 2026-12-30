@@ -861,105 +861,120 @@
     <section id="tab-json" class="tab-content">
       <div class="page-head">
         <h1 class="page-title" data-i18n="tabJson">JSON Management</h1>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-json-guide" data-i18n="jsonGuideOpen">How to import</button>
       </div>
 
-      <div class="card json-card">
-        <div class="json-toolbar">
-          <div class="json-file-switch" role="group">
-            <button class="btn btn-sm btn-primary active" id="btn-select-freesr" data-i18n="btnFreesr">freesr-data.json</button>
-            <button class="btn btn-sm btn-secondary" id="btn-select-persistent" data-i18n="btnPersistent">persistent save</button>
-            <button class="btn btn-sm btn-secondary" id="btn-select-datagame" data-i18n="btnDataGame" style="display: none;">data-in-game.json</button>
+      <div class="json-layout">
+        <div class="json-side">
+          <div class="card" id="card-build-picker">
+            <h2 class="enka-title" data-i18n="buildPickerTitle">Choose character builds</h2>
+            <p class="card-subtitle" data-i18n="buildPickerSubtitle">Pick Light Cones and relic sets for many characters at once.</p>
+            <button type="button" class="btn btn-primary" id="btn-build-picker" data-i18n="buildPickerOpen">Choose builds</button>
           </div>
-          <div class="json-actions">
-            <button class="btn btn-sm btn-secondary" id="btn-json-beautify" data-i18n="btnBeautify">Beautify JSON</button>
-            <button class="btn btn-sm btn-secondary" id="btn-json-download" data-i18n="btnDownload" data-i18n-title="btnDownloadTitle">Download this file</button>
-            <label class="btn btn-sm btn-secondary json-upload">
-              <span data-i18n="btnUpload">Upload File</span>
-              <input type="file" id="json-file-input" accept=".json,text/plain" class="visually-hidden-input">
-            </label>
-            <button class="btn btn-sm btn-primary" id="btn-json-save" data-i18n="btnSaveServer">Save to Server</button>
-          </div>
-        </div>
 
-        <div class="json-editor-wrapper">
-          <textarea id="json-editor" class="json-textarea" spellcheck="false" placeholder="..."></textarea>
-          <div class="json-statusbar">
-            <span id="json-status-info" data-i18n="jsonStatusReady">Ready</span>
-            <span data-i18n="jsonTip">Tip: Edit raw JSON and click 'Save to Server' to apply instantly</span>
+          <!-- One source at a time, so every one is a click away -->
+          <div class="card" id="card-import">
+            <h2 class="enka-title" data-i18n="importTitle">Import builds</h2>
+            <div class="json-file-switch import-tabs" role="tablist" data-i18n-aria-label="importTitle" aria-label="Import builds">
+            <button type="button" class="btn btn-sm active" role="tab" id="import-tab-enka" data-import-panel="card-enka-import" aria-controls="card-enka-import" aria-selected="true">Enka</button>
+            <button type="button" class="btn btn-sm" role="tab" id="import-tab-hoyolab" data-import-panel="card-hoyolab-import" aria-controls="card-hoyolab-import" aria-selected="false">HoYoLAB</button>
+            <button type="button" class="btn btn-sm" role="tab" id="import-tab-fribbels" data-import-panel="card-fribbels-import" aria-controls="card-fribbels-import" aria-selected="false">Fribbels</button>
+            </div>
+          <div class="import-panel" id="card-enka-import" role="tabpanel" aria-labelledby="import-tab-enka">
+            <div class="enka-head">
+              <h2 class="enka-title" data-i18n="enkaImportTitle">Build a FreeSR file from a real game UID (Enka)</h2>
+              <span class="enka-source">enka.network</span>
+            </div>
+            <p class="card-subtitle" data-i18n="enkaImportSubtitle">Pull characters, light cones and relics from an Enka profile and turn them into freesr-data.json. Works in every connection mode.</p>
+            <div class="enka-grid">
+              <div class="enka-col">
+                <label class="form-label" for="enka-uid-input" data-i18n="enkaUidLabel">Game UID</label>
+                <input id="enka-uid-input" class="form-input" inputmode="numeric" autocomplete="off"
+                       placeholder="800000000" data-i18n-placeholder="enkaUidPlaceholder">
+                <div class="enka-actions">
+                  <select id="enka-import-mode" class="form-select">
+                    <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
+                    <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
+                  </select>
+                  <button type="button" class="btn btn-primary" id="btn-enka-fetch" data-i18n="btnEnkaFetch">Fetch from Enka</button>
+                </div>
+                <div id="enka-import-status" class="enka-status" role="status" aria-live="polite"></div>
+              </div>
+              <div class="enka-col">
+                <label class="form-label" for="enka-paste-input" data-i18n="enkaPasteLabel">Or paste the Enka JSON</label>
+                <textarea id="enka-paste-input" class="json-textarea enka-paste" spellcheck="false"
+                          placeholder="https://enka.network/api/hsr/uid/..." data-i18n-placeholder="enkaPastePlaceholder"></textarea>
+                <button type="button" class="btn btn-secondary enka-paste-btn" id="btn-enka-paste" data-i18n="btnEnkaParsePaste">Use the pasted JSON</button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Enka import: builds a fresh FreeSR document from a real game UID -->
-      <div class="card" id="card-enka-import">
-        <div class="enka-head">
-          <h2 class="enka-title" data-i18n="enkaImportTitle">Build a FreeSR file from a real game UID (Enka)</h2>
-          <span class="enka-source">enka.network</span>
-        </div>
-        <p class="card-subtitle" data-i18n="enkaImportSubtitle">Pull characters, light cones and relics from an Enka profile and turn them into freesr-data.json. Works in every connection mode.</p>
-        <div class="enka-grid">
-          <div class="enka-col">
-            <label class="form-label" for="enka-uid-input" data-i18n="enkaUidLabel">Game UID</label>
-            <input id="enka-uid-input" class="form-input" inputmode="numeric" autocomplete="off"
-                   placeholder="800000000" data-i18n-placeholder="enkaUidPlaceholder">
+          <div class="import-panel" id="card-hoyolab-import" role="tabpanel" aria-labelledby="import-tab-hoyolab" hidden>
+            <div class="enka-head">
+              <h2 class="enka-title" data-i18n="hoyolabTitle">Import your real builds from HoYoLAB</h2>
+              <span class="enka-source">hoyolab.com</span>
+            </div>
+            <p class="card-subtitle" data-i18n="hoyolabSubtitle">Brings in every character of your real account.</p>
+            <ol class="import-steps">
+              <li data-i18n="hoyolabStep1">Log in to hoyolab.com and open your Battle Chronicle</li>
+              <li data-i18n="hoyolabStep2">Press F12, open the Network tab and filter for avatar/info</li>
+              <li data-i18n="hoyolabStep3">Copy everything in the Response tab</li>
+              <li data-i18n="hoyolabStep4">Paste it below and press Import</li>
+            </ol>
+            <textarea id="hoyolab-paste-input" class="json-textarea enka-paste" spellcheck="false" data-i18n-placeholder="hoyolabPaste" data-i18n-aria-label="hoyolabPaste"></textarea>
             <div class="enka-actions">
-              <select id="enka-import-mode" class="form-select">
+              <select id="hoyolab-import-mode" class="form-select" data-i18n-aria-label="fribbelsModeLabel" aria-label="How to import">
                 <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
                 <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
               </select>
-              <button type="button" class="btn btn-primary" id="btn-enka-fetch" data-i18n="btnEnkaFetch">Fetch from Enka</button>
+              <button type="button" class="btn btn-primary" id="btn-hoyolab-paste" data-i18n="btnHoyolabImport">Import</button>
             </div>
-            <div id="enka-import-status" class="enka-status" role="status" aria-live="polite"></div>
+            <div id="hoyolab-import-status" class="enka-status" role="status" aria-live="polite"></div>
           </div>
-          <div class="enka-col">
-            <label class="form-label" for="enka-paste-input" data-i18n="enkaPasteLabel">Or paste the Enka JSON</label>
-            <textarea id="enka-paste-input" class="json-textarea enka-paste" spellcheck="false"
-                      placeholder="https://enka.network/api/hsr/uid/..." data-i18n-placeholder="enkaPastePlaceholder"></textarea>
-            <button type="button" class="btn btn-secondary enka-paste-btn" id="btn-enka-paste" data-i18n="btnEnkaParsePaste">Use the pasted JSON</button>
+          <div class="import-panel" id="card-fribbels-import" role="tabpanel" aria-labelledby="import-tab-fribbels" hidden>
+            <div class="enka-head">
+              <h2 class="enka-title" data-i18n="fribbelsTitle">Import builds from Fribbels HSR Optimizer</h2>
+              <span class="enka-source">fribbels.github.io</span>
+            </div>
+            <p class="card-subtitle" data-i18n="fribbelsSubtitle">In Fribbels, use Save data to get fribbels-optimizer-save.json, then pick it here. Characters that wear relics there are imported with their Light Cone and Eidolon. The file has no Trace levels, so those stay as they are.</p>
+            <div class="enka-actions">
+              <select id="fribbels-import-mode" class="form-select" data-i18n-aria-label="fribbelsModeLabel" aria-label="How to import">
+                <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
+                <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
+              </select>
+              <button type="button" class="btn btn-primary" id="btn-fribbels-file" data-i18n="btnFribbelsFile">Choose the save file</button>
+              <input type="file" id="fribbels-file-input" accept=".json" hidden>
+            </div>
+            <div id="fribbels-import-status" class="enka-status" role="status" aria-live="polite"></div>
+          </div>
           </div>
         </div>
-      </div>
 
-      <!-- HoYoLAB import: the visitor pastes the reply of their own Battle Chronicle -->
-      <div class="card" id="card-hoyolab-import">
-        <div class="enka-head">
-          <h2 class="enka-title" data-i18n="hoyolabTitle">Import your real builds from HoYoLAB</h2>
-          <span class="enka-source">hoyolab.com</span>
+        <div class="card json-card" id="card-json-editor">
+          <div class="json-toolbar">
+            <div class="json-file-switch" role="group">
+              <button class="btn btn-sm btn-primary active" id="btn-select-freesr" data-i18n="btnFreesr">freesr-data.json</button>
+              <button class="btn btn-sm btn-secondary" id="btn-select-persistent" data-i18n="btnPersistent">persistent save</button>
+              <button class="btn btn-sm btn-secondary" id="btn-select-datagame" data-i18n="btnDataGame" style="display: none;">data-in-game.json</button>
+            </div>
+            <div class="json-actions">
+              <button class="btn btn-sm btn-secondary" id="btn-json-beautify" data-i18n="btnBeautify">Beautify JSON</button>
+              <button class="btn btn-sm btn-secondary" id="btn-json-download" data-i18n="btnDownload" data-i18n-title="btnDownloadTitle">Download this file</button>
+              <label class="btn btn-sm btn-secondary json-upload">
+                <span data-i18n="btnUpload">Upload File</span>
+                <input type="file" id="json-file-input" accept=".json,text/plain" class="visually-hidden-input">
+              </label>
+              <button class="btn btn-sm btn-primary" id="btn-json-save" data-i18n="btnSaveServer">Save to Server</button>
+            </div>
+          </div>
+  
+          <div class="json-editor-wrapper">
+            <textarea id="json-editor" class="json-textarea" spellcheck="false" placeholder="..."></textarea>
+            <div class="json-statusbar">
+              <span id="json-status-info" data-i18n="jsonStatusReady">Ready</span>
+              <span data-i18n="jsonTip">Tip: Edit raw JSON and click 'Save to Server' to apply instantly</span>
+            </div>
+          </div>
         </div>
-        <p class="card-subtitle" data-i18n="hoyolabSubtitle">Brings in every character of your real account.</p>
-        <ol class="import-steps">
-          <li data-i18n="hoyolabStep1">Log in to hoyolab.com and open your Battle Chronicle</li>
-          <li data-i18n="hoyolabStep2">Press F12, open the Network tab and filter for avatar/info</li>
-          <li data-i18n="hoyolabStep3">Copy everything in the Response tab</li>
-          <li data-i18n="hoyolabStep4">Paste it below and press Import</li>
-        </ol>
-        <textarea id="hoyolab-paste-input" class="json-textarea enka-paste" spellcheck="false" data-i18n-placeholder="hoyolabPaste" data-i18n-aria-label="hoyolabPaste"></textarea>
-        <div class="enka-actions">
-          <select id="hoyolab-import-mode" class="form-select" data-i18n-aria-label="fribbelsModeLabel" aria-label="How to import">
-            <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
-            <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
-          </select>
-          <button type="button" class="btn btn-primary" id="btn-hoyolab-paste" data-i18n="btnHoyolabImport">Import</button>
-        </div>
-        <div id="hoyolab-import-status" class="enka-status" role="status" aria-live="polite"></div>
-      </div>
-
-      <!-- Fribbels import: worn builds from an HSR Optimizer save file -->
-      <div class="card" id="card-fribbels-import">
-        <div class="enka-head">
-          <h2 class="enka-title" data-i18n="fribbelsTitle">Import builds from Fribbels HSR Optimizer</h2>
-          <span class="enka-source">fribbels.github.io</span>
-        </div>
-        <p class="card-subtitle" data-i18n="fribbelsSubtitle">In Fribbels, use Save data to get fribbels-optimizer-save.json, then pick it here. Characters that wear relics there are imported with their Light Cone and Eidolon. The file has no Trace levels, so those stay as they are.</p>
-        <div class="enka-actions">
-          <select id="fribbels-import-mode" class="form-select" data-i18n-aria-label="fribbelsModeLabel" aria-label="How to import">
-            <option value="merge" data-i18n="enkaModeMerge">Merge with existing data</option>
-            <option value="replace" data-i18n="enkaModeReplace">Replace every character</option>
-          </select>
-          <button type="button" class="btn btn-primary" id="btn-fribbels-file" data-i18n="btnFribbelsFile">Choose the save file</button>
-          <input type="file" id="fribbels-file-input" accept=".json" hidden>
-        </div>
-        <div id="fribbels-import-status" class="enka-status" role="status" aria-live="polite"></div>
       </div>
     </section>
 
@@ -1742,6 +1757,32 @@
       <input type="text" id="picker-search" class="form-input" data-i18n-placeholder="pickerSearchPlaceholder" placeholder="Search character to add..." style="margin-bottom: 1rem;">
       <div id="picker-avatars-grid" class="picker-grid-container" style="overflow-y: auto; flex: 1; min-height: 0; padding-right: 0.5rem;">
         <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Builds for many characters at once, from the JSON page -->
+  <div class="modal-overlay" id="modal-build-picker" role="dialog" aria-modal="true" aria-labelledby="build-picker-title">
+    <div class="modal-content build-picker">
+      <div class="modal-header">
+        <h3 id="build-picker-title" data-i18n="buildPickerTitle">Choose character builds</h3>
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-close-build-picker" data-i18n-aria-label="buildPickerClose" aria-label="Close">✕</button>
+      </div>
+      <p class="card-subtitle" data-i18n="buildPickerHint">Tick the characters to change.</p>
+      <div class="build-picker-tools">
+        <input type="search" id="build-picker-search" class="form-input" data-i18n-placeholder="buildPickerSearch" data-i18n-aria-label="buildPickerSearch" placeholder="Search characters">
+        <button type="button" class="btn btn-secondary" id="btn-build-picker-all" data-i18n="buildPickerAll">Tick all shown</button>
+        <button type="button" class="btn btn-secondary" id="btn-build-picker-none" data-i18n="buildPickerNone">Untick all</button>
+      </div>
+      <div id="build-picker-list" class="build-picker-list"></div>
+      <div class="build-picker-foot">
+        <label for="build-picker-rank" data-i18n="buildPickerRank">Eidolon and Superimposition</label>
+        <select id="build-picker-rank" class="form-select">
+          <option value="keep" data-i18n="buildPickerRankKeep">Keep as they are</option>
+          <option value="E0S1">E0S1</option>
+          <option value="E6S5">E6S5</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="btn-build-picker-apply" disabled></button>
       </div>
     </div>
   </div>

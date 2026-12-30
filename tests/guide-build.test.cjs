@@ -47,3 +47,12 @@ test('the picked substat leads the rolls', async () => {
   const { buildFromChoice } = await import('../js/guide-build.js');
   assert.deepEqual(buildFromChoice({ sub: 7 }, build).substats, [7, 8, 9, 12]);
 });
+
+test('the build picker offers the recommended build first and nothing twice', async () => {
+  const { buildOptions } = await import('../js/guide-build.js');
+  const record = { signature: 23007, lightcones: [23007, 23043], ingame: { cavern: [108, 117], planar: [312, 303] } };
+  assert.deepEqual(buildOptions({ cavern: 117, planar: 312 }, record, {
+    lc: [23043, NaN, 22000], cavern: [undefined, [108, 108, 117, 117], [117, 117, 108, 108], [117, 117, 117, 117]], planar: [308, 312]
+  }), { lc: [23007, 23043, 22000], cavern: [117, 108, [108, 108, 117, 117]], planar: [312, 303, 308] });
+  assert.deepEqual(buildOptions({ cavern: 120, planar: 314 }), { lc: [], cavern: [120], planar: [314] });
+});

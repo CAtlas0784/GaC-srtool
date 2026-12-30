@@ -6464,7 +6464,30 @@ input:checked + .slider:before { background-color: var(--paper); }
   white-space: nowrap;
 }
 
-.json-card { margin-bottom: 1.25rem; }
+/* The file on the left, everything that fills it on the right. */
+.json-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); gap: 1.25rem; align-items: start; }
+.json-side { grid-column: 2; display: grid; gap: 1.25rem; min-width: 0; }
+.json-layout .json-card { grid-column: 1; grid-row: 1; min-width: 0; }
+.json-layout .card { margin: 0; }
+.json-file-switch.import-tabs { display: flex; margin: 0.75rem 0 1rem; }
+.import-tabs .btn { flex: 1; }
+.import-panel .enka-title { font-size: 1rem; }
+
+/* Builds for many characters */
+.build-picker { width: min(1060px, 96vw); max-width: 1060px; height: 90vh; display: flex; flex-direction: column; }
+.build-picker .modal-header h3 { margin: 0; font-weight: 700; }
+.build-picker-tools, .build-picker-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.build-picker-tools .form-input { flex: 1 1 200px; width: auto; }
+.build-picker-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0.75rem 0; border-block: 1px solid var(--rule-strong); }
+.build-row { display: grid; grid-template-columns: minmax(170px, 1.1fr) repeat(3, minmax(0, 1fr)); gap: 0.6rem; align-items: center; padding: 0.5rem 0.25rem; border-bottom: 1px solid var(--rule); }
+.build-row.is-on { background: var(--paper-sunk); }
+.build-row-who { display: flex; align-items: center; gap: 0.6rem; min-width: 0; cursor: pointer; }
+.build-row-who input { width: 18px; height: 18px; flex: none; }
+.build-row-who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
+.build-row .form-select { min-width: 0; padding: 0.45rem 0.6rem; font-size: 0.85rem; }
+.build-picker-foot .form-select { width: auto; }
+.build-picker-foot .btn { margin-left: auto; }
+.build-picker-empty { padding: 1rem 0.25rem; color: var(--ink-2); }
 
 .json-toolbar {
   display: flex;
@@ -6515,7 +6538,7 @@ input:checked + .slider:before { background-color: var(--paper); }
 
 .json-textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .json-textarea::placeholder { color: var(--ink-2); }
-#tab-json #json-editor { height: max(480px, calc(100vh - 360px)); }
+#tab-json #json-editor { height: max(420px, calc(100vh - 380px)); }
 
 .json-statusbar {
   display: flex;
@@ -6550,13 +6573,12 @@ input:checked + .slider:before { background-color: var(--paper); }
   letter-spacing: 0.04em;
 }
 
-#card-fribbels-import { margin-top: 1.25rem; }
 #card-enka-import .card-subtitle,
 #card-fribbels-import .card-subtitle { max-width: 80ch; margin-bottom: 1rem; }
 
 .enka-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem 1.75rem;
 }
 
@@ -6577,12 +6599,18 @@ input:checked + .slider:before { background-color: var(--paper); }
 [data-tone="warning"].enka-status,
 [data-tone="warning"]#firefly-extra-status { color: var(--hl-imaginary); }
 
+/* One column: the imports come first, the long file last. */
+@media (max-width: 1100px) {
+  .json-layout { grid-template-columns: minmax(0, 1fr); }
+  .json-side, .json-layout .json-card { grid-column: 1; grid-row: auto; }
+}
+
 @media (max-width: 768px) {
-  .enka-grid { grid-template-columns: minmax(0, 1fr); }
+  .build-row { grid-template-columns: minmax(0, 1fr); }
   .json-file-switch { display: flex; width: 100%; }
   .json-file-switch .btn { flex: 1; }
   .json-actions .btn { flex: 1 1 40%; }
-  #tab-json #json-editor { height: 60vh; }
+  #tab-json #json-editor { height: 50vh; }
 }
 
 

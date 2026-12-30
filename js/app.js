@@ -4,7 +4,7 @@ import { LIGHTCONE_METADATA, RELIC_SET_METADATA, getLightconeInfo, getRelicSetIn
 import { initializeItemCatalog } from './item-catalog.js?v=43';
 import { initializeUnstuck } from './unstuck.js?v=34';
 import { DATA_MANIFEST, loadGameData, assetVersion } from './game-data.js?v=1';
-import { buildFromChoice, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=1';
+import { buildFromChoice, buildOptions, currentChoice, sameCavern, slotsToReplace } from './guide-build.js?v=2';
 import { farmSubstats, rollQuality, setRolls } from './relic-roller.js?v=2';
 import { SCHEDULED_MODES, openSeasons, timeForSeason } from './season-clock.js?v=1';
 import { cut, mainStat, panelStats, substatValue } from './stats.js?v=1';
@@ -572,6 +572,28 @@ function startTour(from = 0) {
     step(5, { target: '#sync-status' }),
     step(6, { target: '.tab-btn[data-tab="tab-settings"]' })
   ], t, from);
+}
+
+// How to import, shown the first time the JSON page is opened.
+const JSON_GUIDE_SEEN = 'gac_srtool_json_guide_seen';
+function startJsonGuide() {
+  const dialog = document.getElementById('tour');
+  if (dialog.open) return undefined;
+  localStorage.setItem(JSON_GUIDE_SEEN, 'true');
+  const step = (number, target, source) => ({
+    title: t(`jsonGuide${number}Title`),
+    text: t(`jsonGuide${number}Text`),
+    target,
+    before: source && (() => showImportPanel(document.getElementById(`import-tab-${source}`)))
+  });
+  return runTour(dialog, [
+    step(1, '.import-tabs', 'enka'),
+    step(2, '#card-enka-import', 'enka'),
+    step(3, '#card-hoyolab-import', 'hoyolab'),
+    step(4, '#card-fribbels-import', 'fribbels'),
+    step(5, '.json-actions'),
+    step(6, '#card-build-picker')
+  ], t).then(() => showImportPanel(document.getElementById('import-tab-enka')));
 }
 
 function connectNow() {
@@ -2052,6 +2074,10 @@ function applyTranslations() {
     updateAvatarAssignCurrent();
     renderAvatarAssignGrid();
   }
+
+  // The open build picker, or just the count on its button.
+  if (document.getElementById('modal-build-picker').classList.contains('active')) renderBuildPicker();
+  else updateBuildPickerCount();
 
   // Keep the camera panel (mode cards, distance readout, save state) translated.
   renderCameraModeOptions();
@@ -4321,6 +4347,17 @@ function renderIngameRecommendation(avatarId) {
   `;
 }
 
+// The relic sets players use, as sets that can be equipped.
+function usageCaverns(avatarId) {
+  const sets = PRYDWEN_BUILD_GUIDES.profiles[String(avatarId)]?.relicSets || [];
+  const recommended = GAME_BUILDS[String(avatarId)]?.ingame?.cavern || [];
+  // Sets that a "Set A, Set B" row already pairs with `id`.
+  const pairs = sets.filter(item => !item.name.endsWith(', Flex'))
+    .map(item => guideUsageSet(item, []).value).filter(Array.isArray);
+  const paired = (id) => pairs.filter(pair => pair.includes(id)).flat();
+  return sets.map(item => guideUsageSet(item, recommended, paired));
+}
+
 function renderUsageGuide(avatarId) {
   const profile = PRYDWEN_BUILD_GUIDES.profiles[String(avatarId)];
   const source = PRYDWEN_BUILD_GUIDES.source;
@@ -4332,11 +4369,6 @@ function renderUsageGuide(avatarId) {
     t('buildGuideSnapshot', { version: source.version, date: source.collectedAt })
   ].filter(Boolean).join(' · ');
   const stat = (key, slot) => (profile.mainStats[key] || []).map(item => guideUsageStat(item, slot));
-  const recommended = GAME_BUILDS[String(avatarId)]?.ingame?.cavern || [];
-  // Sets that a "Set A, Set B" row already pairs with `id`.
-  const pairs = (profile?.relicSets || []).filter(item => !item.name.endsWith(', Flex'))
-    .map(item => guideUsageSet(item, []).value).filter(Array.isArray);
-  const paired = (id) => pairs.filter(pair => pair.includes(id)).flat();
   return {
     hasData: count > 0,
     html: `
@@ -4351,7 +4383,7 @@ function renderUsageGuide(avatarId) {
         ${count < 20 ? `<p class="guide-note is-warning">${escapeHtml(t('buildGuideLowSample'))}</p>` : ''}
         <div class="guide-gear">
           ${renderGuideList(t('buildGuideLightCones'), profile.lightCones?.map(guideUsageCone), 'lc')}
-          ${renderGuideList(t('buildGuideRelicSets'), profile.relicSets?.map(item => guideUsageSet(item, recommended, paired)), 'cavern')}
+          ${renderGuideList(t('buildGuideRelicSets'), usageCaverns(avatarId), 'cavern')}
           ${renderGuideList(t('buildGuidePlanarSets'), profile.planarSets?.map(item => guideUsageSet(item, [])), 'planar')}
         </div>
         <div class="guide-stats">
@@ -4441,6 +4473,144 @@ async function equipGuidePick() {
   renderModalRelicsTab(aid);
   renderShowcaseCard(aid);
   renderCharacterBuildGuide(aid);
+}
+
+// ==========================================
+// Builds for many characters at once (JSON page)
+// ==========================================
+// avatar ID -> { on, lc, cavern, planar }; kept until the page is reloaded.
+const buildPicks = new Map();
+
+function buildPickerOptions(aid) {
+  const profile = PRYDWEN_BUILD_GUIDES.profiles[String(aid)] || {};
+  return buildOptions(getOptimalBuildForAvatar(aid), GAME_BUILDS[String(aid)], {
+    lc: (profile.lightCones || []).map(item => Number(guideUsageCone(item).value)),
+    cavern: usageCaverns(aid).map(item => item.value),
+    planar: (profile.planarSets || []).map(item => guideUsageSet(item, []).value).filter(Number.isInteger)
+  });
+}
+
+function buildPickOf(aid) {
+  if (!buildPicks.has(aid)) {
+    const options = buildPickerOptions(aid);
+    buildPicks.set(aid, { on: false, lc: options.lc[0] || 0, cavern: options.cavern[0], planar: options.planar[0] });
+  }
+  return buildPicks.get(aid);
+}
+
+function buildPickerIds() {
+  const search = document.getElementById('build-picker-search').value.trim().toLowerCase();
+  return Object.keys(AVATAR_METADATA).map(Number).filter(id => !search || avatarMatches(id, search)).sort((a, b) => b - a);
+}
+
+function renderBuildPicker() {
+  const list = document.getElementById('build-picker-list');
+  const setName = (value) => [...new Set([value].flat())].map(id => getRelicSetInfo(id).name).join(' + ');
+  const select = (aid, group, values, picked, name) => `
+    <select class="form-select" data-build-group="${group}" aria-label="${escapeHtml(`${t(`buildPicker_${group}`)} · ${getAvatarInfo(aid).name}`)}">
+      ${values.map(value => `<option value="${escapeHtml(JSON.stringify(value))}" ${JSON.stringify(value) === JSON.stringify(picked) ? 'selected' : ''}>${escapeHtml(name(value))}</option>`).join('')}
+    </select>`;
+  const rows = buildPickerIds().map(aid => {
+    const options = buildPickerOptions(aid);
+    const pick = buildPickOf(aid);
+    return `
+      <div class="build-row ${pick.on ? 'is-on' : ''}" data-avatar-id="${aid}">
+        <label class="build-row-who">
+          <input type="checkbox" ${pick.on ? 'checked' : ''}>
+          <img src="${getAvatarIconSrc(aid)}" onerror="handleAvatarImgError(this, ${aid})" loading="lazy" alt="">
+          <span>${escapeHtml(getAvatarInfo(aid).name)}</span>
+        </label>
+        ${select(aid, 'lc', [...options.lc, 0], pick.lc, value => (value ? getLightconeInfo(value).name : t('buildPickerKeepCone')))}
+        ${select(aid, 'cavern', options.cavern, pick.cavern, setName)}
+        ${select(aid, 'planar', options.planar, pick.planar, setName)}
+      </div>`;
+  });
+  list.innerHTML = rows.join('') || `<p class="build-picker-empty">${escapeHtml(t('buildPickerNoMatch'))}</p>`;
+  updateBuildPickerCount();
+}
+
+function updateBuildPickerCount() {
+  const count = [...buildPicks.values()].filter(pick => pick.on).length;
+  const button = document.getElementById('btn-build-picker-apply');
+  button.disabled = !count;
+  button.textContent = t('buildPickerApply', { count });
+}
+
+function tickBuildPicks(ids, on) {
+  ids.forEach(id => { buildPickOf(id).on = on; });
+  renderBuildPicker();
+}
+
+async function applyBuildPicks() {
+  const button = document.getElementById('btn-build-picker-apply');
+  button.disabled = true;
+  const preset = { E0S1: { rank: 0, cone: 1 }, E6S5: { rank: 6, cone: 5 } }[document.getElementById('build-picker-rank').value];
+  const picked = [...buildPicks].filter(([, pick]) => pick.on);
+  try {
+    const save = state.fullFreesrData ||= { avatars: {}, lightcones: [], relics: [] };
+    save.avatars ||= {};
+    save.lightcones ||= [];
+    initAvatarsList();
+    for (const [aid, pick] of picked) {
+      const avatar = save.avatars[aid] ||= unbuiltAvatar(aid, avatarPath(aid));
+      if (preset) {
+        avatar.level = 80;
+        avatar.promotion = 6;
+        (avatar.data ||= {}).rank = preset.rank;
+        maxAvatarSkills(avatar.data, aid, avatarPath(aid), { keepExisting: true });
+      }
+      const listed = state.avatarsList.find(item => item.avatar_id === aid);
+      if (listed) Object.assign(listed, { level: avatar.level, promotion: avatar.promotion, rank: avatar.data?.rank ?? 0 });
+      let cone = save.lightcones.find(item => item.equip_avatar === aid);
+      if (!cone && pick.lc) {
+        cone = { internal_uid: nextConeUid(), item_id: pick.lc, level: 80, promotion: 6, rank: 1, equip_avatar: aid };
+        save.lightcones.push(cone);
+      }
+      if (cone && pick.lc) cone.item_id = pick.lc;
+      if (cone && preset) Object.assign(cone, { level: 80, promotion: 6, rank: preset.cone });
+      setBuildRelicsLocal(aid, { ...getOptimalBuildForAvatar(aid), cavern: pick.cavern, planar: pick.planar });
+    }
+    const saved = await tryPushOrCacheFreesr();
+    renderAvatarsGrid();
+    loadEquipment();
+    showFreesrInEditor();
+    if (el.statAvatars) el.statAvatars.textContent = Object.keys(save.avatars).length;
+    buildPicks.forEach(pick => { pick.on = false; });
+    document.getElementById('modal-build-picker').classList.remove('active');
+    if (saved) showToast(t('buildPickerDone', { count: picked.length }), 'success');
+  } catch (err) {
+    showError(err);
+  }
+  updateBuildPickerCount();
+}
+
+function setupBuildPicker() {
+  const modal = document.getElementById('modal-build-picker');
+  const list = document.getElementById('build-picker-list');
+  const close = () => modal.classList.remove('active');
+  const on = (id, type, run) => document.getElementById(id).addEventListener(type, run);
+  on('btn-build-picker', 'click', () => {
+    renderBuildPicker();
+    modal.classList.add('active');
+    document.getElementById('build-picker-search').focus();
+  });
+  on('btn-close-build-picker', 'click', close);
+  modal.addEventListener('click', event => { if (event.target === modal) close(); });
+  on('build-picker-search', 'input', renderBuildPicker);
+  on('btn-build-picker-all', 'click', () => tickBuildPicks(buildPickerIds(), true));
+  on('btn-build-picker-none', 'click', () => tickBuildPicks([...buildPicks.keys()], false));
+  on('btn-build-picker-apply', 'click', applyBuildPicks);
+  list.addEventListener('change', event => {
+    const row = event.target.closest('.build-row');
+    const pick = buildPickOf(Number(row.dataset.avatarId));
+    const group = event.target.dataset.buildGroup;
+    if (group) pick[group] = JSON.parse(event.target.value);
+    // Choosing a build for a character means wanting it.
+    pick.on = group ? true : event.target.checked;
+    row.querySelector('input').checked = pick.on;
+    row.classList.toggle('is-on', pick.on);
+    updateBuildPickerCount();
+  });
 }
 
 function setupModalSubtabs() {
@@ -12676,6 +12846,7 @@ function setupTabs() {
           loadPersistentSettings();
         } else if (targetId === 'tab-json') {
           loadJsonData(state.currentJsonMode);
+          if (!localStorage.getItem(JSON_GUIDE_SEEN)) startJsonGuide();
         } else if (targetId === 'tab-settings') {
           updateCacheUsageDisplay();
         }
@@ -13178,6 +13349,13 @@ async function applyEnkaImport(body, { uid = 0 } = {}) {
   return counts;
 }
 
+// The editor of the JSON page follows a change made elsewhere on that page.
+function showFreesrInEditor() {
+  if (state.currentJsonMode !== 'freesr' || !el.jsonEditor) return;
+  el.jsonEditor.value = JSON.stringify(state.fullFreesrData, null, 2);
+  if (el.jsonStatusInfo) el.jsonStatusInfo.textContent = t('jsonStatusMemory', { file: 'freesr-data.json' });
+}
+
 // Merge imported characters into the save, redraw, and sync when that is on.
 // `error` is a failed sync; the import itself is kept in the browser.
 async function applyImportedBuilds(incoming, mode) {
@@ -13192,10 +13370,7 @@ async function applyImportedBuilds(incoming, mode) {
   renderAvatarsGrid();
   updateCacheUsageDisplay();
 
-  if (state.currentJsonMode === 'freesr' && el.jsonEditor) {
-    el.jsonEditor.value = JSON.stringify(merged, null, 2);
-    if (el.jsonStatusInfo) el.jsonStatusInfo.textContent = t('jsonStatusMemory', { file: 'freesr-data.json' });
-  }
+  showFreesrInEditor();
 
   if (state.autoSync) {
     try {
@@ -13285,7 +13460,31 @@ async function runEnkaPaste() {
   }
 }
 
+function showImportPanel(tab) {
+  document.querySelectorAll('[data-import-panel]').forEach(button => {
+    const open = button === tab;
+    button.classList.toggle('active', open);
+    button.setAttribute('aria-selected', String(open));
+    button.tabIndex = open ? 0 : -1;
+    document.getElementById(button.dataset.importPanel).hidden = !open;
+  });
+}
+
 function setupEnkaImportEvents() {
+  const importTabs = [...document.querySelectorAll('[data-import-panel]')];
+  importTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => showImportPanel(tab));
+    tab.addEventListener('keydown', event => {
+      const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!move) return;
+      const next = importTabs[(index + move + importTabs.length) % importTabs.length];
+      showImportPanel(next);
+      next.focus();
+    });
+  });
+  showImportPanel(importTabs[0]);
+  document.getElementById('btn-json-guide').addEventListener('click', startJsonGuide);
+  setupBuildPicker();
   document.getElementById('btn-hoyolab-paste').addEventListener('click', () => {
     runBuildImport('hoyolab', hoyolabToFreeSR, document.getElementById('hoyolab-paste-input').value);
   });
