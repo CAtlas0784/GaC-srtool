@@ -38,3 +38,12 @@ test('enemies of a room are found by their long ID, or by the monster it is made
     if (base) assert.equal(monster.name.en, base.name.en, id);
   }
 });
+
+test('the same enemy of a wave is one entry', async () => {
+  const { groupMonsters } = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '../js/battle-report.js')).href);
+  const summon = (id, over) => ({ entity_id: id, monster_id: 7, wave: 1, max_hp: 100, hp: 0, total_damage_taken: 100, ...over });
+  const groups = groupMonsters([summon(1), { entity_id: 2, monster_id: 8, wave: 1 }, summon(3, { hp: 40 }), summon(4, { wave: 2 })]);
+  assert.deepEqual(groups.map(({ monster_id: id, wave, count }) => [id, wave, count]), [[7, 1, 2], [8, 1, 1], [7, 2, 1]]);
+  assert.deepEqual([groups[0].max_hp, groups[0].hp, groups[0].total_damage_taken], [200, 40, 200]);
+  assert.equal(groups[1].max_hp, undefined);
+});

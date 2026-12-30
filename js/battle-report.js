@@ -83,3 +83,20 @@ export function damageByWave(history) {
   for (const { wave, damage } of history) waves.set(wave, (waves.get(wave) || 0) + damage);
   return [...waves].sort((a, b) => a[0] - b[0]);
 }
+
+/** One entry for the same enemy of a wave, with how many there were and their HP and damage added up, the biggest of each wave first. */
+export function groupMonsters(monsters) {
+  const groups = new Map();
+  for (const monster of monsters) {
+    const key = [monster.monster_id || monster.name || monster.entity_id, monster.wave || 1, monster.level || 0].join();
+    const group = groups.get(key);
+    if (!group) { groups.set(key, { ...monster, count: 1 }); continue; }
+    group.count += 1;
+    for (const field of ['max_hp', 'hp', 'total_damage_taken', 'total_damage', 'total_turns']) {
+      if (monster[field] != null) group[field] = (Number(group[field]) || 0) + Number(monster[field]);
+    }
+  }
+  // By the HP of one, so a boss comes before a crowd of summons.
+  for (const group of groups.values()) group.weight = (group.max_hp || group.total_damage_taken || 0) / group.count;
+  return [...groups.values()].sort((a, b) => (a.wave || 1) - (b.wave || 1) || b.weight - a.weight);
+}

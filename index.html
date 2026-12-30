@@ -623,20 +623,13 @@
         </div>
       </div>
 
-      <!-- Team Damage Share Bar -->
-      <div class="card dash-panel analyst-share-panel">
+      <!-- One row for each character (renderDamageAnalyst in js/app.js) -->
+      <div class="card dash-panel analyst-team">
         <div class="card-title">
-          <span data-i18n="analystDpsShare">Damage Share (DPS %)</span>
+          <span data-i18n="analystTeamTitle">Damage by character</span>
           <span class="analyst-note" id="analyst-total-share-label" data-i18n="analystShareTotal">Total 100%</span>
         </div>
-        <!-- Progress Bar Container -->
-        <div id="analyst-share-bar-container" class="analyst-share-bar">
-          <!-- Dynamic segments filled by JS -->
-        </div>
-        <!-- Legend Container -->
-        <div id="analyst-share-legend" class="analyst-legend">
-          <!-- Dynamic legend filled by JS -->
-        </div>
+        <div id="analyst-characters-container"></div>
       </div>
 
       <!-- Target Enemies Encountered -->
@@ -652,10 +645,6 @@
       <!-- Charts (renderReportCharts in js/app.js) -->
       <div id="analyst-charts" class="analyst-charts"></div>
 
-      <!-- Character Breakdown Grid -->
-      <div id="analyst-characters-container" class="analyst-chars">
-        <!-- Populated dynamically by JS for each avatar in battle -->
-      </div>
     </section>
 
     <!-- 4. Persistent Save Settings (Exclusive to GaCy GO) -->

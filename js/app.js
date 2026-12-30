@@ -34,7 +34,7 @@ import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProf
 import { TRACE_LAYOUT, traceKind } from './trace-layout.js?v=1';
 import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, labelIcon, memberTiers, odysseyRoute, packOdyssey, roleOf, stageLabels, withIseesOdyssey, withOdyssey, withoutOdyssey } from './odyssey.js?v=4';
 import { renderVoyage, showStop, stageEmblem, stageStar } from './odyssey-map.js?v=2';
-import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
+import { damageByWave, damageOverTime, groupMonsters, parseFireflyReport, reportMonster } from './battle-report.js?v=2';
 import { runTour } from './tour.js?v=1';
 import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=33';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
@@ -219,9 +219,7 @@ const el = {
   analystAutoTurns: document.getElementById('analyst-auto-turns'),
   analystDuration: document.getElementById('analyst-duration'),
   analystBattleMeta: document.getElementById('analyst-battle-meta'),
-  analystShareBarContainer: document.getElementById('analyst-share-bar-container'),
   analystTotalShareLabel: document.getElementById('analyst-total-share-label'),
-  analystShareLegend: document.getElementById('analyst-share-legend'),
   analystCharactersContainer: document.getElementById('analyst-characters-container'),
   analystEnemiesContainer: document.getElementById('analyst-enemies-container'),
   analystEnemiesCard: document.getElementById('analyst-enemies-card'),
@@ -7703,6 +7701,37 @@ async function prepareExportSplashCover(clone) {
   }
 }
 
+// The same for every other picture that fills or fits a box: enemies, faces, items.
+async function bakePictures(clone) {
+  await Promise.all([...clone.querySelectorAll('img:not(.showcase-splash-img)')].map(async (img) => {
+    const { objectFit } = getComputedStyle(img);
+    const { offsetWidth: width, offsetHeight: height } = img;
+    if (!['cover', 'contain'].includes(objectFit) || !width || !height || !img.src) return;
+    const image = await new Promise(resolve => {
+      const loader = new Image();
+      loader.crossOrigin = 'anonymous';
+      loader.onload = () => resolve(loader);
+      loader.onerror = () => resolve(null);
+      loader.src = img.currentSrc || img.src;
+    });
+    if (!image?.naturalWidth) return;
+    const ratios = [width / image.naturalWidth, height / image.naturalHeight];
+    // A picture with the shape of its box needs nothing.
+    if (Math.abs(ratios[0] / ratios[1] - 1) < 0.02) return;
+    const fit = (objectFit === 'cover' ? Math.max(...ratios) : Math.min(...ratios)) * 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = width * 2;
+    canvas.height = height * 2;
+    const [w, h] = [image.naturalWidth * fit, image.naturalHeight * fit];
+    canvas.getContext('2d').drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    try {
+      img.src = canvas.toDataURL('image/png');
+    } catch (err) {
+      console.warn('Picture kept as it is:', err);
+    }
+  }));
+}
+
 // Paints a detached element to a canvas at a fixed width, so a picture never
 // depends on the window: capturing the live element made html2canvas clip the
 // canvas when it was narrower than its content on screen.
@@ -7716,7 +7745,10 @@ async function paintElement(clone, { width, backgroundColor = null, allowTaint =
   holder.appendChild(clone);
   document.body.appendChild(holder);
   try {
+    // A picture that waits to be scrolled to would never load here.
+    clone.querySelectorAll('img[loading]').forEach(img => img.removeAttribute('loading'));
     await prepare?.(clone);
+    await bakePictures(clone);
 
     // Give the cloned artwork a moment to load before painting the canvas.
     const images = Array.from(clone.querySelectorAll('img'));
@@ -14988,13 +15020,7 @@ function renderEmptyDamageAnalyst() {
 
   renderAnalystIdleBadge();
 
-  if (el.analystShareBarContainer) {
-    el.analystShareBarContainer.innerHTML = '';
-  }
   if (el.analystTotalShareLabel) el.analystTotalShareLabel.textContent = t('analystShareTotal');
-  if (el.analystShareLegend) {
-    el.analystShareLegend.innerHTML = '';
-  }
   if (el.analystCharactersContainer) {
     el.analystCharactersContainer.innerHTML = `
       <div class="planner-empty analyst-empty">
@@ -15108,133 +15134,66 @@ function renderDamageAnalyst() {
     }
   }
 
-  // Each character wears its element's highlighter, the same colour it has on the roster.
-  const hlFor = (a) => {
-    const info = getAvatarInfo(a.avatar_id);
-    const element = normalizeElement(info.rawElement || info.element).toLowerCase();
-    return `var(--hl-${element}, var(--hl-physical))`;
-  };
-  const breakdownRow = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
-
-  // Team Share Bar
-  if (el.analystShareBarContainer) {
-    if (analystAvatars.length > 0 && hasAvatarDamage) {
-      el.analystShareBarContainer.innerHTML = analystAvatars.map((a) => {
-        const pct = getAvatarDamagePercent(a, teamDmg, hasAvatarDamage) || 0;
-        const info = getAvatarInfo(a.avatar_id);
-        return `<span class="analyst-share-seg" style="width: ${pct}%; background: ${hlFor(a)};" title="${info.name}: ${pct.toFixed(1)}% (${formatNumber(a.total_damage)})"></span>`;
-      }).join('');
-    } else {
-      el.analystShareBarContainer.innerHTML = '';
-    }
-  }
-
-  // Legend
-  if (el.analystShareLegend) {
-    if (analystAvatars.length > 0) {
-      el.analystShareLegend.innerHTML = analystAvatars.map((a) => {
-        const info = getAvatarInfo(a.avatar_id);
-        const pct = getAvatarDamagePercent(a, teamDmg, hasAvatarDamage);
-        return `
-          <div class="analyst-legend-item" style="--entry-hl: ${hlFor(a)};">
-            <span class="analyst-legend-swatch" aria-hidden="true"></span>
-            <img src="${getAvatarIconSrc(a.avatar_id)}" onerror="handleAvatarImgError(this, ${a.avatar_id})" alt="">
-            <span class="analyst-legend-name">${info.name}</span>
-            <strong>${pct === null ? '—' : `${pct.toFixed(1)}%`}</strong>
-            <span class="analyst-legend-dmg">${hasAvatarDamage ? formatNumber(a.total_damage) : '—'}</span>
-          </div>
-        `;
-      }).join('');
-    } else {
-      el.analystShareLegend.innerHTML = '';
-    }
-  }
-
-  // Characters Detailed Cards Grid
-  if (el.analystCharactersContainer) {
-    if (analystAvatars.length === 0) {
-      el.analystCharactersContainer.innerHTML = `<div class="planner-empty">${t('analystNoBattle')}</div>`;
-    } else {
-      el.analystCharactersContainer.innerHTML = analystAvatars.map((a) => {
-        const info = getAvatarInfo(a.avatar_id);
-        const pct = getAvatarDamagePercent(a, teamDmg, hasAvatarDamage);
-        const hasDamageBreakdown = hasAvatarDamageBreakdownData(a);
-        const hasMaxHit = hasAvatarMaxHitData(a);
-
-        let maxHit = 0;
-        if (a.attack_type_max_damage) {
-          for (const key in a.attack_type_max_damage) {
-            if (a.attack_type_max_damage[key] > maxHit) maxHit = a.attack_type_max_damage[key];
-          }
-        }
-
-        const { normal: dNormal, skill: dSkill, ultimate: dUlt, breakDamage: dBreak, other: dOther } = damageBreakdownForAvatar(a);
-        const dFollowup = (a.attack_type_damage?.Insert || 0) + (a.attack_type_damage?.Pursued || 0);
-        const dDot = a.attack_type_damage?.DOT || 0;
-        const rankLabel = report.is_currency_wars ? `${a.rank || 1}★` : `E${a.rank === null ? '—' : a.rank ?? 0}`;
-        const extraRows = Object.entries(a.attack_type_damage || {})
-          .filter(([type, damage]) => Number(damage) > 0 && !['Normal', 'BPSkill', 'Skill', 'Ultra', 'Ultimate', 'BreakDamage', 'Insert', 'Pursued', 'DOT'].includes(type))
-          .map(([type, damage]) => breakdownRow(escapeHtml(type.replace(/([a-z])([A-Z])/g, '$1 $2')), formatNumber(Number(damage))))
-          .join('');
-
-        return `
-          <article class="card analyst-char" style="--entry-hl: ${hlFor(a)};">
-            <header class="analyst-char-head">
-              <span class="analyst-char-portrait">
-                <img src="${getAvatarIconSrc(a.avatar_id)}" onerror="handleAvatarImgError(this, ${a.avatar_id})" alt="">
-                ${info.element ? `<span class="analyst-char-el">${getElementIconHtml(info.element, 14)}</span>` : ''}
-              </span>
-              <span class="analyst-char-id">
-                <span class="analyst-char-name">${info.name}</span>
-                <span class="entry-stats">LV ${a.level === null ? '—' : a.level || 80} · ${rankLabel}</span>
-                <span class="analyst-char-sub">${translatePath(info.path)} · ${translateElement(info.element)}</span>
-              </span>
-              <span class="analyst-char-share">
-                <strong>${pct === null ? '—' : `${pct.toFixed(1)}%`}</strong>
-                <span>${t('analystDpsShareLabel')}</span>
-              </span>
-            </header>
-
-            <div class="analyst-share-track" aria-hidden="true"><span style="width: ${pct ?? 0}%;"></span></div>
-
-            <dl class="analyst-totals">
-              <div>
-                <dt>${t('analystCharacterDamage')}</dt>
-                <dd>${hasAvatarDamage ? formatNumber(a.total_damage) : '—'}</dd>
-                ${Number(a.memosprite_damage) > 0 ? `<span class="analyst-note">${t('analystMemospriteIncluded', { value: formatNumber(a.memosprite_damage) })}</span>` : ''}
-              </div>
-              <div>
-                <dt>${t('analystMaxHit')}</dt>
-                <dd>${hasMaxHit ? formatNumber(maxHit) : '—'}</dd>
-              </div>
-            </dl>
-
-            <div class="dash-subhead">${t('analystBreakdownTitle')}</div>
-            <dl class="analyst-breakdown">
-              ${breakdownRow(t('analystDmgNormal'), hasDamageBreakdown ? formatNumber(dNormal) : '—')}
-              ${breakdownRow(t('analystDmgSkill'), hasDamageBreakdown ? formatNumber(dSkill) : '—')}
-              ${breakdownRow(t('analystDmgUlt'), hasDamageBreakdown ? formatNumber(dUlt) : '—')}
-              ${breakdownRow(t('analystDmgBreak'), hasDamageBreakdown ? formatNumber(dBreak) : '—')}
-              ${breakdownRow(t('analystDmgOther'), hasAvatarDamage ? formatNumber(dOther) : '—')}
-              ${dFollowup > 0 ? breakdownRow(t('analystDmgFollowup'), formatNumber(dFollowup)) : ''}
-              ${dDot > 0 ? breakdownRow(t('analystDmgDot'), formatNumber(dDot)) : ''}
-              ${extraRows}
-            </dl>
-
-            <footer class="analyst-char-foot">
-              <span>${t('analystTurnsTaken')}: <strong>${hasAvatarStats ? a.total_turns || 0 : '—'}</strong> ${hasAvatarStats && a.extra_turns ? `(+${a.extra_turns})` : ''}</span>
-              <span>${getStatIconHtml('IconDefence', 16)} ${t('analystShield')}: <strong>${hasAvatarStats && a.total_shield !== undefined ? formatNumber(a.total_shield) : '—'}</strong></span>
-              <span>${getStatIconHtml('IconHealRatio', 16)} ${t('analystHealing')}: <strong>${hasAvatarStats && a.total_heal !== undefined ? formatNumber(a.total_heal) : '—'}</strong></span>
-              <span>${getStatIconHtml('IconMaxHP', 16)} ${t('analystDamageTaken')}: <strong>${hasAvatarStats && a.total_damage_taken !== undefined ? formatNumber(a.total_damage_taken) : '—'}</strong></span>
-            </footer>
-          </article>
-        `;
-      }).join('');
-    }
-  }
-
+  if (el.analystCharactersContainer) renderReportTeam(report, analystAvatars, { teamDmg, hasAvatarDamage, hasAvatarStats });
   renderReportEnemies(report);
   renderReportCharts(report, analystAvatars);
+}
+
+// Each character wears its element's highlighter, the same colour it has on the roster.
+const reportColour = (id) => {
+  const info = getAvatarInfo(id);
+  return `var(--hl-${normalizeElement(info.rawElement || info.element).toLowerCase()}, var(--hl-physical))`;
+};
+
+// One row for each character: what the damage is made of, on one scale for the
+// whole team, and the numbers. The rest opens below the row.
+function renderReportTeam(report, avatars, { teamDmg, hasAvatarDamage, hasAvatarStats }) {
+  const box = el.analystCharactersContainer;
+  if (!avatars.length) {
+    box.innerHTML = `<div class="planner-empty">${t('analystNoBattle')}</div>`;
+    return;
+  }
+  // A live battle draws this again every few seconds; rows stay open.
+  const open = new Set([...box.querySelectorAll('details[open]')].map(row => row.dataset.avatar));
+  const widest = Math.max(1, ...avatars.map(avatar => Number(avatar.total_damage) || 0));
+  const legend = [...REPORT_TYPES.map(([, key, hl]) => [t(key), `var(${hl})`]), [t('analystDmgOther'), 'var(--ink-3)']]
+    .map(([label, fill]) => `<span><i style="background: ${fill};"></i>${escapeHtml(label)}</span>`).join('');
+  const fact = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const stat = (avatar, key) => (hasAvatarStats && avatar[key] !== undefined ? formatNumber(avatar[key]) : '—');
+
+  const rows = avatars.map((avatar) => {
+    const id = avatar.avatar_id;
+    const total = Number(avatar.total_damage) || 0;
+    const percent = getAvatarDamagePercent(avatar, teamDmg, hasAvatarDamage);
+    const parts = reportTypeParts(avatar);
+    const most = hasAvatarMaxHitData(avatar) ? Math.max(0, ...Object.values(avatar.attack_type_max_damage || {}).map(Number)) : null;
+    const rank = report.is_currency_wars ? `${avatar.rank || 1}★` : `E${avatar.rank === null ? '—' : avatar.rank ?? 0}`;
+    const share = (value) => (total ? (value / total) * 100 : 0);
+    return `
+      <details class="analyst-row" data-avatar="${id}" style="--entry-hl: ${reportColour(id)};"${open.has(String(id)) ? ' open' : ''}>
+        <summary>
+          ${characterFace(id)}
+          <span class="analyst-row-id"><strong>${escapeHtml(getAvatarInfo(id).name)}</strong><span class="analyst-note">LV ${avatar.level === null ? '—' : avatar.level || 80} · ${rank}</span></span>
+          <span class="analyst-row-main">
+            <span class="analyst-type-bar">${parts.map(({ label, value, fill }) => `<span style="width: ${(value / widest) * 100}%; background: ${fill};" title="${escapeHtml(label)}: ${formatNumber(value)}"></span>`).join('')}</span>
+            <span class="analyst-note">${[...parts].sort((x, y) => y.value - x.value).slice(0, 3).map(({ label, value }) => `${escapeHtml(label)} ${share(value).toFixed(0)}%`).join(' · ')}</span>
+          </span>
+          <span class="analyst-row-damage"><strong>${hasAvatarDamage ? formatNumber(total) : '—'}</strong><span class="analyst-note">${t('analystMaxHit')} ${most === null ? '—' : formatNumber(most)}</span></span>
+          <span class="analyst-row-share">${percent === null ? '—' : `${percent.toFixed(1)}%`}</span>
+        </summary>
+        <dl class="analyst-facts">
+          ${parts.map(({ label, value }) => fact(escapeHtml(label), formatNumber(value))).join('')}
+          ${Object.entries(avatar.attack_type_damage || {}).filter(([type, value]) => Number(value) > 0 && !REPORT_KNOWN_TYPES.has(type))
+            .map(([type, value]) => fact(escapeHtml(reportTypeLabel(type)), formatNumber(Number(value)))).join('')}
+          ${Number(avatar.memosprite_damage) > 0 ? `<div class="analyst-facts-wide">${t('analystMemospriteIncluded', { value: formatNumber(avatar.memosprite_damage) })}</div>` : ''}
+          ${fact(t('analystTurnsTaken'), hasAvatarStats ? `${avatar.total_turns || 0}${avatar.extra_turns ? ` (+${avatar.extra_turns})` : ''}` : '—')}
+          ${fact(t('analystShield'), stat(avatar, 'total_shield'))}
+          ${fact(t('analystHealing'), stat(avatar, 'total_heal'))}
+          ${fact(t('analystDamageTaken'), stat(avatar, 'total_damage_taken'))}
+        </dl>
+      </details>`;
+  }).join('');
+  box.innerHTML = `<div class="analyst-type-legend">${legend}</div>${rows}`;
 }
 
 // Names and pictures of the enemies. The tables come once and the list is drawn again.
@@ -15252,10 +15211,11 @@ function renderReportEnemies(report) {
       }).catch((error) => console.warn('No enemy names:', error));
     }
   }
-  el.analystEnemiesContainer.innerHTML = monsters.map((enemy) => {
+  // Summons come by the dozen, so the same enemy of one wave is one entry.
+  el.analystEnemiesContainer.innerHTML = groupMonsters(monsters).map((enemy) => {
     const id = enemy.monster_id || enemy.entity_id;
     const info = reportMonster(reportCatalog, id);
-    const name = fireflyLocalizedText(info?.name) || enemy.name || t('analystMonsterName', { id });
+    const name = `${fireflyLocalizedText(info?.name) || enemy.name || t('analystMonsterName', { id })}${enemy.count > 1 ? ` ×${enemy.count}` : ''}`;
     const left = enemy.max_hp ? Math.max(0, Math.min(100, (enemy.hp / enemy.max_hp) * 100)) : null;
     const facts = [
       enemy.level && `LV ${enemy.level}`,
@@ -15263,7 +15223,7 @@ function renderReportEnemies(report) {
       enemy.total_turns && t('analystTurnValue', { count: enemy.total_turns })
     ].filter(Boolean).join(' · ');
     return `
-      <article class="analyst-enemy">
+      <article class="analyst-enemy" data-weight="${enemy.weight}">
         <span class="analyst-enemy-face">${info?.icon ? `<img src="${escapeHtml(localImage(info.icon))}" alt="" loading="lazy" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>
         <div>
           <strong class="analyst-enemy-name">${escapeHtml(name)}</strong>
@@ -15287,38 +15247,29 @@ const reportTypeLabel = (type) => {
   return known ? t(known[1]) : type === 'Other' ? t('analystDmgOther') : type.replace(/([a-z])([A-Z])/g, '$1 $2');
 };
 
+const REPORT_KNOWN_TYPES = new Set([...REPORT_TYPES.map(([type]) => type), 'Skill', 'Ultimate', 'Pursued']);
+
+// The damage of a character by attack type, in the order of the legend.
+function reportTypeParts(avatar) {
+  const total = Number(avatar.total_damage) || 0;
+  const other = { label: t('analystDmgOther'), fill: 'var(--ink-3)' };
+  if (!hasAvatarDamageBreakdownData(avatar)) return total ? [{ ...other, value: total }] : [];
+  const types = avatar.attack_type_damage || {};
+  const named = damageBreakdownForAvatar(avatar);
+  const values = {
+    Normal: named.normal, BPSkill: named.skill, Ultra: named.ultimate, BreakDamage: named.breakDamage,
+    Insert: (Number(types.Insert) || 0) + (Number(types.Pursued) || 0), DOT: Number(types.DOT) || 0
+  };
+  const rest = total - Object.values(values).reduce((sum, value) => sum + value, 0);
+  return [...REPORT_TYPES.map(([type, key, hl]) => ({ label: t(key), fill: `var(${hl})`, value: values[type] })), { ...other, value: rest }]
+    .filter(({ value }) => value > 0);
+}
+
 function renderReportCharts(report, avatars) {
   const box = document.getElementById('analyst-charts');
   const history = report.history || [];
-  const colour = (id) => {
-    const info = getAvatarInfo(id);
-    return `var(--hl-${normalizeElement(info.rawElement || info.element).toLowerCase()}, var(--hl-physical))`;
-  };
   const panel = (title, body) => `<section class="card dash-panel"><h2 class="card-title">${escapeHtml(title)}</h2>${body}</section>`;
   const panels = [];
-
-  // Where the damage comes from: one bar for each character, all on one scale.
-  const rows = avatars.filter(hasAvatarDamageBreakdownData).map((avatar) => {
-    const types = avatar.attack_type_damage || {};
-    const parts = damageBreakdownForAvatar(avatar);
-    const values = {
-      Normal: parts.normal, BPSkill: parts.skill, Ultra: parts.ultimate, BreakDamage: parts.breakDamage,
-      Insert: (Number(types.Insert) || 0) + (Number(types.Pursued) || 0), DOT: Number(types.DOT) || 0
-    };
-    const rest = Math.max(0, (Number(avatar.total_damage) || 0) - Object.values(values).reduce((a, b) => a + b, 0));
-    return { avatar, values, rest };
-  });
-  const widest = Math.max(1, ...rows.map(({ avatar }) => Number(avatar.total_damage) || 0));
-  if (rows.length) {
-    const segment = (label, value, fill) => (value > 0 ? `<span style="width: ${(value / widest) * 100}%; background: ${fill};" title="${escapeHtml(label)}: ${formatNumber(value)}"></span>` : '');
-    panels.push(panel(t('analystChartTypes'), `
-      <div class="analyst-type-legend">${[...REPORT_TYPES.map(([, key, hl]) => [t(key), `var(${hl})`]), [t('analystDmgOther'), 'var(--ink-3)']].map(([label, fill]) => `<span><i style="background: ${fill};"></i>${escapeHtml(label)}</span>`).join('')}</div>
-      ${rows.map(({ avatar, values, rest }) => `
-        <div class="analyst-type-row">${characterFace(avatar.avatar_id)}
-          <div><div class="analyst-type-name"><span>${escapeHtml(getAvatarInfo(avatar.avatar_id).name)}</span><strong>${formatNumber(avatar.total_damage)}</strong></div>
-          <div class="analyst-type-bar">${REPORT_TYPES.map(([type, key, hl]) => segment(t(key), values[type], `var(${hl})`)).join('')}${segment(t('analystDmgOther'), rest, 'var(--ink-3)')}</div></div>
-        </div>`).join('')}`));
-  }
 
   if (history.length) {
     const lines = damageOverTime(history);
@@ -15331,15 +15282,15 @@ function renderReportCharts(report, avatars) {
     panels.push(panel(t('analystChartTime'), `
       <svg class="analyst-lines" viewBox="0 0 600 240" role="img" aria-label="${escapeHtml(t('analystChartTime'))}">
         ${[0, 0.5, 1].map((part) => `<line x1="8" x2="592" y1="${y(top * part)}" y2="${y(top * part)}"/>`).join('')}
-        ${Object.entries(lines).map(([id, line], index) => `<polyline points="${line.map(([av, damage]) => `${x(av).toFixed(1)},${y(damage).toFixed(1)}`).join(' ')}" style="stroke: ${colour(id)};" stroke-dasharray="${dashes[index % 4]}"><title>${escapeHtml(getAvatarInfo(Number(id)).name)}: ${formatNumber(line.at(-1)[1])}</title></polyline>`).join('')}
+        ${Object.entries(lines).map(([id, line], index) => `<polyline points="${line.map(([av, damage]) => `${x(av).toFixed(1)},${y(damage).toFixed(1)}`).join(' ')}" style="stroke: ${reportColour(id)};" stroke-dasharray="${dashes[index % 4]}"><title>${escapeHtml(getAvatarInfo(Number(id)).name)}: ${formatNumber(line.at(-1)[1])}</title></polyline>`).join('')}
       </svg>
       <div class="analyst-axis"><span>0 AV</span><span>${escapeHtml(t('analystChartTop', { value: formatNumber(top) }))}</span><span>${lastAv.toFixed(0)} AV</span></div>
-      <div class="analyst-type-legend">${Object.keys(lines).map((id, index) => `<span><svg width="26" height="6" aria-hidden="true"><line x1="0" x2="26" y1="3" y2="3" style="stroke: ${colour(id)};" stroke-width="3" stroke-dasharray="${dashes[index % 4]}"/></svg>${escapeHtml(getAvatarInfo(Number(id)).name)}</span>`).join('')}</div>`));
+      <div class="analyst-type-legend">${Object.keys(lines).map((id, index) => `<span><svg width="26" height="6" aria-hidden="true"><line x1="0" x2="26" y1="3" y2="3" style="stroke: ${reportColour(id)};" stroke-width="3" stroke-dasharray="${dashes[index % 4]}"/></svg>${escapeHtml(getAvatarInfo(Number(id)).name)}</span>`).join('')}</div>`));
 
     const waves = damageByWave(history);
     const most = Math.max(1, ...waves.map(([, damage]) => damage));
-    panels.push(`<div class="analyst-stack">${panels.pop()}${panel(t('analystChartWaves'), waves.map(([wave, damage]) => `
-      <div class="analyst-wave"><span>${escapeHtml(t('monsterSettingsWave', { number: wave }))}</span><div class="analyst-type-bar"><span style="width: ${(damage / most) * 100}%; background: var(--ink-2);"></span></div><strong>${formatNumber(damage)}</strong></div>`).join(''))}</div>`);
+    panels.push(panel(t('analystChartWaves'), waves.map(([wave, damage]) => `
+      <div class="analyst-wave"><span>${escapeHtml(t('monsterSettingsWave', { number: wave }))}</span><div class="analyst-type-bar"><span style="width: ${(damage / most) * 100}%; background: var(--ink-2);"></span></div><strong>${formatNumber(damage)}</strong></div>`).join('')));
 
     panels.push(panel(t('analystActions'), `<ol class="analyst-actions" tabindex="0">${history.map((action) => `
       <li>${characterFace(action.avatar_id)}<div><strong>${escapeHtml(getAvatarInfo(action.avatar_id).name)}</strong><span class="analyst-note">${escapeHtml(reportTypeLabel(action.type))} · ${action.av.toFixed(1)} AV · ${escapeHtml(t('monsterSettingsWave', { number: action.wave }))}</span></div><b>${formatNumber(action.damage)}</b></li>`).join('')}</ol>`));
@@ -15365,6 +15316,8 @@ function exportBattleReportJson() {
   showToast(t('analystExportSuccess', { file: a.download }), 'success');
 }
 
+const SHEET_ENEMIES = 6;
+
 // The report as one picture: a heading with the result, then the same sections
 // as the page. Buttons and the live toggle stay out of it.
 function battleReportSheet(report) {
@@ -15381,15 +15334,26 @@ function battleReportSheet(report) {
       </div>
       <strong>${escapeHtml(el.badgeAnalystStatus?.textContent || '')}</strong>
     </header>`;
-  document.querySelectorAll('#tab-damage-analyst > :is(.analyst-metrics, .analyst-share-panel, .analyst-enemies-card, .analyst-charts, .analyst-chars)').forEach(section => {
+  document.querySelectorAll('#tab-damage-analyst > :is(.analyst-metrics, .analyst-team, .analyst-enemies-card, .analyst-charts)').forEach(section => {
     if (section.style.display !== 'none') sheet.append(section.cloneNode(true));
   });
   sheet.querySelector('#analyst-battle-meta')?.remove();
   // A list that scrolls on the page would be cut off in a picture.
   sheet.querySelector('.analyst-actions')?.closest('section').remove();
   sheet.querySelector('.analyst-no-history')?.remove();
-  const count = sheet.querySelectorAll('.analyst-char').length;
-  sheet.style.setProperty('--sheet-columns', count === 1 ? 1 : count === 2 || count === 4 ? 2 : 3);
+  // A picture cannot be opened or scrolled: rows without their details, and only
+  // the enemies with the most HP.
+  sheet.querySelectorAll('.analyst-row').forEach(row => {
+    const flat = document.createElement('div');
+    flat.className = 'analyst-row';
+    flat.append(...row.querySelector('summary').childNodes);
+    row.replaceWith(flat);
+  });
+  const enemies = [...sheet.querySelectorAll('.analyst-enemy')].sort((a, b) => b.dataset.weight - a.dataset.weight).slice(SHEET_ENEMIES);
+  enemies.forEach(enemy => enemy.remove());
+  if (enemies.length) {
+    sheet.querySelector('.analyst-enemies').insertAdjacentHTML('afterend', `<p class="analyst-note">${escapeHtml(t('analystMoreEnemies', { count: enemies.length }))}</p>`);
+  }
   sheet.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
   return sheet;
 }
