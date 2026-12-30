@@ -39,3 +39,10 @@ test('choosing keeps blessings of other modes and their values', async () => {
   assert.deepEqual(withBlessing(added, 617130, 0), saved);
   assert.deepEqual(withBlessing(saved, 5, 0), saved);
 });
+
+test('buffs of an endgame room have a name and a text without gaps', () => {
+  const { buffs } = require('../assets/battle-buffs.json');
+  for (const id of [3033094, 3033026, 3033095, 3034004]) assert.ok(buffs[id].en && buffs[id].text[1] && buffs[id].textTh[1], String(id));
+  assert.match(buffs[3033094].text[1], /70% of their own Max HP/);
+  for (const [id, buff] of Object.entries(buffs)) assert.doesNotMatch(JSON.stringify(buff), /#\d+\[|\{[A-Z]|<\/?(color|unbreak)/, id);
+});

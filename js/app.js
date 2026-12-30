@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.33';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.34';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -10188,16 +10188,51 @@ async function renderDivergentUniverse(root) {
   root.replaceChildren(card);
 }
 
-// The blessings of the custom battle. Those of another mode show their ID.
+// Name and text of every other buff a save can carry, such as those of an endgame room.
+let battleBuffs = null;
+let battleBuffsLoading = null;
+
+function loadBattleBuffs() {
+  battleBuffsLoading ||= fetch(`assets/battle-buffs.json?v=${assetVersion('battle-buffs.json')}`).then((res) => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }).then((data) => { battleBuffs = data.buffs; }).catch((error) => { battleBuffsLoading = null; throw error; });
+  return battleBuffsLoading;
+}
+
+// { name, text, levels } of a saved buff, or null when the game data has no name for it.
+function describeBattleBuff(id, level) {
+  const blessing = duData && describeBlessing(duData, id);
+  if (blessing) {
+    const { kind, entry } = blessing;
+    return { name: entry.name, text: [entry.text].flat()[level - 1] || '', levels: maxLevel(kind, entry) };
+  }
+  const buff = battleBuffs?.[id];
+  if (!buff) return null;
+  const thai = getCurrentLanguage() === 'th';
+  return { name: (thai && buff.th) || buff.en, text: (thai && buff.textTh?.[level]) || buff.text?.[level] || '', levels: Object.keys(buff.text || {}).length };
+}
+
+function chosenBuffRow({ id, level }, disabled) {
+  const at = Number(level) || 1;
+  const buff = describeBattleBuff(id, at);
+  const facts = [`ID ${id}`, buff?.levels > 1 && `LV ${at}`].filter(Boolean).join(' · ');
+  const name = buff?.name || t(battleBuffs ? 'duUnknownBuff' : 'duLoading');
+  return `<article class="du-row"><div><strong>${escapeHtml(name)}</strong><small>${escapeHtml(facts)}</small>${buff?.text ? `<p>${escapeHtml(buff.text)}</p>` : ''}</div>
+    <div class="du-row-buttons"><button type="button" class="btn btn-sm btn-secondary" data-du-remove="${Number(id)}" aria-label="${escapeHtml(`${t('duRemove')}: ${name}`)}"${disabled ? ' disabled' : ''}>${escapeHtml(t('duRemove'))}</button></div></article>`;
+}
+
+// The buffs of the custom battle, also those the save had before.
 function renderChosenBlessings() {
   const box = document.getElementById('du-chosen');
   if (!box) return;
   const editor = state.monsterSettings;
   const disabled = !editor.canEdit || !editor.ready;
   if (!duData) loadDivergentUniverse().then(renderChosenBlessings).catch((error) => console.warn('Divergent Universe list unavailable:', error));
+  if (!battleBuffs) loadBattleBuffs().then(renderChosenBlessings).catch((error) => console.warn('Buff names unavailable:', error));
   const items = editor.customBlessings;
   box.innerHTML = `<span class="form-label">${escapeHtml(t('duChosenTitle'))}</span>
-    ${items.length ? `<ul class="diff-ids">${items.map(({ id, level }) => `<li>${escapeHtml((duData && describeBlessing(duData, id)?.entry.name) || `#${id}`)} <small>LV ${Number(level) || 1}</small><button type="button" class="btn btn-sm btn-secondary" data-du-remove="${Number(id)}"${disabled ? ' disabled' : ''}>${escapeHtml(t('duRemove'))}</button></li>`).join('')}</ul>` : ''}
+    ${items.length ? `<div class="du-chosen-list">${items.map((item) => chosenBuffRow(item, disabled)).join('')}</div>` : ''}
     <button type="button" class="btn btn-secondary" id="btn-du-choose"${disabled || !duData ? ' disabled' : ''}>${escapeHtml(t('duChoose'))}</button>
     <p class="card-subtitle">${escapeHtml(t('duChosenHint'))}</p>
     ${items.length && !editor.waves.length ? `<p class="du-warning" role="note">${escapeHtml(t('duNeedsWaves'))}</p>` : ''}`;
