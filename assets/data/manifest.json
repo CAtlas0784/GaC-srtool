@@ -1,6 +1,6 @@
 {
-  "version": "ffea43f68806",
-  "updatedAt": "2026-12-30T06:27:09.829Z",
+  "version": "0bd93e2d3840",
+  "updatedAt": "2026-12-30T08:39:16.731Z",
   "game": {
     "live": "4.8",
     "latest": "4.8.52"
@@ -16,13 +16,13 @@
     "relic-sets.json": "3a35461bbafa",
     "builds.json": "838db5fd7df0",
     "enums.json": "d9981b0b7e4f",
-    "monsters.json": "bbd4e5090efe"
+    "monsters.json": "326b374a73a3"
   },
   "assets": {
     "firefly-endgame.json": "a71e856198e6",
     "item-catalog.json": "7ed0c06f89d9",
     "divergent-universe.json": "6bcf3b006f46",
     "battle-buffs.json": "0455eb199037",
-    "images/index.json": "34ac1f520d72"
+    "images/index.json": "ff9035e4407f"
   }
 }
