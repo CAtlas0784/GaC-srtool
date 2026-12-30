@@ -46,7 +46,8 @@ test('FireflyGo hides every GaCy-only feature and exposes extra_data', async () 
   // RobinSR-style servers read the same battle_config, so they share the picker.
   assert.equal(modeSupports('fireflyEndgame', 'robin'), true);
   assert.equal(modeSupports('extraData', 'robin'), false);
-  assert.equal(modeSupports('lineup', 'robin'), false);
+  // It fights with battle_config.custom_battle_lineup when the save has one.
+  assert.equal(modeSupports('lineup', 'robin'), true);
 });
 
 test('March7thHoney is push-only, needs a login and has no extra_data', async () => {

@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.29';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.30';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -25,7 +25,7 @@ import { readVoracity, sameVoracity, voracityRequest } from './voracity.js?v=1';
 import { createToolSession } from './tool-session.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=15';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
-import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=7';
+import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=8';
 import { buildRobinPayload, classifyRobinReply, ROBIN_DEFAULT_STAGE_ID, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=22';
 import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
@@ -36,7 +36,7 @@ import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, labelIcon, membe
 import { renderVoyage, showStop, stageEmblem, stageStar } from './odyssey-map.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=30';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=31';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -2147,6 +2147,7 @@ function applyModeDisplay(mode) {
 
   // Cards/panels driven by GaCy-only endpoints.
   setVisible(el.cardLineup, caps.lineup);
+  setVisible(document.getElementById('lineup-robin-note'), mode === 'robin');
   setVisible(el.cardServerStatus, caps.sceneCard);
   setVisible(el.cardGmConsole, caps.gmConsole);
   setVisible(el.cardBattleSummary, caps.battleSummary);
@@ -2294,6 +2295,19 @@ function initAvatarsList(force = false) {
 // Default lineup matching our persistent server data
 const DEFAULT_LINEUP = { 0: 1511, 1: 1506, 2: 1502, 3: 1503 };
 
+// RobinSR fights with the team set in the game until the web sends one, so no
+// team is shown there as if it had been chosen.
+function defaultLineup() {
+  return state.serverMode === 'robin' ? { 0: 0, 1: 0, 2: 0, 3: 0 } : DEFAULT_LINEUP;
+}
+
+// RobinSR leaves a character out of the battle when the save does not have it.
+// It replaces 8001 and 1001 with the path chosen in the game.
+function missingInRobinSave(avatarId) {
+  return state.serverMode === 'robin' && ![8001, 1001].includes(Number(avatarId))
+    && !state.fullFreesrData?.avatars?.[avatarId];
+}
+
 // Refresh status from server
 async function refreshStatus({ ask = false } = {}) {
   try {
@@ -2328,7 +2342,7 @@ async function refreshStatus({ ask = false } = {}) {
           avatar_count: Object.keys(freesr.avatars || {}).length,
           lightcone_count: (freesr.lightcones || []).length,
           relic_count: (freesr.relics || []).length,
-          lineups: freesr.battle_config?.custom_battle_lineup || DEFAULT_LINEUP,
+          lineups: freesr.battle_config?.custom_battle_lineup || (state.serverMode === 'robin' && freesr.custom_battle_lineup) || defaultLineup(),
           ex_ranks: []
         };
       } else {
@@ -2337,7 +2351,7 @@ async function refreshStatus({ ask = false } = {}) {
           avatar_count: 0,
           lightcone_count: 0,
           relic_count: 0,
-          lineups: DEFAULT_LINEUP,
+          lineups: defaultLineup(),
           ex_ranks: []
         };
       }
@@ -2388,7 +2402,7 @@ async function refreshStatus({ ask = false } = {}) {
       }
     }
 
-    renderLineup(data.lineups || DEFAULT_LINEUP);
+    renderLineup(data.lineups || defaultLineup());
     renderExRanks(data.ex_ranks || []);
     loadAvatars();
     if (analystState.currentReport) {
@@ -2436,7 +2450,7 @@ async function refreshStatus({ ask = false } = {}) {
     }
 
     // Keep rendering with current or default lineup so UI is always functional
-    renderLineup(state.statusData?.lineups || DEFAULT_LINEUP);
+    renderLineup(state.statusData?.lineups || defaultLineup());
     loadAvatars();
   }
 }
@@ -2452,7 +2466,7 @@ function renderLineup(lineups) {
   }
 
   el.lineupContainer.innerHTML = '';
-  let currentLineup = lineups || state.statusData?.lineups || DEFAULT_LINEUP;
+  let currentLineup = lineups || state.statusData?.lineups || defaultLineup();
 
   // Handle array format if provided
   if (Array.isArray(currentLineup)) {
@@ -2468,6 +2482,10 @@ function renderLineup(lineups) {
     if (slotKeys.length === 0) slotKeys = [0];
   } else {
     slotKeys = [0, 1, 2, 3];
+    // RobinSR gets every slot, so those past the fourth stay in sight.
+    if (state.serverMode === 'robin') {
+      slotKeys.push(...Object.keys(currentLineup).map(Number).filter((slot) => slot > 3 && currentLineup[slot]).sort((a, b) => a - b));
+    }
   }
 
   slotKeys.forEach(slot => {
@@ -2507,7 +2525,7 @@ function renderLineup(lineups) {
              alt="">
         <span class="lineup-slot-name">${info.name}</span>
         <span class="entry-hl" aria-hidden="true"></span>
-        <span class="entry-stats">LV ${level} · E${rank}</span>
+        <span class="entry-stats">${missingInRobinSave(avatarId) ? t('lineupNotInSave') : `LV ${level} · E${rank}`}</span>
         <span class="lineup-slot-icons">
           ${getElementIconHtml(info.element, 20)}
           ${getPathIconHtml(info.path, 20)}
@@ -2714,7 +2732,7 @@ function getAvatarDamagePercent(avatar, teamDamage, available) {
 }
 
 function renderTeamSynergy(lineups) {
-  const currentLineup = lineups || state.statusData?.lineups || DEFAULT_LINEUP;
+  const currentLineup = lineups || state.statusData?.lineups || defaultLineup();
 
   // Extract active character IDs
   const activeIds = [];
@@ -3164,7 +3182,7 @@ function setupGMConsoleEvents() {
 // Add extra slot in Creative Mode
 async function addLineupSlot() {
   state.statusData = state.statusData || {};
-  let currentLineup = { ...(state.statusData.lineups || DEFAULT_LINEUP) };
+  let currentLineup = { ...(state.statusData.lineups || defaultLineup()) };
   if (Array.isArray(currentLineup)) {
     const mapped = {};
     currentLineup.forEach((id, idx) => { mapped[idx] = id; });
@@ -3191,7 +3209,7 @@ async function addLineupSlot() {
 // Remove slot in Creative Mode
 async function removeLineupSlot(slotIndex) {
   state.statusData = state.statusData || {};
-  let currentLineup = { ...(state.statusData.lineups || DEFAULT_LINEUP) };
+  let currentLineup = { ...(state.statusData.lineups || defaultLineup()) };
   if (Array.isArray(currentLineup)) {
     const mapped = {};
     currentLineup.forEach((id, idx) => { mapped[idx] = id; });
@@ -3522,7 +3540,7 @@ function resetAvatarAssignForForm(kind) {
 async function assignAvatarToLineup(slot, avatarId) {
   try {
     state.statusData = state.statusData || {};
-    const lineups = { ...(state.statusData.lineups || DEFAULT_LINEUP) };
+    const lineups = { ...(state.statusData.lineups || defaultLineup()) };
 
     // In Normal Mode: Prevent duplicates by clearing other slots that had this avatar
     if (!state.creativeMode && avatarId !== 0) {
@@ -7662,7 +7680,7 @@ async function saveLineupToServer(lineupData) {
 async function quickSetLineupE0S1() {
   try {
     state.statusData = state.statusData || {};
-    const lineups = state.statusData.lineups || DEFAULT_LINEUP;
+    const lineups = state.statusData.lineups || defaultLineup();
     const lineupIds = Object.values(lineups).filter(id => id && id > 0);
     if (lineupIds.length === 0) {
       showToast(t('slotEmpty') || 'ไม่มีตัวละครในทีม', 'warning');
@@ -7682,7 +7700,7 @@ async function quickSetLineupE0S1() {
 async function quickEquipLineupRelics() {
   try {
     state.statusData = state.statusData || {};
-    const lineups = state.statusData.lineups || DEFAULT_LINEUP;
+    const lineups = state.statusData.lineups || defaultLineup();
     const lineupIds = Object.values(lineups).filter(id => id && id > 0);
     if (lineupIds.length === 0) {
       showToast(t('slotEmpty') || 'ไม่มีตัวละครในทีม', 'warning');
@@ -7854,7 +7872,7 @@ async function quickTeleportAstralExpress() {
 async function quickClearLineup({ englishOnly = false } = {}) {
   try {
     state.statusData = state.statusData || {};
-    let currentLineup = state.statusData.lineups || DEFAULT_LINEUP;
+    let currentLineup = state.statusData.lineups || defaultLineup();
     if (Array.isArray(currentLineup)) {
       const mapped = {};
       currentLineup.forEach((id, idx) => { mapped[idx] = id; });
@@ -13518,6 +13536,7 @@ function setupEvents() {
   el.btnQuickAddAllLcs?.addEventListener('click', quickAddAll5StarLightcones);
   el.btnQuickTeleportTrain?.addEventListener('click', quickTeleportAstralExpress);
   el.btnQuickClearLineup?.addEventListener('click', quickClearLineup);
+  document.getElementById('btn-lineup-use-game')?.addEventListener('click', () => quickClearLineup());
   el.btnMaxAllAvatars?.addEventListener('click', maxAllAvatars);
   document.getElementById('btn-all-techniques')?.addEventListener('click', enableAllTechniques);
 
@@ -15024,7 +15043,7 @@ async function init() {
   applyTranslations();
   initMotionSetting();
   initAppVersion();
-  renderLineup(state.statusData?.lineups || DEFAULT_LINEUP);
+  renderLineup(state.statusData?.lineups || defaultLineup());
   renderAvatarsGrid();
   loadEquipment();
   renderEmptyDamageAnalyst();

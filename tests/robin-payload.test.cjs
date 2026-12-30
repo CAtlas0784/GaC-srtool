@@ -186,6 +186,15 @@ test('battle_config matches the strict serde shape', async () => {
   assert.deepEqual(config.custom_battle_lineup, { 0: 1506, 2: 1502 });
 });
 
+test('a team of more than four is sent whole, an empty one not at all', async () => {
+  const { buildRobinPayload } = await load();
+  const send = (team) => buildRobinPayload({ battle_config: { custom_battle_lineup: team } }).battle_config;
+  assert.deepEqual(send({ 0: 1506, 1: 1502, 2: 1511, 3: 1503, 4: 1405, 5: 1506 }).custom_battle_lineup,
+    { 0: 1506, 1: 1502, 2: 1511, 3: 1503, 4: 1405, 5: 1506 });
+  // RobinSR would start a battle with nobody in it for {}; without the key it uses its own team.
+  assert.ok(!('custom_battle_lineup' in send({ 0: 0, 1: 0, 2: 0, 3: 0 })));
+});
+
 test('unknown battle types and empty saves fall back to safe defaults', async () => {
   const { buildRobinPayload } = await load();
   const odd = buildRobinPayload({ battle_config: { battle_type: 'APOC' } });

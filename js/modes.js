@@ -18,9 +18,7 @@ export const MODE_LABELS = {
 export const MODE_CAPABILITIES = {
   gac: {
     saveManager: true,
-    // Only GaCy GO's /api/persistent updates the in-game party lineup.
-    // Push-only servers only accept freesr-data.json snapshots, where lineup
-    // edits either are not sent or are not read for the party.
+    // GaCy GO's /api/persistent updates the in-game party itself.
     lineup: true,
     exranks: true,
     inventory: true,
@@ -60,7 +58,9 @@ export const MODE_CAPABILITIES = {
   },
   robin: {
     saveManager: false,
-    lineup: false,
+    // battle_config.custom_battle_lineup replaces the in-game team in every battle
+    // (gameserver/src/net/handlers/battle.rs), with no limit of four.
+    lineup: true,
     exranks: true,
     inventory: false,
     monsterSettings: false,

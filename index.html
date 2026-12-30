@@ -105,6 +105,10 @@
             </label>
           </div>
         </div>
+        <div id="lineup-robin-note" style="display: none;">
+          <p class="card-subtitle" data-i18n="lineupRobinNote">RobinSR uses this team in battle only.</p>
+          <button type="button" class="btn btn-sm btn-secondary" id="btn-lineup-use-game" data-i18n="lineupUseGameTeam" style="margin-bottom: 1rem;">Use the in-game team</button>
+        </div>
         <div class="lineup-grid" id="lineup-container">
           <!-- Rendered by JS -->
         </div>
@@ -1182,7 +1186,7 @@
                   <span class="settings-row-title" data-i18n="lblPersistenceInfo">Server save file &amp; data management</span>
                   <span id="badge-persistence-mode" class="badge-super-tag" data-i18n="badgePersistenceGaC">GaCy: persistent.json (/api/persistent)</span>
                 </div>
-                <div class="settings-row-desc" id="desc-persistence-mode" data-i18n="persistentDescription">GaCy GO stores the lineup in persistent.json (including Creative Mode) • Other servers only sync character data via freesr-data.json (edit your team in-game)</div>
+                <div class="settings-row-desc" id="desc-persistence-mode" data-i18n="persistentDescription">GaCy GO stores the lineup in persistent.json (including Creative Mode) • RobinSR gets the battle team via freesr-data.json • Other servers only sync character data via freesr-data.json (edit your team in-game)</div>
               </div>
 
               <!-- Auto-Sync Toggle -->
@@ -2166,6 +2170,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.80"></script>
+  <script type="module" src="js/app.js?v=4.81"></script>
 </body>
 </html>
