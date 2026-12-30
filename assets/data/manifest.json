@@ -1,6 +1,6 @@
 {
-  "version": "cf5cc4e7d041",
-  "updatedAt": "2026-12-30T06:17:30.574Z",
+  "version": "62bf78cd6592",
+  "updatedAt": "2026-12-30T06:27:09.829Z",
   "game": {
     "live": "4.8",
     "latest": "4.8.52"
@@ -19,7 +19,7 @@
     "monsters.json": "bbd4e5090efe"
   },
   "assets": {
-    "firefly-endgame.json": "a314deab09b5",
+    "firefly-endgame.json": "a71e856198e6",
     "item-catalog.json": "ac139efc6fed",
     "images/index.json": "34ac1f520d72"
   }

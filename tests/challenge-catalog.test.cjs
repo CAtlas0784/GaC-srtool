@@ -22,6 +22,23 @@ test('GaCy GO gets every bundled endgame room without a server', async () => {
   assert.equal(mergeChallengeCatalogs(web, null), web);
 });
 
+test('no English name of a season, room or enemy is Chinese', () => {
+  const chinese = [];
+  const visit = (value, path) => {
+    if (!value || typeof value !== 'object') return;
+    if (/\p{Script=Han}/u.test(value.en || '')) chinese.push(`${path}: ${value.en}`);
+    for (const [key, entry] of Object.entries(value)) visit(entry, `${path}/${key}`);
+  };
+  visit(bundled.modes, '');
+  visit(bundled.monsters, 'monsters');
+  assert.deepEqual(chinese, []);
+  assert.equal(bundled.modes.pf.groups.find((group) => group.id === 2027).name.en, 'Imagined Words');
+});
+
+test('monsterName is never handed to map as it is: the index would be its catalog', () => {
+  assert.doesNotMatch(readFileSync(join(__dirname, '../js/app.js'), 'utf8'), /\.map\(monsterName\)/);
+});
+
 test('the server only adds to the web rooms', async () => {
   const { challengeCatalogFromEndgame, mergeChallengeCatalogs } = await import('../js/endgame.js');
   const web = challengeCatalogFromEndgame(bundled);

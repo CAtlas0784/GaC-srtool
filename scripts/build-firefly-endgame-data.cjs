@@ -44,6 +44,21 @@ function pickName(name) {
   return out;
 }
 
+/**
+ * The name of a season. The game leaves the English one of the older seasons
+ * empty and writes it on their stages only: "Imagined Words (I)". Where the
+ * stages have none either, the season stays without an English name.
+ */
+function seasonName(name, levels = []) {
+  const out = pickName(name);
+  if (clean(name?.en)) return out;
+  delete out.en;
+  const names = new Set(levels.map((level) => (level.name.en || '').replace(/\s*\([IVX]+\)$/, '')));
+  const [en] = names;
+  if (names.size === 1 && en && !/\p{Script=Han}/u.test(en)) out.en = en;
+  return out;
+}
+
 function buffList(list) {
   if (!Array.isArray(list)) return [];
   return list
@@ -118,7 +133,7 @@ function groupEntry(id, group, mode) {
   if (!levels.length) return null;
   return {
     id: Number(id) || 0,
-    name: pickName(group.Name),
+    name: seasonName(group.Name, levels),
     begin: group.BeginTime || '',
     end: group.EndTime || '',
     levels
@@ -166,7 +181,7 @@ function buildPeak(data) {
       if (!stages.length) return null;
       return {
         id: Number(id) || 0,
-        name: pickName(group.Name),
+        name: seasonName(group.Name),
         stages
       };
     })

@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.28';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.29';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -9358,7 +9358,7 @@ function appendMonsterIdentity(container, monsterId, variant = '') {
 }
 
 function monsterStagePreviewNames(stage) {
-  return (stage?.monster_ids || []).map(monsterName).filter(Boolean);
+  return (stage?.monster_ids || []).map((id) => monsterName(id)).filter(Boolean);
 }
 
 function renderAARoundSelection(groups) {
@@ -9569,7 +9569,7 @@ function renderMonsterChallengeMode(mode) {
     const card = monsterElement('article', 'monster-settings-battle');
     const firstWaveIds = battle.waves?.[0] || [];
     const featuredMonsterIds = selectedStage.monster_ids?.length ? selectedStage.monster_ids : firstWaveIds;
-    const encounterNames = featuredMonsterIds.slice(0, 2).map(monsterName);
+    const encounterNames = featuredMonsterIds.slice(0, 2).map((id) => monsterName(id));
     const heading = monsterElement('div', 'monster-settings-encounter-heading');
     heading.append(monsterElement('h4', '', encounterNames.length ? encounterNames.join(' / ') : t('monsterSettingsEncounterTitle', { id: battle.stage_id })));
     if (encounterNames.length) heading.append(monsterElement('span', 'monster-settings-id-badge', t('monsterSettingsEncounterTitle', { id: battle.stage_id })));
@@ -10513,8 +10513,7 @@ function applyFireflyEndgameStatus() {
 }
 
 function fireflyEndgameGroupLabel(group) {
-  const name = fireflyLocalizedText(group?.name) || `#${group?.id ?? ''}`;
-  return `${name} · #${group?.id ?? ''}`;
+  return [fireflyLocalizedText(group?.name), `#${group?.id ?? ''}`].filter(Boolean).join(' · ');
 }
 
 function fireflyEndgameLevelLabel(level) {
