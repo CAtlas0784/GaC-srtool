@@ -77,6 +77,13 @@ test('the map follows the way of the game', async () => {
     const { stops, width } = layoutRoute(of(number));
     assert.equal(new Set(stops.map(({ x, y }) => `${x},${y}`)).size, stops.length);
     assert.ok(stops.every(({ x }) => x > 0 && x < width - 40));
+    // A view wider than the route is filled to its edge, a narrower one scrolls.
+    for (const room of [375, 1893, 2750, 3800]) {
+      const wide = layoutRoute(of(number), room);
+      assert.equal(wide.width, Math.max(room, width));
+      assert.ok(wide.stops.every(({ x }) => x > 0 && x < wide.width - 40));
+      assert.ok(wide.heart > wide.trialsAt && wide.heart < wide.width);
+    }
   }
   // On the way to 08 either side of 07 may have been taken; on the way to 07-2 not the other side.
   assert.deepEqual([...passedFloors(route, 409)].sort(), [401, 402, 403, 404, 405, 406, 407, 408]);
@@ -116,9 +123,10 @@ test('every stage of the known season has the label the game gives it', async ()
 
 test('the picture behind the map is whole for a route of any length', async () => {
   const { drawScene } = await import('../js/odyssey-scene.js');
-  for (const [width, edge] of [[1700, 740], [2600, 1900]]) {
+  for (const [width, edge] of [[810, 584], [1893, 1365], [2600, 1900], [3800, 2740]]) {
     const picture = drawScene(width, 590, edge);
     assert.doesNotMatch(picture, /NaN|undefined|Infinity/);
+    assert.ok(picture.startsWith(`<svg width="${width}" `));
     const ids = [...picture.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
     for (const [, used] of picture.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(used), used);
   }

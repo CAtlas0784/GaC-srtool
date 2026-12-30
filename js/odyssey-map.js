@@ -1,7 +1,7 @@
 import { localImage } from './local-images.js?v=3';
 import { node } from './monster-picker.js?v=8';
 import { SAILING, difficultyIcon, odysseyRoute } from './odyssey.js?v=4';
-import { drawScene } from './odyssey-scene.js?v=1';
+import { drawScene } from './odyssey-scene.js?v=2';
 
 // The two screens of Isee's Odyssey in the game (client 4.8.51) on one panel:
 // the choice of a difficulty with what the season says, and under it the map of
@@ -35,11 +35,17 @@ export const stageStar = () => drawing('voyage-star', '24 24', STAR);
 /** "Journey 07-1" -> "7-1", "Final Trial II" -> "II": what the game writes on the map. */
 export const stageMark = (level) => (level.name?.en || '').split(' ').at(-1).replace(/^0+(?=\d)/, '');
 
-/** Where every stage of a difficulty goes: { width, stops: [{ level, x, y, kind, from }] }. */
-export function layoutRoute(levels) {
+/**
+ * Where every stage of a difficulty goes: { width, stops: [{ level, x, y, kind, from }] }.
+ * In a view of `room` pixels a route that is shorter spreads out to fill it.
+ */
+export function layoutRoute(levels, room = 0) {
   const route = odysseyRoute(levels);
   const last = Math.max(...route.map((stop) => stop.step));
   const column = last <= 3 ? COLUMN_SHORT : COLUMN;
+  const trials = route.filter((stop) => stop.kind === 'trial').length;
+  const natural = EDGE + last * column + 270 + (trials > 2 ? 150 : 0);
+  const spread = Math.max(1, room / natural);
   const stops = route.map((stop) => {
     const beside = route.filter((other) => other.step === stop.step);
     const index = beside.indexOf(stop);
@@ -50,10 +56,16 @@ export function layoutRoute(levels) {
       x += 170 + right * 150;
       y = height;
     } else if (beside.length > 1) y = 0.26 + (0.5 * index) / (beside.length - 1);
-    return { ...stop, x, y: Math.round(y * HEIGHT) };
+    return { ...stop, x: Math.round(x * spread), y: Math.round(y * HEIGHT) };
   });
-  const trials = route.filter((stop) => stop.kind === 'trial').length;
-  return { stops, trialsAt: EDGE + last * column + 44, width: EDGE + last * column + 270 + (trials > 2 ? 150 : 0) };
+  const ends = stops.filter((stop) => stop.kind === 'trial').map((stop) => stop.x);
+  return {
+    stops,
+    trialsAt: Math.round((EDGE + last * column + 44) * spread),
+    // The heart of the abyss is behind the Final Trials.
+    heart: ends.length ? (Math.min(...ends) + Math.max(...ends)) / 2 : natural * spread,
+    width: Math.round(natural * spread)
+  };
 }
 
 /** The floors a run may have cleared before it stands at `floor`. */
@@ -205,6 +217,9 @@ function letDrag(scroller) {
   scroller.addEventListener('dragstart', (event) => event.preventDefault());
 }
 
+// Lays a map out for the width it has on the page, by its panel.
+const fitters = new WeakMap();
+
 /**
  * `label(level)` names a stage in full, `face(level)` is the address of its enemy's
  * picture, `pick(id)` opens it. `season` is the control for the season, `rules` what
@@ -214,7 +229,8 @@ export function renderVoyage({ levels, current, label, face, text, t, pick, seas
   const root = node('section', 'voyage');
   const chosen = Math.floor(current.floor / 100);
   root.dataset.hardest = String(chosen === SAILING.hardest);
-  const { stops, width, trialsAt } = layoutRoute(levels.filter((level) => Math.floor(level.floor / 100) === chosen));
+  const route = levels.filter((level) => Math.floor(level.floor / 100) === chosen);
+  const { stops } = layoutRoute(route);
   const passed = passedFloors(stops, current.floor);
 
   const top = node('div', 'voyage-top');
@@ -230,13 +246,23 @@ export function renderVoyage({ levels, current, label, face, text, t, pick, seas
   const map = node('div', 'voyage-map');
   map.setAttribute('role', 'group');
   map.setAttribute('aria-label', t('odysseyMap'));
-  map.style.width = `${width}px`;
   map.style.height = `${HEIGHT}px`;
   const scene = node('div', 'voyage-scene');
-  // Wide enough for a short route on a wide screen as well.
-  scene.innerHTML = drawScene(Math.max(width, 1700), HEIGHT, trialsAt);
-  map.append(scene, renderRoads(stops, passed, current, { width, trialsAt, t }));
-  for (const stop of stops) map.append(renderStop(stop, { current, passed, face, label, pick }));
+  const buttons = stops.map((stop) => renderStop(stop, { current, passed, face, label, pick }));
+  let roads = node('div', 'voyage-roads');
+  map.append(scene, roads, ...buttons);
+  let drawn = 0;
+  fitters.set(root, (room) => {
+    const laid = layoutRoute(route, room);
+    if (laid.width === drawn) return;
+    drawn = laid.width;
+    map.style.width = `${laid.width}px`;
+    scene.innerHTML = drawScene(laid.width, HEIGHT, laid.trialsAt, laid.heart);
+    const fresh = renderRoads(laid.stops, passed, current, { ...laid, t });
+    roads.replaceWith(fresh);
+    roads = fresh;
+    buttons.forEach((button, index) => { button.style.left = `${laid.stops[index].x}px`; });
+  });
   scroller.append(map);
   letDrag(scroller);
   const bar = node('input', 'voyage-bar');
@@ -259,6 +285,7 @@ export function showStop(root, focus) {
   const bar = root.querySelector('.voyage-bar');
   if (scroller && stop) {
     const fit = () => {
+      fitters.get(root)?.(scroller.clientWidth);
       bar.hidden = scroller.scrollWidth <= scroller.clientWidth + 1;
       bar.style.setProperty('--shown', String(Math.min(1, scroller.clientWidth / scroller.scrollWidth)));
     };

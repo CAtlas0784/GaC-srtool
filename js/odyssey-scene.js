@@ -55,8 +55,8 @@ const shard = (x, y, turn, size) => `<g transform="translate(${x} ${y}) rotate($
 
 let drawings = 0;
 
-/** The picture as SVG, `width` wide; the abyss begins at `edge`. */
-export function drawScene(width, height, edge) {
+/** The picture as SVG, `width` wide; the abyss begins at `edge` and turns around `middle`. */
+export function drawScene(width, height, edge, middle = edge + 176) {
   const mark = `voyage${drawings += 1}-`;
   const floor = (x) => height * (0.98 - 0.2 * (x / Math.max(edge, 900)));
   const parts = [`<rect width="${width}" height="${height}" fill="#eeedf4"/>`];
@@ -95,7 +95,6 @@ export function drawScene(width, height, edge) {
       `<path fill="#8e1836" d="${ribbon(curve([x - 20, height + 8], [x + 70, height * 0.86], [x + 160, height * 0.97], [x + 270, height * 0.9]), { width: 19, thorns: 6 })}"/>`
     );
   }
-  const middle = edge + 176;
   const swirl = [[30, 330, 0.3, 3.6, 62, '#8f1026'], [60, 420, 2.3, 3.2, 74, '#6d0c1f'], [44, 360, 4.3, 3.4, 58, '#b3152d'], [90, 470, 5.5, 2.6, 46, '#3b1030'], [70, 380, 1.4, 3, 26, '#d4233c']];
   parts.push(
     shard(edge - 10, 66, 62, 0.85), shard(edge - 34, height * 0.8, -28, 1.05), shard(edge + 26, height * 0.93, 20, 0.8),
