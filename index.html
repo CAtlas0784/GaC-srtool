@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap">
   <!-- Before the styles, so the page never opens in another theme first. -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('gac_srtool_theme') || 'ink'; } catch (e) { /* storage blocked */ }</script>
-  <link rel="stylesheet" href="css/styles.css?v=3.23">
+  <link rel="stylesheet" href="css/styles.css?v=3.24">
   <link rel="stylesheet" href="css/item-catalog.css?v=6">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -108,6 +108,13 @@
         <div id="lineup-robin-note" style="display: none;">
           <p class="card-subtitle" data-i18n="lineupRobinNote">RobinSR uses this team in battle only.</p>
           <button type="button" class="btn btn-sm btn-secondary" id="btn-lineup-use-game" data-i18n="lineupUseGameTeam" style="margin-bottom: 1rem;">Use the in-game team</button>
+        </div>
+        <div id="lineup-march7th-note" style="display: none;">
+          <p class="card-subtitle" data-i18n="lineupMarch7thNote">March7thHoney uses this team in Calyxes only.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+            <button type="button" class="btn btn-sm btn-primary" id="btn-lineup-m7-apply" data-i18n="lineupMarch7thApply">Use this team in Calyxes</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="btn-lineup-m7-game" data-i18n="lineupUseGameTeam">Use the in-game team</button>
+          </div>
         </div>
         <div class="lineup-grid" id="lineup-container">
           <!-- Rendered by JS -->
@@ -223,8 +230,8 @@
               <button type="button" class="btn btn-sm btn-secondary" id="btn-console-clear-log" title="Clear the log" data-i18n="consoleClear" data-i18n-title="consoleClearTitle">Clear</button>
             </div>
           </div>
-          <p class="card-subtitle" data-i18n="consoleSubtitle">Dispatch GM / Server commands in real-time with status and packet logs</p>
-          <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+          <p class="card-subtitle" id="console-subtitle" data-i18n="consoleSubtitle">Dispatch GM / Server commands in real-time with status and packet logs</p>
+          <div id="console-unstuck" style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
             <button type="button" class="btn btn-sm btn-secondary" id="btn-client-unstuck">Unstuck</button>
             <span id="client-unstuck-description" style="font-size:0.75rem; color:var(--text-muted);">Clear a stuck loading spinner without restarting the game. Keeps saved CW progress.</span>
           </div>
@@ -1186,7 +1193,7 @@
                   <span class="settings-row-title" data-i18n="lblPersistenceInfo">Server save file &amp; data management</span>
                   <span id="badge-persistence-mode" class="badge-super-tag" data-i18n="badgePersistenceGaC">GaCy: persistent.json (/api/persistent)</span>
                 </div>
-                <div class="settings-row-desc" id="desc-persistence-mode" data-i18n="persistentDescription">GaCy GO stores the lineup in persistent.json (including Creative Mode) • RobinSR gets the battle team via freesr-data.json • Other servers only sync character data via freesr-data.json (edit your team in-game)</div>
+                <div class="settings-row-desc" id="desc-persistence-mode" data-i18n="persistentDescription">GaCy GO stores the lineup in persistent.json (including Creative Mode) • RobinSR gets the battle team via freesr-data.json • March7thHoney gets the Calyx team as a command • Other servers only sync character data via freesr-data.json (edit your team in-game)</div>
               </div>
 
               <!-- Auto-Sync Toggle -->
@@ -2170,6 +2177,6 @@
   </dialog>
 
   <!-- Script Modules -->
-  <script type="module" src="js/app.js?v=4.81"></script>
+  <script type="module" src="js/app.js?v=4.82"></script>
 </body>
 </html>

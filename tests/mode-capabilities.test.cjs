@@ -59,7 +59,12 @@ test('March7thHoney is push-only, needs a login and has no extra_data', async ()
   assert.equal(modeSupports('extraData', 'march7th'), false);
   // battle_config travels in the snapshot, so the endgame room picker is offered.
   assert.equal(modeSupports('fireflyEndgame', 'march7th'), true);
-  assert.equal(modeSupports('lineup', 'march7th'), false);
+  // The team goes to the Calyx as a command, and so does what is typed in the console.
+  assert.equal(modeSupports('lineup', 'march7th'), true);
+  assert.equal(modeSupports('gmConsole', 'march7th'), true);
+  for (const [mode, own] of [['gac', false], ['firefly', false], ['robin', true], ['march7th', true]]) {
+    assert.equal(modeSupports('battleTeam', mode), own, mode);
+  }
   assert.equal(modeSupports('needsLogin', 'robin'), false);
   assert.deepEqual(modeCapabilities('march7th').jsonModes, ['freesr']);
 });

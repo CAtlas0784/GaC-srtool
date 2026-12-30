@@ -6448,11 +6448,11 @@ const UI_COMPLETION_TRANSLATIONS = {
 const GLOBAL_UI_LABEL_TRANSLATIONS = {
   th: {
     apiSettingsTooltip: 'คลิกเพื่อตั้งค่าการเชื่อมต่อ API', languageSelectorTitle: 'เลือกภาษา', branchTooltip: 'สาขา Git ที่ใช้งาน', apiLive: 'API ทำงานอยู่',
-    persistentDescription: 'เซิร์ฟเวอร์ GaCy GO จัดเก็บทีมใน persistent.json (รองรับโหมดสร้างสรรค์) • RobinSR รับทีมสำหรับการต่อสู้ผ่าน freesr-data.json • เซิร์ฟเวอร์อื่นซิงค์ข้อมูลตัวละครผ่าน freesr-data.json (จัดทีมในเกม)', languageChanged: 'เปลี่ยนภาษาเป็น {language} แล้ว'
+    persistentDescription: 'เซิร์ฟเวอร์ GaCy GO จัดเก็บทีมใน persistent.json (รองรับโหมดสร้างสรรค์) • RobinSR รับทีมสำหรับการต่อสู้ผ่าน freesr-data.json • March7thHoney รับทีมคาลิกซ์เป็นคำสั่ง • เซิร์ฟเวอร์อื่นซิงค์ข้อมูลตัวละครผ่าน freesr-data.json (จัดทีมในเกม)', languageChanged: 'เปลี่ยนภาษาเป็น {language} แล้ว'
   },
   en: {
     apiSettingsTooltip: 'Click to configure the API connection', languageSelectorTitle: 'Choose language', branchTooltip: 'Active Git branch', apiLive: 'API Live',
-    persistentDescription: 'GaCy GO stores the lineup in persistent.json (including Creative Mode) • RobinSR gets the battle team via freesr-data.json • Other servers only sync character data via freesr-data.json (edit your team in-game)', languageChanged: 'Language changed to {language}'
+    persistentDescription: 'GaCy GO stores the lineup in persistent.json (including Creative Mode) • RobinSR gets the battle team via freesr-data.json • March7thHoney gets the Calyx team as a command • Other servers only sync character data via freesr-data.json (edit your team in-game)', languageChanged: 'Language changed to {language}'
   },
   'zh-CN': {
     apiSettingsTooltip: '点击设置 API 连接', languageSelectorTitle: '选择语言', branchTooltip: '当前 Git 分支', apiLive: 'API 运行中',
@@ -7388,6 +7388,15 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
     lineupRobinNote: 'ทีมนี้ใช้เฉพาะตอนต่อสู้ ทั้งในคาลิกซ์และตอนตีมอนในแมพ ทีมที่เดินในแมพยังเป็นทีมในเกม ถ้าเว้นว่างทุกช่อง จะต่อสู้ด้วยทีมในเกม เปิดโหมดสร้างสรรค์เพื่อใส่เกิน 4 คน RobinSR บางตัวที่ดัดแปลงมาอาจไม่ใช้ทีมนี้',
     lineupUseGameTeam: 'ใช้ทีมในเกม',
     lineupNotInSave: 'ไม่มีในเซฟ จะไม่ลงต่อสู้',
+    lineupMarch7thNote: 'ทีมนี้ใช้เฉพาะในคาลิกซ์ ปุ่มนี้จะส่งข้อมูลจากเว็บและเปิด /calyx on ทำให้คาลิกซ์ใช้ด่านที่เลือกในหน้าตั้งค่ามอนสเตอร์ พิมพ์ /calyx off ในคอนโซลเพื่อปิด ต้องอยู่ในเกมตอนกด และทีมจะหายเมื่อล็อกอินใหม่ เปิดโหมดสร้างสรรค์เพื่อใส่เกิน 4 คน เซิร์ฟเวอร์ต้องเป็นรุ่นตั้งแต่ 3 ส.ค. 2026',
+    lineupMarch7thApply: 'ใช้ทีมนี้ในคาลิกซ์',
+    march7thTeamEmpty: 'ใส่ตัวละครในทีมก่อน',
+    march7thPlayerOffline: 'ต้องเข้าเกมด้วยบัญชีนี้ก่อน ถึงจะใช้คำสั่งได้',
+    march7thNoConsole: 'March7thHoney รุ่นนี้ไม่รับคำสั่งจากเว็บ',
+    march7thConsoleSubtitle: 'ส่งคำสั่งแชตของ March7thHoney ด้วยบัญชีในหน้าตั้งค่า ใช้ได้เท่าที่บัญชีนั้นมีสิทธิ์ และต้องอยู่ในเกม',
+    march7thConsolePlaceholder: 'พิมพ์คำสั่ง เช่น /help, /calyx on',
+    consoleReadyLine: 'คอนโซลพร้อมใช้งาน พิมพ์ /help เพื่อดูคำสั่ง',
+    updateLog_1_6_33: "โหมด March7thHoney มีหน้าทีมสำหรับคาลิกซ์ ใส่เกิน 4 คนได้เมื่อเปิดโหมดสร้างสรรค์\nโหมด March7thHoney มีคอนโซลสำหรับพิมพ์คำสั่งของเซิร์ฟเวอร์จากเว็บ",
     updateLog_1_6_32: "โหมด RobinSR จัดทีมสำหรับการต่อสู้จากเว็บได้แล้ว ใส่เกิน 4 คนได้เมื่อเปิดโหมดสร้างสรรค์\nถ้าไม่ได้จัดทีมในเว็บ RobinSR จะใช้ทีมในเกมเหมือนเดิม\nขอโทษที่หน้าจัดทีมของโหมด RobinSR หายไป เราปรับ UI ใหม่นิดหน่อยแล้วลืมเปิดหน้านี้ มันเลยถูกซ่อนไว้และหาไม่เจอ",
     updateLog_1_6_31: "Isee's Odyssey: เลือกความยากและด่านจากแผนที่แบบในเกม พร้อมหน้าบอส ป้ายแนวทีมที่แนะนำ ศัตรูแต่ละเวฟ และเป้าหมายของด่าน\nแก้คำที่เคยเขียนว่าสายและธาตุที่แนะนำ ที่จริงคือสายและธาตุที่ห้ามลง\nเลเวลเสริมสูงสุดตั้งแต่ Journey 08 ของ Sojourner Mode ลดลง 1 เพราะ Journey 07 เล่นได้ทางเดียว\nชื่อซีซัน endgame เก่าที่ขึ้นเป็นภาษาจีนเมื่อใช้ภาษาอังกฤษ และชื่อศัตรูที่ขึ้นเป็นตัวเลขในโหมด GaCy GO แสดงถูกต้องแล้ว",
     updateLog_1_6_30: "ช่องเลือกฉากหลังตอนสู้: ค้นเลขด่าน 204810706 หรือเลขมอน 4034020 แล้วเจอฉากไฟต์ Khaslana",
@@ -8165,6 +8174,15 @@ const MODAL_AND_TOOL_TRANSLATIONS = {
     lineupRobinNote: 'This team is used in battle only, in Calyxes and against enemies on the map. The team that walks on the map stays the in-game one. With every slot empty, battles use the in-game team. Turn on Creative Mode for more than 4 characters. Some modified versions of RobinSR may ignore this team.',
     lineupUseGameTeam: 'Use the in-game team',
     lineupNotInSave: 'Not in the save, will not fight',
+    lineupMarch7thNote: 'This team is used in Calyxes only. The button sends the data of the web and turns /calyx on, so Calyxes use the stage picked in Monster Setting. Type /calyx off in the console to turn it off. You have to be in the game, and the team is gone after the next login. Turn on Creative Mode for more than 4 characters. The server must be from 3 August 2026 or later.',
+    lineupMarch7thApply: 'Use this team in Calyxes',
+    march7thTeamEmpty: 'Add a character to the team first',
+    march7thPlayerOffline: 'Enter the game with this account first, then commands work',
+    march7thNoConsole: 'This version of March7thHoney does not take commands from the web',
+    march7thConsoleSubtitle: 'Send March7thHoney chat commands with the account in Settings. Only what the account may do works, and you have to be in the game.',
+    march7thConsolePlaceholder: 'Type a command, e.g. /help, /calyx on',
+    consoleReadyLine: 'Console ready. Type /help for available commands.',
+    updateLog_1_6_33: "March7thHoney mode has a team page for Calyxes, with more than 4 characters in Creative Mode\nMarch7thHoney mode has a console for the server's commands",
     updateLog_1_6_32: "RobinSR mode can set the battle team from the web, with more than 4 characters in Creative Mode\nWithout a team set on the web, RobinSR keeps using the in-game team\nSorry that the team page was missing in RobinSR mode: we changed the UI a little and forgot to turn the page on, so it stayed hidden",
     updateLog_1_6_31: "Isee's Odyssey: pick the difficulty and the stage on a map like the one in the game, with the enemy, the recommended team, the waves and the goals of each stage\nPaths and elements shown as recommended are really the ones not allowed, and now say so\nThe most enhancement levels from Journey 08 of Sojourner Mode on is 1 lower, as a run takes only one side of Journey 07\nOlder endgame seasons no longer have Chinese names in English, and GaCy GO rooms show the names of their enemies instead of numbers",
     updateLog_1_6_30: "Battle backgrounds: searching for stage 204810706 or monster 4034020 now finds the background of the Khaslana fight",

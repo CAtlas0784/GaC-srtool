@@ -20,6 +20,8 @@ export const MODE_CAPABILITIES = {
     saveManager: true,
     // GaCy GO's /api/persistent updates the in-game party itself.
     lineup: true,
+    // The team is for battles only; the one in the game stays as it is.
+    battleTeam: false,
     exranks: true,
     inventory: true,
     monsterSettings: true,
@@ -42,6 +44,7 @@ export const MODE_CAPABILITIES = {
   firefly: {
     saveManager: false,
     lineup: false,
+    battleTeam: false,
     exranks: true,
     inventory: false,
     monsterSettings: false,
@@ -61,6 +64,7 @@ export const MODE_CAPABILITIES = {
     // battle_config.custom_battle_lineup replaces the in-game team in every battle
     // (gameserver/src/net/handlers/battle.rs), with no limit of four.
     lineup: true,
+    battleTeam: true,
     exranks: true,
     inventory: false,
     monsterSettings: false,
@@ -80,14 +84,16 @@ export const MODE_CAPABILITIES = {
   // endgame room picker and Custom Enemy like the other push-only servers.
   march7th: {
     saveManager: false,
-    lineup: false,
+    // The team goes to the Calyx through /calyx lineup, commands through /console/exec.
+    lineup: true,
+    battleTeam: true,
     exranks: true,
     inventory: false,
     monsterSettings: false,
     fireflyEndgame: true,
     damageAnalyst: false,
     sceneCard: false,
-    gmConsole: false,
+    gmConsole: true,
     battleSummary: false,
     toolSession: false,
     pushOnly: true,

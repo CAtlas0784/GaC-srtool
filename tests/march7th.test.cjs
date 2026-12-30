@@ -15,6 +15,32 @@ test('march7thUrl follows the URL normalisation rules', async () => {
   assert.equal(march7thUrl(''), 'http://localhost:21000/sr-tools');
 });
 
+test('commands go to the console of the same server', async () => {
+  const { march7thConsoleUrl, march7thLineupCommand, MARCH7TH_CATALOG_PATH } = await load();
+  assert.equal(march7thConsoleUrl('localhost:21000'), 'http://localhost:21000/console/exec');
+  assert.equal(march7thConsoleUrl('http://host:1/SR-Tools', MARCH7TH_CATALOG_PATH), 'http://host:1/console/catalog');
+  assert.equal(march7thLineupCommand({ 0: 1310, 1: 0, 2: 1506, 3: 1502, 4: 1405, 10: 1511 }), '/calyx lineup 1310 1506 1502 1405 1511');
+  assert.equal(march7thLineupCommand([1310, 1310]), '/calyx lineup 1310 1310');
+  assert.equal(march7thLineupCommand({ 0: 0, 1: 0 }), '/calyx lineup reset');
+  assert.equal(march7thLineupCommand(), '/calyx lineup reset');
+});
+
+test('the console suggests what the account may use', async () => {
+  const { inspectMarch7thCommand } = await load();
+  const commands = [
+    { name: 'calyx', description: 'd', usage: 'u', aliases: [], subcommands: [], allowed: true },
+    { name: 'lineup', aliases: ['lu'], subcommands: ['mp', 'heal'], usage: 'l', allowed: true },
+    { name: 'kick', aliases: [], subcommands: [], allowed: false }
+  ];
+  assert.deepEqual(inspectMarch7thCommand('', 0, commands).suggestions.map((entry) => entry.value), ['/calyx', '/lineup']);
+  assert.deepEqual(inspectMarch7thCommand('/ki', 3, commands).suggestions, []);
+  const second = inspectMarch7thCommand('/lu h', 5, commands);
+  assert.equal(second.command.name, 'lineup');
+  assert.deepEqual(second.suggestions.map((entry) => entry.value), ['heal']);
+  assert.deepEqual([second.start, second.end], [4, 5]);
+  assert.deepEqual(inspectMarch7thCommand('/x', 2, []).suggestions, []);
+});
+
 test('the probe sends only the login, a sync adds data and never extra_data', async () => {
   const { buildMarch7thBody } = await load();
   const probe = buildMarch7thBody({ username: '10001', password: 'pw' });

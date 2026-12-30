@@ -5153,6 +5153,8 @@ body {
 }
 
 .dash-column { display: flex; flex-direction: column; }
+/* The console alone (March7thHoney) takes the whole row. */
+.dash-column[style*="none"] + #card-gm-console { grid-column: 1 / -1; }
 
 /* Server status as ruled label / value rows. */
 #card-server-status .card-title + div { gap: 0 !important; }

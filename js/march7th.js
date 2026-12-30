@@ -6,10 +6,17 @@
 // with `data` carries the FreeSR snapshot, in the same shape the FireflyGo
 // reference client produces. There is no extra_data block and no read endpoint.
 // Spec: docs/MARCH7TH_HONEY_API.md
+//
+// The same login also runs chat commands: POST <base>/console/exec with
+// { username, password, command } answers { retcode, message, output }, and
+// POST <base>/console/catalog lists the commands (WebServer/Controllers/
+// ConsoleRoutes.cs of Mar7thDev/March7thHoney). The player has to be in the game.
 
 import { buildSyncPayload } from './firefly.js?v=5';
 
 export const MARCH7TH_PATH = '/sr-tools';
+export const MARCH7TH_EXEC_PATH = '/console/exec';
+export const MARCH7TH_CATALOG_PATH = '/console/catalog';
 export const MARCH7TH_DEFAULT_BASE_URL = 'http://localhost:21000';
 
 /**
@@ -24,6 +31,47 @@ export function march7thUrl(apiUrl) {
   base = base.replace(/\/+$/, '');
   if (/\/sr-tools$/i.test(base)) return base;
   return `${base}${MARCH7TH_PATH}`;
+}
+
+/** The address of a console endpoint on the same server. */
+export function march7thConsoleUrl(apiUrl, path = MARCH7TH_EXEC_PATH) {
+  return march7thUrl(apiUrl).replace(/\/sr-tools$/i, path);
+}
+
+/**
+ * The command that sets the Calyx team, or the one that goes back to the team
+ * in the game when every slot is empty. The server has no limit of four.
+ */
+export function march7thLineupCommand(lineup) {
+  const ids = Object.keys(lineup || {}).sort((a, b) => a - b)
+    .map((slot) => Number(lineup[slot])).filter((id) => Number.isInteger(id) && id > 0);
+  return `/calyx lineup ${ids.length ? ids.join(' ') : 'reset'}`;
+}
+
+/**
+ * What the console shows for the text typed so far, in the shape of
+ * inspectCommand (command-assistant.mjs). `commands` is the server's own list.
+ */
+export function inspectMarch7thCommand(value = '', caret = value.length, commands = []) {
+  const tokens = Array.from(value.matchAll(/\S+/g), (match) => ({ value: match[0], start: match.index, end: match.index + match[0].length }));
+  let index = tokens.findIndex((token) => caret >= token.start && caret <= token.end);
+  if (index < 0) index = tokens.filter((token) => token.end < caret).length;
+  const start = tokens[index]?.start ?? caret;
+  const end = tokens[index]?.end ?? caret;
+  const query = value.slice(start, caret).toLowerCase();
+  const typed = (tokens[0]?.value || '').replace(/^\//, '').toLowerCase();
+  const allowed = commands.filter((entry) => entry?.name && entry.allowed !== false);
+  const command = allowed.find((entry) => [entry.name, ...(entry.aliases || [])].some((name) => name.toLowerCase() === typed)) || null;
+  let suggestions = [];
+  if (index === 0) {
+    const name = query.replace(/^\//, '');
+    suggestions = allowed.filter((entry) => entry.name.toLowerCase().startsWith(name))
+      .map((entry) => ({ value: `/${entry.name}`, label: '', description: entry.description || '' }));
+  } else if (index === 1 && command) {
+    suggestions = [...new Set((command.subcommands || []).map((entry) => entry.split(' ')[0]))]
+      .filter((entry) => entry.toLowerCase().startsWith(query)).map((entry) => ({ value: entry, label: '', description: '' }));
+  }
+  return { command, index, start, end, suggestions, preview: value.trim(), hint: command?.usage || '' };
 }
 
 /**

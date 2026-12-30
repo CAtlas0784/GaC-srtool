@@ -12,7 +12,7 @@ import { eidolonLevels, nanokaTextLang, skillTextsFromFirefly, skillTextsFromNan
 import { EXTRA_SKILL_LABELS, extraSkills, uniqueTexts } from './extra-skills.js?v=2';
 import { innateLevel } from './innate-unlocks.js?v=1';
 import { PRYDWEN_BUILD_GUIDES } from './build-guides-data.js';
-import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.30';
+import { SUPPORTED_LANGUAGES, TRANSLATIONS, getCurrentLanguage, registerSyncedEnums, setLanguage, t, translateElement, translatePath } from './i18n.js?v=3.31';
 import { enkaToFreeSR, mergeFreeSR, countFreeSRContent, normalizeEnkaUid } from './enka-import.js?v=2';
 import { fribbelsToFreeSR } from './fribbels-import.js?v=3';
 import { hoyolabToFreeSR } from './hoyolab-import.js?v=2';
@@ -25,9 +25,9 @@ import { readVoracity, sameVoracity, voracityRequest } from './voracity.js?v=1';
 import { createToolSession } from './tool-session.js?v=1';
 import { playCardWipe } from './card-wipe.js?v=15';
 import { markReloadedFor, mayReloadFor, watchForUpdate } from './update-check.js?v=3';
-import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=8';
+import { MODE_LABELS, normalizeMode, modeCapabilities, modeSupports } from './modes.js?v=9';
 import { buildRobinPayload, classifyRobinReply, ROBIN_DEFAULT_STAGE_ID, isOdysseyStage, robinSrtoolsUrl } from './robin.js?v=22';
-import { buildMarch7thBody, inspectMarch7thReply, march7thUrl } from './march7th.js?v=3';
+import { buildMarch7thBody, inspectMarch7thCommand, inspectMarch7thReply, march7thConsoleUrl, march7thLineupCommand, march7thUrl, MARCH7TH_CATALOG_PATH } from './march7th.js?v=4';
 import { GAC_DEFAULT_ENHANCED, isEnhancedForm, maxAvatarSkills, registerSkillPoints, setEnhancedForm, skillPrefix } from './skills.js?v=3';
 import { unbuiltAvatar, withAllAvatars } from './fill-roster.js?v=2';
 import { addProfile, chooseProfile, copyBuild, profilesOf, readBuild, removeProfile, renameProfile, writeBuild } from './profiles.js?v=1';
@@ -36,7 +36,7 @@ import { GAC_FIXED, ODYSSEY_ROLES, effectsOn, enhancementLimit, labelIcon, membe
 import { renderVoyage, showStop, stageEmblem, stageStar } from './odyssey-map.js?v=2';
 import { damageByWave, damageOverTime, parseFireflyReport, reportMonster } from './battle-report.js?v=1';
 import { runTour } from './tour.js?v=1';
-import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=31';
+import { UPDATE_LOG, unseenVersions, updateLogKey } from './update-log.js?v=32';
 import { PsError, completeAddress, crossesInwards, failureReasons, permissionStatus, psFetch, readBrowser } from './ps-connection.js?v=3';
 import { energyAt, realEnergy, withRealEnergy } from './energy.js?v=1';
 import { exRankId, exRankPanelBonuses, getExRankCatalogEntry, getNovaFlareSummary, localExRanks, localNovaFlares, novaFlareTraceDiff, setExRank } from './exrank.js?v=4';
@@ -964,9 +964,8 @@ function march7thReplyProblem(parsed, text) {
   return t('march7thNotServer');
 }
 
-async function march7thRequest(buildBody, { timeoutMs = 8000, ask = true } = {}) {
+async function march7thRequest(buildBody, { timeoutMs = 8000, ask = true, url = march7thUrl(state.apiUrl) } = {}) {
   if (!state.march7thUser.trim() || !state.march7thPass) throw new Error(t('march7thNeedLogin'));
-  const url = march7thUrl(state.apiUrl);
   try {
     const res = await psRequest(url, {
       method: 'POST',
@@ -990,6 +989,60 @@ async function march7thRequest(buildBody, { timeoutMs = 8000, ask = true } = {})
   } catch (err) {
     if (err.code === 'timeout') err.message = `${t('march7thTimeout')} ${err.message}`;
     throw err;
+  }
+}
+
+// Runs one chat command as the player and returns what the server printed.
+async function march7thCommand(command) {
+  logToConsole(command, 'CMD');
+  try {
+    const result = await march7thRequest((login) => ({ ...login, command }), { url: march7thConsoleUrl(state.apiUrl) });
+    const output = String(result.output || result.message || '').trim();
+    logToConsole(output, 'NET');
+    return output;
+  } catch (err) {
+    if (/player offline/i.test(err.message)) err.message = t('march7thPlayerOffline');
+    else if (/^HTTP 404/.test(err.message)) err.message = t('march7thNoConsole');
+    logToConsole(err.message, 'ERR');
+    throw err;
+  }
+}
+
+// The server's own command list, once for each account.
+let march7thCommands = { key: '', list: [] };
+async function loadMarch7thCommands() {
+  const key = `${state.apiUrl} ${state.march7thUser}`;
+  if (march7thCommands.key === key || !state.march7thUser.trim() || !state.march7thPass) return;
+  march7thCommands = { key, list: [] };
+  try {
+    const result = await march7thRequest((login) => login, { url: march7thConsoleUrl(state.apiUrl, MARCH7TH_CATALOG_PATH), ask: false });
+    march7thCommands.list = result.data?.commands || [];
+    if (document.activeElement === el.consoleCmdInput) renderGMCommandSuggestions();
+  } catch (err) {
+    // Commands still run without the list; the next focus asks for it again.
+    march7thCommands.key = '';
+  }
+}
+
+// The team goes to the Calyx, which first needs the room of the web switched on.
+async function applyMarch7thTeam() {
+  const command = march7thLineupCommand(state.statusData?.lineups);
+  if (command.endsWith('reset')) return showToast(t('march7thTeamEmpty'), 'warning');
+  try {
+    await trackedPush(() => pushMarch7thSync({ silent: true }), sendBuildsNow);
+    await march7thCommand('/calyx on');
+    showToast(t('march7thServerError', { message: await march7thCommand(command) }), 'info');
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+async function resetMarch7thTeam() {
+  await quickClearLineup();
+  try {
+    showToast(t('march7thServerError', { message: await march7thCommand(march7thLineupCommand()) }), 'info');
+  } catch (err) {
+    showToast(err.message, 'error');
   }
 }
 
@@ -2148,6 +2201,16 @@ function applyModeDisplay(mode) {
   // Cards/panels driven by GaCy-only endpoints.
   setVisible(el.cardLineup, caps.lineup);
   setVisible(document.getElementById('lineup-robin-note'), mode === 'robin');
+  setVisible(document.getElementById('lineup-march7th-note'), mode === 'march7th');
+  setVisible(document.getElementById('console-unstuck'), mode === 'gac');
+  setVisible(document.getElementById('client-unstuck-status'), mode === 'gac');
+  setI18nText(document.getElementById('console-subtitle'), mode === 'march7th' ? 'march7thConsoleSubtitle' : 'consoleSubtitle');
+  if (el.consoleCmdInput) {
+    const key = mode === 'march7th' ? 'march7thConsolePlaceholder' : 'consolePlaceholder';
+    el.consoleCmdInput.setAttribute('data-i18n-placeholder', key);
+    el.consoleCmdInput.placeholder = t(key);
+  }
+  setVisible(document.querySelector('.dash-column'), caps.sceneCard || caps.battleSummary);
   setVisible(el.cardServerStatus, caps.sceneCard);
   setVisible(el.cardGmConsole, caps.gmConsole);
   setVisible(el.cardBattleSummary, caps.battleSummary);
@@ -2295,10 +2358,10 @@ function initAvatarsList(force = false) {
 // Default lineup matching our persistent server data
 const DEFAULT_LINEUP = { 0: 1511, 1: 1506, 2: 1502, 3: 1503 };
 
-// RobinSR fights with the team set in the game until the web sends one, so no
-// team is shown there as if it had been chosen.
+// RobinSR and March7thHoney fight with the team set in the game until the web
+// sends one, so no team is shown there as if it had been chosen.
 function defaultLineup() {
-  return state.serverMode === 'robin' ? { 0: 0, 1: 0, 2: 0, 3: 0 } : DEFAULT_LINEUP;
+  return modeSupports('battleTeam', state.serverMode) ? { 0: 0, 1: 0, 2: 0, 3: 0 } : DEFAULT_LINEUP;
 }
 
 // RobinSR leaves a character out of the battle when the save does not have it.
@@ -2482,8 +2545,8 @@ function renderLineup(lineups) {
     if (slotKeys.length === 0) slotKeys = [0];
   } else {
     slotKeys = [0, 1, 2, 3];
-    // RobinSR gets every slot, so those past the fourth stay in sight.
-    if (state.serverMode === 'robin') {
+    // Every slot is sent, so those past the fourth stay in sight.
+    if (modeSupports('battleTeam', state.serverMode)) {
       slotKeys.push(...Object.keys(currentLineup).map(Number).filter((slot) => slot > 3 && currentLineup[slot]).sort((a, b) => a - b));
     }
   }
@@ -2793,6 +2856,7 @@ let consoleCatalogs = {};
 let cwItemName = () => '';
 let consoleCatalogRequest = null;
 async function loadConsoleCommandCatalogs() {
+  if (state.serverMode === 'march7th') return loadMarch7thCommands();
   if (!state.isConnected || consoleCatalogRequest) return consoleCatalogRequest;
   consoleCatalogRequest = (async () => {
     try {
@@ -2804,14 +2868,18 @@ async function loadConsoleCommandCatalogs() {
   })();
   return consoleCatalogRequest;
 }
-function consoleCommandModel() {
+function consoleCommandModel(value = el.consoleCmdInput?.value || '', caret = el.consoleCmdInput?.selectionStart ?? 0) {
+  if (state.serverMode === 'march7th') {
+    const model = inspectMarch7thCommand(value, caret, march7thCommands.list);
+    return { ...model, preview: model.preview || t('consolePreviewHint') };
+  }
   const catalogs = { ...consoleCatalogs, avatars: Object.keys(AVATAR_METADATA).map(id => ({ value:id, label:getAvatarInfo(id).name })) };
   if (catalogs.cw_roles) catalogs.cw_roles = catalogs.cw_roles.map(c => ({ ...c, label:`${getAvatarInfo(c.avatar).name} · Role ${c.value} · ${c.star}★` }));
   // The server only knows the internal names of these.
   for (const list of ['cw_equip', 'cw_orb', 'cw_consumable', 'cw_forge']) {
     if (catalogs[list]) catalogs[list] = catalogs[list].map(c => ({ ...c, label: cwItemName(c.value, getCurrentLanguage()) || c.label }));
   }
-  return inspectCommand(el.consoleCmdInput?.value || '', el.consoleCmdInput?.selectionStart ?? 0, catalogs);
+  return inspectCommand(value, caret, catalogs);
 }
 function renderGMCommandPreview(model = consoleCommandModel()) {
   const preview = document.getElementById('console-command-preview');
@@ -2916,7 +2984,7 @@ function moveGMCommandSuggestion(direction) {
     el.consoleSuggestionCount.textContent = `‹ ${consoleState.suggestionIndex + 1}/${count} ›`;
   }
   const candidate = completeCommand(el.consoleCmdInput.value, consoleState.model, consoleState.suggestions[consoleState.suggestionIndex]);
-  renderGMCommandPreview(inspectCommand(candidate.value, candidate.caret, consoleCatalogs));
+  renderGMCommandPreview(consoleCommandModel(candidate.value, candidate.caret));
   return true;
 }
 
@@ -2960,6 +3028,11 @@ async function dispatchGMCommand(rawCmd) {
     consoleState.history.push(cmd);
   }
   consoleState.historyIndex = -1;
+
+  if (state.serverMode === 'march7th') {
+    await march7thCommand(cmd).catch(() => {});
+    return;
+  }
 
   // Log user command
   logToConsole(cmd, 'CMD');
@@ -3176,7 +3249,7 @@ function setupGMConsoleEvents() {
   }
 
   renderGMCommandPreview();
-  logToConsole('GaC server console ready. Type /help for available commands.', 'SYS');
+  logToConsole(t('consoleReadyLine'), 'SYS');
 }
 
 // Add extra slot in Creative Mode
@@ -7667,7 +7740,8 @@ async function saveLineupToServer(lineupData) {
     }
   }
 
-  if (canPushFreesr() && state.serverMode !== 'gac') {
+  // March7thHoney takes the team from a command (applyMarch7thTeam), not from the save.
+  if (canPushFreesr() && !['gac', 'march7th'].includes(state.serverMode)) {
     await saveFreesrChangesToServer().catch(() => {});
   }
 }
@@ -13537,6 +13611,8 @@ function setupEvents() {
   el.btnQuickTeleportTrain?.addEventListener('click', quickTeleportAstralExpress);
   el.btnQuickClearLineup?.addEventListener('click', quickClearLineup);
   document.getElementById('btn-lineup-use-game')?.addEventListener('click', () => quickClearLineup());
+  document.getElementById('btn-lineup-m7-apply')?.addEventListener('click', applyMarch7thTeam);
+  document.getElementById('btn-lineup-m7-game')?.addEventListener('click', resetMarch7thTeam);
   el.btnMaxAllAvatars?.addEventListener('click', maxAllAvatars);
   document.getElementById('btn-all-techniques')?.addEventListener('click', enableAllTechniques);
 
